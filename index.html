@@ -444,11 +444,12 @@
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">🤖 Chọn Model Gemini:</label>
               <select id="set-gemini-model" class="w-full px-3 py-2 rounded-xl border border-[#FDE7F0] text-xs font-bold">
-                <option value="auto">Tự động (gemini-2.5-flash → 2.5-flash-lite → 2.0-flash)</option>
-                <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh & Thông minh nhất)</option>
-                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Siêu nhanh, tiết kiệm quota)</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash (Ổn định)</option>
-                <option value="gemini-2.5-pro">gemini-2.5-pro (Chuyên sâu)</option>
+                <option value="auto">Tự động (gemini-3.5-flash-lite → 3.8-flash → 3.6-flash)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhanh & Ổn định nhất)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Thông minh, cân bằng)</option>
+                <option value="gemini-3.6-flash">gemini-3.6-flash (Dự phòng nhanh)</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Siêu nhẹ)</option>
+                <option value="gemini-flash-latest">gemini-flash-latest (Mới nhất)</option>
               </select>
             </div>
             <div>
@@ -2367,20 +2368,24 @@ function jsonOut(obj) {
     }
 
     const apiKey = "";
-    const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-pro'];
+    const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
 
     function getSelectedGeminiModel() {
-      return (localStorage.getItem('imat_gemini_model') || 'auto').trim();
+      const m = (localStorage.getItem('imat_gemini_model') || 'auto').trim();
+      if (/^gemini-2\./i.test(m)) return 'auto';
+      return m;
     }
 
     function migrateOldGeminiCache() {
       try {
+        const m = localStorage.getItem('imat_gemini_model') || '';
+        if (/^gemini-2\./i.test(m)) localStorage.setItem('imat_gemini_model', 'auto');
         const ep = localStorage.getItem('imat_gemini_endpoint') || '';
-        if (/gemini-3\.[5681]/i.test(ep)) {
-          localStorage.setItem('imat_gemini_endpoint', ep.replace(/gemini-3\.[^\s/:?"]*/gi, 'gemini-2.5-flash'));
+        if (/gemini-2\.[05]/i.test(ep)) {
+          localStorage.setItem('imat_gemini_endpoint', ep.replace(/gemini-2\.[^\s/:?"]*/gi, 'gemini-3.5-flash-lite'));
         }
         const rawCache = localStorage.getItem('imat_gemini_cache_v1');
-        if (rawCache && /gemini-3\.[5681]/i.test(rawCache)) {
+        if (rawCache && /gemini-2\.[05]/i.test(rawCache)) {
           localStorage.removeItem('imat_gemini_cache_v1');
         }
       } catch (e) {}
@@ -2805,7 +2810,7 @@ function jsonOut(obj) {
       }
 
       // Nếu tất cả model mặc định đều bị 404, tự động dò danh sách model đang mở cho API Key này
-      if (attempts.length > 0 && attempts.every(a => a.status === 404)) {
+      if (attempts.length > 0 && attempts.some(a => a.status === 404 || a.status === 503)) {
         const discovered = await discoverAvailableGeminiModels(key);
         for (const dModel of discovered) {
           if (GEMINI_MODELS.includes(dModel)) continue;
@@ -2876,7 +2881,7 @@ function jsonOut(obj) {
         const cached = getCachedApiCombo();
         if (statusBox) {
           statusBox.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-950';
-          statusBox.innerHTML = `✅ <b>Kết nối thành công!</b><br>• Phản hồi AI: <i>${escapeHTML(reply.slice(0, 60))}</i><br>• Model đang chạy: <b>${escapeHTML(cached?.model || 'gemini-2.5-flash')}</b><br>• Cổng kết nối: <b>${escapeHTML(cached?.label || 'Auto')}</b>`;
+          statusBox.innerHTML = `✅ <b>Kết nối thành công!</b><br>• Phản hồi AI: <i>${escapeHTML(reply.slice(0, 60))}</i><br>• Model đang chạy: <b>${escapeHTML(cached?.model || 'gemini-3.5-flash-lite')}</b><br>• Cổng kết nối: <b>${escapeHTML(cached?.label || 'Auto')}</b>`;
         }
         showToast('✅ Kết nối Gemini API thành công!', 'success');
       } catch (err) {
