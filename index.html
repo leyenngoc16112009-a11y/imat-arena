@@ -3629,48 +3629,63 @@ function resetCustomDiagram(caseId) {
       renderActiveTab();
     }
 
-    function renderVisualDiagramBox(diagramKey, customUrl = '', customCaption = '', searchQuery = '') {
+    function function renderVisualDiagramBox(diagramKey, customUrl = '', customCaption = '', searchQuery = '') {
       const baseDiag = VISUAL_DIAGRAMS[diagramKey] || {};
-      const finalKey = diagramKey || 'custom-' + (customCaption || 'diag').slice(0, 16).replace(/\W+/g, '');
+      const finalKey = (diagramKey || 'custom-' + (customCaption || 'diag').slice(0, 16)).replace(/[^a-zA-Z0-9_-]/g, '_');
       const savedOverride = state.customDiagrams[finalKey];
       const imgUrl = normalizeDiagramUrl(savedOverride || customUrl || baseDiag.url || '');
       const caption = customCaption || baseDiag.caption || 'Sơ đồ cơ chế khoa học';
       const gQuery = encodeURIComponent(searchQuery || baseDiag.searchQuery || (caption + ' biology chemistry diagram'));
       const googleImagesUrl = `https://www.google.com/search?tbm=isch&q=${gQuery}`;
       const isEditing = state.editingDiagramKey === finalKey;
+      const urlInputVal = (savedOverride && !savedOverride.startsWith('data:image/')) ? savedOverride : '';
 
       return `
-        <div class="p-3 rounded-2xl surface-card border border-pink-500/30 space-y-2.5">
-  <div tabindex="0" onpaste="handleDiagramImagePaste(event, '${cur.id}')" class="p-3 rounded-xl border-2 border-dashed border-pink-500/40 bg-pink-500/5 text-center space-y-2 focus:outline-none focus:border-pink-500 cursor-pointer">
-    <div class="text-xs font-bold text-pink-300">
-      📋 Chạm vào khung này rồi nhấn <b>Ctrl+V</b> (hoặc <b>Dán</b> trên iPad) để dán ảnh chụp màn hình trực tiếp!
-    </div>
-    <div class="flex flex-wrap items-center justify-center gap-2">
-      <label class="px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs cursor-pointer">
-        📁 Chọn ảnh từ máy / iPad
-        <input type="file" accept="image/*" onchange="handleDiagramFileUpload(event, '${cur.id}')" class="hidden" />
-      </label>
-      ${state.customDiagrams[cur.id] ? `<button onclick="resetCustomDiagram('${cur.id}')" class="px-3 py-1.5 rounded-xl surface-soft border text-xs font-bold hover:border-rose-500">🔄 Về mặc định</button>` : ''}
-    </div>
-  </div>
-  <div class="flex gap-2">
-    <input id="custom-diag-inp" type="url" onpaste="handleDiagramImagePaste(event, '${cur.id}')" value="${escapeHTML((state.customDiagrams[cur.id] || '').startsWith('data:image/') ? '' : (state.customDiagrams[cur.id] || ''))}" placeholder="Hoặc dán link ảnh trực tiếp, Google Images, Wikimedia File..." class="flex-1 px-3 py-1.5 rounded-xl surface-soft border text-xs" />
-    <button onclick="saveCustomDiagram('${cur.id}')" class="px-3.5 py-1.5 rounded-xl bg-pink-600 text-white font-bold text-xs">Lưu link</button>
-  </div>
-</div>
+        <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-[#DB2777]">🖼️ Sơ đồ trực quan</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <a href="${googleImagesUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl bg-white border border-[#FCE7F3] hover:bg-[#FCE7F3] text-slate-600 font-bold text-[11px] transition">
+                🔍 Tìm sơ đồ trên Google
+              </a>
+              <button onclick="openCustomDiagramEditor('${finalKey}')" class="px-2.5 py-1 rounded-xl bg-[#FCE7F3] hover:bg-[#FBCFE8] text-[#BE185D] font-bold text-[11px] transition">
+                ${isEditing ? '✕ Đóng khung dán' : '🖼️ Dán ảnh / Đổi sơ đồ'}
+              </button>
+            </div>
+          </div>
+
+          ${isEditing ? `
+            <div class="p-3 rounded-2xl bg-white border border-[#FBCFE8] space-y-2.5 animate-pop">
+              <div tabindex="0" onpaste="handleDiagramImagePaste(event, '${finalKey}')" class="p-3 rounded-xl border-2 border-dashed border-[#F472B6] bg-[#FFF8FA] text-center space-y-2 focus:outline-none focus:border-[#DB2777] cursor-pointer">
+                <div class="text-xs font-bold text-[#BE185D]">
+                  📋 Chạm vào khung này rồi nhấn <b>Ctrl+V</b> (hoặc <b>Dán</b> trên iPad) để dán ảnh chụp màn hình trực tiếp!
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <label class="px-3 py-1.5 rounded-xl bg-[#DB2777] hover:bg-[#BE185D] text-white font-bold text-xs cursor-pointer transition">
+                    📁 Chọn ảnh từ máy / iPad
+                    <input type="file" accept="image/*" onchange="handleDiagramFileUpload(event, '${finalKey}')" class="hidden" />
+                  </label>
+                  ${savedOverride ? `<button onclick="resetCustomDiagram('${finalKey}')" class="px-3 py-1.5 rounded-xl bg-[#FFF8FA] border border-[#FCE7F3] hover:border-rose-500 text-slate-700 text-xs font-bold transition">🔄 Về mặc định</button>` : ''}
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <input id="custom-diag-input-${finalKey}" type="url" onpaste="handleDiagramImagePaste(event, '${finalKey}')" value="${escapeHTML(urlInputVal)}" placeholder="Hoặc dán link ảnh trực tiếp, Google Images, Wikimedia File..." class="flex-1 px-3 py-1.5 rounded-xl border border-[#FCE7F3] text-xs" />
+                <button onclick="saveCustomDiagramUrl('${finalKey}')" class="px-3.5 py-1.5 rounded-xl bg-[#DB2777] hover:bg-[#BE185D] text-white font-bold text-xs shrink-0">Lưu link</button>
+              </div>
+            </div>
           ` : ''}
 
           ${imgUrl ? `
             <div class="bg-white p-3 rounded-xl border border-[#FCE7F3] flex flex-col items-center">
-              <img src="${escapeHTML(imgUrl)}" data-orig-src="${escapeHTML(imgUrl)}" referrerpolicy="no-referrer" alt="${escapeHTML(caption)}" onclick="openDiagramLightboxUrl('${escapeHTML(imgUrl)}', '${escapeHTML(caption)}')" class="max-h-64 w-auto object-contain cursor-zoom-in rounded-lg" onerror="handleDiagramImgError(this)" />
+              <img src="${escapeHTML(imgUrl)}" data-orig-src="${escapeHTML(imgUrl)}" data-caption="${escapeHTML(caption)}" referrerpolicy="no-referrer" alt="${escapeHTML(caption)}" onclick="openDiagramLightboxUrl(this.src, this.dataset.caption)" class="max-h-64 w-auto object-contain cursor-zoom-in rounded-lg" onerror="handleDiagramImgError(this)" />
               <div style="display:none" class="text-xs text-slate-500 py-4 text-center">
-                ⚠️ Không tải được ảnh mạng này (link gốc bị chặn hoặc đang Offline). Bạn có thể bấm <b>🔍 Tìm sơ đồ trên Google</b> rồi dán link ảnh trực tiếp khác nhé!
+                ⚠️ Không tải được ảnh mạng này (link gốc bị chặn hoặc đang Offline). Bạn có thể bấm <b>🖼️ Dán ảnh / Đổi sơ đồ</b> để dán ảnh trực tiếp hoặc tải ảnh từ máy nhé!
               </div>
               <div class="text-[11px] text-slate-500 mt-2 text-center">${escapeHTML(caption)} • <i>(Bấm vào ảnh để phóng to)</i></div>
             </div>
           ` : `
             <div class="bg-white p-4 rounded-xl border border-dashed border-[#FBCFE8] text-center text-xs text-slate-500">
-              Chưa có sơ đồ đính kèm. Bấm <b>🔍 Tìm sơ đồ trên Google</b> rồi copy link ảnh dán vào <b>🖼️ Dán link ảnh sơ đồ</b> nhé!
+              Chưa có sơ đồ đính kèm. Bấm <b>🖼️ Dán ảnh / Đổi sơ đồ</b> để dán ảnh từ Clipboard hoặc tải từ máy nhé!
             </div>
           `}
         </div>
