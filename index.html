@@ -529,7 +529,7 @@
         </button>
       </div>
       <div class="p-5 overflow-y-auto space-y-3 text-xs">
-        <p class="text-slate-600">Mở Google Sheet <b>IMAT 2027 - Performance & Error Tracker</b> → <b>Tiện ích mở rộng → Apps Script</b> → dán mã sau → bấm <b>Triển khai (Ứng dụng web → Quyền truy cập: Bất kỳ ai)</b> và dán link <code>/exec</code> vào <b>⚙️ Cài đặt</b>. Script này tự động tạo tab <code>CloudSync</code> để đồng bộ tiến độ PC ↔ iPad!</p>
+        <p class="text-slate-600">Mở Google Sheet <b>IMAT 2027 - Performance & Error Tracker</b> → <b>Tiện ích mở rộng → Apps Script</b> → dán mã sau → bấm <b>Triển khai (Ứng dụng web → Quyền truy cập: Bất kỳ ai)</b> và dán link <code>/exec</code> vào <b>⚙️ Cài đặt</b>. Script này tự động tạo tab <code>CloudSync</code> và <b>tự lọc chống trùng lặp</b> cho tab <code>Error Log</code>!</p>
         <textarea id="apps-script-code" rows="14" readonly class="w-full p-3 rounded-2xl border border-[#FCE7F3] font-mono text-[11px]">function doGet(e) {
   try {
     var action = (e.parameter && e.parameter.action) || '';
@@ -579,9 +579,26 @@ function doPost(e) {
     var sheetName = data.sheetName || 'Error Log';
     var targetSheet = ss.getSheetByName(sheetName);
     if (!targetSheet) return jsonOut({ status: 'error', message: 'Không tìm thấy tab: ' + sheetName });
+    var existingData = targetSheet.getDataRange().getValues();
+    var existingKeys = {};
+    for (var r = 1; r < existingData.length; r++) {
+      var sig = [existingData[r][0], existingData[r][1], existingData[r][2], existingData[r][3], existingData[r][5]]
+        .map(function(v) { return String(v || '').trim(); }).join('|');
+      existingKeys[sig] = true;
+    }
     var addRows = Array.isArray(data.rows) ? data.rows : [data];
-    addRows.forEach(function(r) { if (Array.isArray(r)) targetSheet.appendRow(r); });
-    return jsonOut({ status: 'ok', added: addRows.length });
+    var addedCount = 0;
+    addRows.forEach(function(row) {
+      if (!Array.isArray(row)) return;
+      var rowSig = [row[0], row[1], row[2], row[3], row[5]]
+        .map(function(v) { return String(v || '').trim(); }).join('|');
+      if (!existingKeys[rowSig]) {
+        targetSheet.appendRow(row);
+        existingKeys[rowSig] = true;
+        addedCount++;
+      }
+    });
+    return jsonOut({ status: 'ok', added: addedCount });
   } catch (err) {
     return jsonOut({ status: 'error', message: err.toString() });
   }
@@ -739,6 +756,71 @@ function jsonOut(obj) {
         correctIndex: 1,
         hint: 'A = 20% ⇒ G = 30%. Công thức H = 2A + 3G.',
         explanation: 'A = T = 0.2 × 3000 = 600; G = X = 0.3 × 3000 = 900. Số liên kết hydro H = 2(600) + 3(900) = 1200 + 2700 = 3900.'
+      },
+      {
+        id: 'at-bio-6', exam: 'IMAT (EN)', subject: 'Biology', topic: 'Neurobiology (Action Potential)', source: 'Alpha Test #132',
+        question: 'During the depolarization phase of a neuronal action potential, which ion movement predominates across the axon membrane?',
+        options: ['Influx of Na⁺ through voltage-gated channels', 'Efflux of K⁺ through voltage-gated channels', 'Influx of Cl⁻ through ligand-gated channels', 'Active pumping of Na⁺ out of the cell', 'Efflux of Ca²⁺ into the synaptic cleft'],
+        correctIndex: 0,
+        hint: 'Khử cực (Depolarization) đẩy điện thế màng từ -70 mV lên dương (+30 mV).',
+        explanation: 'Mở kênh Na⁺ phụ thuộc điện thế cho phép Na⁺ tràn ồ ạt từ ngoài vào trong tế bào, gây pha khử cực.'
+      },
+      {
+        id: 'at-bio-7', exam: 'IMAT (EN)', subject: 'Biology', topic: 'Renal Physiology (ADH)', source: 'Alpha Test #140',
+        question: 'Antidiuretic hormone (ADH) increases water reabsorption in the kidney primarily by:',
+        options: ['Inserting aquaporin-2 channels into the collecting duct membrane', 'Increasing glomerular filtration rate (GFR)', 'Inhibiting the Na⁺/K⁺ pump in the proximal tubule', 'Decreasing the osmolarity of the renal medulla', 'Blocking aldosterone receptors in the loop of Henle'],
+        correctIndex: 0,
+        hint: 'ADH tác động lên Ống góp (Collecting duct) để tăng tính thấm với nước.',
+        explanation: 'ADH kích thích gắn thêm các kênh nước Aquaporin-2 lên màng đỉnh tế bào ống góp giúp nước tái hấp thu thụ động về máu.'
+      },
+      {
+        id: 'at-chem-4', exam: 'IMAT (EN)', subject: 'Chemistry', topic: 'Organic Chemistry (Isomerism)', source: 'Alpha Test #224',
+        question: 'Which of the following compounds can exhibit cis–trans (geometric) isomerism?',
+        options: ['But-2-ene', 'But-1-ene', 'Propene', '2-methylpropene', 'Ethene'],
+        correctIndex: 0,
+        hint: 'Điều kiện đồng phân hình học: mỗi nguyên tử C của nối đôi C=C phải gắn với 2 nhóm nguyên tử khác nhau.',
+        explanation: 'But-2-ene (CH₃–CH=CH–CH₃) có mỗi C nối đôi gắn với H và CH₃ khác nhau nên có đồng phân cis và trans.'
+      },
+      {
+        id: 'at-chem-5', exam: 'IMAT (EN)', subject: 'Chemistry', topic: 'Stoichiometry & Gases', source: 'Alpha Test #231',
+        question: 'At constant temperature, if the pressure of an ideal gas is tripled, its volume will:',
+        options: ['Decrease to one-third of its original value', 'Triple', 'Remain unchanged', 'Decrease by one-half', 'Increase ninefold'],
+        correctIndex: 0,
+        hint: 'Định luật Boyle: P₁V₁ = P₂V₂ ở nhiệt độ không đổi.',
+        explanation: 'P và V tỷ lệ nghịch khi T không đổi: P tăng 3 lần ⇒ V giảm còn 1/3.'
+      },
+      {
+        id: 'at-phys-2', exam: 'IMAT (EN)', subject: 'Physics', topic: 'Fluid Dynamics (Poiseuille)', source: 'Alpha Test #314',
+        question: 'According to Poiseuille’s law, if the radius of a blood vessel is halved while all other factors remain constant, the resistance to blood flow increases by a factor of:',
+        options: ['2', '4', '8', '16', '32'],
+        correctIndex: 3,
+        hint: 'Sức cản dòng chảy R tỷ lệ nghịch với lũy thừa bậc 4 của bán kính (R ∝ 1/r⁴).',
+        explanation: 'Khi r giảm 2 lần thì r⁴ giảm 2⁴ = 16 lần ⇒ sức cản R tăng gấp 16 lần.'
+      },
+      {
+        id: 'at-logic-2', exam: 'IMAT (EN)', subject: 'Logical Reasoning', topic: 'Critical Thinking (Strengthen)', source: 'Alpha Test #027',
+        passage: 'A recent trial showed that students who reviewed flashcards for 15 minutes before sleep scored 18% higher on vocabulary tests than students who reviewed the same cards in the morning. Therefore, studying before sleep directly improves memory consolidation.',
+        question: 'Which statement, if true, would most strengthen the conclusion above?',
+        options: ['Both groups had identical baseline vocabulary scores and total study hours.', 'The morning group drank more coffee before the test.', 'Flashcards are cheaper than textbooks.', 'Some students prefer studying with music.', 'The test was held in a quiet room.'],
+        correctIndex: 0,
+        hint: 'Muốn củng cố kết luận nhân quả, cần loại trừ các yếu tố gây nhiễu khác giữa 2 nhóm.',
+        explanation: 'Chứng minh 2 nhóm có trình độ ban đầu và tổng thời gian học giống hệt nhau giúp loại trừ biến nhiễu, khẳng định thời điểm học trước khi ngủ là nguyên nhân chính.'
+      },
+      {
+        id: 'thpt-chem-1', exam: 'THPTQG / VSAT (VI)', subject: 'Chemistry', topic: 'Ester – Lipid (Xà phòng hóa)', source: 'Ôn thi THPTQG Hóa 12',
+        question: 'Thủy phân hoàn toàn 8,8 gam ethyl acetate (CH₃COOC₂H₅, M = 88) bằng dung dịch NaOH dư thu được m gam muối sodium acetate (CH₃COONa, M = 82). Giá trị của m là:',
+        options: ['8,2 gam', '4,6 gam', '6,8 gam', '9,6 gam', '7,4 gam'],
+        correctIndex: 0,
+        hint: 'n(CH₃COOC₂H₅) = 8,8 / 88 = 0,1 mol ⇒ n(CH₃COONa) = 0,1 mol.',
+        explanation: 'n(ester) = 0,1 mol ⇒ m(CH₃COONa) = 0,1 × 82 = 8,2 gam.'
+      },
+      {
+        id: 'thpt-math-1', exam: 'THPTQG / VSAT (VI)', subject: 'Math', topic: 'Hàm số & Cực trị', source: 'Ôn thi THPTQG Toán 12',
+        question: 'Cho hàm số y = x³ − 3x² + 2. Tọa độ điểm cực tiểu của đồ thị hàm số là:',
+        options: ['(0; 2)', '(2; −2)', '(1; 0)', '(−2; −18)', '(2; 2)'],
+        correctIndex: 1,
+        hint: 'Tính y\' = 3x² − 6x = 0 ⇒ x = 0 hoặc x = 2. Dùng y\'\' = 6x − 6 để xét cực tiểu (y\'\' > 0).',
+        explanation: 'Tại x = 2: y\'\'(2) = 6 > 0 nên là điểm cực tiểu; y(2) = 8 − 12 + 2 = −2 ⇒ Điểm cực tiểu là (2; −2).'
       }
     ];
 
@@ -2584,21 +2666,23 @@ function jsonOut(obj) {
         state.xp += 15;
       } else {
         playBeep(240, 0.2);
+        logErrorEntry(q, 'Streak Rescue Mistake', 'Low');
       }
       recordDailyProgress(1);
       updateHeaderStats();
+      renderNavigation();
       renderActiveTab();
     }
 
-    function nextRescue() {
+    function nextRescueQuestion() {
       if (state.rescueIndex + 1 >= state.rescueQuestions.length) {
-        clearInterval(state.rescueInterval);
         state.rescueDone = true;
-        state.streak++;
-        state.xp += 25;
-        updateHeaderStats();
+        if (state.rescueInterval) clearInterval(state.rescueInterval);
+        state.streak += 1;
+        state.xp += 35;
         fireConfetti();
-        showToast('🔥 Đã cứu chuỗi hôm nay thành công! (+25 XP)', 'success');
+        updateHeaderStats();
+        showToast('🔥 Đã cứu chuỗi 3 phút thành công! +35 XP & +1 Streak!', 'success');
       } else {
         state.rescueIndex++;
         state.rescueAnswered = false;
@@ -2608,61 +2692,48 @@ function jsonOut(obj) {
     }
 
     function renderCuuChuoi(container) {
+      if (state.rescueQuestions.length === 0) startRescue();
       if (state.rescueDone) {
         container.innerHTML = `
           <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 border border-[#FCE7F3] shadow-sm text-center space-y-4 animate-pop">
             <div class="text-5xl">🔥🛡️</div>
-            <h2 class="font-display font-extrabold text-2xl text-[#1F2937]">Cứu Chuỗi Thành Công!</h2>
-            <p class="text-sm text-slate-500">Chuỗi hiện tại của bạn: <b class="text-amber-600">${state.streak} 🔥</b>. Dù hôm nay lịch học kín mít, bạn vẫn giữ được nhịp não mà không bị quá tải!</p>
-            <div class="flex flex-wrap justify-center gap-2">
+            <h2 class="font-display font-extrabold text-2xl text-[#1F2937]">Giữ Lửa Chuỗi Thành Công!</h2>
+            <p class="text-sm text-slate-500">Bạn đã hoàn thành nhiệm vụ Cứu Chuỗi 3 Phút hôm nay. Nghỉ ngơi sớm trước 00:00 hoặc làm tiếp nếu còn năng lượng nhé!</p>
+            <div class="flex justify-center gap-2">
               <button onclick="startRescue(); renderActiveTab();" class="px-4 py-2.5 rounded-2xl bg-[#FCE7F3] text-[#BE185D] font-bold text-xs">Làm thêm 2 câu nữa</button>
-              <button onclick="switchTab('cabenh')" class="px-4 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Qua Ca Bệnh nhẹ nhàng →</button>
+              <button onclick="switchTab('cabenh')" class="px-4 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Qua Ca Bệnh & Phá Án →</button>
             </div>
           </div>
         `;
         return;
       }
-
       const q = state.rescueQuestions[state.rescueIndex];
-      if (!q) { startRescue(); renderActiveTab(); return; }
       const letters = ['A', 'B', 'C', 'D', 'E'];
-
       container.innerHTML = `
-        <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-7 border border-[#FCE7F3] shadow-sm animate-pop">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <span class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold">
-              🔥 Cứu Chuỗi 3 Phút • Câu ${state.rescueIndex + 1}/${state.rescueQuestions.length}
-            </span>
-            <span id="rescue-timer-el" class="px-3 py-1 rounded-xl bg-[#FCE7F3] text-[#BE185D] text-xs font-extrabold tabular-nums">
-              ${formatTime(state.rescueSeconds)}
-            </span>
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-6 border border-[#FCE7F3] shadow-sm space-y-4 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold">🔥 Cứu Chuỗi 3 Phút (Câu ${state.rescueIndex + 1}/${state.rescueQuestions.length})</span>
+            <span id="rescue-timer-el" class="px-3 py-1 rounded-xl bg-rose-50 text-rose-700 font-extrabold text-xs tabular-nums">${formatTime(state.rescueSeconds)}</span>
           </div>
-          ${q.passage ? `<div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs sm:text-sm leading-relaxed mb-4">${escapeHTML(q.passage)}</div>` : ''}
-          <h3 class="font-display font-bold text-base sm:text-lg text-[#1F2937] mb-4">${escapeHTML(q.question)}</h3>
-          <div class="space-y-2.5 mb-5">
+          ${q.passage ? `<div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs sm:text-sm">${escapeHTML(q.passage)}</div>` : ''}
+          <h3 class="font-display font-bold text-base sm:text-lg text-[#1F2937]">${escapeHTML(q.question)}</h3>
+          <div class="space-y-2">
             ${q.options.map((opt, idx) => {
               let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
               if (state.rescueAnswered) {
                 if (idx === q.correctIndex) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
                 else if (idx === state.rescueSelected) cls = 'bg-rose-50 border-rose-500 text-rose-950';
-                else cls = 'bg-white border-slate-200 opacity-60';
               }
-              return `
-                <button onclick="answerRescue(${idx})" ${state.rescueAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 text-sm transition flex items-start gap-3 ${cls}">
-                  <span class="w-6 h-6 rounded-lg bg-[#FCE7F3] text-[#BE185D] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx]}</span>
-                  <span>${escapeHTML(opt)}</span>
-                </button>
-              `;
+              return `<button onclick="answerRescue(${idx})" ${state.rescueAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 text-sm flex items-start gap-3 transition ${cls}">
+                <span class="w-6 h-6 rounded-lg bg-[#FCE7F3] text-[#BE185D] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx] || (idx + 1)}</span>
+                <span>${escapeHTML(opt)}</span>
+              </button>`;
             }).join('')}
           </div>
           ${state.rescueAnswered ? `
-            <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs sm:text-sm mb-4">
-              💡 ${escapeHTML(q.explanation || '')}
-            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs">💡 ${escapeHTML(q.explanation || '')}</div>
             <div class="flex justify-end">
-              <button onclick="nextRescue()" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs sm:text-sm">
-                ${state.rescueIndex + 1 < state.rescueQuestions.length ? 'Câu 2/2 →' : '🔥 Chốt giữ chuỗi!'}
-              </button>
+              <button onclick="nextRescueQuestion()" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">${state.rescueIndex + 1 >= state.rescueQuestions.length ? 'Hoàn tất cứu chuỗi 🔥' : 'Câu tiếp theo →'}</button>
             </div>
           ` : ''}
         </div>
@@ -2670,24 +2741,682 @@ function jsonOut(obj) {
     }
 
     // =========================================================================
-    // 12. TAB: CA BỆNH & PHÁ ÁN CƠ CHẾ (CLINICAL MYSTERIES) (/cabenh)
+    // 11C. TAB: KHỞI ĐỘNG NÃO 15s (/khoidong)
     // =========================================================================
-    async function fetchWikimediaDiagramUrl(keyword) {
-      if (!keyword) return '';
+    function startKdCountdown() {
+      if (state.kdInterval) clearInterval(state.kdInterval);
+      state.kdCountdown = 15;
+      state.kdInterval = setInterval(() => {
+        if (state.kdAnswered || state.kdDone) { clearInterval(state.kdInterval); return; }
+        if (state.kdCountdown > 0) {
+          state.kdCountdown--;
+          const el = document.getElementById('kd-timer-num');
+          if (el) el.textContent = state.kdCountdown;
+        } else {
+          clearInterval(state.kdInterval);
+        }
+      }, 1000);
+    }
+
+    function answerKd(idx) {
+      if (state.kdAnswered) return;
+      if (state.kdInterval) clearInterval(state.kdInterval);
+      const q = state.kdQuestions[state.kdIndex];
+      state.kdAnswered = true;
+      state.kdSelected = idx;
+      if (idx === q.answer) {
+        playBeep(840, 0.12);
+        state.xp += 15;
+      } else {
+        playBeep(260, 0.16);
+      }
+      recordDailyProgress(1);
+      updateHeaderStats();
+      renderActiveTab();
+    }
+
+    function nextKd() {
+      if (state.kdIndex + 1 >= state.kdQuestions.length) {
+        state.kdDone = true;
+        unlockCard('card-ignition');
+      } else {
+        state.kdIndex++;
+        state.kdAnswered = false;
+        state.kdSelected = null;
+        startKdCountdown();
+      }
+      renderActiveTab();
+    }
+
+    function resetKd() {
+      state.kdIndex = 0;
+      state.kdAnswered = false;
+      state.kdSelected = null;
+      state.kdDone = false;
+      startKdCountdown();
+      renderActiveTab();
+    }
+
+    function renderKhoiDong(container) {
+      if (state.kdDone) {
+        container.innerHTML = `
+          <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 border border-[#FCE7F3] shadow-sm text-center space-y-4 animate-pop">
+            <div class="text-5xl">⚡🧠</div>
+            <h2 class="font-display font-extrabold text-2xl text-[#1F2937]">Não Đã Nóng Máy!</h2>
+            <p class="text-sm text-slate-500">Bạn đã vượt qua sức ỳ ban đầu thành công. Vào guồng ngay với Ca Bệnh hoặc Đấu Trường Alpha Test nhé!</p>
+            <div class="flex justify-center gap-2">
+              <button onclick="resetKd()" class="px-4 py-2.5 rounded-2xl bg-[#FCE7F3] text-[#BE185D] font-bold text-xs">Chơi lại 3 câu</button>
+              <button onclick="switchTab('cabenh')" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Vào Ca Bệnh & Phá Án →</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      if (!state.kdAnswered && !state.kdInterval) startKdCountdown();
+      const q = state.kdQuestions[state.kdIndex] || state.kdQuestions[0];
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-6 border border-[#FCE7F3] shadow-sm space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-xl bg-[#FCE7F3] text-[#BE185D] text-xs font-extrabold">⚡ Khởi Động Não 15s (${state.kdIndex + 1}/${state.kdQuestions.length})</span>
+            <span class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 text-xs font-extrabold">⏱ <span id="kd-timer-num">${state.kdCountdown}</span>s</span>
+          </div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-[#1F2937]">${escapeHTML(q.q)}</h3>
+          <div class="space-y-2.5">
+            ${q.options.map((opt, idx) => {
+              let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
+              if (state.kdAnswered) {
+                if (idx === q.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+                else if (idx === state.kdSelected) cls = 'bg-rose-50 border-rose-500 text-rose-950';
+              }
+              return `<button onclick="answerKd(${idx})" ${state.kdAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 text-sm transition ${cls}">${escapeHTML(opt)}</button>`;
+            }).join('')}
+          </div>
+          ${state.kdAnswered ? `
+            <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs sm:text-sm">💡 ${escapeHTML(q.explain)}</div>
+            <div class="flex justify-end">
+              <button onclick="nextKd()" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Tiếp tục →</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11D. TAB: HỌC VI MÔ 4 BƯỚC (/hoc)
+    // =========================================================================
+    function selectHocTopic(idx) {
+      state.hocTopicIndex = idx;
+      state.hocStepUnlocked = 0;
+      state.hocAnswered = {};
+      renderActiveTab();
+    }
+
+    function unlockNextHocStep() {
+      const topic = IMAT_MICRO_TOPICS[state.hocTopicIndex];
+      if (!topic) return;
+      if (state.hocStepUnlocked < topic.steps.length - 1) {
+        state.hocStepUnlocked++;
+        if (state.hocStepUnlocked === topic.steps.length - 1 && topic.cardUnlockId) {
+          unlockCard(topic.cardUnlockId);
+        }
+      }
+      renderActiveTab();
+    }
+
+    function answerHocQuiz(stepIdx, optIdx) {
+      const topic = IMAT_MICRO_TOPICS[state.hocTopicIndex];
+      if (!topic || state.hocAnswered[stepIdx] !== undefined) return;
+      state.hocAnswered[stepIdx] = optIdx;
+      const step = topic.steps[stepIdx];
+      if (optIdx === step.answer) {
+        playBeep(820, 0.14);
+        state.xp += 15;
+      } else {
+        playBeep(240, 0.18);
+      }
+      recordDailyProgress(1);
+      updateHeaderStats();
+      renderActiveTab();
+    }
+
+    function renderHoc(container) {
+      const topic = IMAT_MICRO_TOPICS[state.hocTopicIndex] || IMAT_MICRO_TOPICS[0];
+      container.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="bg-white rounded-3xl p-4 border border-[#FCE7F3] shadow-sm flex flex-wrap gap-1.5">
+            ${IMAT_MICRO_TOPICS.map((t, idx) => `
+              <button onclick="selectHocTopic(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                idx === state.hocTopicIndex ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] border border-[#FCE7F3] text-slate-600 hover:bg-[#FCE7F3]'
+              }">${escapeHTML(t.title)}</button>
+            `).join('')}
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#FCE7F3] shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#FCE7F3] text-[#BE185D] text-xs font-extrabold">🧩 ${escapeHTML(topic.subject)} • Học Vi Mô 4 Bước</span>
+              <span class="text-xs font-bold text-slate-500">Tiến độ: ${state.hocStepUnlocked + 1}/${topic.steps.length}</span>
+            </div>
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-[#1F2937]">${escapeHTML(topic.title)}</h2>
+            ${renderVisualDiagramBox(topic.diagramKey)}
+
+            <div class="space-y-3">
+              ${topic.steps.slice(0, state.hocStepUnlocked + 1).map((st, sIdx) => `
+                <div class="p-4 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] space-y-2.5 animate-pop">
+                  <div class="text-xs font-extrabold text-[#DB2777]">${escapeHTML(st.title)}</div>
+                  ${st.text ? `<div class="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-[#1F2937]">${escapeHTML(st.text)}</div>` : ''}
+                  ${st.q ? `
+                    <div class="font-bold text-sm text-[#1F2937]">${escapeHTML(st.q)}</div>
+                    <div class="space-y-2">
+                      ${st.options.map((opt, oIdx) => {
+                        const ans = state.hocAnswered[sIdx];
+                        let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
+                        if (ans !== undefined) {
+                          if (oIdx === st.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+                          else if (oIdx === ans) cls = 'bg-rose-50 border-rose-500 text-rose-950';
+                        }
+                        return `<button onclick="answerHocQuiz(${sIdx}, ${oIdx})" ${ans !== undefined ? 'disabled' : ''} class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition ${cls}">${escapeHTML(opt)}</button>`;
+                      }).join('')}
+                    </div>
+                    ${state.hocAnswered[sIdx] !== undefined ? `<div class="p-3 rounded-xl bg-emerald-50/30 border border-emerald-200 text-xs">💡 ${escapeHTML(st.explain)}</div>` : ''}
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            ${state.hocStepUnlocked < topic.steps.length - 1 ? `
+              <div class="flex justify-end">
+                <button onclick="unlockNextHocStep()" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] hover:bg-[#BE185D] text-white font-bold text-xs sm:text-sm">Mở bước tiếp theo →</button>
+              </div>
+            ` : `
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+                <span>🎉 Hoàn thành chuyên đề! Đã mở khóa thẻ thành tựu tương ứng.</span>
+                <button onclick="selectHocTopic((state.hocTopicIndex+1)%IMAT_MICRO_TOPICS.length)" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white">Chuyên đề tiếp →</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11E. TAB: BẠN NGÁO NGƠ (FEYNMAN TECHNIQUE) (/giang)
+    // =========================================================================
+    function selectGiangTopic(topic) {
+      state.giangTopic = topic;
+      const opener = (GIANG_OPENERS[topic] && GIANG_OPENERS[topic][state.giangStyle])
+        || `Ê bà ơi, giảng ngắn gọn giúp tui về "${topic}" với! Tui cứ hay bị nhầm mấy bẫy IMAT phần này á.`;
+      state.giangMessages = [{ role: 'ai', text: opener }];
+      renderActiveTab();
+    }
+
+    function selectGiangStyle(styleId) {
+      state.giangStyle = styleId;
+      selectGiangTopic(state.giangTopic);
+    }
+
+    async function sendGiangMessage() {
+      const inp = document.getElementById('giang-input');
+      const text = (inp ? inp.value : '').trim();
+      if (!text || state.giangLoading) return;
+      state.giangMessages.push({ role: 'user', text });
+      if (inp) inp.value = '';
+      state.giangLoading = true;
+      state.giangTurnCount++;
+      state.xp += 10;
+      if (state.giangTurnCount >= 3) unlockCard('card-feynman');
+      updateHeaderStats();
+      renderActiveTab();
+
+      const styleObj = GIANG_STYLES.find(s => s.id === state.giangStyle) || GIANG_STYLES[0];
       try {
-        const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(keyword + ' diagram')}&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=900&format=json&origin=*`;
-        const res = await fetch(apiUrl);
-        if (!res.ok) return '';
+        const prompt = `Bạn đóng vai người bạn học cùng ôn thi IMAT theo phong cách "${styleObj.label}". Chủ đề: "${state.giangTopic}".\nNgười dùng vừa giảng cho bạn: "${text}".\nHãy phản hồi thân thiện, tự nhiên bằng tiếng Việt trong tối đa 4 câu: khen đúng chỗ nào, chỉ ra chỗ còn thiếu/bẫy IMAT nếu có, và đặt 1 câu hỏi nhỏ nối tiếp để người dùng giải thích sâu hơn.`;
+        const reply = await callGeminiAI(prompt, '', false);
+        state.giangMessages.push({ role: 'ai', text: reply });
+      } catch (err) {
+        state.giangMessages.push({
+          role: 'ai',
+          text: `Ồ nghe hợp lý phết! (Chế độ Offline — bấm ⚙️ Cài đặt để gắn Gemini API Key nếu muốn AI phản biện sâu hơn). Tóm lại trong "${state.giangTopic}", bẫy đề IMAT hay đánh vào nguyên nhân–hệ quả nào nhất bà nhỉ?`
+        });
+      } finally {
+        state.giangLoading = false;
+        renderActiveTab();
+      }
+    }
+
+    function renderGiang(container) {
+      container.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="bg-white rounded-3xl p-4 border border-[#FCE7F3] shadow-sm space-y-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${GIANG_STYLES.map(st => `
+                <button onclick="selectGiangStyle('${st.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${
+                  state.giangStyle === st.id ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] border border-[#FCE7F3] text-slate-600'
+                }">${st.label}</button>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${GIANG_TOPICS.map(tp => `
+                <button onclick="selectGiangTopic('${escapeHTML(tp)}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold ${
+                  state.giangTopic === tp ? 'bg-[#FCE7F3] text-[#BE185D] border border-[#FBCFE8]' : 'bg-white border border-[#FCE7F3] text-slate-600'
+                }">${escapeHTML(tp)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-[#FCE7F3] shadow-sm space-y-4">
+            <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
+              ${state.giangMessages.map(m => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+                    m.role === 'user'
+                      ? 'bg-[#DB2777] text-white'
+                      : 'bg-[#FFF8FA] border border-[#FCE7F3] text-[#1F2937]'
+                  }">${escapeHTML(m.text)}</div>
+                </div>
+              `).join('')}
+              ${state.giangLoading ? `<div class="text-xs text-slate-400 italic">🤪 Bạn Ngáo Ngơ đang suy nghĩ...</div>` : ''}
+            </div>
+            <div class="flex gap-2">
+              <input id="giang-input" type="text" onkeydown="if(event.key==='Enter') sendGiangMessage()" placeholder="Giảng lại cơ chế bằng lời của bạn (Feynman)..." class="flex-1 px-4 py-2.5 rounded-2xl border border-[#FCE7F3] text-sm" />
+              <button onclick="sendGiangMessage()" ${state.giangLoading ? 'disabled' : ''} class="px-5 py-2.5 rounded-2xl bg-[#DB2777] hover:bg-[#BE185D] text-white font-bold text-xs">Gửi</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11F. TAB: CA BỆNH & PHÁ ÁN (CLINICAL MYSTERIES) (/cabenh)
+    // =========================================================================
+    function getUniqueCaseTopics() {
+      const set = new Set();
+      state.cases.forEach(c => {
+        const tag = (c.topicTag || (c.badge ? c.badge.split('•')[0] : '') || 'Khác').trim();
+        if (tag) set.add(tag);
+      });
+      return ['Tất cả', ...Array.from(set)];
+    }
+
+    function getFilteredCases() {
+      if (!state.caseTopicFilter || state.caseTopicFilter === 'Tất cả') return state.cases;
+      return state.cases.filter(c => {
+        const tag = (c.topicTag || (c.badge ? c.badge.split('•')[0] : '') || 'Khác').trim();
+        return tag === state.caseTopicFilter;
+      });
+    }
+
+    function selectCaseTopic(topic) {
+      state.caseTopicFilter = topic;
+      state.caseIndex = 0;
+      state.caseStep = 0;
+      state.caseAnsweredStep = {};
+      renderActiveTab();
+    }
+
+    function selectCaseIndex(idx) {
+      state.caseIndex = idx;
+      state.caseStep = 0;
+      state.caseAnsweredStep = {};
+      renderActiveTab();
+    }
+
+    function answerCaseStep(stepIdx, optIdx) {
+      const list = getFilteredCases();
+      const c = list[state.caseIndex] || list[0];
+      if (!c || state.caseAnsweredStep[stepIdx] !== undefined) return;
+      const st = c.steps[stepIdx];
+      state.caseAnsweredStep[stepIdx] = optIdx;
+      if (optIdx === st.answer) {
+        playBeep(820, 0.14);
+        state.xp += 20;
+      } else {
+        playBeep(240, 0.18);
+      }
+      recordDailyProgress(1);
+      if (stepIdx + 1 >= c.steps.length) {
+        if (c.cardUnlockId) unlockCard(c.cardUnlockId);
+        fireConfetti();
+        showToast('🎉 Phá án thành công! Bạn đã nắm trọn cơ chế nguyên nhân – hệ quả!', 'success');
+      } else if (stepIdx >= state.caseStep) {
+        state.caseStep = stepIdx + 1;
+      }
+      updateHeaderStats();
+      renderActiveTab();
+    }
+
+    async function fetchWikimediaDiagramUrl(keyword) {
+      try {
+        const q = encodeURIComponent(keyword + ' diagram');
+        const res = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url|mime&format=json&origin=*`);
         const data = await res.json();
-        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+        const pages = Object.values(data?.query?.pages || {});
         for (const p of pages) {
-          const info = p.imageinfo && p.imageinfo[0];
-          if (info && (info.thumburl || info.url) && /^image\//i.test(info.mime || 'image/')) {
-            return info.thumburl || info.url;
+          const info = p?.imageinfo?.[0];
+          if (info && info.url && /image\/(png|jpeg|svg)/i.test(info.mime || '')) {
+            return info.url;
           }
         }
       } catch (e) {}
       return '';
+    }
+
+    async function generateAICase() {
+      const sel = document.getElementById('ai-case-topic-select');
+      const customInp = document.getElementById('ai-case-custom-topic');
+      const topicChoice = (customInp && customInp.value.trim()) || (sel ? sel.value : 'Hô hấp tế bào');
+      if (state.caseLoading) return;
+      state.caseLoading = true;
+      renderActiveTab();
+      try {
+        const prompt = `Tạo 1 ca bệnh lâm sàng & khoa học dễ hiểu, thú vị theo chuẩn ôn thi IMAT cho chủ đề: "${topicChoice}".
+Trả về JSON đúng cấu trúc sau (không thêm chữ thừa):
+{
+  "topicTag": "${topicChoice}",
+  "badge": "${topicChoice} • AI Clinical Case",
+  "title": "Ca AI: <Tên ca bệnh ngắn gọn hấp dẫn>",
+  "patient": "<Tình huống bệnh nhân đời thực, dễ hiểu trong 2-3 câu>",
+  "clues": ["<Manh mối 1>", "<Manh mối 2>"],
+  "diagramKeyword": "<3-5 từ khóa tiếng Anh tìm sơ đồ Wikimedia>",
+  "steps": [
+    {"q": "Bước 1 (Hiện tượng): ...", "options": ["Đáp án đúng", "Nhiễu 1", "Nhiễu 2"], "answer": 0, "explain": "..."},
+    {"q": "Bước 2 (Cơ chế): ...", "options": ["Đáp án đúng", "Nhiễu 1", "Nhiễu 2"], "answer": 0, "explain": "..."},
+    {"q": "Bước 3 (Bẫy IMAT & Key Rule): ...", "options": ["Đáp án đúng", "Nhiễu 1", "Nhiễu 2"], "answer": 0, "explain": "🔑 Key Rule: ..."}
+  ]
+}`;
+        const created = await callGeminiAI(prompt, '', true);
+        if (!created || !created.title || !Array.isArray(created.steps)) throw new Error('JSON AI trả về thiếu trường dữ liệu.');
+        created.id = 'case-ai-' + Date.now();
+        created.topicTag = (created.topicTag || topicChoice).trim().slice(0, 26);
+        if (created.diagramKeyword) {
+          const foundImg = await fetchWikimediaDiagramUrl(created.diagramKeyword);
+          if (foundImg) created.diagramUrl = foundImg;
+        }
+        state.customCases.unshift(created);
+        state.cases.unshift(created);
+        state.caseTopicFilter = created.topicTag;
+        state.caseIndex = 0;
+        state.caseStep = 0;
+        state.caseAnsweredStep = {};
+        persistAll();
+        showToast(`✨ Đã tạo ca bệnh mới thuộc chủ đề "${created.topicTag}"!`, 'success');
+      } catch (err) {
+        showToast('❌ ' + err.message, 'error');
+      } finally {
+        state.caseLoading = false;
+        renderActiveTab();
+      }
+    }
+
+    function renderCaBenh(container) {
+      const topics = getUniqueCaseTopics();
+      const filtered = getFilteredCases();
+      if (state.caseIndex >= filtered.length) state.caseIndex = 0;
+      const c = filtered[state.caseIndex] || state.cases[0];
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <!-- Topic Filter + AI Creator Bar -->
+          <div class="bg-white rounded-3xl p-4 border border-[#FCE7F3] shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-[#DB2777]">🏷️ Lọc theo Chủ đề (${topics.length - 1} chủ đề)</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="ai-case-topic-select" class="px-2.5 py-1.5 rounded-xl border border-[#FCE7F3] text-xs font-bold">
+                  ${['Hô hấp tế bào', 'Sinh học tế bào', 'Enzym & Dược lý', 'Hóa học & Hệ đệm', 'Di truyền học', 'Thần kinh học', 'Thận & Nội môi', 'Miễn dịch học', 'Vật lý Y sinh', 'Hóa sinh & Nội tiết'].map(tp => `<option value="${tp}">${tp}</option>`).join('')}
+                </select>
+                <input id="ai-case-custom-topic" type="text" placeholder="Hoặc gõ chủ đề riêng..." class="px-2.5 py-1.5 rounded-xl border border-[#FCE7F3] text-xs w-40" />
+                <button onclick="generateAICase()" ${state.caseLoading ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-[#DB2777] hover:bg-[#BE185D] text-white font-bold text-xs transition">
+                  ${state.caseLoading ? '⏳ Đang tạo ca...' : '✨ AI Tạo Ca Mới'}
+                </button>
+                <button onclick="state.caseShowJsonImport=!state.caseShowJsonImport; renderActiveTab();" class="px-3 py-1.5 rounded-xl bg-[#FCE7F3] text-[#BE185D] font-bold text-xs">
+                  🧩 Nhập JSON
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${topics.map(tp => `
+                <button onclick="selectCaseTopic('${escapeHTML(tp)}')" class="px-3 py-1 rounded-xl text-xs font-bold transition ${
+                  state.caseTopicFilter === tp ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] border border-[#FCE7F3] text-slate-600 hover:bg-[#FCE7F3]'
+                }">${escapeHTML(tp)}</button>
+              `).join('')}
+            </div>
+
+            ${state.caseShowJsonImport ? `
+              <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] space-y-2 animate-pop">
+                <textarea id="case-json-input" rows="4" placeholder='Dán JSON ca bệnh vào đây (dạng {...} hoặc [{...}])...' class="w-full p-2.5 rounded-xl border border-[#FCE7F3] text-xs font-mono"></textarea>
+                <button onclick="importCaseJSON()" class="px-4 py-1.5 rounded-xl bg-[#DB2777] text-white font-bold text-xs">➕ Nạp Ca Bệnh Offline</button>
+              </div>
+            ` : ''}
+
+            <!-- Case selector pills within current topic -->
+            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[#FCE7F3]">
+              ${filtered.map((item, idx) => `
+                <button onclick="selectCaseIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  idx === state.caseIndex ? 'bg-[#FCE7F3] text-[#BE185D] border border-[#FBCFE8]' : 'bg-white border border-slate-200 text-slate-600 hover:bg-[#FFF8FA]'
+                }">${escapeHTML(item.title)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Active Clinical Mystery Card -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#FCE7F3] shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#FCE7F3] text-[#BE185D] text-xs font-extrabold">🩺 ${escapeHTML(c.badge || c.topicTag || 'Clinical Case')}</span>
+              <span class="text-xs font-bold text-slate-500">Bước ${Math.min(state.caseStep + 1, c.steps.length)}/${c.steps.length}</span>
+            </div>
+
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-[#1F2937]">${escapeHTML(c.title)}</h2>
+            <p class="text-sm leading-relaxed text-[#1F2937]">${escapeHTML(c.patient)}</p>
+
+            <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200 text-sky-900 space-y-1.5 text-xs sm:text-sm">
+              <div class="font-extrabold">🔬 Manh mối xét nghiệm & cơ chế:</div>
+              ${(c.clues || []).map(cl => `<div>• ${escapeHTML(cl)}</div>`).join('')}
+            </div>
+
+            ${renderVisualDiagramBox(c.diagramKey || c.id, c.diagramUrl || '', c.title, c.diagramKeyword || c.title)}
+
+            <!-- 3-Step Reasoning -->
+            <div class="space-y-3 pt-1">
+              ${c.steps.slice(0, state.caseStep + 1).map((st, sIdx) => {
+                const chosen = state.caseAnsweredStep[sIdx];
+                return `
+                  <div class="p-4 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] space-y-2.5 animate-pop">
+                    <div class="font-bold text-sm text-[#1F2937]">${escapeHTML(st.q)}</div>
+                    <div class="space-y-2">
+                      ${st.options.map((opt, oIdx) => {
+                        let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
+                        if (chosen !== undefined) {
+                          if (oIdx === st.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+                          else if (oIdx === chosen) cls = 'bg-rose-50 border-rose-500 text-rose-950';
+                        }
+                        return `<button onclick="answerCaseStep(${sIdx}, ${oIdx})" ${chosen !== undefined ? 'disabled' : ''} class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition ${cls}">${escapeHTML(opt)}</button>`;
+                      }).join('')}
+                    </div>
+                    ${chosen !== undefined ? `<div class="p-3 rounded-xl bg-emerald-50/30 border border-emerald-200 text-xs sm:text-sm text-emerald-950">${escapeHTML(st.explain)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11G. TAB: HACK NHỚ SONG NGỮ (/hacknho)
+    // =========================================================================
+    async function generateAIHackCard() {
+      const inp = document.getElementById('hack-term-input');
+      const term = (inp ? inp.value : '').trim();
+      if (!term || state.hackLoading) { showToast('Nhập thuật ngữ tiếng Anh Sinh/Hóa cần nhớ nhé!', 'error'); return; }
+      state.hackLoading = true;
+      renderActiveTab();
+      try {
+        const prompt = `Tạo 1 thẻ Hack Nhớ siêu dễ hiểu cho thuật ngữ IMAT "${term}". Trả về JSON: {"term":"${term}","etymology":"Tách gốc từ Hy Lạp/Latin","story":"Câu chuyện liên tưởng đời thường 1-2 câu","distinguish":"Phân biệt bẫy dễ nhầm trong đề IMAT"}`;
+        const card = await callGeminiAI(prompt, '', true);
+        if (card && card.term) {
+          state.hackCards.unshift(card);
+          if (inp) inp.value = '';
+          showToast('🧠 Đã tạo thẻ Hack Nhớ mới!', 'success');
+        }
+      } catch (err) {
+        showToast('❌ ' + err.message, 'error');
+      } finally {
+        state.hackLoading = false;
+        renderActiveTab();
+      }
+    }
+
+    function renderHackNho(container) {
+      container.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="bg-white rounded-3xl p-4 border border-[#FCE7F3] shadow-sm flex flex-wrap gap-2">
+            <input id="hack-term-input" type="text" onkeydown="if(event.key==='Enter') generateAIHackCard()" placeholder="Nhập thuật ngữ khó nhớ (vd: Gluconeogenesis, Mitosis, Buffer)..." class="flex-1 px-4 py-2 rounded-2xl border border-[#FCE7F3] text-sm" />
+            <button onclick="generateAIHackCard()" ${state.hackLoading ? 'disabled' : ''} class="px-4 py-2 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">${state.hackLoading ? '⏳ Đang tạo...' : '✨ AI Hack Nhớ'}</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.hackCards.map(c => `
+              <div class="bg-white rounded-3xl p-5 border border-[#FCE7F3] shadow-sm space-y-2.5">
+                <h3 class="font-display font-extrabold text-base text-[#DB2777]">🧠 ${escapeHTML(c.term)}</h3>
+                <div class="text-xs"><b class="text-[#1F2937]">🔤 Gốc từ:</b> ${escapeHTML(c.etymology)}</div>
+                <div class="p-3 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs leading-relaxed"><b>📖 Liên tưởng:</b> ${escapeHTML(c.story)}</div>
+                <div class="text-xs text-emerald-700"><b>⚠️ Phân biệt bẫy:</b> ${escapeHTML(c.distinguish)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11H. TAB: NGÂN HÀNG ĐỀ PDF & NHẬP JSON (/bank)
+    // =========================================================================
+    function copyPdfJsonPrompt() {
+      const promptText = `Hãy chuyển các câu hỏi trắc nghiệm trong tài liệu PDF/ảnh đính kèm sang mảng JSON chuẩn (chỉ trả về JSON, không giải thích thừa) theo đúng cấu trúc:\n[\n  {\n    "exam": "IMAT (EN)",\n    "subject": "Biology",\n    "topic": "Tên chuyên đề ngắn gọn",\n    "source": "Alpha Test PDF",\n    "passage": "Đoạn văn/dữ kiện (để rỗng nếu không có)",\n    "question": "Nội dung câu hỏi",\n    "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D", "Đáp án E"],\n    "correctIndex": 0,\n    "hint": "Gợi ý ngắn 1 câu",\n    "explanation": "Giải thích chi tiết ngắn gọn bằng tiếng Việt"\n  }\n]`;
+      const ta = document.createElement('textarea');
+      ta.value = promptText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 Đã copy Prompt chuyển PDF → JSON! Dán cùng file PDF vào Gemini/Claude nhé.', 'success');
+    }
+
+    async function parsePdfWithAI() {
+      const raw = (document.getElementById('bank-pdf-text')?.value || '').trim();
+      const exam = document.getElementById('bank-pdf-exam')?.value || 'IMAT (EN)';
+      const subject = document.getElementById('bank-pdf-subject')?.value || 'Biology';
+      if (!raw || state.bankParsing) { showToast('Hãy dán đoạn text câu hỏi từ PDF trước!', 'error'); return; }
+      state.bankParsing = true;
+      renderActiveTab();
+      try {
+        const prompt = `Bóc tách các câu hỏi trắc nghiệm từ đoạn văn bản sau thành mảng JSON (chỉ trả về JSON mảng). Mỗi câu gồm: {"exam":"${exam}","subject":"${subject}","topic":"...","source":"PDF Import","passage":"","question":"...","options":["...","...","...","...","..."],"correctIndex":0,"hint":"...","explanation":"..."}\n\nVăn bản:\n${raw}`;
+        const arr = await callGeminiAI(prompt, '', true);
+        const list = Array.isArray(arr) ? arr : (arr.items || []);
+        const valid = list.filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2);
+        if (valid.length === 0) throw new Error('Không tìm thấy câu hỏi hợp lệ.');
+        valid.forEach((q, idx) => { q.id = 'pdf-' + Date.now() + '-' + idx; });
+        state.bank = [...valid, ...state.bank];
+        persistAll();
+        showToast(`📚 Đã bóc tách & nạp ${valid.length} câu vào kho đề!`, 'success');
+      } catch (err) {
+        showToast('❌ ' + err.message, 'error');
+      } finally {
+        state.bankParsing = false;
+        renderActiveTab();
+      }
+    }
+
+    function importBankJSON() {
+      const el = document.getElementById('bank-json-input');
+      if (!el || !el.value.trim()) { showToast('Hãy dán JSON câu hỏi trước!', 'error'); return; }
+      try {
+        const parsed = JSON.parse(el.value.trim());
+        const arr = Array.isArray(parsed) ? parsed : (parsed.items || [parsed]);
+        const valid = arr.filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2);
+        if (valid.length === 0) throw new Error('JSON không có câu hỏi hợp lệ (cần question & options).');
+        valid.forEach((q, idx) => {
+          if (!q.id) q.id = 'json-' + Date.now() + '-' + idx;
+          if (!q.exam) q.exam = 'IMAT (EN)';
+          if (!q.subject) q.subject = 'Biology';
+          if (typeof q.correctIndex !== 'number') q.correctIndex = typeof q.answer === 'number' ? q.answer : 0;
+        });
+        state.bank = [...valid, ...state.bank];
+        el.value = '';
+        persistAll();
+        renderActiveTab();
+        showToast(`✅ Đã nạp thành công ${valid.length} câu hỏi vào kho đề!`, 'success');
+      } catch (err) {
+        showToast('❌ Lỗi JSON: ' + err.message, 'error');
+      }
+    }
+
+    function deleteBankQuestion(id) {
+      state.bank = state.bank.filter(q => q.id !== id);
+      persistAll();
+      renderActiveTab();
+    }
+
+    function renderBank(container) {
+      container.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="bg-white rounded-3xl p-5 border border-[#FCE7F3] shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display font-extrabold text-lg text-[#1F2937]">📚 Ngân Hàng Đề PDF (${state.bank.length} câu)</h2>
+                <p class="text-xs text-slate-500">Nạp câu hỏi từ Alpha Test 1300 hoặc THPTQG bằng JSON Offline hoặc AI bóc tách trực tiếp.</p>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="state.bankSubTab='json'; renderActiveTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.bankSubTab === 'json' ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] border border-[#FCE7F3] text-slate-600'}">🧩 Nhập JSON Offline</button>
+                <button onclick="state.bankSubTab='pdf'; renderActiveTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.bankSubTab === 'pdf' ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] border border-[#FCE7F3] text-slate-600'}">✨ Dán text PDF → AI</button>
+              </div>
+            </div>
+
+            ${state.bankSubTab === 'json' ? `
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="copyPdfJsonPrompt()" class="px-3.5 py-2 rounded-xl bg-[#FCE7F3] text-[#BE185D] font-bold text-xs">📋 Copy Prompt chuyển PDF → JSON</button>
+                </div>
+                <textarea id="bank-json-input" rows="5" placeholder='Dán mảng JSON câu hỏi vào đây: [{"question":"...","options":["A","B","C","D","E"],"correctIndex":0,...}]' class="w-full p-3 rounded-2xl border border-[#FCE7F3] text-xs font-mono"></textarea>
+                <button onclick="importBankJSON()" class="px-5 py-2 rounded-xl bg-[#DB2777] text-white font-bold text-xs">➕ Nạp JSON vào kho đề</button>
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap gap-2">
+                  <select id="bank-pdf-exam" class="px-3 py-1.5 rounded-xl border border-[#FCE7F3] text-xs font-bold">
+                    <option value="IMAT (EN)">IMAT (EN)</option>
+                    <option value="THPTQG / VSAT (VI)">THPTQG / VSAT (VI)</option>
+                  </select>
+                  <select id="bank-pdf-subject" class="px-3 py-1.5 rounded-xl border border-[#FCE7F3] text-xs font-bold">
+                    <option value="Biology">Biology</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Logical Reasoning">Logical Reasoning</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Math">Math</option>
+                  </select>
+                </div>
+                <textarea id="bank-pdf-text" rows="5" placeholder="Copy dán 5–10 câu hỏi từ file PDF vào đây để AI tự tách..." class="w-full p-3 rounded-2xl border border-[#FCE7F3] text-xs"></textarea>
+                <button onclick="parsePdfWithAI()" ${state.bankParsing ? 'disabled' : ''} class="px-5 py-2 rounded-xl bg-[#DB2777] text-white font-bold text-xs">${state.bankParsing ? '⏳ AI đang bóc tách...' : '✨ Bóc tách & Nạp vào kho'}</button>
+              </div>
+            `}
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-[#FCE7F3] shadow-sm space-y-2.5">
+            <h3 class="font-display font-extrabold text-sm text-[#DB2777]">Danh sách câu hỏi gần nhất</h3>
+            <div class="space-y-2 max-h-96 overflow-y-auto">
+              ${state.bank.slice(0, 40).map(q => `
+                <div class="p-3 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] flex items-start justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold text-[#DB2777]">${escapeHTML(q.exam || 'IMAT (EN)')} • ${escapeHTML(q.subject)} • ${escapeHTML(q.topic)}</div>
+                    <div class="text-[#1F2937] mt-0.5">${escapeHTML(q.question)}</div>
+                  </div>
+                  <button onclick="deleteBankQuestion('${escapeHTML(q.id)}')" class="text-slate-400 hover:text-rose-600 font-bold shrink-0">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function openCustomDiagramEditor(diagKey) {
@@ -2695,9 +3424,40 @@ function jsonOut(obj) {
       renderActiveTab();
     }
 
+    function normalizeDiagramUrl(raw) {
+      let url = (raw || '').trim();
+      if (!url) return '';
+      // 1. Tự bóc link ảnh thật nếu người dùng copy từ Google Images (google.com/imgres?imgurl=...)
+      if (url.includes('google.com/imgres') && url.includes('imgurl=')) {
+        try {
+          const parsed = new URL(url);
+          const real = parsed.searchParams.get('imgurl');
+          if (real) url = decodeURIComponent(real);
+        } catch (e) {}
+      }
+      // 2. Tự chuyển link trang File của Wikimedia thành link ảnh trực tiếp Special:FilePath
+      const wikiMatch = url.match(/commons\.wikimedia\.org\/wiki\/File:([^?#]+)/i);
+      if (wikiMatch) {
+        url = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + wikiMatch[1];
+      }
+      return url;
+    }
+
+    function handleDiagramImgError(imgEl) {
+      if (!imgEl) return;
+      const orig = imgEl.dataset.origSrc || imgEl.src;
+      if (!imgEl.dataset.retried && orig && !orig.includes('images.weserv.nl')) {
+        imgEl.dataset.retried = '1';
+        imgEl.src = 'https://images.weserv.nl/?url=' + encodeURIComponent(orig);
+      } else {
+        imgEl.style.display = 'none';
+        if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'block';
+      }
+    }
+
     function saveCustomDiagramUrl(diagKey) {
       const inp = document.getElementById(`custom-diag-input-${diagKey}`);
-      const url = inp ? inp.value.trim() : '';
+      const url = normalizeDiagramUrl(inp ? inp.value : '');
       if (!url) {
         delete state.customDiagrams[diagKey];
         showToast('🔄 Đã khôi phục sơ đồ mặc định!', 'info');
@@ -2714,7 +3474,7 @@ function jsonOut(obj) {
       const baseDiag = VISUAL_DIAGRAMS[diagramKey] || {};
       const finalKey = diagramKey || 'custom-' + (customCaption || 'diag').slice(0, 16).replace(/\W+/g, '');
       const savedOverride = state.customDiagrams[finalKey];
-      const imgUrl = savedOverride || customUrl || baseDiag.url || '';
+      const imgUrl = normalizeDiagramUrl(savedOverride || customUrl || baseDiag.url || '');
       const caption = customCaption || baseDiag.caption || 'Sơ đồ cơ chế khoa học';
       const gQuery = encodeURIComponent(searchQuery || baseDiag.searchQuery || (caption + ' biology chemistry diagram'));
       const googleImagesUrl = `https://www.google.com/search?tbm=isch&q=${gQuery}`;
@@ -2736,16 +3496,16 @@ function jsonOut(obj) {
 
           ${isEditing ? `
             <div class="flex gap-2 animate-pop">
-              <input id="custom-diag-input-${escapeHTML(finalKey)}" type="url" value="${escapeHTML(savedOverride || '')}" placeholder="Dán URL ảnh sơ đồ (.png / .jpg / .svg) từ mạng..." class="flex-1 px-3 py-1.5 rounded-xl border border-[#FCE7F3] text-xs" />
+              <input id="custom-diag-input-${escapeHTML(finalKey)}" type="url" value="${escapeHTML(savedOverride || '')}" placeholder="Dán URL ảnh sơ đồ (hỗ trợ cả link Google Images / Wikimedia File)..." class="flex-1 px-3 py-1.5 rounded-xl border border-[#FCE7F3] text-xs" />
               <button onclick="saveCustomDiagramUrl('${escapeHTML(finalKey)}')" class="px-3.5 py-1.5 rounded-xl bg-[#DB2777] text-white font-bold text-xs">Lưu ảnh</button>
             </div>
           ` : ''}
 
           ${imgUrl ? `
             <div class="bg-white p-3 rounded-xl border border-[#FCE7F3] flex flex-col items-center">
-              <img src="${escapeHTML(imgUrl)}" referrerpolicy="no-referrer" alt="${escapeHTML(caption)}" onclick="openDiagramLightboxUrl('${escapeHTML(imgUrl)}', '${escapeHTML(caption)}')" class="max-h-64 w-auto object-contain cursor-zoom-in rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <img src="${escapeHTML(imgUrl)}" data-orig-src="${escapeHTML(imgUrl)}" referrerpolicy="no-referrer" alt="${escapeHTML(caption)}" onclick="openDiagramLightboxUrl('${escapeHTML(imgUrl)}', '${escapeHTML(caption)}')" class="max-h-64 w-auto object-contain cursor-zoom-in rounded-lg" onerror="handleDiagramImgError(this)" />
               <div style="display:none" class="text-xs text-slate-500 py-4 text-center">
-                ⚠️ Không tải được ảnh mạng này (có thể đang Offline). Bạn có thể bấm <b>🔍 Tìm sơ đồ trên Google</b> hoặc <b>🖼️ Dán link ảnh sơ đồ</b> khác nhé!
+                ⚠️ Không tải được ảnh mạng này (link gốc bị chặn hoặc đang Offline). Bạn có thể bấm <b>🔍 Tìm sơ đồ trên Google</b> rồi dán link ảnh trực tiếp khác nhé!
               </div>
               <div class="text-[11px] text-slate-500 mt-2 text-center">${escapeHTML(caption)} • <i>(Bấm vào ảnh để phóng to)</i></div>
             </div>
@@ -2763,8 +3523,9 @@ function jsonOut(obj) {
       const cap = document.getElementById('lightbox-caption');
       const content = document.getElementById('lightbox-content');
       if (!modal || !content) return;
+      const cleanUrl = normalizeDiagramUrl(imgUrl);
       cap.textContent = caption || 'Sơ đồ khoa học';
-      content.innerHTML = `<img src="${escapeHTML(imgUrl)}" referrerpolicy="no-referrer" alt="${escapeHTML(caption)}" class="max-h-[72vh] w-auto object-contain rounded-xl bg-white p-2" />`;
+      content.innerHTML = `<img src="${escapeHTML(cleanUrl)}" data-orig-src="${escapeHTML(cleanUrl)}" referrerpolicy="no-referrer" alt="${escapeHTML(caption)}" onerror="handleDiagramImgError(this)" class="max-h-[72vh] w-auto object-contain rounded-xl bg-white p-2" />`;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -2774,596 +3535,27 @@ function jsonOut(obj) {
       if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
     }
 
-    function getDynamicCaseTopics() {
-      const unique = [];
-      state.cases.forEach(c => {
-        const tag = (c.topicTag || 'Khác').trim();
-        if (tag && !unique.includes(tag)) unique.push(tag);
-      });
-      return ['Tất cả', ...unique];
-    }
-
-    function getFilteredCases() {
-      if (state.caseTopicFilter === 'Tất cả') return state.cases;
-      return state.cases.filter(c => (c.topicTag || 'Khác').trim() === state.caseTopicFilter);
-    }
-
-    function setCaseTopicFilter(topic) {
-      state.caseTopicFilter = topic;
-      state.caseIndex = 0;
-      state.caseStep = 0;
-      state.caseAnsweredStep = {};
-      renderActiveTab();
-    }
-
-    function selectCase(idx) {
-      state.caseIndex = idx;
-      state.caseStep = 0;
-      state.caseAnsweredStep = {};
-      renderActiveTab();
-    }
-
-    function answerCaseStep(stepIdx, optIdx) {
-      if (state.caseAnsweredStep[stepIdx] !== undefined) return;
-      const list = getFilteredCases();
-      const c = list[state.caseIndex] || state.cases[0];
-      const st = c.steps[stepIdx];
-      state.caseAnsweredStep[stepIdx] = optIdx;
-      if (optIdx === st.answer) {
-        playBeep(820, 0.14);
-        state.xp += 20;
-      } else {
-        playBeep(240, 0.2);
-      }
-      recordDailyProgress(1);
-      updateHeaderStats();
-      renderActiveTab();
-    }
-
-    function nextCaseStep() {
-      const list = getFilteredCases();
-      const c = list[state.caseIndex] || state.cases[0];
-      if (state.caseStep + 1 < c.steps.length) {
-        state.caseStep++;
-        renderActiveTab();
-      } else {
-        state.xp += 35;
-        state.streak++;
-        if (c.cardUnlockId) unlockCard(c.cardUnlockId);
-        updateHeaderStats();
-        fireConfetti();
-        showToast(`🩺 Phá án thành công "${c.title}"! (+35 XP)`, 'success');
-      }
-    }
-
-    async function generateCaseAI() {
-      const inp = document.getElementById('case-topic-input');
-      const sel = document.getElementById('case-syllabus-select');
-      const rawTopic = (inp && inp.value.trim()) || (sel && sel.value) || '';
-      if (!rawTopic) {
-        showToast('Chọn chủ đề trong danh sách hoặc tự nhập để AI dựng ca bệnh nhé!', 'error');
-        return;
-      }
-      state.caseLoading = true;
-      renderActiveTab();
-      try {
-        const prompt = `Tạo 1 ca bệnh lâm sàng / tình huống khoa học SIÊU DỄ HIỂU cho học sinh lớp 11-12 ôn thi IMAT về chủ đề "${rawTopic}".
-Yêu cầu văn phong: tiếng Việt tự nhiên, gần gũi, dễ hình dung (chỉ 2-3 câu ngắn kể chuyện, 2-3 gạch đầu dòng manh mối rõ ràng, thuật ngữ tiếng Anh IMAT đặt trong ngoặc đơn, KHÔNG viết đoạn văn học thuật dài dòng khó hiểu).
-Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
-{
-  "id": "case-ai-${Date.now()}",
-  "topicTag": "Tên nhóm chủ đề ngắn gọn 2-4 từ (vd: Tim mạch, Miễn dịch học, Quang hợp, Tiêu hóa...)",
-  "diagramKeyword": "2-4 English keywords to search a labeled scientific diagram on Wikimedia Commons (e.g. cardiac cycle, nephron, photosynthesis)",
-  "badge": "Ca bệnh AI • IMAT",
-  "title": "Ca mới: Tên ca bệnh ngắn gọn hấp dẫn",
-  "patient": "Câu chuyện bệnh nhân dễ hiểu dài 2-3 câu ngắn.",
-  "clues": ["Manh mối 1 ngắn gọn dễ hiểu", "Manh mối 2 ngắn gọn dễ hiểu"],
-  "steps": [
-    {"q": "Bước 1 (Hiện tượng): Câu hỏi suy luận nhẹ nhàng", "options": ["Đáp án đúng", "Đáp án nhiễu 1", "Đáp án nhiễu 2"], "answer": 0, "explain": "Giải thích dễ hiểu 1-2 câu"},
-    {"q": "Bước 2 (Cơ chế): Câu hỏi nối nguyên nhân - hệ quả", "options": ["Đáp án đúng", "Đáp án nhiễu 1", "Đáp án nhiễu 2"], "answer": 0, "explain": "Giải thích dễ hiểu 1-2 câu"},
-    {"q": "Bước 3 (Bẫy IMAT & Key Rule): Câu hỏi chốt bẫy đề thi", "options": ["Đáp án đúng", "Đáp án nhiễu 1", "Đáp án nhiễu 2"], "answer": 0, "explain": "🔑 Key Rule: Câu chốt ngắn gọn dễ nhớ"}
-  ]
-}`;
-        const newCase = await callGemini(prompt, true);
-        if (newCase && newCase.title && Array.isArray(newCase.steps)) {
-          // Normalize topicTag cleanly so it appears on the top Topic Filter Bar
-          const cleanTopic = (newCase.topicTag || rawTopic.split('&')[0].split('(')[0]).trim().slice(0, 26);
-          newCase.topicTag = cleanTopic;
-          if (!newCase.id) newCase.id = 'case-ai-' + Date.now();
-
-          // Auto-fetch a real Wikimedia Commons diagram using diagramKeyword
-          if (newCase.diagramKeyword) {
-            const wikiImg = await fetchWikimediaDiagramUrl(newCase.diagramKeyword);
-            if (wikiImg) newCase.diagramUrl = wikiImg;
-          }
-
-          state.customCases.unshift(newCase);
-          state.cases.unshift(newCase);
-          persistAll();
-
-          // Automatically select the new topic filter on the top bar & open the new case immediately
-          state.caseTopicFilter = cleanTopic;
-          state.caseIndex = 0;
-          state.caseStep = 0;
-          state.caseAnsweredStep = {};
-          showToast(`🩺 Đã tạo ca bệnh mới trong chủ đề "${cleanTopic}"!`, 'success');
-        }
-      } catch (e) {
-        showToast('❌ ' + (e.message || 'Không gọi được AI. Kiểm tra khóa trong Cài đặt (⚙️).'), 'error');
-      } finally {
-        state.caseLoading = false;
-        renderActiveTab();
-      }
-    }
-
-    function toggleCaseJsonImport() {
-      state.caseShowJsonImport = !state.caseShowJsonImport;
-      renderActiveTab();
-    }
-
-    function copyCaseToJsonPrompt() {
-      const p = `Hãy tạo 1 ca bệnh lâm sàng / tình huống khoa học phá án cơ chế 3 bước cho kỳ thi IMAT về chủ đề [ĐIỀN CHỦ ĐỀ] và trả về ĐÚNG 1 khối JSON (không kèm lời giải thích thừa):
-{
-  "id": "case-custom-1",
-  "badge": "Lâm sàng • IMAT",
-  "title": "Tên ca bệnh",
-  "patient": "Mô tả bệnh cảnh & chỉ số xét nghiệm (3-4 câu)",
-  "clues": ["Manh mối 1", "Manh mối 2"],
-  "steps": [
-    {"q": "Manh mối 1: Câu hỏi suy luận bước 1", "options": ["Đáp án đúng", "Đáp án nhiễu 1", "Đáp án nhiễu 2"], "answer": 0, "explain": "Giải thích cơ chế"},
-    {"q": "Manh mối 2: Câu hỏi suy luận bước 2", "options": ["Đáp án đúng", "Đáp án nhiễu 1", "Đáp án nhiễu 2"], "answer": 0, "explain": "Giải thích cơ chế"},
-    {"q": "Kết luận phá án cuối cùng", "options": ["Đáp án đúng", "Đáp án nhiễu 1", "Đáp án nhiễu 2"], "answer": 0, "explain": "Chốt Key Rule"}
-  ]
-}`;
-      const ta = document.createElement('textarea');
-      ta.value = p;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('📋 Đã copy Prompt tạo Ca Bệnh JSON! Dán vào Gemini/Claude rồi copy JSON về đây!', 'success');
-    }
-
-    function importCaseJSON() {
-      const el = document.getElementById('case-json-input');
-      if (!el || !el.value.trim()) { showToast('Hãy dán JSON ca bệnh trước nhé!', 'error'); return; }
-      try {
-        const parsed = JSON.parse(el.value.trim());
-        const arr = Array.isArray(parsed) ? parsed : [parsed];
-        const valid = arr.filter(c => c && c.title && c.patient && Array.isArray(c.steps) && c.steps.length > 0);
-        if (valid.length === 0) throw new Error('JSON thiếu trường title, patient hoặc steps.');
-        state.cases = [...valid, ...state.cases];
-        state.caseShowJsonImport = false;
-        selectCase(0);
-        showToast(`🩺 Đã nạp ${valid.length} ca bệnh mới (Offline)!`, 'success');
-      } catch (e) {
-        showToast('❌ Lỗi JSON Ca bệnh: ' + e.message, 'error');
-      }
-    }
-
-    function renderCaBenh(container) {
-      const dynamicTopics = getDynamicCaseTopics();
-      const filteredCases = getFilteredCases();
-      const c = filteredCases[state.caseIndex] || filteredCases[0] || state.cases[0];
-      const allDone = Object.keys(state.caseAnsweredStep).length >= c.steps.length;
-
-      container.innerHTML = `
-        <div class="space-y-4 animate-pop">
-          <!-- Topic Filter + Case Selector + AI Generator -->
-          <div class="bg-white rounded-3xl p-4 border border-[#FCE7F3] shadow-sm space-y-3">
-            <!-- Dynamic Topic Filter Pills (Auto-includes AI-generated topics!) -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] font-extrabold text-slate-500 mr-1">🏷️ Chủ đề (${dynamicTopics.length - 1}):</span>
-              ${dynamicTopics.map(topic => `
-                <button onclick="setCaseTopicFilter('${escapeHTML(topic)}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
-                  state.caseTopicFilter === topic ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] text-slate-600 border border-[#FCE7F3] hover:bg-[#FCE7F3]'
-                }">
-                  ${escapeHTML(topic)}
-                </button>
-              `).join('')}
-            </div>
-
-            <!-- Case Buttons in Filtered Topic -->
-            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#FCE7F3]">
-              ${filteredCases.map((item, idx) => `
-                <button onclick="selectCase(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                  idx === state.caseIndex ? 'bg-[#FCE7F3] text-[#BE185D] border border-[#DB2777]' : 'bg-white text-slate-600 border border-[#FCE7F3] hover:bg-[#FFF8FA]'
-                }">
-                  ${escapeHTML(item.title)}
-                </button>
-              `).join('')}
-            </div>
-
-            <!-- AI Generator with Syllabus Topic Selector -->
-            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#FCE7F3]">
-              <select id="case-syllabus-select" class="px-3 py-2 rounded-xl border border-[#FCE7F3] text-xs font-bold bg-[#FFF8FA]">
-                <option value="">-- Chọn nhanh chủ đề IMAT để AI tạo ca --</option>
-                <option value="Tim mạch (Chu kỳ tim & Huyết áp)">❤️ Tim mạch (Chu kỳ tim & Huyết áp)</option>
-                <option value="Tiêu hóa (Enzyme tuyến tụy & Hấp thu)">🧪 Tiêu hóa (Enzyme tuyến tụy)</option>
-                <option value="Quang hợp (Pha sáng & Chu trình Calvin)">🌿 Quang hợp (Pha sáng & Calvin)</option>
-                <option value="Hô hấp (Đường cong Oxy–Hemoglobin & Bohr effect)">🫁 Hô hấp (Oxy–Hemoglobin)</option>
-                <option value="Đột biến gen (Hồng cầu hình liềm Sickle-cell)">🧬 Đột biến gen (Hồng cầu hình liềm)</option>
-                <option value="Cân bằng hóa học (Dung dịch đệm & Chuẩn độ)">⚗️ Hóa học (Dung dịch đệm)</option>
-                <option value="Quang học Y sinh (Tật khúc xạ Cận/Viễn thị)">👁️ Vật lý (Tật khúc xạ mắt)</option>
-              </select>
-              <input id="case-topic-input" type="text" placeholder="Hoặc tự nhập chủ đề bất kỳ..." class="flex-1 min-w-[170px] px-3.5 py-2 rounded-xl border border-[#FCE7F3] text-xs" />
-              <button onclick="generateCaseAI()" ${state.caseLoading ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-[#FCE7F3] hover:bg-[#FBCFE8] text-[#BE185D] font-bold text-xs transition">
-                ${state.caseLoading ? '⏳ Đang lập hồ sơ...' : '✨ AI Tạo Ca Bệnh'}
-              </button>
-              <button onclick="toggleCaseJsonImport()" class="px-3.5 py-2 rounded-xl bg-[#FFF8FA] hover:bg-[#FCE7F3] text-slate-600 border border-[#FCE7F3] font-bold text-xs transition">
-                🧩 Nhập JSON
-              </button>
-            </div>
-
-            ${state.caseShowJsonImport ? `
-              <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] space-y-2.5 animate-pop">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span class="font-bold text-[#DB2777]">🧩 Nạp Ca Bệnh Lâm Sàng Offline (không cần API Key)</span>
-                  <button onclick="copyCaseToJsonPrompt()" class="px-3 py-1 rounded-xl bg-[#DB2777] text-white font-bold text-[11px]">📋 Copy Prompt mẫu</button>
-                </div>
-                <textarea id="case-json-input" rows="4" placeholder='Dán JSON ca bệnh {"title": "...", "patient": "...", "clues": [...], "steps": [...]}' class="w-full p-2.5 rounded-xl border border-[#FCE7F3] font-mono text-xs"></textarea>
-                <div class="flex justify-end">
-                  <button onclick="importCaseJSON()" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">➕ Nạp Ca Bệnh ngay</button>
-                </div>
-              </div>
-            ` : ''}
-          </div>
-
-          <!-- Active Clinical Case Card -->
-          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#FCE7F3] shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FCE7F3] text-[#BE185D]">${escapeHTML(c.badge || 'Lâm sàng • IMAT')}</span>
-                <h2 class="font-display font-extrabold text-lg sm:text-xl text-[#1F2937] mt-1">${escapeHTML(c.title)}</h2>
-              </div>
-              <span class="px-3 py-1 rounded-xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs font-extrabold text-slate-500">
-                Bước ${Math.min(state.caseStep + 1, c.steps.length)} / ${c.steps.length}
-              </span>
-            </div>
-
-            <!-- Visual Diagram & Mechanism Illustration -->
-            ${renderVisualDiagramBox(c.diagramKey || c.id, c.diagramUrl || '', c.title, c.diagramKeyword || c.title)}
-
-            <!-- Patient Profile -->
-            <div class="p-4 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-sm leading-relaxed text-[#1F2937]">
-              <div class="font-extrabold text-xs uppercase tracking-wider text-[#DB2777] mb-1">🏥 Hồ sơ bệnh cảnh:</div>
-              ${escapeHTML(c.patient)}
-            </div>
-
-            <!-- Lab Clues -->
-            ${Array.isArray(c.clues) && c.clues.length > 0 ? `
-              <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200 text-xs sm:text-sm space-y-1.5 text-sky-900">
-                <div class="font-extrabold">🔬 Manh mối xét nghiệm & cơ chế:</div>
-                ${c.clues.map(clue => `<div>• ${escapeHTML(clue)}</div>`).join('')}
-              </div>
-            ` : ''}
-
-            <!-- Progressive Deduction Steps -->
-            <div class="space-y-4">
-              ${c.steps.slice(0, state.caseStep + 1).map((st, sIdx) => {
-                const chosen = state.caseAnsweredStep[sIdx];
-                const isAnswered = chosen !== undefined;
-                return `
-                  <div class="p-4 sm:p-5 rounded-2xl border-2 ${isAnswered ? 'border-emerald-200 bg-emerald-50/30' : 'border-[#FBCFE8] bg-[#FFF8FA]/60'} space-y-3 animate-pop">
-                    <div class="font-bold text-xs sm:text-sm text-[#1F2937]">🔎 ${escapeHTML(st.q)}</div>
-                    <div class="space-y-2">
-                      ${st.options.map((opt, oIdx) => {
-                        let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
-                        if (isAnswered) {
-                          if (oIdx === st.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
-                          else if (oIdx === chosen) cls = 'bg-rose-50 border-rose-500 text-rose-950';
-                          else cls = 'bg-white border-slate-200 opacity-60';
-                        }
-                        return `
-                          <button onclick="answerCaseStep(${sIdx}, ${oIdx})" ${isAnswered ? 'disabled' : ''} class="w-full text-left p-3 rounded-xl border-2 text-xs sm:text-sm transition ${cls}">
-                            ${escapeHTML(opt)}
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-                    ${isAnswered ? `
-                      <div class="p-3 rounded-xl bg-white border border-[#FCE7F3] text-xs leading-relaxed text-[#1F2937]">
-                        💡 <b>Giải mã cơ chế:</b> ${escapeHTML(st.explain)}
-                      </div>
-                    ` : ''}
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-            ${state.caseAnsweredStep[state.caseStep] !== undefined ? `
-              <div class="flex justify-end pt-2">
-                <button onclick="nextCaseStep()" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] hover:bg-[#BE185D] text-white font-bold text-xs sm:text-sm transition">
-                  ${state.caseStep + 1 < c.steps.length ? 'Mở Manh mối tiếp theo →' : (allDone ? '🎉 Chốt Phá Án & Nhận Thẻ Thành Tựu' : 'Hoàn tất Ca Bệnh')}
-                </button>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 13. TAB: KHỞI ĐỘNG NÃO 15S (/khoidong)
-    // =========================================================================
-    function startKdTimer() {
-      if (state.kdInterval) clearInterval(state.kdInterval);
-      state.kdCountdown = 15;
-      state.kdInterval = setInterval(() => {
-        if (state.kdAnswered || state.kdDone) { clearInterval(state.kdInterval); return; }
-        if (state.kdCountdown > 0) {
-          state.kdCountdown--;
-          const el = document.getElementById('kd-countdown-el');
-          if (el) el.textContent = `${state.kdCountdown}s`;
-        } else {
-          clearInterval(state.kdInterval);
-        }
-      }, 1000);
-    }
-
-    function answerKhoiDong(optIdx) {
-      if (state.kdAnswered) return;
-      const q = state.kdQuestions[state.kdIndex];
-      state.kdAnswered = true;
-      state.kdSelected = optIdx;
-      clearInterval(state.kdInterval);
-      if (optIdx === q.answer) { playBeep(820, 0.14); state.xp += 15; }
-      else { playBeep(240, 0.2); }
-      recordDailyProgress(1);
-      updateHeaderStats();
-      renderActiveTab();
-    }
-
-    function nextKhoiDong() {
-      if (state.kdIndex + 1 >= state.kdQuestions.length) {
-        state.kdDone = true;
-        state.xp += 25;
-        unlockCard('card-ignition');
-        updateHeaderStats();
-        fireConfetti();
-      } else {
-        state.kdIndex++;
-        state.kdAnswered = false;
-        state.kdSelected = null;
-        startKdTimer();
-      }
-      renderActiveTab();
-    }
-
-    function resetKhoiDong() {
-      state.kdIndex = 0;
-      state.kdAnswered = false;
-      state.kdSelected = null;
-      state.kdDone = false;
-      startKdTimer();
-      renderActiveTab();
-    }
-
-    function renderKhoiDong(container) {
-      if (state.kdDone) {
-        container.innerHTML = `
-          <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 border border-[#FCE7F3] shadow-sm text-center space-y-4 animate-pop">
-            <div class="text-5xl">⚡🧠</div>
-            <h2 class="font-display font-extrabold text-2xl text-[#1F2937]">Não Đã Vào Guồng!</h2>
-            <p class="text-sm text-slate-500">Bạn vừa phá băng trì hoãn thành công. Chọn ngay 1 chặng ngắn bên dưới nhé!</p>
-            <div class="flex flex-wrap justify-center gap-2">
-              <button onclick="resetKhoiDong()" class="px-4 py-2.5 rounded-2xl bg-[#FCE7F3] text-[#BE185D] font-bold text-xs">Chơi lại 15s</button>
-              <button onclick="switchTab('cabenh')" class="px-4 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Phá án Ca Bệnh →</button>
-              <button onclick="switchTab('dautrum')" class="px-4 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs">Vào Đấu Trường →</button>
-            </div>
-          </div>
-        `;
-        return;
-      }
-      if (!state.kdAnswered && !state.kdInterval) startKdTimer();
-      const q = state.kdQuestions[state.kdIndex] || state.kdQuestions[0];
-      container.innerHTML = `
-        <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-7 border border-[#FCE7F3] shadow-sm animate-pop">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <span class="px-3 py-1 rounded-xl bg-[#FCE7F3] text-[#BE185D] text-xs font-extrabold">⚡ Khởi Động Não • Câu ${state.kdIndex + 1}/${state.kdQuestions.length}</span>
-            <span id="kd-countdown-el" class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold tabular-nums">${state.kdCountdown}s</span>
-          </div>
-          <h3 class="font-display font-bold text-base sm:text-lg text-[#1F2937] mb-4">${escapeHTML(q.q)}</h3>
-          <div class="space-y-2.5 mb-5">
-            ${q.options.map((opt, idx) => {
-              let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
-              if (state.kdAnswered) {
-                if (idx === q.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
-                else if (idx === state.kdSelected) cls = 'bg-rose-50 border-rose-500 text-rose-950';
-                else cls = 'bg-white border-slate-200 opacity-60';
-              }
-              return `<button onclick="answerKhoiDong(${idx})" ${state.kdAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 text-sm transition ${cls}">${escapeHTML(opt)}</button>`;
-            }).join('')}
-          </div>
-          ${state.kdAnswered ? `
-            <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs sm:text-sm mb-4">💡 ${escapeHTML(q.explain)}</div>
-            <div class="flex justify-end">
-              <button onclick="nextKhoiDong()" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs sm:text-sm">${state.kdIndex + 1 < state.kdQuestions.length ? 'Câu tiếp theo →' : '⚡ Hoàn tất khởi động!'}</button>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 14. TAB: HỌC VI MÔ 4 BƯỚC (/hoc)
-    // =========================================================================
-    function selectHocTopic(idx) {
-      state.hocTopicIndex = idx;
-      state.hocStepUnlocked = 0;
-      state.hocAnswered = {};
-      renderActiveTab();
-    }
-
-    function answerHocStep(stepIdx, optIdx) {
-      if (state.hocAnswered[stepIdx] !== undefined) return;
-      const t = IMAT_MICRO_TOPICS[state.hocTopicIndex];
-      state.hocAnswered[stepIdx] = optIdx;
-      if (optIdx === t.steps[stepIdx].answer) { playBeep(820, 0.14); state.xp += 15; }
-      else { playBeep(240, 0.2); }
-      recordDailyProgress(1);
-      updateHeaderStats();
-      renderActiveTab();
-    }
-
-    function nextHocStep() {
-      const t = IMAT_MICRO_TOPICS[state.hocTopicIndex];
-      if (state.hocStepUnlocked + 1 < t.steps.length) {
-        state.hocStepUnlocked++;
-        renderActiveTab();
-      } else {
-        state.xp += 30;
-        if (t.cardUnlockId) unlockCard(t.cardUnlockId);
-        updateHeaderStats();
-        fireConfetti();
-        showToast(`🧩 Hoàn thành chuyên đề "${t.title}"! (+30 XP)`, 'success');
-      }
-    }
-
-    function renderHoc(container) {
-      const t = IMAT_MICRO_TOPICS[state.hocTopicIndex] || IMAT_MICRO_TOPICS[0];
-      container.innerHTML = `
-        <div class="space-y-4 animate-pop">
-          <div class="bg-white rounded-3xl p-4 border border-[#FCE7F3] shadow-sm flex flex-wrap gap-1.5">
-            ${IMAT_MICRO_TOPICS.map((item, idx) => `
-              <button onclick="selectHocTopic(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                idx === state.hocTopicIndex ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] text-slate-600 border border-[#FCE7F3] hover:bg-[#FCE7F3]'
-              }">${escapeHTML(item.title)}</button>
-            `).join('')}
-          </div>
-          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#FCE7F3] shadow-sm space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FCE7F3] text-[#BE185D]">${escapeHTML(t.subject)} • Học Vi Mô</span>
-                <h2 class="font-display font-extrabold text-lg sm:text-xl text-[#1F2937] mt-1">${escapeHTML(t.title)}</h2>
-              </div>
-              <span class="text-xs font-extrabold text-slate-500">Bước ${state.hocStepUnlocked + 1}/${t.steps.length}</span>
-            </div>
-            ${renderVisualDiagramBox(t.diagramKey, '', t.title, t.title)}
-            <div class="space-y-3">
-              ${t.steps.slice(0, state.hocStepUnlocked + 1).map((st, sIdx) => `
-                <div class="p-4 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] space-y-2 animate-pop">
-                  <div class="font-extrabold text-xs uppercase text-[#DB2777]">${escapeHTML(st.title)}</div>
-                  ${st.text ? `<div class="text-sm leading-relaxed whitespace-pre-line text-[#1F2937]">${escapeHTML(st.text)}</div>` : ''}
-                  ${st.q ? `
-                    <div class="font-bold text-sm text-[#1F2937]">${escapeHTML(st.q)}</div>
-                    <div class="space-y-2 pt-1">
-                      ${st.options.map((opt, oIdx) => {
-                        const chosen = state.hocAnswered[sIdx];
-                        const done = chosen !== undefined;
-                        let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
-                        if (done) {
-                          if (oIdx === st.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
-                          else if (oIdx === chosen) cls = 'bg-rose-50 border-rose-500 text-rose-950';
-                        }
-                        return `<button onclick="answerHocStep(${sIdx}, ${oIdx})" ${done ? 'disabled' : ''} class="w-full text-left p-3 rounded-xl border-2 text-xs sm:text-sm transition ${cls}">${escapeHTML(opt)}</button>`;
-                      }).join('')}
-                    </div>
-                    ${state.hocAnswered[sIdx] !== undefined ? `<div class="p-2.5 rounded-xl bg-white border border-[#FCE7F3] text-xs">💡 ${escapeHTML(st.explain)}</div>` : ''}
-                  ` : ''}
-                </div>
-              `).join('')}
-            </div>
-            <div class="flex justify-end">
-              <button onclick="nextHocStep()" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] hover:bg-[#BE185D] text-white font-bold text-xs sm:text-sm">
-                ${state.hocStepUnlocked + 1 < t.steps.length ? 'Mở bước tiếp theo →' : '🎉 Hoàn tất & Mở Thẻ Thành Tựu'}
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 15. TAB: BẠN NGÁO NGƠ (FEYNMAN TECHNIQUE) (/giang)
-    // =========================================================================
-    function changeGiangSetup(topic, style) {
-      if (topic) state.giangTopic = topic;
-      if (style) state.giangStyle = style;
-      const opener = (GIANG_OPENERS[state.giangTopic] && GIANG_OPENERS[state.giangTopic][state.giangStyle])
-        || `Ê bà ơi, giảng giúp tui ngắn gọn 2–3 câu về "${state.giangTopic}" đi, tui đọc sách cứ bị rối chỗ cơ chế chính ấy!`;
-      state.giangMessages = [{ role: 'ai', text: opener }];
-      renderActiveTab();
-    }
-
-    async function sendGiangMessage() {
-      const inp = document.getElementById('giang-input');
-      const text = inp ? inp.value.trim() : '';
-      if (!text || state.giangLoading) return;
-      state.giangMessages.push({ role: 'user', text });
-      state.giangTurnCount++;
-      state.xp += 10;
-      if (state.giangTurnCount >= 3) unlockCard('card-feynman');
-      state.giangLoading = true;
-      updateHeaderStats();
-      renderActiveTab();
-
-      try {
-        const prompt = `Bạn đóng vai "Bạn Ngáo Ngơ" cùng ôn thi IMAT với phong cách "${state.giangStyle}". Chủ đề: "${state.giangTopic}". Người dùng vừa giảng cho bạn: "${text}". Hãy phản hồi ngắn gọn (2-3 câu tiếng Việt thân thiện): khen 1 ý đúng, hỏi xoáy 1 lỗ hổng nhỏ hoặc xác nhận lại bằng ví dụ đời thường để họ nhớ sâu hơn.`;
-        const reply = await callGemini(prompt, false);
-        state.giangMessages.push({ role: 'ai', text: reply });
-      } catch (e) {
-        state.giangMessages.push({ role: 'ai', text: `À há, tui bắt đầu hiểu ý bà về "${state.giangTopic}" rồi đó! Thế nếu đề IMAT đảo ngược tình huống này lại thì bước nào sẽ bị ảnh hưởng đầu tiên bà nhỉ? (Mẹo: Gắn Gemini API Key trong ⚙️ để tui phản biện sâu hơn nhé!)` });
-      } finally {
-        state.giangLoading = false;
-        renderActiveTab();
-      }
-    }
-
-    function renderGiang(container) {
-      container.innerHTML = `
-        <div class="max-w-3xl mx-auto space-y-4 animate-pop">
-          <div class="bg-white rounded-3xl p-4 border border-[#FCE7F3] shadow-sm space-y-3">
-            <div class="flex flex-wrap gap-2 items-center">
-              <select onchange="changeGiangSetup(this.value, null)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-[#FCE7F3] text-xs font-bold bg-[#FFF8FA]">
-                ${GIANG_TOPICS.map(t => `<option value="${escapeHTML(t)}" ${t === state.giangTopic ? 'selected' : ''}>${escapeHTML(t)}</option>`).join('')}
-              </select>
-              <div class="flex flex-wrap gap-1.5">
-                ${GIANG_STYLES.map(s => `
-                  <button onclick="changeGiangSetup(null, '${s.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${
-                    state.giangStyle === s.id ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] text-slate-600 border border-[#FCE7F3]'
-                  }">${s.label}</button>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-          <div class="bg-white rounded-3xl p-5 border border-[#FCE7F3] shadow-sm space-y-3">
-            <div class="max-h-80 overflow-y-auto space-y-3 pr-1">
-              ${state.giangMessages.map(m => `
-                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
-                  <div class="max-w-[85%] px-4 py-3 rounded-2xl text-xs sm:text-sm leading-relaxed ${
-                    m.role === 'user' ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] border border-[#FCE7F3] text-[#1F2937]'
-                  }">${escapeHTML(m.text)}</div>
-                </div>
-              `).join('')}
-              ${state.giangLoading ? `<div class="text-xs text-slate-400 italic">🤪 Bạn Ngáo Ngơ đang suy nghĩ...</div>` : ''}
-            </div>
-            <div class="flex gap-2 pt-2 border-t border-[#FCE7F3]">
-              <input id="giang-input" type="text" onkeydown="if(event.key==='Enter') sendGiangMessage()" placeholder="Giảng lại cơ chế bằng ngôn ngữ của bạn..." class="flex-1 px-3.5 py-2.5 rounded-2xl border border-[#FCE7F3] text-sm" />
-              <button onclick="sendGiangMessage()" ${state.giangLoading ? 'disabled' : ''} class="px-4 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Gửi giảng</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     // =========================================================================
     // 16. TAB: ĐẤU TRƯỜNG ALPHA TEST (/dautrum)
     // =========================================================================
     function getFilteredArenaQuestions() {
       return state.bank.filter(q => {
-        const okExam = state.arenaExamFilter === 'All' || (q.exam || 'IMAT (EN)') === state.arenaExamFilter;
-        const okSub = state.arenaFilter === 'All' || q.subject === state.arenaFilter;
-        return okExam && okSub;
+        const matchExam = state.arenaExamFilter === 'All' || (q.exam || 'IMAT (EN)') === state.arenaExamFilter;
+        const matchSub = state.arenaFilter === 'All' || q.subject === state.arenaFilter;
+        return matchExam && matchSub;
       });
     }
 
     function startBlindCountdownIfNeeded() {
       if (state.blindInterval) clearInterval(state.blindInterval);
-      if (!state.blindMode || state.arenaAnswered) { state.blindRevealed = true; return; }
+      if (!state.blindMode || state.arenaAnswered) {
+        state.blindRevealed = true;
+        return;
+      }
       state.blindRevealed = false;
       state.blindCountdown = 5;
       state.blindInterval = setInterval(() => {
+        if (state.blindRevealed) { clearInterval(state.blindInterval); return; }
         if (state.blindCountdown > 1) {
           state.blindCountdown--;
           const el = document.getElementById('blind-countdown-num');
@@ -3371,7 +3563,7 @@ Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
         } else {
           clearInterval(state.blindInterval);
           state.blindRevealed = true;
-          if (state.activeTab === 'dautrum') renderActiveTab();
+          renderActiveTab();
         }
       }, 1000);
     }
@@ -3382,56 +3574,35 @@ Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
       renderActiveTab();
     }
 
-    function logErrorEntry(q, errorType, confidence) {
-      const existing = state.errors.find(e => e.questionId === q.id);
-      if (existing) {
-        existing.retestStreak = 0;
-        existing.date = new Date().toISOString().slice(0, 10);
-      } else {
-        state.errors.unshift({
-          id: 'err-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          questionId: q.id,
-          date: new Date().toISOString().slice(0, 10),
-          source: q.source || 'Alpha Test',
-          subject: q.subject || 'Biology',
-          topic: q.topic || 'General',
-          errorType: errorType || 'Concept Gap',
-          rootCause: (q.question || '').slice(0, 80) + ' — ' + (q.explanation || '').slice(0, 90),
-          confidence: confidence || 'Low',
-          action: 'Relearn',
-          retestStreak: 0
-        });
-      }
-      persistAll();
-    }
-
-    function answerArena(optIdx) {
+    function answerArena(idx) {
       if (state.arenaAnswered) return;
       const list = getFilteredArenaQuestions();
       const q = list[state.arenaIndex];
       if (!q) return;
+
       const elapsed = Math.max(1, Math.round((Date.now() - state.arenaQStartTime) / 1000));
       state.arenaTimeSamples.push(elapsed);
       state.arenaAnswered = true;
-      state.arenaSelected = optIdx;
-      state.blindRevealed = true;
-      if (state.blindInterval) clearInterval(state.blindInterval);
+      state.arenaSelected = idx;
 
-      if (optIdx === q.correctIndex) {
+      if (idx === q.correctIndex) {
         playBeep(820, 0.14);
         state.arenaStats.correct++;
         state.arenaCombo++;
         state.arenaImatScore = +(state.arenaImatScore + 1.5).toFixed(1);
         state.xp += 15 + (state.arenaCombo >= 3 ? 10 : 0);
         if (state.arenaCombo >= 3) unlockCard('card-combo');
-        if (state.arenaConfidence === 'Low') logErrorEntry(q, 'Lucky Guess (Low Conf)', 'Low');
+        if (state.arenaConfidence === 'Low') {
+          logErrorEntry(q, 'Lucky Guess (Low Conf)', 'Low');
+        }
       } else {
-        playBeep(240, 0.22);
+        playBeep(240, 0.2);
         state.arenaStats.wrong++;
         state.arenaCombo = 0;
         state.arenaImatScore = +(state.arenaImatScore - 0.4).toFixed(1);
-        logErrorEntry(q, 'Wrong Answer', state.arenaConfidence);
+        logErrorEntry(q, 'Alpha Test Mistake', state.arenaConfidence);
       }
+
       recordDailyProgress(1);
       updateHeaderStats();
       renderNavigation();
@@ -3442,11 +3613,12 @@ Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
       if (state.arenaAnswered) return;
       const list = getFilteredArenaQuestions();
       const q = list[state.arenaIndex];
-      if (q) logErrorEntry(q, 'Skipped / Unsure', 'Low');
+      if (q) logErrorEntry(q, 'Skipped (0 pts)', 'Low');
       state.arenaStats.skipped++;
+      state.arenaCombo = 0;
       state.arenaAnswered = true;
       state.arenaSelected = -1;
-      state.blindRevealed = true;
+      updateHeaderStats();
       renderNavigation();
       renderActiveTab();
     }
@@ -3722,132 +3894,67 @@ Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
       `;
     }
 
-    // =========================================================================
-    // 18. TAB: TRẢ THÙ LỖI CŨ (ACTIVE ERROR RETEST 2/2 MASTERY) (/trathu)
-    // =========================================================================
-    function getRetestQueue() {
-      return state.errors
-        .filter(e => e.questionId && (e.retestStreak || 0) < 2)
-        .map(e => ({ err: e, q: state.bank.find(b => b.id === e.questionId) }))
-        .filter(item => item.q);
-    }
-
-    function answerRetest(optIdx) {
-      if (state.retestAnswered) return;
-      const queue = getRetestQueue();
-      const item = queue[state.retestIndex] || queue[0];
-      if (!item) return;
-      state.retestAnswered = true;
-      state.retestSelected = optIdx;
-      if (optIdx === item.q.correctIndex) {
-        playBeep(820, 0.14);
-        item.err.retestStreak = (item.err.retestStreak || 0) + 1;
-        state.xp += 20;
-        if (item.err.retestStreak >= 2) {
-          item.err.action = 'Mastered (2/2)';
-          fireConfetti();
-          showToast('🎯 Đã xóa sổ lỗi cũ (Đúng 2/2 lần liên tiếp)!', 'success');
-        }
-      } else {
-        playBeep(240, 0.2);
-        item.err.retestStreak = 0;
-      }
-      recordDailyProgress(1);
-      persistAll();
-      updateHeaderStats();
-      renderNavigation();
-      renderActiveTab();
-    }
-
-    function renderTraThu(container) {
-      const queue = getRetestQueue();
-      if (queue.length === 0) {
-        container.innerHTML = `
-          <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 border border-[#FCE7F3] shadow-sm text-center space-y-3 animate-pop">
-            <div class="text-5xl">🎯✨</div>
-            <h2 class="font-display font-extrabold text-xl text-[#1F2937]">Danh sách đỏ đang trống!</h2>
-            <p class="text-sm text-slate-500">Mọi câu làm sai hoặc chọn độ tự tin <b>Low</b> ở Đấu Trường & Mini-Mock sẽ tự động rơi vào đây để bạn trả thù (đúng 2/2 lần mới được xóa).</p>
-            <button onclick="switchTab('dautrum')" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Vào Đấu Trường Alpha →</button>
-          </div>
-        `;
-        return;
-      }
-      if (state.retestIndex >= queue.length) state.retestIndex = 0;
-      const { err, q } = queue[state.retestIndex];
-      const letters = ['A', 'B', 'C', 'D', 'E'];
-      container.innerHTML = `
-        <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-6 border border-[#FCE7F3] shadow-sm space-y-4 animate-pop">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-3 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold">🎯 Trả Thù Lỗi Cũ (${state.retestIndex + 1}/${queue.length})</span>
-            <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold">Tiến độ xóa lỗi: ${err.retestStreak || 0}/2</span>
-          </div>
-          <h3 class="font-display font-bold text-base sm:text-lg text-[#1F2937]">${escapeHTML(q.question)}</h3>
-          <div class="space-y-2">
-            ${q.options.map((opt, idx) => {
-              let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
-              if (state.retestAnswered) {
-                if (idx === q.correctIndex) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
-                else if (idx === state.retestSelected) cls = 'bg-rose-50 border-rose-500 text-rose-950';
-              }
-              return `<button onclick="answerRetest(${idx})" ${state.retestAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 text-sm flex items-start gap-3 transition ${cls}">
-                <span class="w-6 h-6 rounded-lg bg-[#FCE7F3] text-[#BE185D] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx]}</span>
-                <span>${escapeHTML(opt)}</span>
-              </button>`;
-            }).join('')}
-          </div>
-          ${state.retestAnswered ? `
-            <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs">💡 ${escapeHTML(q.explanation || '')}</div>
-            <div class="flex justify-end">
-              <button onclick="state.retestIndex=(state.retestIndex+1)%Math.max(1,getRetestQueue().length); state.retestAnswered=false; state.retestSelected=null; renderActiveTab();" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Câu lỗi tiếp theo →</button>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 19. TAB: HACK NHỚ SONG NGỮ (/hacknho) & BỘ SƯU TẬP THẺ (/thebai)
-    // =========================================================================
-    async function generateHackNhoAI() {
-      const inp = document.getElementById('hack-term-input');
-      const term = inp ? inp.value.trim() : '';
-      if (!term) { showToast('Nhập 1 thuật ngữ Sinh/Hóa tiếng Anh để AI tạo mẹo nhớ nhé!', 'error'); return; }
-      state.hackLoading = true;
-      renderActiveTab();
+    function importCaseJSON() {
+      const el = document.getElementById('case-json-input');
+      if (!el || !el.value.trim()) { showToast('Hãy dán JSON ca bệnh trước nhé!', 'error'); return; }
       try {
-        const prompt = `Tạo 1 thẻ Hack Nhớ song ngữ IMAT cho thuật ngữ "${term}". Trả về ĐÚNG 1 JSON: {"term":"...","etymology":"Gốc từ Hy Lạp/Latin ngắn gọn","story":"Câu chuyện liên tưởng hài hước 1-2 câu","distinguish":"Phân biệt với thuật ngữ dễ nhầm"}`;
-        const card = await callGemini(prompt, true);
-        if (card && card.term) {
-          state.hackCards.unshift(card);
-          showToast('🧠 Đã tạo thẻ Hack Nhớ mới!', 'success');
-        }
-      } catch (e) {
-        showToast('❌ ' + e.message, 'error');
-      } finally {
-        state.hackLoading = false;
+        const parsed = JSON.parse(el.value.trim());
+        const arr = Array.isArray(parsed) ? parsed : [parsed];
+        const valid = arr.filter(c => c && c.title && c.patient && Array.isArray(c.steps) && c.steps.length > 0);
+        if (valid.length === 0) throw new Error('JSON thiếu trường title, patient hoặc steps.');
+        valid.forEach((c, idx) => {
+          if (!c.id) c.id = 'case-json-' + Date.now() + '-' + idx;
+          c.topicTag = (c.topicTag || (c.badge ? c.badge.split('•')[0] : '') || 'Tự nhập').trim().slice(0, 26);
+          if (c.diagramUrl) c.diagramUrl = normalizeDiagramUrl(c.diagramUrl);
+        });
+        state.customCases = [...valid, ...state.customCases];
+        state.cases = [...valid, ...state.cases];
+        state.caseShowJsonImport = false;
+        state.caseTopicFilter = valid[0].topicTag;
+        state.caseIndex = 0;
+        state.caseStep = 0;
+        state.caseAnsweredStep = {};
+        persistAll();
         renderActiveTab();
+        showToast(`🩺 Đã nạp ${valid.length} ca bệnh mới vào chủ đề "${valid[0].topicTag}"!`, 'success');
+      } catch (e) {
+        showToast('❌ Lỗi JSON Ca bệnh: ' + e.message, 'error');
       }
     }
-
-    function renderHackNho(container) {
-      container.innerHTML = `
-        <div class="space-y-4 animate-pop">
-          <div class="bg-white rounded-3xl p-4 border border-[#FCE7F3] shadow-sm flex gap-2">
-            <input id="hack-term-input" type="text" placeholder="Nhập thuật ngữ IMAT khó nhớ (vd: Gluconeogenesis, Endocytosis)..." class="flex-1 px-3.5 py-2 rounded-xl border border-[#FCE7F3] text-xs sm:text-sm" />
-            <button onclick="generateHackNhoAI()" ${state.hackLoading ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-[#DB2777] text-white font-bold text-xs">${state.hackLoading ? '⏳ Đang tạo...' : '✨ AI Hack Nhớ'}</button>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${state.hackCards.map(c => `
-              <div class="bg-white rounded-3xl p-5 border border-[#FCE7F3] shadow-sm space-y-2">
-                <h3 class="font-display font-extrabold text-base text-[#DB2777]">🧠 ${escapeHTML(c.term)}</h3>
-                <div class="text-xs"><b class="text-slate-600">Gốc từ:</b> ${escapeHTML(c.etymology)}</div>
-                <div class="p-3 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs leading-relaxed">🎭 ${escapeHTML(c.story)}</div>
-                <div class="text-xs text-emerald-700 font-semibold">⚠️ ${escapeHTML(c.distinguish)}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
+    function logErrorEntry(q, errorType, confidence) {
+      const qData = {
+        passage: q.passage || q.stem || q.context || '',
+        question: q.question || q.q || '',
+        options: Array.isArray(q.options) ? [...q.options] : [],
+        correctIndex: typeof q.correctIndex === 'number' ? q.correctIndex : (typeof q.answer === 'number' ? q.answer : 0),
+        explanation: q.explanation || q.explain || ''
+      };
+      const existing = state.errors.find(e => (e.qId || e.questionId) === q.id && q.id);
+      if (existing) {
+        existing.retestStreak = 0;
+        existing.date = new Date().toISOString().slice(0, 10);
+        existing.questionData = qData;
+        existing.qId = q.id || existing.qId || '';
+        existing.synced = false;
+      } else {
+        state.errors.unshift({
+          id: 'err-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          questionId: q.id || '',
+          qId: q.id || '',
+          date: new Date().toISOString().slice(0, 10),
+          source: q.source || 'Alpha Test',
+          subject: q.subject || 'Biology',
+          topic: q.topic || 'General',
+          errorType: errorType || 'Concept Gap',
+          rootCause: (qData.question || '').slice(0, 80) + ' — ' + (qData.explanation || '').slice(0, 90),
+          confidence: confidence || 'Low',
+          action: 'Relearn',
+          retestStreak: 0,
+          synced: false,
+          questionData: qData
+        });
+      }
+      persistAll();
     }
 
     function renderTheBai(container) {
@@ -3884,105 +3991,145 @@ Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
     }
 
     // =========================================================================
-    // 20. TAB: NGÂN HÀNG ĐỀ PDF (/bank) & TRACKER / SỔ LỖI (/errorlog)
+    // 18. TAB: TRẢ THÙ LỖI CŨ (ACTIVE ERROR RETEST 2/2 MASTERY) (/trathu)
     // =========================================================================
-    function copyPdfToJsonPrompt() {
-      const p = `Hãy chuyển các câu hỏi trắc nghiệm trong tài liệu PDF/ảnh tôi đính kèm sang ĐÚNG 1 mảng JSON (không thêm chữ giải thích ngoài JSON) theo cấu trúc sau:
-[
-  {
-    "id": "pdf-1",
-    "exam": "IMAT (EN)",
-    "subject": "Biology",
-    "topic": "Tên chuyên đề ngắn",
-    "source": "Alpha Test 1300",
-    "question": "Nội dung câu hỏi",
-    "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D", "Đáp án E"],
-    "correctIndex": 0,
-    "hint": "Gợi ý ngắn 1 câu",
-    "explanation": "Giải thích chi tiết bằng tiếng Việt"
-  }
-]`;
-      const ta = document.createElement('textarea');
-      ta.value = p;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('📋 Đã copy Prompt chuyển PDF → JSON!', 'success');
-    }
-
-    function importBankJSON() {
-      const raw = (document.getElementById('bank-json-input')?.value || '').trim();
-      if (!raw) { showToast('Hãy dán mảng JSON câu hỏi trước nhé!', 'error'); return; }
-      try {
-        const parsed = JSON.parse(raw);
-        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
-        const valid = arr.filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2);
-        if (valid.length === 0) throw new Error('Không tìm thấy câu hỏi hợp lệ trong JSON.');
-        valid.forEach((q, i) => { if (!q.id) q.id = 'imp-' + Date.now() + '-' + i; });
-        state.bank = [...valid, ...state.bank];
-        persistAll();
-        showToast(`📚 Đã nạp thêm ${valid.length} câu hỏi vào Kho Đề!`, 'success');
-        renderActiveTab();
-      } catch (e) {
-        showToast('❌ Lỗi JSON: ' + e.message, 'error');
+    function resolveFullQuestionForRetest(errItem) {
+      if (!errItem) return null;
+      // 1. Ưu tiên đề gốc đã đính kèm sẵn trong lỗi
+      if (errItem.questionData && Array.isArray(errItem.questionData.options) && errItem.questionData.options.length > 0) {
+        return {
+          id: errItem.qId || errItem.questionId || errItem.id,
+          subject: errItem.subject || 'Biology',
+          topic: errItem.topic || '',
+          source: errItem.source || 'Error Log',
+          passage: errItem.questionData.passage || '',
+          question: errItem.questionData.question || errItem.topic || '',
+          options: errItem.questionData.options,
+          correctIndex: typeof errItem.questionData.correctIndex === 'number'
+            ? errItem.questionData.correctIndex
+            : (typeof errItem.questionData.answer === 'number' ? errItem.questionData.answer : 0),
+          explanation: errItem.questionData.explanation || ''
+        };
       }
+      // 2. Tra cứu ngược lại kho đề hiện tại & kho mặc định (cho cả lỗi lưu từ phiên bản cũ)
+      const allPool = [...state.bank, ...DEFAULT_ALPHA_QUESTIONS];
+      const targetId = errItem.qId || errItem.questionId;
+      let found = targetId ? allPool.find(b => b.id === targetId) : null;
+      if (!found) {
+        const rawText = (errItem.rootCause || errItem.topic || '').toLowerCase().trim();
+        if (rawText) {
+          found = allPool.find(b => {
+            const qTxt = (b.question || '').toLowerCase().trim();
+            return qTxt && (rawText.includes(qTxt.slice(0, 32)) || qTxt.includes(rawText.slice(0, 32)));
+          });
+        }
+      }
+      if (found && Array.isArray(found.options) && found.options.length > 0) {
+        return {
+          id: found.id,
+          subject: found.subject || errItem.subject || 'Biology',
+          topic: found.topic || errItem.topic || '',
+          source: found.source || errItem.source || 'Alpha Test',
+          passage: found.passage || found.stem || found.context || '',
+          question: found.question || found.q || '',
+          options: found.options,
+          correctIndex: typeof found.correctIndex === 'number' ? found.correctIndex : (typeof found.answer === 'number' ? found.answer : 0),
+          explanation: found.explanation || found.explain || ''
+        };
+      }
+      return null;
     }
 
-    async function parsePdfTextWithAI() {
-      const raw = (document.getElementById('bank-pdf-text')?.value || '').trim();
-      const exam = document.getElementById('bank-pdf-exam')?.value || 'IMAT (EN)';
-      const subject = document.getElementById('bank-pdf-subject')?.value || 'Biology';
-      if (!raw) { showToast('Dán đoạn văn bản câu hỏi từ PDF trước nhé!', 'error'); return; }
-      state.bankParsing = true;
+    function getRetestQueue() {
+      return state.errors
+        .filter(e => (e.retestStreak || 0) < 2)
+        .map(e => ({ err: e, q: resolveFullQuestionForRetest(e) }))
+        .filter(item => item.q !== null);
+    }
+
+    function answerRetest(optIdx) {
+      if (state.retestAnswered) return;
+      const queue = getRetestQueue();
+      const item = queue[state.retestIndex] || queue[0];
+      if (!item) return;
+      state.retestAnswered = true;
+      state.retestSelected = optIdx;
+      if (optIdx === item.q.correctIndex) {
+        playBeep(820, 0.14);
+        item.err.retestStreak = (item.err.retestStreak || 0) + 1;
+        state.xp += 20;
+        if (item.err.retestStreak >= 2) {
+          item.err.action = 'Mastered (2/2)';
+          fireConfetti();
+          showToast('🎯 Đã xóa sổ lỗi cũ (Đúng 2/2 lần liên tiếp)!', 'success');
+        }
+      } else {
+        playBeep(240, 0.2);
+        item.err.retestStreak = 0;
+      }
+      recordDailyProgress(1);
+      persistAll();
+      updateHeaderStats();
+      renderNavigation();
       renderActiveTab();
-      try {
-        const prompt = `Bóc tách các câu hỏi trắc nghiệm sau (Kỳ thi: ${exam}, Môn: ${subject}) thành mảng JSON [{id, exam, subject, topic, source, question, options:[...], correctIndex:0, hint, explanation}]. Văn bản:\n${raw}`;
-        const parsed = await callGemini(prompt, true);
-        const arr = Array.isArray(parsed) ? parsed : (parsed.items || []);
-        if (arr.length === 0) throw new Error('AI không tìm thấy câu hỏi nào.');
-        state.bank = [...arr, ...state.bank];
-        persistAll();
-        showToast(`✨ AI đã bóc tách & nạp ${arr.length} câu hỏi mới!`, 'success');
-      } catch (e) {
-        showToast('❌ ' + e.message, 'error');
-      } finally {
-        state.bankParsing = false;
-        renderActiveTab();
-      }
     }
 
-    function renderBank(container) {
-      container.innerHTML = `
-        <div class="space-y-4 animate-pop">
-          <div class="bg-white rounded-3xl p-5 border border-[#FCE7F3] shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-display font-extrabold text-lg text-[#1F2937]">📚 Ngân Hàng Đề PDF (${state.bank.length} câu)</h2>
-              <div class="flex gap-1.5">
-                <button onclick="state.bankSubTab='pdf'; renderActiveTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.bankSubTab === 'pdf' ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] border border-[#FCE7F3] text-slate-600'}">✨ Dán text PDF → AI bóc tách</button>
-                <button onclick="state.bankSubTab='json'; renderActiveTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.bankSubTab === 'json' ? 'bg-[#DB2777] text-white' : 'bg-[#FFF8FA] border border-[#FCE7F3] text-slate-600'}">🧩 Nhập JSON hàng loạt (Offline)</button>
-              </div>
-            </div>
-            ${state.bankSubTab === 'pdf' ? `
-              <div class="space-y-3">
-                <div class="flex flex-wrap gap-2">
-                  <select id="bank-pdf-exam" class="px-3 py-2 rounded-xl border border-[#FCE7F3] text-xs font-bold"><option>IMAT (EN)</option><option>THPTQG / VSAT (VI)</option></select>
-                  <select id="bank-pdf-subject" class="px-3 py-2 rounded-xl border border-[#FCE7F3] text-xs font-bold"><option>Biology</option><option>Chemistry</option><option>Logical Reasoning</option><option>Physics</option><option>Math</option></select>
-                </div>
-                <textarea id="bank-pdf-text" rows="5" placeholder="Copy & dán 3–10 câu từ file PDF vào đây..." class="w-full p-3 rounded-2xl border border-[#FCE7F3] text-xs"></textarea>
-                <button onclick="parsePdfTextWithAI()" ${state.bankParsing ? 'disabled' : ''} class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">${state.bankParsing ? '⏳ Đang bóc tách...' : '✨ Bóc tách & Nạp vào kho'}</button>
-              </div>
-            ` : `
-              <div class="space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs text-slate-500">Không cần API Key — dùng được cả với PDF chụp ảnh!</span>
-                  <button onclick="copyPdfToJsonPrompt()" class="px-3.5 py-1.5 rounded-xl bg-[#DB2777] text-white font-bold text-xs">📋 Copy Prompt chuyển PDF → JSON</button>
-                </div>
-                <textarea id="bank-json-input" rows="5" placeholder='Dán mảng JSON [{"question":"...","options":["A","B","C","D","E"],"correctIndex":0}]' class="w-full p-3 rounded-2xl border border-[#FCE7F3] font-mono text-xs"></textarea>
-                <button onclick="importBankJSON()" class="px-5 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs">➕ Nạp JSON vào kho đề</button>
-              </div>
-            `}
+    function renderTraThu(container) {
+      const queue = getRetestQueue();
+      if (queue.length === 0) {
+        container.innerHTML = `
+          <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 border border-[#FCE7F3] shadow-sm text-center space-y-3 animate-pop">
+            <div class="text-5xl">🎯✨</div>
+            <h2 class="font-display font-extrabold text-xl text-[#1F2937]">Danh sách đỏ đang trống!</h2>
+            <p class="text-sm text-slate-500">Mọi câu làm sai hoặc chọn độ tự tin <b>Low</b> ở Đấu Trường, Mini-Mock & Cứu Chuỗi 3p sẽ tự động lưu trọn vẹn đề bài vào đây để bạn trả thù (đúng 2/2 lần mới được xóa).</p>
+            <button onclick="switchTab('dautrum')" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Vào Đấu Trường Alpha →</button>
           </div>
+        `;
+        return;
+      }
+      if (state.retestIndex >= queue.length) state.retestIndex = 0;
+      const { err, q } = queue[state.retestIndex];
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-6 border border-[#FCE7F3] shadow-sm space-y-4 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-3 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold">🎯 Trả Thù Lỗi Cũ (${state.retestIndex + 1}/${queue.length})</span>
+              <span class="px-2.5 py-1 rounded-xl bg-[#FCE7F3] text-[#BE185D] text-[11px] font-bold">${escapeHTML(q.subject)} • ${escapeHTML(q.topic)}</span>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">Tiến độ xóa lỗi: ${err.retestStreak || 0}/2</span>
+          </div>
+
+          ${q.passage ? `
+            <div class="p-4 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs sm:text-sm leading-relaxed text-[#1F2937]">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#DB2777] mb-1">📄 Đề bài / Dữ kiện:</div>
+              ${escapeHTML(q.passage)}
+            </div>
+          ` : ''}
+
+          <h3 class="font-display font-bold text-base sm:text-lg text-[#1F2937]">${escapeHTML(q.question)}</h3>
+
+          <div class="space-y-2.5">
+            ${q.options.map((opt, idx) => {
+              let cls = 'bg-white border-[#FCE7F3] hover:border-[#DB2777] text-[#1F2937]';
+              if (state.retestAnswered) {
+                if (idx === q.correctIndex) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+                else if (idx === state.retestSelected) cls = 'bg-rose-50 border-rose-500 text-rose-950';
+                else cls = 'bg-white border-slate-200 opacity-60';
+              }
+              return `<button onclick="answerRetest(${idx})" ${state.retestAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 text-sm flex items-start gap-3 transition ${cls}">
+                <span class="w-6 h-6 rounded-lg bg-[#FCE7F3] text-[#BE185D] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx] || (idx + 1)}</span>
+                <span>${escapeHTML(opt)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+
+          ${state.retestAnswered ? `
+            <div class="p-3.5 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] text-xs sm:text-sm">💡 <b>Giải thích:</b> ${escapeHTML(q.explanation || '')}</div>
+            <div class="flex justify-end">
+              <button onclick="state.retestIndex=(state.retestIndex+1)%Math.max(1,getRetestQueue().length); state.retestAnswered=false; state.retestSelected=null; renderActiveTab();" class="px-5 py-2.5 rounded-2xl bg-[#DB2777] text-white font-bold text-xs">Câu lỗi tiếp theo →</button>
+            </div>
+          ` : ''}
         </div>
       `;
     }
@@ -4060,10 +4207,26 @@ Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
     async function syncActiveTrackerToSheets() {
       const url = (localStorage.getItem('imat_sheets_url') || '').trim();
       if (!url) { showToast('Chưa có Google Apps Script URL! Mở ⚙️ Cài đặt để dán nhé.', 'error'); openSettingsModal(); return; }
-      const rows = state.errors.map(e => [e.date, e.source, e.subject, e.topic, e.errorType, e.rootCause, e.confidence, e.action]);
+
+      const unsynced = state.errors.filter(e => !e.synced);
+      if (unsynced.length === 0) {
+        showToast('✅ Tất cả lỗi sai đã được đồng bộ trước đó rồi!', 'info');
+        return;
+      }
+
+      const rows = unsynced.map(e => [e.date, e.source, e.subject, e.topic, e.errorType, e.rootCause, e.confidence, e.action]);
       try {
-        await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ sheetName: 'Error Log', rows }) });
-        showToast(`☁️ Đã gửi ${rows.length} dòng lỗi lên tab Error Log!`, 'success');
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ sheetName: 'Error Log', rows })
+        });
+        unsynced.forEach(e => { e.synced = true; });
+        persistAll();
+        renderActiveTab();
+        const syncedTotal = state.errors.filter(e => e.synced).length;
+        showToast(`☁️ Đã đẩy thêm ${unsynced.length} lỗi mới lên Google Sheets (Tổng đã đồng bộ: ${syncedTotal}/${state.errors.length})!`, 'success');
       } catch (e) {
         showToast('❌ Lỗi đồng bộ Sheets: ' + e.message, 'error');
       }
@@ -4100,11 +4263,11 @@ Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr class="border-b border-[#FCE7F3] text-[#DB2777]">
-                    <th class="py-2 pr-3">Date</th><th class="py-2 pr-3">Source</th><th class="py-2 pr-3">Subject</th><th class="py-2 pr-3">Topic</th><th class="py-2 pr-3">Error Type</th><th class="py-2 pr-3">Root Cause</th><th class="py-2 pr-3">Conf</th><th class="py-2">Action</th>
+                    <th class="py-2 pr-3">Date</th><th class="py-2 pr-3">Source</th><th class="py-2 pr-3">Subject</th><th class="py-2 pr-3">Topic</th><th class="py-2 pr-3">Error Type</th><th class="py-2 pr-3">Root Cause</th><th class="py-2 pr-3">Conf</th><th class="py-2 pr-3">Action</th><th class="py-2">Sync</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${state.errors.length === 0 ? `<tr><td colspan="8" class="py-6 text-center text-slate-400">Chưa có lỗi nào được ghi nhận.</td></tr>` : state.errors.map(e => `
+                  ${state.errors.length === 0 ? `<tr><td colspan="9" class="py-6 text-center text-slate-400">Chưa có lỗi nào được ghi nhận.</td></tr>` : state.errors.map(e => `
                     <tr class="border-b border-slate-100">
                       <td class="py-2 pr-3 whitespace-nowrap">${escapeHTML(e.date)}</td>
                       <td class="py-2 pr-3">${escapeHTML(e.source)}</td>
@@ -4113,7 +4276,12 @@ Trả về ĐÚNG 1 đối tượng JSON gồm các trường:
                       <td class="py-2 pr-3 text-rose-600 font-bold">${escapeHTML(e.errorType)}</td>
                       <td class="py-2 pr-3 max-w-xs">${escapeHTML(e.rootCause)}</td>
                       <td class="py-2 pr-3">${escapeHTML(e.confidence)}</td>
-                      <td class="py-2 font-bold text-emerald-700">${escapeHTML(e.action)}</td>
+                      <td class="py-2 pr-3 font-bold text-emerald-700">${escapeHTML(e.action)}</td>
+                      <td class="py-2 whitespace-nowrap">
+                        ${e.synced
+                          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">☁️ Đã đồng bộ</span>`
+                          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">⏳ Chưa đồng bộ</span>`}
+                      </td>
                     </tr>
                   `).join('')}
                 </tbody>
