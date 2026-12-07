@@ -3504,6 +3504,7 @@ Trả về JSON đúng cấu trúc sau (không thêm chữ thừa):
     function normalizeDiagramUrl(raw) {
       let url = (raw || '').trim();
       if (!url) return '';
+      if (url.startsWith('data:image/')) return url;
       // 1. Tự bóc link ảnh thật nếu người dùng copy từ Google Images (google.com/imgres?imgurl=...)
       if (url.includes('google.com/imgres') && url.includes('imgurl=')) {
         try {
@@ -3523,7 +3524,7 @@ Trả về JSON đúng cấu trúc sau (không thêm chữ thừa):
     function handleDiagramImgError(imgEl) {
       if (!imgEl) return;
       const orig = imgEl.dataset.origSrc || imgEl.src;
-      if (!imgEl.dataset.retried && orig && !orig.includes('images.weserv.nl')) {
+      if (!imgEl.dataset.retried && orig && !orig.startsWith('data:image/') && !orig.includes('images.weserv.nl')) {
         imgEl.dataset.retried = '1';
         imgEl.src = 'https://images.weserv.nl/?url=' + encodeURIComponent(orig);
       } else {
@@ -3532,6 +3533,87 @@ Trả về JSON đúng cấu trúc sau (không thêm chữ thừa):
       }
     }
 
+    // --- NÂNG CẤP DÁN ẢNH TRỰC TIẾP & TẢI ẢNH SƠ ĐỒ ---
+function compressImageFileToDataUrl(file, maxW = 900) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Không đọc được file ảnh.'));
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Định dạng ảnh không hợp lệ.'));
+      img.onload = () => {
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveUploadedDiagramFile(file, caseId) {
+  if (!file || !file.type.startsWith('image/')) {
+    if (typeof showToast === 'function') showToast('⚠️ Vui lòng chọn hoặc dán đúng định dạng hình ảnh!', 'error');
+    return;
+  }
+  try {
+    const dataUrl = await compressImageFileToDataUrl(file, 900);
+    if (typeof state !== 'undefined') {
+      state.customDiagrams = state.customDiagrams || {};
+      state.customDiagrams[caseId] = dataUrl;
+      state.editingDiagramKey = null;
+    }
+    if (typeof persistAll === 'function') persistAll();
+    else if (typeof saveState === 'function') saveState();
+
+    if (typeof renderActiveTab === 'function') renderActiveTab();
+    else if (typeof render === 'function') render();
+
+    if (typeof showToast === 'function') showToast('🖼️ Đã dán & lưu hình ảnh sơ đồ (xem được cả Offline)!', 'success');
+  } catch (e) {
+    if (typeof showToast === 'function') showToast('❌ ' + e.message, 'error');
+  }
+}
+
+function handleDiagramImagePaste(event, caseId) {
+  const items = event?.clipboardData?.items || [];
+  for (const item of items) {
+    if (item.type && item.type.startsWith('image/')) {
+      event.preventDefault();
+      const file = item.getAsFile();
+      if (file) saveUploadedDiagramFile(file, caseId);
+      return;
+    }
+  }
+}
+
+function handleDiagramFileUpload(event, caseId) {
+  const file = event?.target?.files?.[0];
+  if (file) saveUploadedDiagramFile(file, caseId);
+}
+
+function resetCustomDiagram(caseId) {
+  if (typeof state !== 'undefined' && state.customDiagrams) {
+    delete state.customDiagrams[caseId];
+    state.editingDiagramKey = null;
+  }
+  if (typeof persistAll === 'function') persistAll();
+  else if (typeof saveState === 'function') saveState();
+
+  if (typeof renderActiveTab === 'function') renderActiveTab();
+  else if (typeof render === 'function') render();
+
+  if (typeof showToast === 'function') showToast('🔄 Đã khôi phục sơ đồ mặc định!', 'info');
+}
     function saveCustomDiagramUrl(diagKey) {
       const inp = document.getElementById(`custom-diag-input-${diagKey}`);
       const url = normalizeDiagramUrl(inp ? inp.value : '');
@@ -3558,24 +3640,24 @@ Trả về JSON đúng cấu trúc sau (không thêm chữ thừa):
       const isEditing = state.editingDiagramKey === finalKey;
 
       return `
-        <div class="p-4 rounded-2xl bg-[#FFF8FA] border border-[#FCE7F3] space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-[#DB2777]">🖼️ Sơ đồ khoa học trực quan (Wikimedia Commons)</span>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <a href="${googleImagesUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-sky-700 border border-sky-200 hover:bg-sky-50 transition">
-                🔍 Tìm sơ đồ trên Google
-              </a>
-              <button onclick="openCustomDiagramEditor('${escapeHTML(finalKey)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-[#BE185D] border border-[#FCE7F3] hover:bg-[#FCE7F3] transition">
-                🖼️ Dán link ảnh sơ đồ
-              </button>
-            </div>
-          </div>
-
-          ${isEditing ? `
-            <div class="flex gap-2 animate-pop">
-              <input id="custom-diag-input-${escapeHTML(finalKey)}" type="url" value="${escapeHTML(savedOverride || '')}" placeholder="Dán URL ảnh sơ đồ (hỗ trợ cả link Google Images / Wikimedia File)..." class="flex-1 px-3 py-1.5 rounded-xl border border-[#FCE7F3] text-xs" />
-              <button onclick="saveCustomDiagramUrl('${escapeHTML(finalKey)}')" class="px-3.5 py-1.5 rounded-xl bg-[#DB2777] text-white font-bold text-xs">Lưu ảnh</button>
-            </div>
+        <div class="p-3 rounded-2xl surface-card border border-pink-500/30 space-y-2.5">
+  <div tabindex="0" onpaste="handleDiagramImagePaste(event, '${cur.id}')" class="p-3 rounded-xl border-2 border-dashed border-pink-500/40 bg-pink-500/5 text-center space-y-2 focus:outline-none focus:border-pink-500 cursor-pointer">
+    <div class="text-xs font-bold text-pink-300">
+      📋 Chạm vào khung này rồi nhấn <b>Ctrl+V</b> (hoặc <b>Dán</b> trên iPad) để dán ảnh chụp màn hình trực tiếp!
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <label class="px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs cursor-pointer">
+        📁 Chọn ảnh từ máy / iPad
+        <input type="file" accept="image/*" onchange="handleDiagramFileUpload(event, '${cur.id}')" class="hidden" />
+      </label>
+      ${state.customDiagrams[cur.id] ? `<button onclick="resetCustomDiagram('${cur.id}')" class="px-3 py-1.5 rounded-xl surface-soft border text-xs font-bold hover:border-rose-500">🔄 Về mặc định</button>` : ''}
+    </div>
+  </div>
+  <div class="flex gap-2">
+    <input id="custom-diag-inp" type="url" onpaste="handleDiagramImagePaste(event, '${cur.id}')" value="${escapeHTML((state.customDiagrams[cur.id] || '').startsWith('data:image/') ? '' : (state.customDiagrams[cur.id] || ''))}" placeholder="Hoặc dán link ảnh trực tiếp, Google Images, Wikimedia File..." class="flex-1 px-3 py-1.5 rounded-xl surface-soft border text-xs" />
+    <button onclick="saveCustomDiagram('${cur.id}')" class="px-3.5 py-1.5 rounded-xl bg-pink-600 text-white font-bold text-xs">Lưu link</button>
+  </div>
+</div>
           ` : ''}
 
           ${imgUrl ? `
