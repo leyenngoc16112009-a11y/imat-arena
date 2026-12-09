@@ -53,38 +53,103 @@
       -webkit-tap-highlight-color: transparent;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
-    /* High-contrast readable text overrides (Light Mode) */
-    .text-\[\#4A3441\] { color: #1E1B24 !important; }
+    /* High-contrast readable text overrides (Light Mode — min #1E293B on cream/white) */
+    .text-\[\#4A3441\] { color: #1E293B !important; }
     .text-\[\#E06C9F\] { color: #BE185D !important; }
     .text-\[\#B4457A\] { color: #9D174D !important; }
     .bg-\[\#E06C9F\] { background-color: #D6337C !important; }
     .hover\:bg-\[\#B4457A\]:hover { background-color: #AD1E62 !important; }
-    .text-slate-600 { color: #374151 !important; }
-    .text-slate-500 { color: #4B5563 !important; }
+    .text-slate-700 { color: #1E293B !important; }
+    .text-slate-600 { color: #334155 !important; }
+    .text-slate-500 { color: #475569 !important; }
     .text-slate-400 { color: #64748B !important; }
 
-    /* High-contrast Mini Lecture card (Light & Dark mode) */
+    /* Comfortable Editorial Reading Typography (15–16px, 1.65+ line-height, 68ch measure) */
+    .case-prose {
+      font-size: 0.96875rem; /* 15.5px */
+      line-height: 1.68;
+      max-width: 68ch;
+      color: #1E293B;
+    }
+    @media (min-width: 640px) {
+      .case-prose { font-size: 1rem; /* 16px */ }
+    }
+    html.dark .case-prose {
+      color: #F1F5F9 !important;
+      letter-spacing: 0.008em;
+    }
+    .case-subprose {
+      font-size: 0.9375rem; /* 15px */
+      line-height: 1.65;
+      max-width: 68ch;
+    }
+
+    /* High-contrast 3-Step Mini Lecture Card (Light & Dark mode) */
     .mini-lecture-card {
-      background-color: #FFFBEB;
-      border: 1.5px solid #D97706;
-      color: #18181B;
+      background-color: #FFFDF5;
+      border: 1.5px solid #F59E0B;
+      color: #1E293B;
     }
     .mini-lecture-card summary {
-      color: #78350F;
+      color: #92400E;
     }
     .mini-lecture-body {
-      color: #18181B !important;
+      color: #1E293B !important;
+      font-size: 0.96875rem;
+      line-height: 1.68;
+      max-width: 68ch;
+    }
+    .mini-lecture-step {
+      background-color: #FFFFFF;
+      border: 1px solid #FDE68A;
+      color: #1E293B;
+    }
+    .mini-lecture-chain {
+      background-color: #FEF3C7;
+      border: 1px solid #FCD34D;
+      color: #1E293B;
+    }
+    .mini-lecture-trap {
+      background-color: #FFF1F2;
+      border: 1px solid #FECDD3;
+      color: #1E293B;
     }
     html.dark .mini-lecture-card {
-      background-color: #261E31 !important;
-      border-color: rgba(251, 191, 36, 0.55) !important;
-      color: #F8F4FA !important;
+      background-color: #1E1828 !important;
+      border: 1px solid rgba(251, 191, 36, 0.45) !important;
+      color: #F1F5F9 !important;
     }
     html.dark .mini-lecture-card summary {
       color: #FDE68A !important;
     }
     html.dark .mini-lecture-body {
-      color: #F8F4FA !important;
+      color: #F1F5F9 !important;
+    }
+    html.dark .mini-lecture-step {
+      background-color: #251E32 !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #F1F5F9 !important;
+    }
+    html.dark .mini-lecture-chain {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+      border: 1px solid rgba(251, 191, 36, 0.35) !important;
+      color: #FEF3C7 !important;
+    }
+    html.dark .mini-lecture-trap {
+      background-color: rgba(244, 63, 94, 0.14) !important;
+      border: 1px solid rgba(251, 113, 133, 0.35) !important;
+      color: #FFE4E6 !important;
+    }
+
+    /* Clean Case Directory Card styling & sticky clearance */
+    .case-dir-card {
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .case-dir-card:hover {
+      transform: translateY(-1px);
+    }
+    .case-anchor-target {
+      scroll-margin-top: 9.5rem;
     }
     /* Clickable highlighted medical terms inside cases */
     .vocab-term-chip {
@@ -161,21 +226,20 @@
     html.dark .border-\[\#FDE7F0\],
     html.dark .border-\[\#F8D3E3\],
     html.dark .border-slate-200,
-    html.dark .border-slate-100 { border-color: #352940 !important; }
+    html.dark .border-slate-100 { border-color: rgba(255, 255, 255, 0.12) !important; }
     html.dark .text-\[\#4A3441\],
     html.dark .text-slate-800,
-    html.dark .text-slate-900 { color: #F8F4FA !important; }
+    html.dark .text-slate-900 { color: #F1F5F9 !important; }
     html.dark .text-slate-700,
     html.dark .text-slate-600,
-    html.dark .text-slate-500 { color: #D8CBE3 !important; }
-    html.dark .text-slate-400 { color: #A896BA !important; }
+    html.dark .text-slate-500 { color: #E2E8F0 !important; }
+    html.dark .text-slate-400 { color: #CBD5E1 !important; }
     html.dark .text-\[\#E06C9F\],
-    html.dark .text-\[\#B4457A\] { color: #F9C4DA !important; }
+    html.dark .text-\[\#B4457A\] { color: #F9A8D4 !important; }
     html.dark .bg-\[\#E06C9F\] { background-color: #D9679A !important; }
     html.dark .bg-\[\#B4457A\] { background-color: #B4457A !important; }
     html.dark .bg-\[\#4A3441\] { background-color: #3A2B45 !important; }
-    html.dark .border-\[\#F9C4DA\], html.dark .border-\[\#F5A3C7\] { border-color: #6B3A57 !important; }
-    html.dark .text-\[\#4A3441\] { color: #F8F4FA !important; }
+    html.dark .border-\[\#F9C4DA\], html.dark .border-\[\#F5A3C7\] { border-color: rgba(249, 168, 212, 0.42) !important; }
     html.dark .hover\:bg-\[\#B4457A\]:hover { background-color: #B4457A !important; }
     html.dark .bg-slate-50,
     html.dark .bg-slate-100 { background-color: #251E2E !important; }
@@ -219,6 +283,12 @@
     html.dark .text-sky-800,
     html.dark .text-sky-900 { color: #BAE6FD !important; }
     html.dark .border-sky-200 { border-color: rgba(56, 189, 248, 0.4) !important; }
+    html.dark .bg-violet-50 { background-color: rgba(139, 92, 246, 0.18) !important; }
+    html.dark .text-violet-800 { color: #DDD6FE !important; }
+    html.dark .border-violet-200 { border-color: rgba(167, 139, 250, 0.42) !important; }
+    html.dark .bg-teal-50 { background-color: rgba(20, 184, 166, 0.18) !important; }
+    html.dark .text-teal-800 { color: #99F6E4 !important; }
+    html.dark .border-teal-200 { border-color: rgba(45, 212, 191, 0.42) !important; }
     html.dark input,
     html.dark textarea,
     html.dark select { background-color: #16111C !important; color: #F8F4FA !important; border-color: #352940 !important; }
@@ -253,7 +323,7 @@
   </div>
 
   <!-- MAIN HEADER -->
-  <header id="main-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#FDE7F0] shadow-sm">
+  <header id="main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#FDE7F0] shadow-sm">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <!-- Brand -->
       <div class="flex items-center gap-2.5">
@@ -371,7 +441,7 @@
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main id="app-main" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5">
+  <main id="app-main" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-10 relative z-10">
     <!-- Dynamic Tab Content -->
   </main>
 
@@ -1893,7 +1963,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Cyanide blocks Complex IV → NADH backlog → Krebs cycle & ATP synthase stall → anaerobic lactate surge → metabolic acidosis (nhiễm toan chuyển hóa)!"
           }
         ],
-        miniLecture: "📖 Mini Lecture (Bioenergetics — Năng lượng sinh học): Aerobic cellular respiration (hô hấp tế bào hiếu khí) proceeds through four stages: Glycolysis (đường phân — cytosol, net 2 ATP, O₂-independent) → Link reaction → Krebs cycle (chu trình Krebs — mitochondrial matrix) → Electron Transport Chain & Chemiosmosis (hóa thẩm — inner membrane cristae). O₂ serves as the final electron acceptor at Complex IV. Without O₂ or in cyanide toxicity, ETC and Krebs halt; cells perform lactic acid fermentation (Pyruvate + NADH → Lactate + NAD⁺) solely to regenerate NAD⁺. Contrast with Photosynthesis (quang hợp): light-dependent reactions on thylakoid membranes split H₂O via photolysis (quang phân ly nước) releasing O₂, ATP, and NADPH; the Calvin cycle in the stroma fixes CO₂.",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Think of the Electron Transport Chain (chuỗi chuyền electron) like a factory conveyor belt where O₂ acts as the final worker removing finished boxes. When cyanide (xyanua) freezes that final worker at Complex IV, the whole mitochondrial factory jams and cells fall back on emergency glycolysis (đường phân).\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Cyanide blocks Complex IV → Electrons & H⁺ gradient stop → Oxidative phosphorylation (phosphoryl hóa oxi hóa) & Krebs cycle halt → Cells convert pyruvate to lactate (axit lactic) solely to recycle NAD⁺ → Severe lactic acidosis (toan lactic) while venous blood stays bright red (O₂ unused).\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Fermentation (lên men) does NOT make extra ATP — it only regenerates NAD⁺ so glycolysis keeps making 2 net ATP. Rule: Cytosol = Glycolysis; Mitochondrial matrix = Krebs; Inner membrane cristae = ETC.",
         checkQuestion: {
           q: "In anaerobic lactic acid fermentation (lên men lactic kỵ khí) in human skeletal muscle, what is the primary biochemical purpose of converting pyruvate into lactate?",
           options: [
@@ -1959,7 +2029,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Competitive = binds Active site (Km↑, Vmax unchanged). Non-competitive = binds Allosteric site (Vmax↓, Km unchanged)."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Enzyme Kinetics — Động học Enzyme): Enzymes are biological catalysts — mostly proteins or catalytic RNA ribozymes (ribozyme) — that lower activation energy Ea (năng lượng hoạt hóa) WITHOUT changing Gibbs free energy ΔG or reaction equilibrium. On a Michaelis–Menten plot: Vmax is maximal velocity at enzyme saturation (bão hòa enzyme); Km is the substrate concentration at ½ Vmax (lower Km = higher affinity). Competitive inhibitors increase apparent Km but keep Vmax constant; non-competitive inhibitors bind an allosteric site (vị trí dị lập thể), lowering Vmax while keeping Km constant.",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): An enzyme (enzyme xúc tác) is like a tunnel through a mountain — it lowers the hill height (activation energy Ea — năng lượng hoạt hóa) so cars cross faster, without changing the start or finish altitude (ΔG). In competitive inhibition (ức chế cạnh tranh), a decoy key fights the real key for the exact same lock (active site — trung tâm hoạt động).\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): High ethanol (decoy substrate) floods active site → Methanol cannot bind alcohol dehydrogenase → Toxic formic acid production stops → Safe clearance of methanol.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Students mix up Km and Vmax shifts. Quick Rule: Competitive = Km UP, Vmax SAME (can outcompete with excess substrate). Non-competitive (allosteric — dị lập thể) = Vmax DOWN, Km SAME. Lower Km always means HIGHER affinity (ái lực).",
         checkQuestion: {
           q: "An enzyme has a Km of 2 mM and Vmax of 100 μmol/min. After adding Inhibitor X, Km remains 2 mM while Vmax drops to 50 μmol/min. What type of inhibitor is X?",
           options: [
@@ -2025,7 +2095,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Secreted/membrane/lysosomal proteins = Bound Ribosomes (RER → Golgi). Cytosolic proteins = Free Ribosomes. Large polar polypeptides cannot diffuse across the lipid bilayer."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Cell Biology & Membrane Transport — Sinh học tế bào & Vận chuyển màng): Prokaryotes (tế bào nhân sơ) possess 70S ribosomes and lack membrane-bound organelles; Eukaryotes (tế bào nhân thực) have 80S cytosolic ribosomes (while mitochondria/chloroplasts contain 70S ribosomes — Endosymbiotic theory). Passive transport — diffusion & osmosis (thẩm thấu) — consumes no ATP; active transport (Na⁺/K⁺ ATPase: 3 Na⁺ out, 2 K⁺ in) and bulk endo/exocytosis (nhập/xuất bào) require ATP. Cytoskeleton (khung xương tế bào) comprises actin microfilaments, intermediate filaments, and tubulin microtubules (vi ống tạo thoi phân bào).",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Secretory cells work like an Amazon warehouse: the Rough ER (lưới nội chất hạt) builds proteins, the Golgi apparatus (bộ máy Golgi) stamps shipping labels, and secretory vesicles (túi tiết) deliver them outside via exocytosis (xuất bào). Meanwhile, water always crosses membranes toward the saltier side by osmosis (thẩm thấu) — zero ATP needed.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Defective COPII coat proteins → Vesicles cannot leave Rough ER → Unprocessed proinsulin piles up inside ER → No mature insulin reaches plasma membrane → High blood glucose.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Thinking mitochondria have 80S ribosomes — FALSE! Mitochondria & chloroplasts have prokaryotic 70S ribosomes (Endosymbiotic theory — thuyết nội cộng sinh). Quick Rule: Hypotonic (nhược trương) swells/lyses RBCs; Hypertonic (ưu trương) shrinks (crenates) them; Na⁺/K⁺ pump = 3 Na⁺ OUT, 2 K⁺ IN (uses ATP).",
         checkQuestion: {
           q: "Human red blood cells (RBCs) are placed into a beaker of pure distilled water — a hypotonic solution (dung dịch nhược trương). What happens to the RBCs and why?",
           options: [
@@ -2091,7 +2161,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Whenever an 'unaffected/healthy' sibling comes from Aa × Aa parents, their carrier probability is ALWAYS 2/3!"
           }
         ],
-        miniLecture: "📖 Mini Lecture (Genetics, Evolution & Biotech — Di truyền & Công nghệ sinh học): DNA replication is semi-conservative (bán bảo tồn) in the 5'→3' direction; eukaryotic mRNA undergoes splicing (cắt intron, nối exon); translation initiates at AUG. X-linked recessive rule: affected fathers pass the mutant allele to 100% of daughters and 0% of sons; affected mothers pass it to 100% of sons. Hardy–Weinberg equilibrium: p + q = 1, p² + 2pq + q² = 1. Recombinant DNA uses restriction enzymes (enzyme cắt giới hạn) creating sticky ends + DNA ligase; PCR amplifies DNA using thermostable Taq polymerase; gel electrophoresis pulls negatively charged DNA from cathode (−) to anode (+), with shorter fragments travelling farther.",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): In an autosomal recessive (lặn trên NST thường) trait like PKU, two healthy parents with an affected child MUST both be hidden carriers (Aa × Aa). Once you already know their sibling is healthy, the 'aa' box disappears — leaving only 3 possible boxes (AA, Aa, Aa).\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Healthy parents (Aa × Aa) have affected child (aa) → Healthy sibling removes aa outcome → Carrier probability becomes 2/3 (not 1/2) → PCR (phản ứng chuỗi polymerase) & gel electrophoresis (điện di gel) confirm exact DNA band lengths.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap 1: Picking 1/2 instead of 2/3 for a healthy sibling of an autosomal recessive patient! Trap 2: In gel electrophoresis, negatively charged DNA moves (−) cathode → (+) anode, and SHORTER fragments travel farther. X-linked recessive rule: affected father → 100% carrier daughters, 0% affected sons.",
         checkQuestion: {
           q: "A healthy father and a healthy carrier mother have a daughter who is affected by a genetic disorder. Which mode of inheritance is DEFINITELY RULED OUT?",
           options: [
@@ -2157,7 +2227,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Voltage-gated Na⁺ influx = Depolarization (khử cực). Voltage-gated K⁺ efflux = Repolarization (tái cực)."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Nervous & Muscular Systems — Hệ thần kinh & Cơ): Resting potential (~−70 mV) is maintained by Na⁺/K⁺ ATPase and K⁺ leak channels. Crossing threshold (−55 mV) opens voltage-gated Na⁺ channels → Depolarization (+30 mV) → Na⁺ inactivation & K⁺ opening → Repolarization → Hyperpolarization (quá phân cực). Myelin sheaths (bao myelin — Schwann cells in PNS, oligodendrocytes in CNS) enable saltatory conduction (dẫn truyền nhảy cóc) at nodes of Ranvier. At the neuromuscular junction, Ca²⁺ influx triggers Acetylcholine (ACh) exocytosis → sarcoplasmic reticulum releases Ca²⁺ to bind troponin, allowing myosin heads to pull actin.",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): An action potential (điện thế hoạt động) is like a row of dominoes firing along a nerve cable: Na⁺ rushing IN flips the first domino (depolarization — khử cực), and K⁺ rushing OUT resets it (repolarization — tái phân cực). Tetrodotoxin (độc tố cá nóc) glues the Na⁺ gates shut so the dominoes never fall.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Tetrodotoxin blocks voltage-gated Na⁺ channels → Threshold (−55 mV) never triggers Na⁺ influx → No action potential reaches neuromuscular junction → No ACh release & no muscle contraction → Rapid flaccid paralysis (liệt mềm).\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Thinking stronger stimuli make taller action potentials — FALSE! Action potentials are all-or-none (tất cả hoặc không); stronger stimuli only increase FIRING FREQUENCY. Quick Rule: Na⁺ IN = Upstroke (+30 mV); K⁺ OUT = Downstroke (−70 mV); Myelin (bao myelin) speeds conduction via jumping at Nodes of Ranvier.",
         checkQuestion: {
           q: "At a chemical synapse (synap hóa học), what directly triggers the exocytosis (xuất bào) of neurotransmitter vesicles from the presynaptic axon terminal?",
           options: [
@@ -2223,7 +2293,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Low ADH → fewer Aquaporin-2 channels in the collecting duct → massive dilute urine output (Diabetes insipidus)."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Excretory System & Homeostasis — Hệ bài tiết & Cân bằng nội môi): Nephron pathway: Glomerulus (ultrafiltration — blood cells & large plasma proteins do NOT pass) → Proximal Convoluted Tubule / PCT (reabsorbs ~100% of filtered glucose, amino acids, and most water/Na⁺) → Loop of Henle (quai Henle — builds hypertonic medullary gradient) → Distal Tubule & Collecting Duct (hormonal fine-tuning via negative feedback: ADH conserves water via Aquaporin-2; Aldosterone retains Na⁺ and secretes K⁺). Ethanol suppresses ADH release, causing diuresis (lợi tiểu).",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Think of ADH (hormone chống bài niệu) as the kidney's water-saving valve. When your blood gets too salty (high osmolarity — áp suất thẩm thấu cao), ADH opens water doors called Aquaporin-2 (kênh nước) in the collecting duct (ống góp) to pull water back into the blood.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Low ADH (Diabetes Insipidus — đái tháo nhạt) → Collecting duct loses Aquaporin-2 channels → Water stays trapped in tubule → Massive dilute urine (polyuria — tiểu nhiều) + rising blood osmolarity → Intense thirst (polydipsia — khát nhiều).\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap 1: Confusing Diabetes Insipidus (NO glucose in urine, ADH problem) with Diabetes Mellitus (glucose in urine, insulin problem). Trap 2: ADH is MADE in the hypothalamus (vùng dưới đồi) and only STORED/RELEASED by the posterior pituitary (thùy sau tuyến yên). Alcohol inhibits ADH → frequent urination.",
         checkQuestion: {
           q: "In a healthy human kidney, where is virtually 100% of filtered glucose reabsorbed back into the bloodstream?",
           options: [
@@ -2285,7 +2355,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Anaphylaxis = IgE → Mast cell → Histamine (vasodilation + bronchoconstriction). First-line treatment = Adrenaline (Epinephrine)!"
           }
         ],
-        miniLecture: "📖 Mini Lecture (Immune System — Hệ miễn dịch): Divided into Innate immunity (miễn dịch bẩm sinh — non-specific: skin, macrophages, neutrophils, complement) and Adaptive immunity (miễn dịch thích ứng — specific, with memory): (1) Humoral (dịch thể): B cells differentiate into plasma cells secreting antibodies — IgG (most abundant monomer, crosses placenta), IgM (first responder pentamer), IgA (mucosal secretions/breast milk), IgE (allergy/parasites); (2) Cell-mediated (qua trung gian tế bào): Helper T cells (CD4⁺) recognise MHC-II on APCs; Cytotoxic T cells (CD8⁺) recognise MHC-I to destroy virus-infected or tumour cells.",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Anaphylaxis (sốc phản vệ) is an immune false alarm on maximum volume: mast cells (tế bào mast) sit armed like water balloons filled with histamine (histamin) and coated with IgE triggers. On the SECOND peanut exposure, the allergen pops millions of balloons at once.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Allergen cross-links IgE on mast cells → Massive histamine degranulation (giải phóng hạt) → Systemic vasodilation (giãn mạch) & leaky capillaries + bronchoconstriction (co thắt phế quản) → Blood pressure crashes & airway closes → Epinephrine (adrenaline) reverses both immediately.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Picking IgG or cytotoxic T cells for immediate allergy — anaphylaxis is strictly IgE-mediated Type I hypersensitivity. Quick Rule: IgG = crosses placenta (nhau thai); IgM = first responder pentamer; IgA = mucus/breast milk; IgE = allergy & parasites; CD4⁺ = MHC-II, CD8⁺ = MHC-I.",
         checkQuestion: {
           q: "Which class of human antibodies — immunoglobulins (kháng thể) — is uniquely able to cross the placenta (nhau thai) to provide passive immunity to the foetus?",
           options: ["IgA", "IgD", "IgE", "IgG", "IgM"],
@@ -2345,7 +2415,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: No insulin → massive lipid breakdown → acidic ketone bodies → metabolic acidosis → hyperventilation blows off CO₂ to compensate!"
           }
         ],
-        miniLecture: "📖 Mini Lecture (Endocrine System & Feedback — Hệ nội tiết & Điều hòa ngược): Pancreatic islets of Langerhans contain Beta cells secreting Insulin (lowers blood glucose: inserts GLUT4, promotes glycogenesis) and Alpha cells secreting Glucagon (raises blood glucose: promotes glycogenolysis & gluconeogenesis) — a textbook negative feedback (điều hòa ngược âm tính) loop. Type 1 diabetes is autoimmune destruction of Beta cells (absolute insulin lack); Type 2 is predominantly peripheral insulin resistance (kháng insulin).",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Insulin (hormone insulin) is the key that unlocks cell doors so blood sugar can enter for fuel. Without insulin in Type 1 diabetes (đái tháo đường týp 1), glucose piles up outside in the blood while starving cells burn body fat instead, flooding the blood with acidic ketones (thể ketone).\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Beta-cell destruction → Zero insulin → Cells cannot take up glucose (hyperglycaemia — tăng đường huyết) → Rapid fat breakdown & hepatic ketogenesis (tạo thể ketone) → Blood pH drops (metabolic acidosis — toan chuyển hóa) → Deep fast Kussmaul breathing blows off CO₂ + fruity acetone breath.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Mixing up pancreatic Alpha vs Beta cells or Glycogenesis vs Glycogenolysis. Quick Rule: Beta = Insulin (lowers glucose, builds glycogen); Alpha = Glucagon (raises glucose, breaks glycogen). Negative feedback (điều hòa ngược âm tính) always opposes the original change.",
         checkQuestion: {
           q: "Which pair of hormones exerts ANTAGONISTIC (đối kháng) effects on blood calcium (Ca²⁺) homeostasis (cân bằng nội môi canxi máu) in humans?",
           options: [
@@ -2413,7 +2483,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Gas laws ALWAYS use Kelvin (+273) | Transition-metal cations ALWAYS lose 4s electrons BEFORE 3d!"
           }
         ],
-        miniLecture: "📖 Mini Lecture (Matter, Gases & Atomic Structure — Khí lý tưởng & Cấu tạo nguyên tử): Ideal Gas Law PV = nRT (T strictly in Kelvin; 1 mol gas at STP 0 °C, 1 atm = 22.4 L). Dalton's Law: P_total = ΣP_partial; Graham's Law of effusion: lighter gases diffuse faster (rate ∝ 1/√M). Electron configuration exceptions: Cr ([Ar]3d⁵4s¹) and Cu ([Ar]3d¹⁰4s¹); transition metals lose 4s before 3d. Periodic trends: across a period (left → right), atomic radius decreases while ionisation energy & electronegativity (độ âm điện) increase. In an isoelectronic (đẳng electron) series, larger proton number Z gives a SMALLER radius.",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): A scuba diver's blood acts like a sealed soda bottle: high underwater pressure forces extra nitrogen gas (N₂) to dissolve in liquid blood. Rising too fast pops the cap — pressure drops and N₂ explodes into bubbles inside blood vessels (decompression sickness — bệnh giảm áp).\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Rapid ascent → External pressure P falls → Gas solubility drops (Henry's Law) & bubble volume expands (Boyle's Law: P₁V₁ = P₂V₂) → Nitrogen bubbles block capillaries → Joint pain & tissue hypoxia.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap 1: Forgetting to convert °C to Kelvin (K = °C + 273) in PV = nRT! Trap 2: Transition metals like Fe (Z=26) ALWAYS lose 4s electrons BEFORE 3d electrons (so Fe³⁺ is [Ar]3d⁵, NOT 3d³4s²). Isoelectronic rule: more protons (Z) = smaller ionic radius.",
         checkQuestion: {
           q: "Which set of isoelectronic ions (ion đẳng electron — all having 10 electrons) is arranged in order of INCREASING ionic radius (smallest to largest)?",
           options: [
@@ -2479,7 +2549,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: CCl₄ & CO₂ have polar bonds yet symmetrical shapes ⇒ NON-POLAR overall! Dilution trap: V_water_added = V₂ − V₁."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Bonding, VSEPR & Stoichiometry — Liên kết & Nồng độ): Ionic bonds (metal + non-metal, ΔEN > 1.7), covalent (shared e⁻), metallic (delocalised e⁻ sea). VSEPR shapes: CH₄/CCl₄ (tetrahedral 109.5°, non-polar), NH₃ (trigonal pyramidal 107°, polar), H₂O (bent 104.5°, strongly polar, H-bonding). Intermolecular forces: Hydrogen bonding (H–F/O/N) > Dipole–Dipole > London dispersion. Concentration: M = n/V(L); % w/v = g/100 mL; ppm = mg/L; dilution C₁V₁ = C₂V₂; limiting reagent (chất giới hạn) = smallest (moles / stoichiometric coefficient).",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Molecular polarity (tính phân cực) is like a symmetrical tug-of-war: even if individual bonds pull strongly (polar bonds), a perfectly symmetrical 3D shape like CCl₄ cancels all pulls to zero, making the whole molecule non-polar (không phân cực). Meanwhile, 'like dissolves like' — polar water only dissolves polar/ionic solutes.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): CCl₄ has 4 equal dipoles in a tetrahedral (tứ diện, 109.5°) shape → Dipoles cancel completely → Molecule is non-polar → Cannot dissolve ionic NaCl, only non-polar oils/I₂.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Confusing polar BONDS with a polar MOLECULE (CO₂ and CCl₄ have polar bonds but are non-polar overall!). Quick Rule: H-bonding (liên kết hydro) ONLY occurs when H is directly bonded to F, O, or N. Dilution: C₁V₁ = C₂V₂; 0.9% w/v = 0.9 g per 100 mL.",
         checkQuestion: {
           q: "In the reaction 2 Al(s) + 3 Cl₂(g) → 2 AlCl₃(s), 4.0 moles of Al are reacted with 4.5 moles of Cl₂. What is the limiting reagent (chất giới hạn) and how many moles of AlCl₃ are produced?",
           options: [
@@ -2545,7 +2615,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: CO₂ loss → shift LEFT → [H⁺]↓ → pH↑ (Respiratory alkalosis). CO₂ retention → shift RIGHT → [H⁺]↑ → pH↓ (Respiratory acidosis)."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Kinetics, Equilibrium, Acids/Bases & Redox — Tốc độ, Cân bằng, Axit–Bazơ & Oxi hóa khử): Catalysts lower Ea without altering ΔH or Kc; ONLY temperature alters Kc. A buffer solution (dung dịch đệm) pairs a weak acid + conjugate base (Henderson–Hasselbalch: pH = pKₐ + log[A⁻]/[HA]). Salt hydrolysis (thủy phân muối): NH₄Cl (strong acid + weak base → pH < 7), CH₃COONa (weak acid + strong base → pH > 7), NaCl (pH = 7). Redox mnemonic OIL RIG: Oxidation Is Loss of e⁻ (oxidation number rises); Reduction Is Gain of e⁻ (oxidising agent is itself reduced).",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Blood pH behaves like a balanced seesaw between CO₂ (acid side) and HCO₃⁻ (base side), governed by Le Chatelier's Principle (nguyên lý chuyển dịch cân bằng). Whenever one side drops, the equilibrium slides toward that empty side to refill it.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Panic hyperventilation (thở quá nhanh) → Excess CO₂ blown off → Equilibrium CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻ shifts LEFT → Blood [H⁺] falls → Blood pH rises above 7.45 (respiratory alkalosis — kiềm hô hấp) → Low free Ca²⁺ causes finger tingling.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap 1: Catalysts speed up reactions by lowering Ea but NEVER change equilibrium constant Kc — ONLY temperature changes Kc! Trap 2: Salt hydrolysis (thủy phân muối): strong acid + weak base (NH₄Cl) = acidic (pH < 7); weak acid + strong base (CH₃COONa) = basic (pH > 7). OIL RIG: Oxidation Is Loss of e⁻.",
         checkQuestion: {
           q: "Which aqueous salt solution will have a pH GREATER than 7 (basic — môi trường kiềm) at 25 °C due to salt hydrolysis (thủy phân muối)?",
           options: [
@@ -2611,7 +2681,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: 1° Alcohol → Aldehyde → Acid | 2° Alcohol → Ketone | 3° Alcohol & Ether resist mild oxidation | Ethers lack O–H bonds, giving much lower boiling points than isomeric alcohols!"
           }
         ],
-        miniLecture: "📖 Mini Lecture (Organic Chemistry — Hóa học hữu cơ): Carbon hybridisation (lai hóa): 4σ = sp³ (109.5°), 3σ+1π = sp² (120°), 2σ+2π = sp (180°). Geometric cis–trans isomerism requires a C=C double bond with two DIFFERENT groups on each carbon. Optical chirality requires a C* with 4 distinct substituents. Core functional groups: Alcohol (–OH), Ether (–O–), Amine (–NH₂, basic), Aldehyde (–CHO, Tollens+), Ketone (–CO–), Carboxylic acid (–COOH, acidic), Ester (–COO–), Amide (–CONH–, peptide bond).",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Chirality (tính thủ tính / bất đối) is just like your left and right hands — they are mirror images made of the exact same parts, yet you can never stack a left glove neatly onto a right hand. A chiral carbon (carbon bất đối C*) simply needs 4 DIFFERENT groups attached to it.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Butan-2-ol has C-2 bonded to –H, –OH, –CH₃, and –C₂H₅ (4 distinct groups) → Forms non-superimposable mirror enantiomers (đồng phân đối ảnh) → Rotates plane-polarised light in opposite directions (optically active — hoạt động quang học).\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Thinking any molecule with a double bond has cis–trans isomerism — FALSE! Each C of C=C must hold two DIFFERENT groups. Quick Rule: Carbon hybridisation (lai hóa): 4 single bonds = sp³ (109.5°); 1 double bond = sp² (120°); 1 triple bond = sp (180°).",
         checkQuestion: {
           q: "Which functional group (nhóm chức) is formed when a carboxylic acid reacts with an amine in a condensation reaction (phản ứng ngưng tụ — the exact bond linking amino acids in proteins)?",
           options: [
@@ -2679,7 +2749,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: The inverse of an exponential is a logarithm! Inequalities with base 0 < a < 1 FLIP direction; always check Domain before locking your final root."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Algebra, Logs, Trig & Functions — Đại số, Logarit, Lượng giác & Hàm số): Vieta's formulas for ax² + bx + c = 0: x₁ + x₂ = −b/a, x₁x₂ = c/a. Logarithm laws: log_a(xy) = log_a x + log_a y; log_a(x/y) = log_a x − log_a y; log_a(xᵏ) = k·log_a x. Trigonometry: sin²x + cos²x = 1; sin(2x) = 2sin x cos x; cos(2x) = 1 − 2sin²x; quadrant sign rule ASTC. Composite functions f(g(x)) evaluate inner-to-outer; inverse functions f⁻¹(x) solve x in terms of y then swap x ↔ y.",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Exponential decay (suy giảm mũ) like drug half-life (chu kỳ bán rã) simply cuts the remaining dose in half after every fixed time interval — never linearly. Logarithms (logarit) are the exact undo button for exponents: log₂(8) just asks '2 to what power equals 8?'.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Dose halves every t½ → After n half-lives, C(t) = C₀ · (1/2)ⁿ → Take log₂ of both sides to isolate n quickly → Multiply n × t½ to get exact dosing time.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Ignoring domain restrictions (tập xác định) — inside log(x) MUST be strictly > 0, and denominator ≠ 0! Always test your final roots back in the original equation. Quick Rule: log(ab) = log a + log b; log(a/b) = log a − log b; sin²x + cos²x = 1.",
         checkQuestion: {
           q: "If sin(θ) = 3/5 and θ lies in the second quadrant (góc phần tư II: 90° < θ < 180°), what is the value of cos(2θ)?",
           options: [
@@ -2745,7 +2815,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Unordered selection = C(n,k); Ordered = P(n,k) | Conics: equal coeff = Circle; same sign unequal = Ellipse; opposite signs = Hyperbola; single squared term = Parabola!"
           }
         ],
-        miniLecture: "📖 Mini Lecture (Combinatorics, Probability & Geometry/Conics — Tổ hợp, Xác suất & Hình học tọa độ): Conditional probability P(A|B) = P(A∩B)/P(B). Complement rule for 'at least one': P(≥1) = 1 − P(0). Statistics: adding constant c leaves standard deviation (độ lệch chuẩn, SD) unchanged; multiplying by k scales SD by |k|. Similar shapes with linear ratio k have area ratio k² and volume ratio k³. Perpendicular lines satisfy m₁·m₂ = −1; Circle equation: (x − a)² + (y − b)² = R².",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Bayes' Paradox (nghịch lý Bayes) happens when a disease is super rare: even a 95%-accurate test produces far more false alarms from the huge healthy crowd than true positives from the tiny sick group. Always picture 1,000 real people in a 2×2 count table instead of guessing percentages!\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Rare disease (1% prevalence — tỷ lệ hiện mắc) → 990 healthy people vs 10 sick people → 5% false-positive rate flags ~50 healthy people vs ~10 sick → True chance of disease given positive test is only 10 / 60 ≈ 17%!\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap 1: Equating test sensitivity (độ nhạy) with the probability you actually have the disease. Trap 2: For 'at least one' probability, ALWAYS use the complement rule P(≥1) = 1 − P(none). Statistics: adding constant c does NOT change standard deviation (độ lệch chuẩn).",
         checkQuestion: {
           q: "Two fair six-sided dice are rolled simultaneously. What is the probability that AT LEAST ONE die shows a 6?",
           options: [
@@ -2811,7 +2881,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Poiseuille's Law (R ∝ 1/r⁴) is a classic IMAT power trap: halving radius multiplies resistance by 2⁴ = 16!"
           }
         ],
-        miniLecture: "📖 Mini Lecture (Mechanics, Fluids & Thermodynamics — Cơ học, Chất lưu & Nhiệt động học): v–t graphs (Slope = acceleration a, Area = displacement Δx); Newton's 2nd Law ΣF = ma; Kinetic energy KE = ½mv² = p²/(2m). Fluids: Stevin's Law P = P₀ + ρgh; Pascal F₁/A₁ = F₂/A₂; Archimedes F_b = ρ_fluid·V_sub·g; Continuity A₁v₁ = A₂v₂; Bernoulli P + ½ρv² + ρgh = const; Poiseuille R ∝ 1/r⁴. First Law of Thermodynamics: ΔU = Q − W (isothermal ΔU = 0; isochoric W = 0; adiabatic Q = 0); phase transitions occur at constant temperature (Q = mL).",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): Put your thumb over a garden hose: narrowing the opening forces water to shoot out much faster (Continuity — phương trình liên tục A₁v₁ = A₂v₂). Because energy is conserved, faster speed steals energy from sideways wall pressure — so lateral pressure actually DROPS inside the narrow zone (Bernoulli's Principle — định luật Bernoulli).\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Plaque narrows artery radius r by 1/2 → Cross-sectional area A = πr² drops to 1/4 → Blood speed v jumps 4× & vascular resistance R ∝ 1/r⁴ rockets 16× (Poiseuille's Law) → Turbulent bruit (tiếng thổi) & starved downstream organ.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Thinking narrower pipe = higher sideways static pressure (WRONG — pressure is LOWER where speed is faster!). Quick Rule: Radius ÷ 2 → Area ÷ 4 → Resistance × 16. Thermodynamics: Isothermal (đẳng nhiệt) ΔU = 0; Isochoric (đẳng tích) W = 0; Adiabatic (đoạn nhiệt) Q = 0.",
         checkQuestion: {
           q: "A solid block of density 600 kg/m³ floats stably in pure water (density 1000 kg/m³). What percentage of the block's total volume is SUBMERGED (phần chìm) beneath the water surface?",
           options: [
@@ -2877,7 +2947,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Magnetic Lorentz force F ⊥ v ⇒ Work W = 0 ⇒ speed & kinetic energy NEVER change! Capacitors follow the opposite series/parallel rules to resistors."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Electricity, Magnetism & Gravitation — Điện, Từ trường & Hấp dẫn): Coulomb's Law F = k|q₁q₂|/r²; Ohm's Law V = IR; Resistivity R = ρL/A (stretching a wire to 2L at constant volume halves A → R increases 4×). Kirchhoff's rules: ΣI_in = ΣI_out and ΣΔV = 0. Electric power P = VI = I²R = V²/R. Capacitors: parallel C_eq = C₁ + C₂; series 1/C_eq = 1/C₁ + 1/C₂. Magnetism: F = qvB sin θ; Faraday–Lenz induction ε = −NΔΦ/Δt. Gravitation: F = GMm/r², surface g = GM/R².",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): A defibrillator capacitor (tụ điện) works like a rooftop water tank that fills slowly from a trickle and dumps its entire stored energy in milliseconds to reset a chaotic heart. Remember: capacitors combine OPPOSITE to resistors (parallel adds directly, series shrinks).\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): High voltage V charges capacitor C → Stored energy E = ½CV² jumps with V² (doubling V quadruples energy!) → Rapid discharge depolarises all cardiac fibres together → Sinoatrial node regains normal rhythm.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap 1: Stretching a wire to 2× length at constant volume halves cross-section A → Resistance R = ρL/A increases 4× (not 2×!). Trap 2: Magnetic force F = qvB sin θ does ZERO work on a moving charge (always perpendicular to velocity). Quick Rule: Capacitors in parallel = C₁ + C₂; Resistors in series = R₁ + R₂.",
         checkQuestion: {
           q: "Planet X has TWICE the mass of Earth (M_X = 2M_E) and TWICE the radius of Earth (R_X = 2R_E). How does surface gravitational acceleration (gia tốc rơi tự do) g_X compare to Earth's g_E?",
           options: [
@@ -2945,7 +3015,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: 'P only if Q' ⇔ P → Q ⇔ ¬Q → ¬P! Always run the Negation Test to pinpoint underlying assumptions."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Critical Thinking & Problem Solving — Tư duy phản biện & Giải quyết vấn đề): Five core IMAT question types: (1) Main Conclusion (apply the 'Therefore' test); (2) Underlying Assumption (Negation Test — negating the right answer destroys the conclusion); (3) Flaw (Correlation ≠ Causation, Hasty generalisation, Straw man, Necessary vs Sufficient confusion); (4) Strengthen / Weaken; (5) Problem Solving (watch % vs absolute counts in tables, decision trees, and cube nets where faces separated by one square are always opposite).",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): IMAT Critical Thinking (tư duy phản biện) is detective work on hidden logic gaps — never rely on outside medical knowledge. An argument is a bridge from Evidence (dẫn chứng) to Conclusion (kết luận), and an Underlying Assumption (giả định ngầm) is the invisible pillar holding that bridge up.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Spot conclusion ('Therefore' test) → Locate logical jump between premise & conclusion → Apply Negation Test (phép phủ định): negate candidate option → If the argument collapses completely, you found the exact assumption!\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap 1: Correlation ≠ Causation (hai hiện tượng đi cùng nhau không chứng minh cái này gây ra cái kia). Trap 2: Mixing up percentages (%) with absolute totals in Problem Solving tables — 50% of a small group can be fewer people than 10% of a huge group!",
         checkQuestion: {
           q: "A medical clinic charges €40 per standard consultation, or offers a monthly pass for €150 covering unlimited consultations. What is the MINIMUM number of consultations in a month for which the monthly pass is strictly CHEAPER than paying per visit?",
           options: [
@@ -3011,7 +3081,7 @@ function jsonOut(obj) {
             explain: "🔑 Key Rule: Monetary = Central Bank (interest rates/money supply); Fiscal = Government (taxes/spending) | 1957 Treaty of Rome (EEC), 1992 Maastricht Treaty (EU & Euro)."
           }
         ],
-        miniLecture: "📖 Mini Lecture (Reading Skills & General Knowledge — Đọc hiểu & Kiến thức chung): In IMAT Reading, scan the question stem first, track discourse markers (however, nonetheless, consequently, conversely), and never extrapolate beyond the text. International bodies: EU (Commission proposes laws; directly elected Parliament & Council of the EU adopt laws; Frankfurt-based ECB manages the Euro); UN (founded 1945; 5 permanent Security Council members hold veto power); WHO (Geneva). Milestone dates: 1789 French Revolution; 1861 Italian Unification (Risorgimento); 1945 WWII ends & UN founded; 1948 Italian Constitution & Universal Declaration of Human Rights; 1957 Treaty of Rome; 1989 Fall of the Berlin Wall.",
+        miniLecture: "1️⃣ Core Intuition (Bản chất trong 2 câu): In IMAT Reading & GK (đọc hiểu & kiến thức chung), the passage is your entire courtroom: even if an option is true in real life, it is WRONG if the author never stated it. For EU institutions, picture a 3-step law factory: Commission proposes → Parliament & Council vote → ECB guards the Euro.\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): Read question stem FIRST → Hunt pivot words ('however', 'nonetheless', 'conversely') → Match exact scope of text → Eliminate extreme words ('always', 'never', 'only') that overstate the passage.\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): Trap: Confusing the European Council (EU heads of state setting direction) with the Council of Europe (separate human-rights body, NOT an EU institution!). Quick Dates: 1789 French Revolution • 1861 Italian Unification (Risorgimento) • 1945 UN founded • 1948 Italian Constitution • 1957 Treaty of Rome.",
         checkQuestion: {
           q: "Which historical event occurred in 1989 and symbolised the imminent end of the Cold War (Chiến tranh Lạnh) in Europe?",
           options: [
@@ -3319,10 +3389,14 @@ function jsonOut(obj) {
       cases: [...safeLoadJSON('imat_custom_cases_v1', []), ...JSON.parse(JSON.stringify(DEFAULT_CLINICAL_CASES))],
       caseSubjectFilter: 'Tất cả',
       caseTopicFilter: 'Tất cả',
+      caseSearchQuery: '',
+      caseDirectoryOpen: true,
+      activeCaseId: '',
       caseIndex: 0,
       caseStep: 0,
       caseAnsweredStep: {},
       caseCheckAnswered: {},
+      solvedCases: safeLoadJSON('imat_solved_cases_v1', {}),
       caseLoading: false,
       caseShowJsonImport: false,
       editingDiagramKey: null,
@@ -3432,6 +3506,7 @@ function jsonOut(obj) {
         localStorage.setItem('imat_daily_activity_v1', JSON.stringify(state.dailyActivity));
         localStorage.setItem('imat_exam_dates_v1', JSON.stringify(state.examConfig));
         localStorage.setItem('imat_vocab_bank_v1', JSON.stringify(state.vocabBank || []));
+        localStorage.setItem('imat_solved_cases_v1', JSON.stringify(state.solvedCases || {}));
         localStorage.setItem('imat_alpha_xp', String(state.xp));
         localStorage.setItem('imat_alpha_streak', String(state.streak));
         localStorage.setItem('imat_blind_mode', String(state.blindMode));
@@ -5255,15 +5330,81 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
       return 'Biology';
     }
 
+    function getCaseSubjectTabs() {
+      return [
+        { id: 'Tất cả', label: 'Tất cả' },
+        { id: 'Biology (Sinh)', label: 'Biology (Sinh)' },
+        { id: 'Chemistry (Hóa)', label: 'Chemistry (Hóa)' },
+        { id: 'Math & Physics (Toán - Lý)', label: 'Math & Physics (Toán - Lý)' },
+        { id: 'Logic & GK', label: 'Logic & GK' }
+      ];
+    }
+
     function getCaseSubjects() {
-      return ['Tất cả', 'Biology', 'Chemistry', 'Math', 'Physics', 'Logical Reasoning', 'Reading & GK'];
+      return getCaseSubjectTabs().map(t => t.id);
+    }
+
+    function getCaseSubjectGroupKey(c) {
+      const s = inferCaseSubject(c);
+      if (s === 'Biology') return 'Biology (Sinh)';
+      if (s === 'Chemistry') return 'Chemistry (Hóa)';
+      if (s === 'Math' || s === 'Physics') return 'Math & Physics (Toán - Lý)';
+      return 'Logic & GK';
+    }
+
+    function getCaseSubjectBadgeClass(subj) {
+      if (subj === 'Biology') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      if (subj === 'Chemistry') return 'bg-violet-50 text-violet-800 border-violet-200';
+      if (subj === 'Physics') return 'bg-sky-50 text-sky-800 border-sky-200';
+      if (subj === 'Math') return 'bg-amber-50 text-amber-800 border-amber-200';
+      if (subj === 'Logical Reasoning') return 'bg-rose-50 text-rose-800 border-rose-200';
+      return 'bg-teal-50 text-teal-800 border-teal-200';
+    }
+
+    function getCaseNumberInfo(c, fallbackIdx = 0) {
+      const m = String(c?.title || '').match(/Case\s*#\s*(\d+)/i);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        return { num: n, label: `Case #${String(n).padStart(2, '0')}`, rawNum: String(n) };
+      }
+      if (String(c?.id || '').startsWith('case-ai-')) {
+        return { num: 0, label: 'AI Case', rawNum: 'ai' };
+      }
+      const n = fallbackIdx + 1;
+      return { num: n, label: `Case #${String(n).padStart(2, '0')}`, rawNum: String(n) };
+    }
+
+    function getCleanCaseTitle(c) {
+      return String(c?.title || 'Untitled Case').replace(/^Case\s*#\s*\d+\s*[:\-–]\s*/i, '').trim();
+    }
+
+    function getCaseCardKeywords(c) {
+      const picks = [];
+      if (Array.isArray(c?.keyTerms)) {
+        c.keyTerms.slice(0, 3).forEach(kt => {
+          if (kt && kt.term) {
+            const clean = String(kt.term).trim();
+            const cap = clean.charAt(0).toUpperCase() + clean.slice(1);
+            if (!picks.includes(cap)) picks.push(cap);
+          }
+        });
+      }
+      if (picks.length < 2 && c?.topicTag) {
+        picks.unshift(String(c.topicTag).trim());
+      }
+      return picks.slice(0, 3).join(' • ');
+    }
+
+    function isCaseSolved(c) {
+      if (!c) return false;
+      return !!((state.solvedCases && state.solvedCases[c.id]) || (state.caseCheckAnswered && state.caseCheckAnswered[c.id] !== undefined));
     }
 
     function getUniqueCaseTopics() {
       const subj = state.caseSubjectFilter || 'Tất cả';
       const set = new Set();
       state.cases.forEach(c => {
-        if (subj !== 'Tất cả' && inferCaseSubject(c) !== subj) return;
+        if (subj !== 'Tất cả' && getCaseSubjectGroupKey(c) !== subj && inferCaseSubject(c) !== subj) return;
         const tag = (c.topicTag || (c.badge ? c.badge.split('•')[0] : '') || 'Khác').trim();
         if (tag) set.add(tag);
       });
@@ -5272,51 +5413,136 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
 
     function getFilteredCases() {
       const subj = state.caseSubjectFilter || 'Tất cả';
-      return state.cases.filter(c => {
-        if (subj !== 'Tất cả' && inferCaseSubject(c) !== subj) return false;
+      const qRaw = String(state.caseSearchQuery || '').trim().toLowerCase();
+      const qNoHash = qRaw.replace(/^#/, '').replace(/^case\s*#?\s*/i, '').trim();
+
+      return state.cases.filter((c, idx) => {
+        if (subj !== 'Tất cả' && getCaseSubjectGroupKey(c) !== subj && inferCaseSubject(c) !== subj) return false;
         if (state.caseTopicFilter && state.caseTopicFilter !== 'Tất cả') {
           const tag = (c.topicTag || (c.badge ? c.badge.split('•')[0] : '') || 'Khác').trim();
           if (tag !== state.caseTopicFilter) return false;
         }
+        if (qRaw) {
+          const numInfo = getCaseNumberInfo(c, idx);
+          const keyTermsBlob = Array.isArray(c.keyTerms)
+            ? c.keyTerms.map(k => `${k.term || ''} ${k.vi || ''} ${k.context || ''}`).join(' ')
+            : '';
+          const haystack = [
+            numInfo.label,
+            `#${numInfo.rawNum}`,
+            `#${String(numInfo.num).padStart(2, '0')}`,
+            c.title || '',
+            c.subject || '',
+            getCaseSubjectGroupKey(c),
+            c.topicTag || '',
+            c.badge || '',
+            c.patient || '',
+            (c.clues || []).join(' '),
+            keyTermsBlob
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(qRaw) && !(qNoHash && haystack.includes(qNoHash))) {
+            return false;
+          }
+        }
         return true;
       });
+    }
+
+    function getActiveCase(filteredList = null) {
+      const list = Array.isArray(filteredList) ? filteredList : getFilteredCases();
+      if (state.activeCaseId) {
+        const byId = state.cases.find(item => item.id === state.activeCaseId);
+        if (byId) return byId;
+      }
+      if (list.length > 0) {
+        const idx = Math.min(state.caseIndex || 0, list.length - 1);
+        return list[idx] || list[0];
+      }
+      return state.cases[0];
     }
 
     function selectCaseSubjectFilter(subj) {
       state.caseSubjectFilter = subj;
       state.caseTopicFilter = 'Tất cả';
       state.caseIndex = 0;
-      state.caseStep = 0;
-      state.caseAnsweredStep = {};
+      const filtered = getFilteredCases();
+      if (filtered.length > 0 && !filtered.some(item => item.id === state.activeCaseId)) {
+        state.activeCaseId = filtered[0].id;
+        state.caseStep = 0;
+        state.caseAnsweredStep = {};
+      }
       renderActiveTab();
     }
 
     function selectCaseTopic(topic) {
       state.caseTopicFilter = topic;
       state.caseIndex = 0;
+      renderActiveTab();
+    }
+
+    function selectCaseById(caseId, shouldScroll = true) {
+      const found = state.cases.find(item => item.id === caseId);
+      if (!found) return;
+      state.activeCaseId = found.id;
+      const filtered = getFilteredCases();
+      const idx = filtered.findIndex(item => item.id === caseId);
+      state.caseIndex = idx >= 0 ? idx : 0;
       state.caseStep = 0;
       state.caseAnsweredStep = {};
       renderActiveTab();
+      if (shouldScroll) {
+        setTimeout(() => {
+          const target = document.getElementById('active-case-workspace');
+          if (target && typeof target.scrollIntoView === 'function') {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 40);
+      }
     }
 
     function selectCaseIndex(idx) {
-      state.caseIndex = idx;
-      state.caseStep = 0;
-      state.caseAnsweredStep = {};
-      renderActiveTab();
+      const filtered = getFilteredCases();
+      const chosen = filtered[idx];
+      if (chosen) {
+        selectCaseById(chosen.id, true);
+      } else {
+        state.caseIndex = idx;
+        state.caseStep = 0;
+        state.caseAnsweredStep = {};
+        renderActiveTab();
+      }
+    }
+
+    function updateCaseSearch(val) {
+      state.caseSearchQuery = String(val || '');
+      const gridEl = document.getElementById('case-card-grid-container');
+      const countEl = document.getElementById('case-search-count');
+      const clearBtn = document.getElementById('case-search-clear');
+      const filtered = getFilteredCases();
+      const activeC = getActiveCase(filtered);
+      if (countEl) countEl.textContent = `${filtered.length}/${state.cases.length} ca`;
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.caseSearchQuery.trim());
+      if (gridEl) {
+        gridEl.innerHTML = renderCaseCardGridMarkup(filtered, activeC ? activeC.id : '');
+      }
+    }
+
+    function clearCaseSearch() {
+      state.caseSearchQuery = '';
+      const inp = document.getElementById('case-search-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+      updateCaseSearch('');
     }
 
     function unlockAllCaseSteps() {
-      const list = getFilteredCases();
-      const c = list[state.caseIndex] || list[0];
+      const c = getActiveCase();
       if (!c) return;
       state.caseStep = Math.max(0, (c.steps || []).length - 1);
       renderActiveTab();
     }
 
     function answerCaseStep(stepIdx, optIdx) {
-      const list = getFilteredCases();
-      const c = list[state.caseIndex] || list[0];
+      const c = getActiveCase();
       if (!c || state.caseAnsweredStep[stepIdx] !== undefined) return;
       const st = c.steps[stepIdx];
       state.caseAnsweredStep[stepIdx] = optIdx;
@@ -5328,9 +5554,12 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
       }
       recordDailyProgress(1);
       if (stepIdx + 1 >= c.steps.length) {
+        if (!state.solvedCases) state.solvedCases = {};
+        state.solvedCases[c.id] = true;
         if (c.cardUnlockId) unlockCard(c.cardUnlockId);
+        persistAll();
         fireConfetti();
-        showToast('🎉 Phá án thành công! Xem thêm Bài giảng Mini & Câu hỏi kiểm tra A–E bên dưới nhé!', 'success');
+        showToast('🎉 Phá án thành công! Xem thêm Bài giảng Mini 3 bước & Câu hỏi kiểm tra A–E bên dưới nhé!', 'success');
       } else if (stepIdx >= state.caseStep) {
         state.caseStep = stepIdx + 1;
       }
@@ -5339,12 +5568,13 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
     }
 
     function answerCaseCheck(caseId, optIdx) {
-      const list = getFilteredCases();
-      const c = list.find(item => item.id === caseId) || state.cases.find(item => item.id === caseId);
+      const c = state.cases.find(item => item.id === caseId) || getActiveCase();
       if (!c || !c.checkQuestion) return;
       if (!state.caseCheckAnswered) state.caseCheckAnswered = {};
       if (state.caseCheckAnswered[caseId] !== undefined) return;
       state.caseCheckAnswered[caseId] = optIdx;
+      if (!state.solvedCases) state.solvedCases = {};
+      state.solvedCases[caseId] = true;
       if (optIdx === c.checkQuestion.answer) {
         playBeep(880, 0.15);
         state.xp += 25;
@@ -5353,14 +5583,14 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
         playBeep(240, 0.18);
         showToast('💡 Chưa đúng — đọc kỹ giải thích từng phương án A–E ngay bên dưới nhé!', 'info');
       }
+      persistAll();
       recordDailyProgress(1);
       updateHeaderStats();
       renderActiveTab();
     }
 
     function generateAIPracticeForActiveCase() {
-      const list = getFilteredCases();
-      const c = list[state.caseIndex] || state.cases[0];
+      const c = getActiveCase();
       if (!c) return;
       const subj = inferCaseSubject(c);
       const ctx = [c.title, c.patient, (c.clues || []).join(' '), c.miniLecture || ''].filter(Boolean).join(' | ');
@@ -5403,10 +5633,14 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
 
       try {
         const prompt = `Create 1 clinical or scientific detective case written in authentic IMAT 2026 exam English for the topic: "${safeChoice}" (Subject: ${inferredSubject}).
-CRITICAL BILINGUAL RULE:
-- Write ALL content (title, patient scenario, clues, 3 reasoning steps, explanations, miniLecture, and 5-option checkQuestion) in clear, academic IMAT-style English.
-- Whenever a difficult medical or scientific term appears, ALWAYS insert a concise Vietnamese translation/definition in parentheses immediately next to it — e.g., homeostasis (cân bằng nội môi), osmolarity (áp suất thẩm thấu), ketogenesis (tạo thể ketone).
-- Also include "keyTerms": an array of 4 important medical/scientific English terms from this case with IPA pronunciation, concise Vietnamese meaning, and IMAT exam context.
+CRITICAL RULES:
+1. Write ALL content (title, patient scenario, clues, 3 reasoning steps, explanations, miniLecture, and 5-option checkQuestion) in clear, readable IMAT English.
+2. Whenever a difficult medical or scientific term appears, ALWAYS insert a concise Vietnamese translation/definition in parentheses right after it — e.g., homeostasis (cân bằng nội môi), osmolarity (áp suất thẩm thấu).
+3. For "miniLecture": DO NOT write dense academic paragraphs! Keep it strictly under 150–170 words total and ALWAYS format it into these exact 3 visual lines separated by \\n:
+   - Line 1: "1️⃣ Core Intuition (Bản chất trong 2 câu): <Explain the core mechanism in 2 simple sentences using a vivid real-life analogy so a beginner grasps WHY it happens immediately>"
+   - Line 2: "2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): <Step 1 → Step 2 → Step 3 → Outcome using crisp arrows>"
+   - Line 3: "3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): <1–2 classic IMAT exam traps + quick formula/recognition rule>"
+4. Include "keyTerms": an array of 4 key medical/scientific English terms from this case with IPA, concise Vietnamese meaning, and IMAT context.
 
 Return VALID JSON ONLY (no markdown, no extra text):
 {
@@ -5422,7 +5656,7 @@ Return VALID JSON ONLY (no markdown, no extra text):
     {"q": "Step 2 (Pathophysiology / Mechanism): ...", "options": ["Distractor 1", "Correct English option", "Distractor 2"], "answer": 1, "explain": "English explanation with inline (Vietnamese terms)..."},
     {"q": "Step 3 (Diagnosis / Key IMAT Rule): ...", "options": ["Distractor 1", "Distractor 2", "Correct English option"], "answer": 2, "explain": "🔑 Key Rule: ..."}
   ],
-  "miniLecture": "📖 Core Theory: <Concise 4-6 line IMAT mini-lecture in English with inline (Vietnamese terms) covering mechanism, key equations, and classic IMAT exam traps>",
+  "miniLecture": "1️⃣ Core Intuition (Bản chất trong 2 câu): ...\\n2️⃣ Cause → Effect Chain (Chuỗi nguyên nhân – kết quả): ... → ... → ...\\n3️⃣ IMAT Trap & Quick Rule (Bẫy IMAT & Mẹo chốt đáp án): ...",
   "keyTerms": [
     {"term": "Homeostasis", "ipa": "/ˌhəʊ.mi.əˈsteɪ.sɪs/", "vi": "Cân bằng nội môi", "context": "Maintenance of a stable internal environment via negative feedback loops."},
     {"term": "Osmolarity", "ipa": "/ˌɒz.məˈlær.ə.ti/", "vi": "Áp suất thẩm thấu / nồng độ thẩm thấu", "context": "Total concentration of osmotically active solute particles per litre of solution."}
@@ -5469,6 +5703,8 @@ Return VALID JSON ONLY (no markdown, no extra text):
         state.cases.unshift(created);
         state.caseSubjectFilter = 'Tất cả';
         state.caseTopicFilter = 'Tất cả';
+        state.caseSearchQuery = '';
+        state.activeCaseId = created.id;
         state.caseIndex = 0;
         state.caseStep = 0;
         state.caseAnsweredStep = {};
@@ -5984,53 +6220,191 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
       `;
     }
 
+    function renderStructuredMiniLecture(rawText) {
+      const txt = String(rawText || '').trim();
+      if (!txt) return '';
+      const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const step1Line = lines.find(l => /^1️⃣|^1\./.test(l));
+      const step2Line = lines.find(l => /^2️⃣|^2\./.test(l));
+      const step3Line = lines.find(l => /^3️⃣|^3\./.test(l));
+
+      if (step1Line && step2Line && step3Line) {
+        const stripLabel = (line) => {
+          const idx = line.indexOf(':');
+          return idx >= 0 ? line.slice(idx + 1).trim() : line;
+        };
+        const s1 = stripLabel(step1Line);
+        const s2 = stripLabel(step2Line);
+        const s3 = stripLabel(step3Line);
+
+        // Render Cause -> Effect chain as scannable arrow steps
+        const chainSteps = s2.split(/\s*→\s*/).filter(Boolean);
+        const chainHtml = chainSteps.length > 1
+          ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">${chainSteps.map((part, idx) => `
+              <span class="font-semibold">${escapeHTML(part)}</span>${idx < chainSteps.length - 1 ? `<span class="font-extrabold text-amber-700 px-1" aria-hidden="true">→</span>` : ''}
+            `).join('')}</div>`
+          : `<div class="pt-1 font-semibold">${escapeHTML(s2)}</div>`;
+
+        return `
+          <div class="space-y-3 pt-2.5 mini-lecture-body">
+            <div class="mini-lecture-step rounded-xl p-3.5 sm:p-4 space-y-1">
+              <div class="text-xs font-extrabold tracking-wide text-amber-800">1. Bản chất cốt lõi trong 2 câu (Core Intuition)</div>
+              <p class="leading-relaxed">${escapeHTML(s1)}</p>
+            </div>
+            <div class="mini-lecture-chain rounded-xl p-3.5 sm:p-4 space-y-1">
+              <div class="text-xs font-extrabold tracking-wide text-amber-900">2. Chuỗi nguyên nhân – kết quả (Cause → Effect Chain)</div>
+              ${chainHtml}
+            </div>
+            <div class="mini-lecture-trap rounded-xl p-3.5 sm:p-4 space-y-1">
+              <div class="text-xs font-extrabold tracking-wide text-rose-700">3. Bẫy đề thi IMAT & Mẹo chốt đáp án (IMAT Trap & Quick Rule)</div>
+              <p class="leading-relaxed">${escapeHTML(s3)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `<div class="mini-lecture-body whitespace-pre-line pt-2 font-medium">${escapeHTML(txt)}</div>`;
+    }
+
+    function renderCaseCardGridMarkup(filtered, activeCaseId) {
+      if (!filtered || filtered.length === 0) {
+        return `
+          <div class="col-span-full py-8 px-4 text-center rounded-2xl bg-[#FFF7FA] border border-[#FDE7F0] space-y-2">
+            <div class="text-sm font-bold text-[#4A3441]">Không tìm thấy ca bệnh nào khớp bộ lọc / từ khóa này.</div>
+            <button onclick="state.caseSubjectFilter='Tất cả'; state.caseTopicFilter='Tất cả'; state.caseSearchQuery=''; renderActiveTab();" class="px-3.5 py-1.5 rounded-xl bg-[#E06C9F] text-white font-bold text-xs">Hiện lại tất cả ${state.cases.length} ca</button>
+          </div>
+        `;
+      }
+
+      return filtered.map(item => {
+        const globalIdx = state.cases.findIndex(x => x.id === item.id);
+        const numInfo = getCaseNumberInfo(item, globalIdx >= 0 ? globalIdx : 0);
+        const subj = inferCaseSubject(item);
+        const subjCls = getCaseSubjectBadgeClass(subj);
+        const solved = isCaseSolved(item);
+        const isActive = item.id === activeCaseId;
+        const cleanTitle = getCleanCaseTitle(item);
+        const keywords = getCaseCardKeywords(item);
+        const safeId = escapeHTML(item.id).replace(/'/g, "\\'");
+
+        return `
+          <button onclick="selectCaseById('${safeId}', true)" class="case-dir-card text-left w-full p-4 rounded-2xl border transition flex flex-col justify-between gap-2.5 ${
+            isActive
+              ? 'bg-[#FFF7FA] border-[#E06C9F] ring-2 ring-[#E06C9F]/25 shadow-sm'
+              : 'bg-white border-slate-200 hover:border-[#E06C9F] hover:bg-[#FFF7FA]/60'
+          }">
+            <!-- Row 1: Case Number + Subject Color Label + Solved Status -->
+            <div class="flex items-center justify-between gap-2 w-full">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono tabular-nums text-xs font-extrabold ${isActive ? 'text-[#E06C9F]' : 'text-[#4A3441]'} shrink-0">${escapeHTML(numInfo.label)}</span>
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold whitespace-nowrap shrink-0 ${subjCls}">${escapeHTML(subj)}</span>
+              </div>
+              <span class="text-[11px] font-bold whitespace-nowrap shrink-0 ${solved ? 'text-emerald-700' : 'text-slate-500'}">
+                ${solved ? '✓ Đã phá án' : 'Chưa làm'}
+              </span>
+            </div>
+
+            <!-- Row 2: Crisp 2-line English Title -->
+            <div class="font-display font-bold text-sm sm:text-[15px] leading-snug text-[#4A3441] line-clamp-2">
+              ${escapeHTML(cleanTitle)}
+            </div>
+
+            <!-- Row 3: 2-3 Core Knowledge Keywords -->
+            <div class="text-xs text-slate-500 truncate w-full">
+              ${escapeHTML(keywords)}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
     function renderCaBenh(container) {
-      const subjects = getCaseSubjects();
-      const topics = getUniqueCaseTopics();
+      const subjectTabs = getCaseSubjectTabs();
       const filtered = getFilteredCases();
-      if (state.caseIndex >= filtered.length) state.caseIndex = 0;
-      const c = filtered[state.caseIndex] || state.cases[0];
+      const c = getActiveCase(filtered);
+      if (c && state.activeCaseId !== c.id) state.activeCaseId = c.id;
       const letters = ['A', 'B', 'C', 'D', 'E'];
       const cSubject = inferCaseSubject(c);
+      const cGlobalIdx = state.cases.findIndex(x => x.id === c.id);
+      const cNumInfo = getCaseNumberInfo(c, cGlobalIdx >= 0 ? cGlobalIdx : 0);
+      const cSolved = isCaseSolved(c);
       const checkChosen = (state.caseCheckAnswered || {})[c.id];
       const safeTopicHint = escapeHTML(c.topicTag || cSubject).replace(/'/g, "\\'");
+      const totalSolved = state.cases.filter(isCaseSolved).length;
+
+      const countByTab = (tabId) => {
+        if (tabId === 'Tất cả') return state.cases.length;
+        return state.cases.filter(item => getCaseSubjectGroupKey(item) === tabId).length;
+      };
 
       container.innerHTML = `
-        <div class="space-y-4 animate-pop">
-          <!-- Subject + Topic Filter + Full-Syllabus AI Creator Bar -->
-          <div class="bg-white rounded-3xl p-4 border border-[#FDE7F0] shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-[#E06C9F]">🩺 Clinical & Detective Cases — IMAT 2026 English + Bilingual Glosses (${state.cases.length} cases • Mini Lecture & A–E)</div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <select id="ai-case-topic-select" class="px-2.5 py-1.5 rounded-xl border border-[#FDE7F0] text-xs font-bold max-w-[16rem]">
-                  ${IMAT_2026_SYLLABUS_TOPICS.map(s => `<option value="${escapeHTML(s.label)}">[${s.subject}] ${escapeHTML(s.label)}</option>`).join('')}
-                </select>
-                <input id="ai-case-custom-topic" type="text" placeholder="Hoặc gõ chủ đề riêng..." class="px-2.5 py-1.5 rounded-xl border border-[#FDE7F0] text-xs w-40" />
-                <button onclick="generateAICase()" ${state.caseLoading ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-bold text-xs transition">
-                  ${state.caseLoading ? '⏳ Đang tạo ca...' : '✨ AI Tạo Ca Mới (EN)'}
+        <div class="space-y-6 animate-pop">
+          <!-- CASE DIRECTORY: Subject Tabs + Instant Search + Clean 2-Col Card Grid -->
+          <section id="case-directory-section" class="case-anchor-target bg-white rounded-3xl p-4 sm:p-5 border border-[#FDE7F0] shadow-sm space-y-4">
+            <!-- Directory Top Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <h2 class="font-display font-extrabold text-base sm:text-lg text-[#4A3441]">
+                  🩺 Danh sách Ca Bệnh & Phá Án IMAT 2026
+                </h2>
+                <div class="text-xs text-slate-500 tabular-nums">
+                  <span>${state.cases.length} ca chuẩn Syllabus</span>
+                  <span aria-hidden="true"> · </span>
+                  <span class="font-bold text-emerald-700">Đã phá án: ${totalSolved}/${state.cases.length}</span>
+                  <span aria-hidden="true"> · </span>
+                  <span>Tiếng Anh IMAT + Chú thích tiếng Việt</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="state.caseDirectoryOpen=!state.caseDirectoryOpen; renderActiveTab();" class="px-3 py-1.5 rounded-xl bg-[#FFF7FA] border border-[#FDE7F0] text-[#4A3441] font-bold text-xs hover:bg-[#FDE7F0] whitespace-nowrap">
+                  ${state.caseDirectoryOpen ? '▲ Thu gọn danh sách' : '▼ Mở danh sách ca (' + filtered.length + ')'}
                 </button>
-                <button onclick="state.caseShowJsonImport=!state.caseShowJsonImport; renderActiveTab();" class="px-3 py-1.5 rounded-xl bg-[#FDE7F0] text-[#B4457A] font-bold text-xs">
+                <button onclick="state.caseShowJsonImport=!state.caseShowJsonImport; renderActiveTab();" class="px-3 py-1.5 rounded-xl bg-[#FDE7F0] text-[#B4457A] font-bold text-xs whitespace-nowrap">
                   🧩 Nhập JSON
                 </button>
               </div>
             </div>
 
-            <!-- Subject Filter Pills -->
-            <div class="flex flex-wrap gap-1">
-              ${subjects.map((sj, sIdx) => `
-                <button onclick="selectCaseSubjectFilter(getCaseSubjects()[${sIdx}])" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition ${
-                  (state.caseSubjectFilter || 'Tất cả') === sj ? 'bg-[#4A3441] text-white' : 'bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600 hover:bg-[#FDE7F0]'
-                }">${escapeHTML(sj)}</button>
-              `).join('')}
+            <!-- Subject Filter Tabs (5 clean tabs) + Live Search Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+                ${subjectTabs.map(tab => {
+                  const active = (state.caseSubjectFilter || 'Tất cả') === tab.id;
+                  const safeTab = escapeHTML(tab.id).replace(/'/g, "\\'");
+                  return `
+                    <button onclick="selectCaseSubjectFilter('${safeTab}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition ${
+                      active
+                        ? 'bg-[#E06C9F] text-white shadow-sm'
+                        : 'bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600 hover:bg-[#FDE7F0]'
+                    }">${escapeHTML(tab.label)} <span class="opacity-80 tabular-nums">(${countByTab(tab.id)})</span></button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Instant Search Input -->
+              <div class="relative flex items-center w-full lg:w-80 shrink-0">
+                <input id="case-search-input" type="text" value="${escapeHTML(state.caseSearchQuery || '')}"
+                  oninput="updateCaseSearch(this.value)"
+                  placeholder="Tìm #11, Buffer, ADH, Bernoulli, tiếng Việt..."
+                  class="w-full pl-3.5 pr-24 py-2 rounded-xl border border-[#FDE7F0] text-sm focus:outline-none focus:border-[#E06C9F]" />
+                <div class="absolute right-2 flex items-center gap-1.5">
+                  <span id="case-search-count" class="text-[11px] font-bold text-slate-400 tabular-nums">${filtered.length}/${state.cases.length} ca</span>
+                  <button id="case-search-clear" onclick="clearCaseSearch()" title="Xóa tìm kiếm" class="${state.caseSearchQuery ? '' : 'hidden '}w-5 h-5 rounded-full bg-slate-200 text-slate-600 hover:bg-rose-100 hover:text-rose-700 text-[11px] font-extrabold flex items-center justify-center">✕</button>
+                </div>
+              </div>
             </div>
 
-            <!-- Topic Filter Pills -->
-            <div class="flex flex-wrap gap-1.5">
-              ${topics.map((tp, tIdx) => `
-                <button onclick="selectCaseTopic(getUniqueCaseTopics()[${tIdx}])" class="px-3 py-1 rounded-xl text-xs font-bold transition ${
-                  state.caseTopicFilter === tp ? 'bg-[#E06C9F] text-white' : 'bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600 hover:bg-[#FDE7F0]'
-                }">${escapeHTML(tp)}</button>
-              `).join('')}
+            <!-- AI New Case Generator Bar -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#FDE7F0]">
+              <span class="text-xs font-bold text-[#B4457A] whitespace-nowrap">✨ AI tạo ca mới:</span>
+              <select id="ai-case-topic-select" class="px-2.5 py-1.5 rounded-xl border border-[#FDE7F0] text-xs font-semibold max-w-[17rem]">
+                ${IMAT_2026_SYLLABUS_TOPICS.map(s => `<option value="${escapeHTML(s.label)}">[${s.subject}] ${escapeHTML(s.label)}</option>`).join('')}
+              </select>
+              <input id="ai-case-custom-topic" type="text" placeholder="Hoặc gõ chủ đề riêng..." class="px-2.5 py-1.5 rounded-xl border border-[#FDE7F0] text-xs w-44" />
+              <button onclick="generateAICase()" ${state.caseLoading ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-bold text-xs transition whitespace-nowrap">
+                ${state.caseLoading ? '⏳ Đang tạo ca...' : '✨ Tạo Ca (EN)'}
+              </button>
             </div>
 
             ${state.caseShowJsonImport ? `
@@ -6040,50 +6414,60 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
               </div>
             ` : ''}
 
-            <!-- Case selector buttons within current filter -->
-            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[#FDE7F0]">
-              ${filtered.map((item, idx) => `
-                <button onclick="selectCaseIndex(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                  idx === state.caseIndex ? 'bg-[#FDE7F0] text-[#B4457A] border border-[#F8D3E3]' : 'bg-white border border-slate-200 text-slate-600 hover:bg-[#FFF7FA]'
-                }">${escapeHTML(item.title)}</button>
-              `).join('')}
-            </div>
-          </div>
+            <!-- Clean 2-Column Case Card Grid (1 col mobile, 2 cols iPad/Desktop) -->
+            ${state.caseDirectoryOpen ? `
+              <div id="case-card-grid-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 max-h-[30rem] overflow-y-auto pr-1">
+                ${renderCaseCardGridMarkup(filtered, c ? c.id : '')}
+              </div>
+            ` : ''}
+          </section>
 
-          <!-- 2-Column Layout: Active Case (Left) + English Vocab Lookup & Anki Bank (Right / Below on Mobile) -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-[#FDE7F0] shadow-sm space-y-4" onmouseup="handleVocabTextSelection(event, '${safeTopicHint}')">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-xl bg-[#FDE7F0] text-[#B4457A] text-xs font-extrabold">🩺 ${escapeHTML(c.badge || c.topicTag || 'Detective Case')}</span>
+          <!-- ACTIVE CASE WORKSPACE (Left 8 cols) + ENGLISH VOCAB LOOKUP & ANKI BANK (Right 4 cols) -->
+          <div id="active-case-workspace" class="case-anchor-target grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-7 border border-[#FDE7F0] shadow-sm space-y-5" onmouseup="handleVocabTextSelection(event, '${safeTopicHint}')">
+              <!-- Active Case Metadata Header -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#FDE7F0]">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-mono tabular-nums font-extrabold text-[#E06C9F]">${escapeHTML(cNumInfo.label)}</span>
+                  <span class="px-2 py-0.5 rounded-md border font-bold ${getCaseSubjectBadgeClass(cSubject)}">${escapeHTML(cSubject)}</span>
+                  <span class="text-slate-500 font-medium">${escapeHTML(c.topicTag || '')}</span>
+                  <span class="font-bold ${cSolved ? 'text-emerald-700' : 'text-slate-500'}">· ${cSolved ? '✓ Đã phá án' : 'Chưa làm'}</span>
+                </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="generateAIPracticeForActiveCase()" ${state.hocLoading ? 'disabled' : ''} class="px-3 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-bold text-[11px] hover:bg-sky-100 transition">
-                    ${state.hocLoading ? '⏳ Đang soạn...' : '🧪 AI ra 5 câu A–E về chủ đề ca này'}
+                  <button onclick="generateAIPracticeForActiveCase()" ${state.hocLoading ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold text-xs hover:bg-sky-100 transition whitespace-nowrap">
+                    ${state.hocLoading ? '⏳ Đang soạn...' : '🧪 AI ra 5 câu A–E'}
                   </button>
-                  <span class="text-xs font-bold text-slate-500">Step ${Math.min(state.caseStep + 1, c.steps.length)}/${c.steps.length}</span>
+                  <span class="text-xs font-bold text-slate-500 tabular-nums">Step ${Math.min(state.caseStep + 1, c.steps.length)}/${c.steps.length}</span>
                 </div>
               </div>
 
-              <h2 class="font-display font-extrabold text-lg sm:text-xl text-[#4A3441]">${escapeHTML(c.title)}</h2>
-              <p class="text-sm leading-relaxed text-[#4A3441]">${escapeHTML(c.patient)}</p>
+              <!-- Title & Patient Scenario (15.5–16px, 1.68 line-height, max-w 68ch) -->
+              <div class="space-y-3">
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl leading-snug text-[#4A3441]" style="text-wrap: balance;">${escapeHTML(getCleanCaseTitle(c))}</h2>
+                <p class="case-prose">${escapeHTML(c.patient)}</p>
+              </div>
 
-              <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200 text-sky-900 space-y-1.5 text-xs sm:text-sm">
-                <div class="font-extrabold">🔬 Laboratory Findings & Clinical Clues:</div>
-                ${(c.clues || []).map(cl => `<div>• ${escapeHTML(cl)}</div>`).join('')}
+              <!-- Laboratory Findings & Clinical Clues -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-sky-50/80 border border-sky-200 text-sky-900 space-y-2">
+                <div class="font-extrabold text-sm">🔬 Laboratory Findings & Clinical Clues:</div>
+                <div class="case-subprose space-y-1.5">
+                  ${(c.clues || []).map(cl => `<div>• ${escapeHTML(cl)}</div>`).join('')}
+                </div>
               </div>
 
               ${renderVisualDiagramBox(c.diagramKey || c.id, c.diagramUrl || '', c.title, c.diagramKeyword || c.title)}
 
               <!-- 3-Step Detective Reasoning -->
-              <div class="space-y-3 pt-1">
-                <div class="flex items-center justify-between">
-                  <div class="text-xs font-extrabold uppercase tracking-wider text-[#E06C9F]">🕵️ Step-by-Step Clinical Reasoning</div>
-                  ${state.caseStep < c.steps.length - 1 ? `<button onclick="unlockAllCaseSteps()" class="text-[11px] font-bold text-[#B4457A] hover:underline">Unlock all steps ↘</button>` : ''}
+              <div class="space-y-3.5 pt-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-sm font-extrabold text-[#E06C9F]">🕵️ Step-by-Step Clinical Reasoning</div>
+                  ${state.caseStep < c.steps.length - 1 ? `<button onclick="unlockAllCaseSteps()" class="text-xs font-bold text-[#B4457A] hover:underline">Unlock all steps ↘</button>` : ''}
                 </div>
                 ${c.steps.slice(0, state.caseStep + 1).map((st, sIdx) => {
                   const chosen = state.caseAnsweredStep[sIdx];
                   return `
-                    <div class="p-4 rounded-2xl bg-[#FFF7FA] border border-[#FDE7F0] space-y-2.5 animate-pop">
-                      <div class="font-bold text-sm text-[#4A3441]">${escapeHTML(st.q)}</div>
+                    <div class="p-4 sm:p-5 rounded-2xl bg-[#FFF7FA] border border-[#FDE7F0] space-y-3 animate-pop">
+                      <div class="case-prose font-bold">${escapeHTML(st.q)}</div>
                       <div class="space-y-2">
                         ${st.options.map((opt, oIdx) => {
                           let cls = 'bg-white border-[#FDE7F0] hover:border-[#E06C9F] text-[#4A3441]';
@@ -6091,33 +6475,33 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
                             if (oIdx === st.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
                             else if (oIdx === chosen) cls = 'bg-rose-50 border-rose-500 text-rose-950';
                           }
-                          return `<button onclick="answerCaseStep(${sIdx}, ${oIdx})" ${chosen !== undefined ? 'disabled' : ''} class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition ${cls}">${escapeHTML(opt)}</button>`;
+                          return `<button onclick="answerCaseStep(${sIdx}, ${oIdx})" ${chosen !== undefined ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border text-[15px] leading-relaxed transition ${cls}">${escapeHTML(opt)}</button>`;
                         }).join('')}
                       </div>
-                      ${chosen !== undefined ? `<div class="p-3 rounded-xl bg-emerald-50/30 border border-emerald-200 text-xs sm:text-sm text-emerald-950">${escapeHTML(st.explain)}</div>` : ''}
+                      ${chosen !== undefined ? `<div class="case-subprose p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200 text-emerald-950">${escapeHTML(st.explain)}</div>` : ''}
                     </div>
                   `;
                 }).join('')}
               </div>
 
-              <!-- High-Contrast Mini Lecture (Light & Dark Mode) -->
+              <!-- 3-Step Visual Mini Lecture (High-Contrast Light & Dark Mode, 15.5–16px, max-w 68ch) -->
               ${c.miniLecture ? `
-                <details open class="mini-lecture-card p-4 sm:p-5 rounded-2xl space-y-2 shadow-sm">
-                  <summary class="cursor-pointer font-display font-extrabold text-xs sm:text-sm">
-                    📚 Bài giảng Mini (Mini Lecture) — Core IMAT 2026 Theory
+                <details open class="mini-lecture-card p-4 sm:p-5 rounded-2xl shadow-sm">
+                  <summary class="cursor-pointer font-display font-extrabold text-sm sm:text-base">
+                    📚 Bài giảng Mini 3 bước (Mini Lecture — Dễ hiểu, Trực quan)
                   </summary>
-                  <div class="mini-lecture-body text-xs sm:text-sm leading-relaxed whitespace-pre-line pt-1.5 font-medium">${escapeHTML(c.miniLecture)}</div>
+                  ${renderStructuredMiniLecture(c.miniLecture)}
                 </details>
               ` : ''}
 
               <!-- Interactive IMAT 5-Option Verification Question -->
               ${c.checkQuestion ? `
-                <div class="p-4 sm:p-5 rounded-2xl bg-[#FFF7FA] border-2 border-[#F8D3E3] space-y-3">
+                <div class="p-4 sm:p-5 rounded-2xl bg-[#FFF7FA] border-2 border-[#F8D3E3] space-y-3.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="px-2.5 py-1 rounded-xl bg-[#E06C9F] text-white text-[11px] font-extrabold">🧪 IMAT Exam Check Question (A–E)</span>
-                    <span class="text-[11px] font-bold text-[#B4457A]">+25 XP for correct answer</span>
+                    <span class="text-xs font-extrabold text-[#E06C9F]">🧪 IMAT Exam Check Question (A–E)</span>
+                    <span class="text-xs font-bold text-[#B4457A] tabular-nums">+25 XP khi trả lời đúng</span>
                   </div>
-                  <div class="font-bold text-sm text-[#4A3441]">${escapeHTML(c.checkQuestion.q)}</div>
+                  <div class="case-prose font-bold">${escapeHTML(c.checkQuestion.q)}</div>
                   <div class="space-y-2">
                     ${c.checkQuestion.options.map((opt, oIdx) => {
                       let cls = 'bg-white border-[#FDE7F0] hover:border-[#E06C9F] text-[#4A3441]';
@@ -6126,18 +6510,18 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
                         else if (oIdx === checkChosen) cls = 'bg-rose-50 border-rose-500 text-rose-950';
                       }
                       const safeCaseId = escapeHTML(c.id).replace(/'/g, "\\'");
-                      return `<button onclick="answerCaseCheck('${safeCaseId}', ${oIdx})" ${checkChosen !== undefined ? 'disabled' : ''} class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition flex items-start gap-2.5 ${cls}"><span class="w-6 h-6 rounded-lg bg-[#FDE7F0] text-[#B4457A] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[oIdx] || (oIdx + 1)}</span><span>${escapeHTML(opt)}</span></button>`;
+                      return `<button onclick="answerCaseCheck('${safeCaseId}', ${oIdx})" ${checkChosen !== undefined ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border text-[15px] leading-relaxed transition flex items-start gap-2.5 ${cls}"><span class="w-6 h-6 rounded-lg bg-[#FDE7F0] text-[#B4457A] flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5">${letters[oIdx] || (oIdx + 1)}</span><span>${escapeHTML(opt)}</span></button>`;
                     }).join('')}
                   </div>
                   ${checkChosen !== undefined ? `
-                    <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 text-xs sm:text-sm leading-relaxed whitespace-pre-line text-emerald-950"><b>💡 Detailed Answer Breakdown:</b>\n${escapeHTML(c.checkQuestion.explain)}</div>
+                    <div class="case-subprose p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 whitespace-pre-line text-emerald-950"><b>💡 Detailed Answer Breakdown:</b>\n${escapeHTML(c.checkQuestion.explain)}</div>
                   ` : ''}
                 </div>
               ` : ''}
             </div>
 
-            <!-- Side Panel: English Vocab Lookup & Anki Bank -->
-            <div class="lg:col-span-4 lg:sticky lg:top-20">
+            <!-- Side Panel: English Vocab Lookup & Anki Bank (sticky top-32 clears header cleanly) -->
+            <div class="lg:col-span-4 lg:sticky lg:top-32">
               ${renderVocabLookupPanel(c.keyTerms || [], c.topicTag || cSubject, c.id)}
             </div>
           </div>
@@ -6877,7 +7261,7 @@ function resetCustomDiagram(caseId) {
             </div>
 
             ${state.arenaShowVocab ? `
-              <div class="lg:col-span-4 lg:sticky lg:top-20">
+              <div class="lg:col-span-4 lg:sticky lg:top-32">
                 ${renderVocabLookupPanel([], q.topic || q.subject || 'IMAT', '')}
               </div>
             ` : ''}
@@ -7729,7 +8113,8 @@ function resetCustomDiagram(caseId) {
         customMicroLessons: IMAT_MICRO_TOPICS.filter(t => t.custom),
         dailyActivity: state.dailyActivity,
         examConfig: state.examConfig,
-        vocabBank: state.vocabBank
+        vocabBank: state.vocabBank,
+        solvedCases: state.solvedCases
       };
     }
 
@@ -7764,6 +8149,9 @@ function resetCustomDiagram(caseId) {
       }
       if (Array.isArray(data.vocabBank)) {
         state.vocabBank = data.vocabBank;
+      }
+      if (data.solvedCases && typeof data.solvedCases === 'object') {
+        state.solvedCases = { ...state.solvedCases, ...data.solvedCases };
       }
       persistAll(true);
       updateHeaderStats();
