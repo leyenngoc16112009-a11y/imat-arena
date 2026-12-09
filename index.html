@@ -6017,6 +6017,24 @@ function resetCustomDiagram(caseId) {
   </script>
   <script>
 (function () {
+  const FALLBACK_SYLLABUS = [
+    { id: "bio-01-chem-life", subject: "Biology", chapter: "1. Chemistry of Life & Enzymes", subtopics: ["Weak interactions & Water", "Biomolecules", "Enzymes (Km, Vmax, Competitive vs Non-competitive)", "ATP"], keyTraps: "Competitive tăng Km, giữ nguyên Vmax; Non-competitive giảm Vmax, giữ nguyên Km. Enzyme không đổi ΔG." },
+    { id: "bio-03-membrane", subject: "Biology", chapter: "2. Cell Structure, Membrane & Transport", subtopics: ["Prokaryote 70S vs Eukaryote 80S & Viruses", "Osmosis (Hypotonic/Hypertonic)", "Na+/K+ ATPase (3 Na+ out, 2 K+ in)", "RER → Golgi → Exocytosis"], keyTraps: "Bơm Na+/K+ đẩy 3 Na+ RA và 2 K+ VÀO (1 ATP). Hồng cầu trong nước cất bị vỡ (lysis), thực vật trương nước (turgid)." },
+    { id: "bio-05-bioenergetics", subject: "Biology", chapter: "3. Bioenergetics (Respiration & Photosynthesis)", subtopics: ["Glycolysis (cytosol, net 2 ATP)", "Krebs (matrix) & ETC (inner membrane)", "Fermentation", "Light reactions & Calvin cycle"], keyTraps: "Khoang gian màng ti thể có pH THẤP nhất. O2 quang hợp đến từ quang phân ly H2O (không phải CO2)." },
+    { id: "bio-06-cell-div", subject: "Biology", chapter: "4. Cell Cycle, Mitosis & Meiosis", subtopics: ["Meiosis I (Crossing-over, Homologs separate)", "Meiosis II (Sister chromatids separate)", "Chromosome vs Chromatid counting"], keyTraps: "Số NST = Số tâm động. Anaphase I tách NST tương đồng (tâm động giữ nguyên); Anaphase II tách chromatid chị em." },
+    { id: "bio-09-human-gen", subject: "Biology", chapter: "5. Molecular, Mendelian & Human Genetics", subtopics: ["DNA replication 5'→3', Splicing, Lac Operon", "Codominance (ABO) & Pedigree 2/3 trap", "Hardy-Weinberg & PCR / Gel electrophoresis"], keyTraps: "Con khỏe từ Aa × Aa có xác suất Aa = 2/3. Điện di DNA: Âm → Dương, đoạn ngắn chạy xa hơn." },
+    { id: "bio-14-organ-sys-2", subject: "Biology", chapter: "6. Human Physiology (Nervous, Renal, Cardio, Immune)", subtopics: ["Action potential (Na+ in, K+ out)", "Bohr effect (pH↓ → O2 unload↑)", "ADH (Aquaporin-2) & Aldosterone", "LH surge, IgG/IgE"], keyTraps: "Bohr: pH giảm đẩy đường cong Hb sang phải nhả O2. LH surge gây rụng trứng; IgG qua nhau thai; IgE gây dị ứng." },
+    { id: "chem-03-atomic", subject: "Chemistry", chapter: "1. Matter, Gases, Atomic Structure & Periodic Trends", subtopics: ["Intensive vs Extensive", "PV = nRT (Kelvin!)", "4s before 3d cation rule (Fe3+ = [Ar] 3d5)", "Isoelectronic radius"], keyTraps: "Nhiệt độ khí đổi sang Kelvin (+273). Kim loại chuyển tiếp mất electron ở 4s trước 3d! Đẳng electron: nhiều proton → nhỏ hơn." },
+    { id: "chem-05-bonding", subject: "Chemistry", chapter: "2. Bonding, VSEPR, Equilibrium & Redox", subtopics: ["VSEPR (109.5°, 107°, 104.5°)", "Polar bond vs Non-polar molecule (CCl4, CO2)", "H-bonds (F, O, N)", "Le Chatelier & OIL RIG"], keyTraps: "CCl4/CO2 đối xứng nên không phân cực. Chỉ nhiệt độ mới đổi hằng số K. Chất oxi hóa tự nó bị khử." },
+    { id: "chem-11-acids-buffers", subject: "Chemistry", chapter: "3. Acids, Bases, Buffers & Organic Chemistry", subtopics: ["pH, diprotic Ba(OH)2 / H2SO4", "Salt hydrolysis & Blood bicarbonate buffer", "Hybridisation, Cis-trans & Alcohol oxidation"], keyTraps: "Nhớ nhân 2 với Ba(OH)2/H2SO4. Thở gấp mất CO2 gây kiềm hô hấp. Ancol 1°→Aldehyde→Acid; 2°→Ketone." },
+    { id: "math-03-lin-quad", subject: "Mathematics", chapter: "1. Algebra, Vieta, Logs & Inequalities", subtopics: ["Vieta formulas", "Exponents, Binomial & Logarithms", "Wave curve & |x| inequalities"], keyTraps: "Không nhân chéo mẫu chứa biến! Điều kiện log: biểu thức bên trong > 0." },
+    { id: "math-07-functions", subject: "Mathematics", chapter: "2. Functions, Trig, Geometry, Conics & Stats", subtopics: ["Domain, f(g(x)), f⁻¹(x)", "ASTC quadrants, Euclid h²=pq", "Ellipse (+) vs Hyperbola (−)", "Probability & SD"], keyTraps: "Tỷ lệ diện tích đồng dạng = k². Cộng hằng số vào tập dữ liệu thì SD KHÔNG ĐỔI." },
+    { id: "phys-06-fluids", subject: "Physics", chapter: "1. Kinematics, Newton, Energy, Fluids & Thermo", subtopics: ["v-t graph (Slope=a, Area=Δx)", "Lifts N=m(g±a), KE=p²/(2m)", "Archimedes, Bernoulli, Poiseuille (R∝1/r⁴)", "First Law ΔU = Q − W"], keyTraps: "Poiseuille: r giảm 2 → R tăng 16! Chuyển pha ΔT = 0; đẳng nhiệt khí lý tưởng ΔU = 0." },
+    { id: "phys-10-circuits", subject: "Physics", chapter: "2. Oscillations, Circuits, Magnetism & Gravitation", subtopics: ["Pendulum T=2π√(L/g) vs Spring", "Resistors vs Capacitors", "Lorentz force F=qvB sinθ", "g = GM/R²"], keyTraps: "Tụ điện ngược công thức với điện trở! Kéo dây dài ×2 → R tăng ×4. Lực từ không đổi tốc độ hạt." },
+    { id: "logic-02-assumptions-flaws", subject: "Logical Reasoning", chapter: "1. Critical Thinking & Problem Solving", subtopics: ["Conclusion vs Premise", "Assumptions (Negation Test) & Flaws", "Conditionals (P→Q ⇔ ¬Q→¬P)", "Data & Weighted means"], keyTraps: "Dùng Negation Test cho Assumption. P only if Q là P → Q (phản đảo ¬Q → ¬P). Tránh từ cực đoan ở Inference." },
+    { id: "gk-03-institutions", subject: "General Knowledge", chapter: "1. Reading Skills, History, EU & Economics", subtopics: ["Cohesion & Coherence", "Timelines (1789, 1945, 1957, 1989)", "EU Commission/Parliament/ECB", "Monetary vs Fiscal policy"], keyTraps: "EU Commission đề xuất luật; Parliament dân bầu trực tiếp. Monetary = Ngân hàng TW (lãi suất); Fiscal = Chính phủ (thuế)." }
+  ];
+
   const FEYNMAN_STYLES = [
     { id: "ngaongo", label: "🤪 Ngáo ngơ gây lú", desc: "Cố tình hiểu sai/ngược đời để bạn bắt lỗi & giảng lại" },
     { id: "xoay", label: "🔍 Hỏi xoáy 'Tại sao?'", desc: "Xoáy sâu bản chất nguyên nhân – hệ quả" },
@@ -6025,474 +6043,358 @@ function resetCustomDiagram(caseId) {
     { id: "chamrai", label: "🌱 Chậm rãi gợi mở", desc: "Đi từng bước nhỏ không áp lực cho bài mới" }
   ];
 
-  const FEYNMAN_OPENERS = {
+  const CURATED = {
     "bio-01-chem-life": {
-      ngaongo: "Ê bà ơi, tui mới đọc bài Enzyme! Tui hiểu là competitive inhibitor gắn vô enzyme nên nó làm giảm luôn Vmax, còn enzyme thì giúp tăng ΔG cho phản ứng dễ xảy ra hơn. Tui hiểu vậy chuẩn không bà? 🤪",
-      xoay: "Tui biết competitive inhibitor tranh Active site với cơ chất. Nhưng TẠI SAO đổ thật nhiều cơ chất [S] vô thì Vmax vẫn giữ nguyên, còn non-competitive inhibitor thì đổ bao nhiêu cũng bó tay vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Đồ thị Michaelis–Menten thấy Km GIỮ NGUYÊN còn Vmax giảm một nửa. Tui định khoanh 'Competitive inhibition' vì thấy tốc độ chậm đi, bà thấy tui có sập bẫy không?",
-      nhamlan: "Tui cứ bị lú giữa Competitive inhibitor với Non-competitive inhibitor hoài! Bà giải thích đời thường phân biệt chỗ gắn, Km và Vmax của hai đứa này trong 2–3 câu nha ⚖️",
-      chamrai: "Đi chậm từng bước nha: Enzyme hạ thấp đại lượng năng lượng nào của phản ứng, và nó có làm thay đổi ΔG không bà? 🌱"
-    },
-    "bio-03-membrane": {
-      ngaongo: "Ê bà, tui nghĩ thẩm thấu (osmosis) là chất tan tự chạy từ nơi đặc sang nơi loãng, còn thả hồng cầu vô nước cất (hypotonic) thì nó bị teo lại giống nho khô đúng hong? 🤪",
-      xoay: "TẠI SAO bơm Na⁺/K⁺ ATPase lại bơm 3 Na⁺ ra ngoài mà chỉ đưa 2 K⁺ vào trong, chứ không bơm 2–2 cho đều? Chênh lệch 1 ion đó tạo hệ quả gì cho màng tế bào vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Thả tế bào thực vật và hồng cầu người cùng vào nước cất (hypotonic). Tui bảo cả 2 đều hút nước rồi nổ tung (lysis) hết! Bà thấy tui bị lừa chỗ nào?",
-      nhamlan: "Tui bị trộn giữa Facilitated diffusion với Active transport vì cả hai đều dùng protein màng! Bà chỉ tui điểm khác nhau sống còn của tụi nó đi ⚖️",
-      chamrai: "Nhẹ nhàng nè: trong 1 chu kỳ bơm Na⁺/K⁺ tốn 1 ATP, có mấy Na⁺ đi hướng nào và mấy K⁺ đi hướng nào vậy bà? 🌱"
+      ngaongo: "Ê bà ơi, tui hiểu là competitive inhibitor gắn vô enzyme nên làm giảm luôn Vmax, còn enzyme thì giúp tăng ΔG cho phản ứng dễ xảy ra hơn. Tui hiểu vậy chuẩn chưa bà? 🤪",
+      xoay: "TẠI SAO đổ thật nhiều cơ chất [S] vô thì khắc phục được competitive inhibitor (Vmax giữ nguyên), còn non-competitive inhibitor thì đổ bao nhiêu cũng bó tay vậy bà? 🔍",
+      bay: "🪤 Bẫy IMAT: Đồ thị Michaelis–Menten thấy Km GIỮ NGUYÊN còn Vmax giảm một nửa. Tui định khoanh 'Competitive inhibition' vì thấy tốc độ chậm đi, tui có sập bẫy không bà?",
+      nhamlan: "Tui bị lú Competitive vs Non-competitive inhibitor hoài! Bà giải thích đời thường phân biệt chỗ gắn, Km và Vmax của 2 đứa này trong 2–3 câu nha ⚖️",
+      chamrai: "Đi chậm nha: Enzyme hạ thấp đại lượng năng lượng nào của phản ứng và có làm đổi ΔG không bà? 🌱"
     },
     "bio-05-bioenergetics": {
-      ngaongo: "Ê tui mới học Hô hấp tế bào! Tui hiểu là Đường phân (Glycolysis) diễn ra trong ti thể và bắt buộc phải có O₂ mới tạo Pyruvate, còn O₂ quang hợp là cây tách từ CO₂. Hợp lý ha bà? 🤪",
-      xoay: "TẠI SAO khi Cyanide khóa Complex IV ở chuỗi chuyền electron (ETC) thì chẳng những ETC dừng mà cả Chu trình Krebs cũng đứng hình luôn, rồi tế bào phải lên men tạo lactate vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Trong ti thể đang hô hấp mạnh, nơi nào có pH THẤP NHẤT (axit nhất): Matrix hay Khoang gian màng (Intermembrane space)? Tui định chọn Matrix vì Krebs ở đó, đúng chưa bà?",
-      nhamlan: "Tui hay lộn vị trí và sản phẩm của Pha sáng (Light reactions) với Chu trình Calvin trong lục lạp! Bà tóm tắt dễ hiểu phân biệt 2 pha này giúp tui đi ⚖️",
-      chamrai: "Khởi động nhẹ: Đường phân (Glycolysis) xảy ra ở đâu và từ 1 phân tử Glucose lãi ròng mấy ATP vậy bà? 🌱"
-    },
-    "bio-06-cell-div": {
-      ngaongo: "Tui thấy Giảm phân I và Giảm phân II giống hệt nhau: cả hai đều tách chromatid chị em, với lại trước Meiosis II tế bào cũng nhân đôi DNA thêm lần nữa đúng hong bà? 🤪",
-      xoay: "TẠI SAO sau khi xong Meiosis I ở người (2n=46), tế bào con chỉ còn 23 NST (n) nhưng lại có tới 46 chromatid (2c)? Chuyện gì xảy ra với tâm động ở Anaphase I vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Một tế bào người 2n=46 đang ở Metaphase I của giảm phân. Đề hỏi có bao nhiêu NST (chromosomes)? Tui tính ra 92 NST vì mới qua pha S nhân đôi xong, đúng chưa bà?",
-      nhamlan: "Tui bị lú Anaphase nguyên phân, Anaphase I và Anaphase II! Bà phân biệt mỗi kỳ cái gì tách nhau và tâm động có tách không nha ⚖️",
-      chamrai: "Mở màn dễ nè: trao đổi chéo (crossing-over) xảy ra ở kỳ nào của giảm phân và giúp ích gì vậy bà? 🌱"
-    },
-    "bio-09-human-gen": {
-      ngaongo: "Ê bà, bố mẹ Aa × Aa sinh 1 AA : 2 Aa : 1 aa. Vậy nếu đề nói người anh trai ĐÃ KHỎE MẠNH thì xác suất anh ấy mang gen bệnh (Aa) là 2/4 = 1/2 chứ gì nữa, đúng hong? 🤪",
-      xoay: "Ông bố bình thường mà sinh con gái bị bệnh. TẠI SAO chỉ cần 1 chi tiết đó là loại ngay 'lặn liên kết X' (X-linked recessive) vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Ông bố bị bệnh sinh 4 con gái ĐỀU BỆNH và 3 con trai ĐỀU KHỎE. Tui đoán đây là di truyền ti thể (mitochondrial), bà thấy đúng hong?",
-      nhamlan: "Tui hay nhầm Phả hệ Trội liên kết X với Lặn liên kết X. Bà chỉ tui dấu hiệu nhận ra trong 10 giây đi! ⚖️",
-      chamrai: "Bố mẹ bình thường sinh con bị bệnh thì gen bệnh là trội hay lặn? Giải thích ngắn cho tui với 🌱"
-    },
-    "chem-03-atomic": {
-      ngaongo: "Ê bà, ₂₆Fe là [Ar] 3d⁶ 4s². Vậy khi mất 3e tạo Fe³⁺, mình lấy ở 3d trước nên Fe³⁺ là [Ar] 3d³ 4s² đúng hong bà? 🤪",
-      xoay: "TẠI SAO lúc điền electron ta điền 4s trước 3d, nhưng lúc tạo cation dương lại bứt electron ở 4s TRƯỚC 3d vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Đề hỏi cấu hình electron của nguyên tử Đồng ₂₉Cu. Tui viết [Ar] 3d⁹ 4s², có bị mất điểm không bà?",
-      nhamlan: "Tui hay nhầm Đồng vị (Isotopes) với Đẳng electron (Isoelectronic)! Khác nhau ở loại hạt nào vậy bà? ⚖️",
-      chamrai: "Cơ bản trước nha: Z và A cho ta biết số lượng các hạt nào trong nguyên tử vậy bà? 🌱"
-    },
-    "chem-05-bonding": {
-      ngaongo: "Ê liên kết C–Cl trong CCl₄ phân cực, nên suy ra cả phân tử CCl₄ chắc chắn phân cực và tan cực tốt trong nước đúng hong bà? 🤪",
-      xoay: "Cả CH₄, NH₃ và H₂O đều lai hóa sp³, TẠI SAO góc liên kết cứ giảm dần 109.5° → 107° → 104.5° vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: H₂S nặng gần gấp đôi H₂O (34 vs 18), tui suy ra H₂S có nhiệt độ sôi cao hơn H₂O! Tui có dính bẫy không bà?",
-      nhamlan: "Tui hay nhầm 'Polar bond' với 'Polar molecule'. Bà lấy ví dụ phân biệt rõ hai cái này đi! ⚖️",
-      chamrai: "Điều kiện để tạo liên kết Hydro là H phải gắn trực tiếp với 3 nguyên tố nào vậy bà? 🌱"
+      ngaongo: "Ê tui hiểu Đường phân (Glycolysis) diễn ra trong ti thể và bắt buộc phải có O₂ mới tạo Pyruvate, còn O₂ quang hợp là cây tách từ CO₂. Hợp lý ha bà? 🤪",
+      xoay: "TẠI SAO Cyanide khóa Complex IV ở ETC thì chẳng những ETC dừng mà cả Chu trình Krebs cũng đứng hình luôn, rồi tế bào phải lên men tạo lactate vậy bà? 🔍",
+      bay: "🪤 Bẫy IMAT: Trong ti thể đang hô hấp mạnh, nơi nào có pH THẤP NHẤT (axit nhất): Matrix hay Khoang gian màng (Intermembrane space)? Tui chọn Matrix vì Krebs ở đó, đúng chưa bà?",
+      nhamlan: "Tui hay lộn chỗ xảy ra & sản phẩm của Pha sáng (Light reactions) với Chu trình Calvin! Bà phân biệt nhanh giúp tui đi ⚖️",
+      chamrai: "Nhẹ nhàng nè: Đường phân xảy ra ở đâu và từ 1 Glucose lãi ròng mấy ATP vậy bà? 🌱"
     },
     "chem-11-acids-buffers": {
-      ngaongo: "Ê bà, pha loãng axit HCl pH = 6 thêm 100 lần nước cất thì pH tăng thêm 2 đơn vị thành pH = 8 (bazơ)! Chuẩn toán học đúng hong bà? 🤪",
-      xoay: "Khi thở gấp (hyperventilation) thải quá nhiều CO₂, TẠI SAO máu lại bị NHIỄM KIỀM (pH tăng) theo cân bằng hệ đệm bicarbonate vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Dung dịch Ba(OH)₂ 0.005 M ở 25°C. Tui tính pOH = −log(0.005) ≈ 2.3 ⇒ pH = 11.7. Tui quên bước chết người nào rồi bà?",
-      nhamlan: "Tui cứ bị lú khi đoán pH của muối NH₄Cl với CH₃COONa! Làm sao đoán nhanh không cần học vẹt vậy bà? ⚖️",
-      chamrai: "Một dung dịch đệm (Buffer) gồm 2 thành phần gì kết hợp lại vậy bà? 🌱"
-    },
-    "phys-06-fluids": {
-      ngaongo: "Thả 2 khối lập phương cùng thể tích (1 sắt nặng, 1 nhôm nhẹ) chìm hẳn trong nước. Chắc chắn khối sắt nặng hơn nên chịu lực đẩy Archimedes lớn hơn đúng hong bà? 🤪",
-      xoay: "Động mạch bị hẹp bán kính còn 1/2: TẠI SAO máu chảy nhanh gấp 4, áp suất thành giảm, mà tim lại phải bơm vất vả gấp 16 lần vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Cục nước đá nổi trong cốc nước tinh khiết. Khi đá tan hết, mực nước sẽ dâng lên tràn ra ngoài! Đúng hay sai bà?",
-      nhamlan: "Áp suất Stevin (P = P₀ + ρgh) có phụ thuộc hình dạng bình không, và khác gì định luật Pascal vậy bà? ⚖️",
-      chamrai: "Trong F_b = ρ·V·g thì ρ là khối lượng riêng của VẬT hay CHẤT LỎNG, còn V là phần nào bà? 🌱"
-    },
-    "phys-10-circuits": {
-      ngaongo: "Tui mắc 2 tụ điện 6 μF NỐI TIẾP nên cộng thẳng 6 + 6 = 12 μF! Rồi kéo dây đồng dài gấp đôi (thể tích không đổi) nên điện trở R tăng 2 lần. Chuẩn chưa bà? 🤪",
-      xoay: "TẠI SAO kéo dài sợi dây dẫn lên gấp đôi (thể tích không đổi) thì điện trở lại tăng GẤP 4 LẦN chứ không phải 2 lần vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Tui mắc Ampe kế song song (R thật lớn) và Vôn kế nối tiếp (R thật nhỏ) vào mạch. Mạch có sao không bà?",
-      nhamlan: "Tui toàn lộn công thức nối tiếp / song song giữa Điện trở và Tụ điện! Bà chỉ mẹo nhớ vĩnh viễn đi ⚖️",
-      chamrai: "Giữ nguyên hiệu điện thế V mà điện trở R tăng gấp đôi thì công suất tỏa nhiệt P thay đổi thế nào bà? 🌱"
-    },
-    "logic-02-assumptions-flaws": {
-      ngaongo: "Thành phố bán nhiều kem mùa hè thì số vụ đuối nước cũng tăng vọt ⇒ Ăn kem gây đuối nước, cấm bán kem là hết! Logic 10/10 đúng hong bà? 🤪",
-      xoay: "TẠI SAO câu tìm Assumption lại dùng 'Negation Test'? Nếu phủ định 1 đáp án mà kết luận vẫn đứng vững thì sao vậy bà? 🔍",
-      bay: "🪤 Bẫy IMAT: Trường A đỗ tăng 50% (từ 2 lên 3 người), trường B tăng 10% (từ 100 lên 110 người), nên trường A có nhiều người đỗ thêm hơn! Tui sập bẫy gì rồi bà?",
-      nhamlan: "Tui hay nhầm 'Assumption' với 'Strengthen'. Hai dạng này khác nhau chỗ nào vậy bà? ⚖️",
-      chamrai: "Bà lấy ví dụ đời thường phân biệt Correlation và Causation giúp tui nha! 🌱"
+      ngaongo: "Ê bà, pha loãng dung dịch HCl pH = 6 thêm 100 lần nước cất thì pH tăng thêm 2 đơn vị thành pH = 8 (bazơ)! Chuẩn toán học quá còn gì đúng hong bà? 🤪",
+      xoay: "Khi thở gấp (hyperventilation) thổi bay nhiều CO₂, TẠI SAO máu lại bị NHIỄM KIỀM (pH tăng) theo cân bằng hệ đệm bicarbonate vậy bà? 🔍",
+      bay: "🪤 Bẫy IMAT: Tính pH của Ba(OH)₂ 0.005 M ở 25°C. Tui bấm pOH = −log(0.005) ≈ 2.3 ⇒ pH = 11.7. Tui quên bước chết người nào rồi bà?",
+      nhamlan: "Làm sao đoán nhanh muối NH₄Cl hay CH₃COONa có pH axit/bazơ mà không cần học vẹt vậy bà? ⚖️",
+      chamrai: "Dung dịch đệm (Buffer) gồm 2 thành phần gì kết hợp lại để giữ ổn định pH vậy bà? 🌱"
     }
   };
 
+  function getPool() {
+    return (typeof IMAT_2026_SYLLABUS !== 'undefined' && Array.isArray(IMAT_2026_SYLLABUS) && IMAT_2026_SYLLABUS.length)
+      ? IMAT_2026_SYLLABUS : FALLBACK_SYLLABUS;
+  }
+  function esc(s) {
+    if (typeof escapeHTML === 'function') return escapeHTML(s);
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function toast(m, t) { if (typeof showToast === 'function') showToast(m, t); }
+  function beep(f, d) { if (typeof playBeep === 'function') playBeep(f, d); }
+  function callAI(p, isJson) {
+    if (typeof callGeminiAI === 'function') return callGeminiAI(p, '', isJson);
+    if (typeof callGemini === 'function') return callGemini(p, isJson);
+    return Promise.reject(new Error('Chưa gắn API Key'));
+  }
+  function hasKey() {
+    try { return !!(typeof getActiveApiKey === 'function' ? getActiveApiKey() : localStorage.getItem('imat_gemini_key')) || !!window.claude; } catch (_) { return false; }
+  }
   function getItem() {
-    return IMAT_2026_SYLLABUS.find(it => it.id === state.giangChapterId) || IMAT_2026_SYLLABUS[0];
+    const p = getPool();
+    return p.find(x => x.id === state.giangChapterId) || p.find(x => x.subject === state.giangSubject) || p[0];
   }
-
-  function buildOpener(item, styleId, customTopic) {
-    const it = item || IMAT_2026_SYLLABUS[0];
-    const tp = (customTopic || '').trim();
-    if (!tp && FEYNMAN_OPENERS[it.id] && FEYNMAN_OPENERS[it.id][styleId]) {
-      return FEYNMAN_OPENERS[it.id][styleId];
-    }
-    const label = tp || `${it.chapter} (${it.subject})`;
-    const sub0 = (it.subtopics && it.subtopics[0]) ? it.subtopics[0] : label;
-    const sub1 = (it.subtopics && it.subtopics[1]) ? it.subtopics[1] : sub0;
-    if (styleId === 'ngaongo') return `🤪 Ê bà ơi, tui mới đọc lướt "${label}"! Tui cứ nghĩ cơ chế trong "${sub0}" cứ tăng 1 đại lượng là mấy cái kia tăng theo tỉ lệ thuận hết, không cần điều kiện gì. Tui hiểu ngáo vậy sai chỗ nào, bà giảng lại dễ hiểu cho tui với!`;
-    if (styleId === 'xoay') return `🔍 Khoan đã bà ơi, trong "${label}" (ý "${sub0}"), TẠI SAO bản chất nó lại vận hành như vậy mà không phải ngược lại? Nếu đổi 1 điều kiện đầu vào thì chuỗi hệ quả chạy thế nào?`;
-    if (styleId === 'bay') return `🪤 Nè bà, gặp câu bẫy IMAT ở chương "${label}" (ý "${sub0}"), theo bà cái bẫy kinh điển nhất thí sinh hay sập là gì và làm sao né nó?`;
-    if (styleId === 'nhamlan') return `⚖️ Tui bị lú nặng trong "${label}" rồi bà ơi! Tui cứ trộn lẫn "${sub0}" với "${sub1}". Bà dùng cách Feynman phân biệt ngắn gọn giúp tui nha!`;
-    return `🌱 Đi chậm từng bước cho "${label}" nha bà! Nếu chỉ dùng 2–3 câu tiếng Việt đời thường, bà sẽ giảng ý cốt lõi nhất của "${sub0}" cho tui hiểu kiểu gì?`;
+  function buildOpener(item, styleId, customTp) {
+    const it = item || getPool()[0];
+    const tp = (customTp || '').trim();
+    if (!tp && CURATED[it.id] && CURATED[it.id][styleId]) return CURATED[it.id][styleId];
+    const lbl = tp || `${it.chapter} (${it.subject})`;
+    const s0 = (it.subtopics && it.subtopics[0]) || lbl;
+    const s1 = (it.subtopics && it.subtopics[1]) || s0;
+    if (styleId === 'ngaongo') return `🤪 Ê bà ơi, tui đọc lướt "${lbl}"! Tui hiểu cơ chế "${s0}" cứ tăng 1 đại lượng là mấy cái kia tăng tỉ lệ thuận hết, không cần điều kiện gì. Tui hiểu ngáo vậy sai chỗ nào, bà giảng lại dễ hiểu cho tui với!`;
+    if (styleId === 'xoay') return `🔍 Khoan đã bà ơi, trong "${lbl}" (ý "${s0}"), TẠI SAO bản chất nó vận hành như vậy mà không ngược lại? Đổi 1 điều kiện đầu vào thì hệ quả chạy sao?`;
+    if (styleId === 'bay') return `🪤 Nè bà, gặp câu bẫy IMAT ở "${lbl}" (ý "${s0}"), theo bà bẫy kinh điển nhất thí sinh hay sập là gì và làm sao né nó?`;
+    if (styleId === 'nhamlan') return `⚖️ Tui bị lú trong "${lbl}" rồi! Tui cứ trộn lẫn "${s0}" với "${s1}". Bà dùng cách Feynman phân biệt ngắn gọn giúp tui nha!`;
+    return `🌱 Đi chậm từng bước cho "${lbl}" nha! Nếu chỉ dùng 2–3 câu tiếng Việt đời thường, bà giảng ý cốt lõi nhất của "${s0}" cho tui hiểu kiểu gì?`;
   }
-
-  function makeInitMsgs(item, styleId, customTopic) {
+  function makeQuiz(item) {
+    if (typeof buildSyllabusStarterQuiz === 'function' && item && item.microLesson) return buildSyllabusStarterQuiz(item);
+    const it = item || getPool()[0];
+    return {
+      question: `🎯 [${it.subject} • ${it.chapter}]\nQuy tắc / bẫy IMAT nào sau đây là CHÍNH XÁC nhất?`,
+      options: [it.keyTraps || it.chapter, "Mọi đại lượng trong chủ đề này luôn tỉ lệ thuận tuyệt đối.", "Chỉ cần học thuộc định nghĩa mà không cần xét cơ chế."],
+      correctIndex: 0, explain: it.keyTraps || '', keyTrap: it.keyTraps || ''
+    };
+  }
+  function initMsgs(item, styleId, tp) {
     const st = FEYNMAN_STYLES.find(s => s.id === styleId) || FEYNMAN_STYLES[0];
-    return [{ role: 'bot', text: buildOpener(item, styleId, customTopic), tag: st.label, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }];
+    return [{ role: 'bot', text: buildOpener(item, styleId, tp), tag: st.label, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }];
   }
-
-  function scrollChat() {
+  function scrollBox() {
     setTimeout(() => { const b = document.getElementById('feynman-chat-box'); if (b) b.scrollTop = b.scrollHeight; }, 30);
   }
 
-  const gTab = NAV_CLUSTERS?.vaoguong?.tabs?.find(t => t.id === 'giang');
-  if (gTab) gTab.label = 'Hỏi Đáp & Ngáo Ngơ';
-  if (!state.giangMode) state.giangMode = 'feynman';
-  if (state.giangCustomTopic === undefined) state.giangCustomTopic = '';
-  if (!FEYNMAN_STYLES.some(s => s.id === state.giangStyle)) state.giangStyle = 'ngaongo';
-  if (state.giangHintVisible === undefined) state.giangHintVisible = false;
-  if (!Array.isArray(state.giangMessages) || !state.giangMessages.length) {
-    state.giangMessages = makeInitMsgs(getItem(), state.giangStyle, state.giangCustomTopic);
+  if (typeof NAV_CLUSTERS !== 'undefined' && NAV_CLUSTERS.vaoguong && Array.isArray(NAV_CLUSTERS.vaoguong.tabs)) {
+    const gTab = NAV_CLUSTERS.vaoguong.tabs.find(t => t.id === 'giang');
+    if (gTab) gTab.label = 'Hỏi Đáp & Ngáo Ngơ';
   }
+  const p0 = getPool();
+  state.giangMode = 'feynman';
+  if (!state.giangSubject || !p0.some(x => x.subject === state.giangSubject)) state.giangSubject = p0[0].subject;
+  if (!state.giangChapterId || !p0.some(x => x.id === state.giangChapterId)) state.giangChapterId = p0[0].id;
+  state.giangCustomTopic = state.giangCustomTopic || '';
+  if (!FEYNMAN_STYLES.some(s => s.id === state.giangStyle)) state.giangStyle = 'ngaongo';
+  state.giangHintVisible = false;
+  state.giangTurnCount = state.giangTurnCount || 0;
+  state.giangHistory = Array.isArray(state.giangHistory) ? state.giangHistory : [];
+  state.giangCurrentQuiz = makeQuiz(getItem());
+  state.giangMessages = initMsgs(getItem(), state.giangStyle, state.giangCustomTopic);
 
-  window.switchGiangMode = function (mode) {
-    state.giangMode = mode === 'quiz' ? 'quiz' : 'feynman';
-    renderActiveTab();
-    if (state.giangMode === 'feynman') scrollChat();
+  window.switchGiangMode = function (m) { state.giangMode = m === 'quiz' ? 'quiz' : 'feynman'; renderActiveTab(); if (state.giangMode === 'feynman') scrollBox(); };
+  window.selectGiangSubject = function (s) { state.giangSubject = s; state.giangCustomTopic = ''; const chs = getPool().filter(x => x.subject === s); if (chs.length) window.selectGiangChapter(chs[0].id); else renderActiveTab(); };
+  window.selectGiangChapter = function (id) {
+    const it = getPool().find(x => x.id === id) || getPool()[0];
+    state.giangSubject = it.subject; state.giangChapterId = it.id; state.giangCustomTopic = ''; state.giangHintVisible = false;
+    state.giangMessages = initMsgs(it, state.giangStyle, ''); state.giangCurrentQuiz = makeQuiz(it); state.giangQuizAnswered = false; state.giangQuizSelected = null;
+    renderActiveTab(); scrollBox();
   };
-
-  window.selectGiangSubject = function (subj) {
-    state.giangSubject = subj;
-    state.giangCustomTopic = '';
-    const chs = IMAT_2026_SYLLABUS.filter(it => it.subject === subj);
-    if (chs.length) window.selectGiangChapter(chs[0].id);
-    else renderActiveTab();
-  };
-
-  window.selectGiangChapter = function (chapId) {
-    const item = IMAT_2026_SYLLABUS.find(it => it.id === chapId) || IMAT_2026_SYLLABUS[0];
-    state.giangSubject = item.subject;
-    state.giangChapterId = item.id;
-    state.giangCustomTopic = '';
-    state.giangHintVisible = false;
-    state.giangMessages = makeInitMsgs(item, state.giangStyle, '');
-    state.giangCurrentQuiz = buildSyllabusStarterQuiz(item);
-    state.giangQuizAnswered = false;
-    state.giangQuizSelected = null;
-    renderActiveTab();
-    scrollChat();
-  };
-
   window.applyGiangCustomTopic = function () {
-    const inp = document.getElementById('giang-custom-topic');
-    const tp = (inp ? inp.value : '').trim();
-    if (!tp) { showToast('Gõ chủ đề muốn Bạn Ngáo Ngơ hỏi xoáy (vd: Bohr effect, VSEPR...) nhé!', 'error'); return; }
-    state.giangCustomTopic = tp;
-    state.giangHintVisible = false;
-    state.giangMessages = makeInitMsgs(getItem(), state.giangStyle, tp);
-    renderActiveTab();
-    if (getActiveApiKey() || window.claude) window.askFeynmanNewQuestion(true);
-    else scrollChat();
+    const tp = (document.getElementById('giang-custom-topic')?.value || '').trim();
+    if (!tp) { toast('Gõ chủ đề muốn Bạn Ngáo Ngơ hỏi xoáy (vd: Bohr effect, VSEPR...) nhé!', 'error'); return; }
+    state.giangCustomTopic = tp; state.giangHintVisible = false; state.giangMessages = initMsgs(getItem(), state.giangStyle, tp);
+    renderActiveTab(); if (hasKey()) window.askFeynmanNewQuestion(true); else scrollBox();
   };
-
-  window.clearGiangCustomTopic = function () {
-    state.giangCustomTopic = '';
-    state.giangMessages = makeInitMsgs(getItem(), state.giangStyle, '');
-    renderActiveTab();
-    scrollChat();
+  window.clearGiangCustomTopic = function () { state.giangCustomTopic = ''; state.giangMessages = initMsgs(getItem(), state.giangStyle, ''); renderActiveTab(); scrollBox(); };
+  window.selectGiangStyle = function (id) {
+    state.giangStyle = id; state.giangHintVisible = false;
+    if (state.giangMode === 'quiz') { window.fetchNextFocusedTrapQuestion(); return; }
+    const it = getItem(), st = FEYNMAN_STYLES.find(s => s.id === id) || FEYNMAN_STYLES[0];
+    if (state.giangMessages.length <= 1) { state.giangMessages = initMsgs(it, id, state.giangCustomTopic); renderActiveTab(); scrollBox(); }
+    else { state.giangMessages.push({ role: 'bot', text: `🔄 Đổi sang "${st.label}" nha! ${buildOpener(it, id, state.giangCustomTopic)}`, tag: st.label, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }); renderActiveTab(); scrollBox(); }
   };
+  window.toggleFeynmanHint = function () { state.giangHintVisible = !state.giangHintVisible; renderActiveTab(); };
+  window.resetFeynmanChat = function () { state.giangHintVisible = false; state.giangMessages = initMsgs(getItem(), state.giangStyle, state.giangCustomTopic); renderActiveTab(); scrollBox(); toast('🧹 Đã làm mới cuộc trò chuyện!', 'info'); };
 
-  window.selectGiangStyle = function (styleId) {
-    state.giangStyle = styleId;
-    state.giangHintVisible = false;
-    if (state.giangMode === 'quiz') { fetchNextFocusedTrapQuestion(); return; }
-    const item = getItem();
-    const st = FEYNMAN_STYLES.find(s => s.id === styleId) || FEYNMAN_STYLES[0];
-    if (state.giangMessages.length <= 1) {
-      state.giangMessages = makeInitMsgs(item, styleId, state.giangCustomTopic);
-      renderActiveTab();
-      scrollChat();
-      if (state.giangCustomTopic && (getActiveApiKey() || window.claude)) window.askFeynmanNewQuestion(true);
-    } else {
-      state.giangMessages.push({
-        role: 'bot',
-        text: `🔄 Đổi sang kiểu "${st.label}" nha! ${buildOpener(item, styleId, state.giangCustomTopic)}`,
-        tag: st.label,
-        time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-      });
-      renderActiveTab();
-      scrollChat();
-    }
-  };
-
-  window.toggleFeynmanHint = function () {
-    state.giangHintVisible = !state.giangHintVisible;
-    renderActiveTab();
-  };
-
-  window.resetFeynmanChat = function () {
-    state.giangHintVisible = false;
-    state.giangMessages = makeInitMsgs(getItem(), state.giangStyle, state.giangCustomTopic);
-    renderActiveTab();
-    scrollChat();
-    showToast('🧹 Đã làm mới cuộc trò chuyện!', 'info');
-  };
-
-  window.askFeynmanNewQuestion = async function (replaceFirst = false) {
+  window.askFeynmanNewQuestion = async function (replaceFirst) {
     if (state.giangLoading) return;
-    const item = getItem();
-    const st = FEYNMAN_STYLES.find(s => s.id === state.giangStyle) || FEYNMAN_STYLES[0];
-    const activeTopic = state.giangCustomTopic || `${item.subject} - ${item.chapter}`;
-    state.giangLoading = true;
-    renderActiveTab();
-    scrollChat();
+    const it = getItem(), st = FEYNMAN_STYLES.find(s => s.id === state.giangStyle) || FEYNMAN_STYLES[0];
+    const tp = state.giangCustomTopic || `${it.subject} - ${it.chapter}`;
+    state.giangLoading = true; renderActiveTab(); scrollBox();
     try {
-      const recent = state.giangMessages.filter(m => m.role === 'bot').slice(-3).map(m => m.text.slice(0, 100)).join(' | ');
-      const prompt = `Bạn đóng vai "Bạn Ngáo Ngơ" cùng ôn IMAT 2026 theo Phương pháp Feynman (người dùng tự gõ câu trả lời giải thích lại cho bạn).
-Chủ đề: "${activeTopic}". Checklist: ${(item.subtopics || []).join('; ')}. Bẫy IMAT: ${item.keyTraps || ''}.
-Phong cách: "${st.label}" (${st.desc}). Tránh lặp: ${recent || 'chưa có'}.
-Hãy đặt ĐÚNG 1 câu hỏi ngắn (2–4 câu, giọng bạn bè "tui – bà", kèm thuật ngữ tiếng Anh IMAT):
-- ngaongo: cố tình hiểu sai logic phổ biến rồi hỏi "Tui hiểu vậy đúng hong bà?".
-- xoay: hỏi xoáy "Tại sao...?" sâu vào cơ chế/hệ quả.
-- bay: dựng câu bẫy IMAT rồi cố tình chọn đáp án bẫy.
-- nhamlan: trộn lẫn 2 khái niệm dễ nhầm để người dùng phân biệt.
-- chamrai: hỏi câu nhỏ nhẹ dễ thở.
-Trả về JSON: {"question":"...","hintKeywords":"2-4 từ khóa gợi ý (không lộ đáp án)"}`;
-      const res = await callGeminiAI(prompt, '', true);
-      if (!res || !res.question) throw new Error('Thiếu câu hỏi.');
+      const prompt = `Đóng vai "Bạn Ngáo Ngơ" cùng ôn IMAT 2026 theo Phương pháp Feynman (người dùng tự gõ lời giải thích). Chủ đề: "${tp}". Ý chính: ${(it.subtopics || []).join('; ')}. Bẫy: ${it.keyTraps || ''}. Phong cách: "${st.label}" (${st.desc}). Đặt ĐÚNG 1 câu hỏi ngắn (2–4 câu, giọng "tui–bà", kèm thuật ngữ tiếng Anh IMAT). Trả về JSON: {"question":"...","hintKeywords":"2-4 từ khóa gợi ý"}`;
+      const res = await callAI(prompt, true);
+      if (!res || !res.question) throw new Error('Thiếu câu hỏi');
       const msg = { role: 'bot', text: String(res.question), tag: st.label, hintKeywords: String(res.hintKeywords || ''), time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) };
       if (replaceFirst) state.giangMessages = [msg]; else state.giangMessages.push(msg);
-    } catch (err) {
-      const alts = FEYNMAN_STYLES.map(s => s.id).filter(id => id !== state.giangStyle);
+    } catch (_) {
+      const alts = FEYNMAN_STYLES.map(s => s.id).filter(x => x !== state.giangStyle);
       const pick = replaceFirst ? state.giangStyle : alts[Math.floor(Math.random() * alts.length)];
       const pObj = FEYNMAN_STYLES.find(s => s.id === pick) || st;
-      const msg = { role: 'bot', text: buildOpener(item, pick, state.giangCustomTopic), tag: pObj.label + ' (Offline)', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) };
+      const msg = { role: 'bot', text: buildOpener(it, pick, state.giangCustomTopic), tag: pObj.label + ' (Offline)', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) };
       if (replaceFirst) state.giangMessages = [msg]; else state.giangMessages.push(msg);
-      showToast('ℹ️ Đã đổi câu gây lú có sẵn (gắn API Key trong ⚙️ để AI tạo vô hạn!).', 'info');
-    } finally {
-      state.giangLoading = false;
-      renderActiveTab();
-      scrollChat();
-    }
+      toast('ℹ️ Đã đổi câu gây lú có sẵn (gắn API Key trong ⚙️ để AI tạo vô hạn!).', 'info');
+    } finally { state.giangLoading = false; renderActiveTab(); scrollBox(); }
   };
 
   window.sendFeynmanReply = async function () {
     const inp = document.getElementById('giang-feynman-input');
     const text = (inp ? inp.value : '').trim();
-    if (!text || state.giangLoading) { if (!text) showToast('Gõ câu giải thích của bạn (hoặc bấm "🤷 Không rõ") nhé!', 'info'); return; }
+    if (!text || state.giangLoading) { if (!text) toast('Gõ lời giải thích (hoặc bấm 🤷 Không rõ) nhé!', 'info'); return; }
     if (inp) inp.value = '';
     state.giangMessages.push({ role: 'user', text, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
-    state.giangHintVisible = false;
-    state.giangLoading = true;
-    renderActiveTab();
-    scrollChat();
-    const item = getItem();
-    const st = FEYNMAN_STYLES.find(s => s.id === state.giangStyle) || FEYNMAN_STYLES[0];
-    const activeTopic = state.giangCustomTopic || `${item.subject} - ${item.chapter}`;
+    state.giangHintVisible = false; state.giangLoading = true; renderActiveTab(); scrollBox();
+    const it = getItem(), st = FEYNMAN_STYLES.find(s => s.id === state.giangStyle) || FEYNMAN_STYLES[0];
+    const tp = state.giangCustomTopic || `${it.subject} - ${it.chapter}`;
     const conv = state.giangMessages.slice(-6).map(m => `${m.role === 'user' ? 'Học sinh' : 'Bạn Ngáo Ngơ'}: ${m.text}`).join('\n');
     try {
-      const prompt = `Bạn đóng vai "Bạn Ngáo Ngơ" cùng ôn IMAT 2026 theo Phương pháp Feynman.
-Chủ đề: "${activeTopic}". Bẫy Syllabus: ${item.keyTraps || ''}. Phong cách: "${st.label}".
-Hội thoại gần nhất:\n${conv}
-Hãy chấm câu giải thích mới nhất của Học sinh (verdict: "chuẩn" | "gần đúng" | "dính bẫy"), nhận xét ngắn giọng bạn bè "tui – bà" (khen/sửa nhẹ kèm thuật ngữ tiếng Anh), rồi HỎI XOÁY tiếp 1 câu mới sâu hơn hoặc giăng bẫy mới theo phong cách "${st.label}".
-Trả về JSON: {"verdict":"chuẩn | gần đúng | dính bẫy","reply":"...","keyRule":"1 câu Key Rule IMAT","hintKeywords":"2-4 từ khóa gợi ý cho câu mới"}`;
-      const res = await callGeminiAI(prompt, '', true);
-      if (!res || !res.reply) throw new Error('AI phản hồi lỗi.');
+      const prompt = `Đóng vai "Bạn Ngáo Ngơ" ôn IMAT 2026 theo Feynman. Chủ đề: "${tp}". Bẫy: ${it.keyTraps || ''}. Phong cách: "${st.label}".\nHội thoại:\n${conv}\nChấm lời giải thích mới nhất (verdict: "chuẩn"|"gần đúng"|"dính bẫy"), nhận xét ngắn giọng "tui–bà" (khen/sửa kèm thuật ngữ tiếng Anh), rồi HỎI XOÁY tiếp 1 câu mới theo "${st.label}". Trả về JSON: {"verdict":"...","reply":"...","keyRule":"1 câu Key Rule","hintKeywords":"2-4 từ khóa"}`;
+      const res = await callAI(prompt, true);
+      if (!res || !res.reply) throw new Error('AI lỗi');
       const v = String(res.verdict || '').toLowerCase();
-      playBeep((v.includes('chuẩn') || (v.includes('đúng') && !v.includes('gần'))) ? 820 : 520, 0.14);
+      beep((v.includes('chuẩn') || (v.includes('đúng') && !v.includes('gần'))) ? 820 : 520, 0.14);
       state.giangMessages.push({ role: 'bot', text: String(res.reply), tag: st.label, verdict: res.verdict || '', keyRule: res.keyRule || '', hintKeywords: res.hintKeywords || '', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
-      state.giangTurnCount++;
-      state.xp += 15;
-      if (state.giangTurnCount >= 3) unlockCard('card-feynman');
-      recordDailyProgress(1);
-      updateHeaderStats();
+      state.giangTurnCount++; state.xp = (state.xp || 0) + 15;
     } catch (err) {
-      playBeep(660, 0.12);
-      state.giangMessages.push({
-        role: 'bot',
-        text: `👏 Tui ghi nhận phần giảng của bà rồi! Hiện chưa gọi được AI (${err.message.slice(0, 70)}), bà đối chiếu nhanh với Key Rule bên dưới rồi trả lời tiếp câu này nha:\n\n${buildOpener(item, state.giangStyle === 'xoay' ? 'bay' : 'xoay', state.giangCustomTopic)}`,
-        tag: '📝 Tự đối chiếu Feynman (Offline)',
-        keyRule: item.keyTraps || (item.subtopics || []).join(' • '),
-        time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-      });
-      state.giangTurnCount++;
-      state.xp += 10;
-      if (state.giangTurnCount >= 3) unlockCard('card-feynman');
-      recordDailyProgress(1);
-      updateHeaderStats();
+      beep(660, 0.12);
+      state.giangMessages.push({ role: 'bot', text: `👏 Đã ghi nhận phần giảng của bà! Hiện chưa gọi được AI (${String(err.message || '').slice(0, 65)}), bà tự đối chiếu nhanh với Key Rule bên dưới rồi trả lời tiếp nha:\n\n${buildOpener(it, state.giangStyle === 'xoay' ? 'bay' : 'xoay', state.giangCustomTopic)}`, tag: '📝 Đối chiếu Feynman (Offline)', keyRule: it.keyTraps || '', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
+      state.giangTurnCount++; state.xp = (state.xp || 0) + 10;
     } finally {
-      state.giangLoading = false;
-      renderActiveTab();
-      scrollChat();
+      if (state.giangTurnCount >= 3 && typeof unlockCard === 'function') unlockCard('card-feynman');
+      if (typeof recordDailyProgress === 'function') recordDailyProgress(1);
+      if (typeof updateHeaderStats === 'function') updateHeaderStats();
+      state.giangLoading = false; renderActiveTab(); scrollBox();
     }
   };
 
   window.triggerFeynmanDontKnow = async function () {
     if (state.giangLoading) return;
     state.giangMessages.push({ role: 'user', text: '🤷 Câu này mình chưa rõ / bị lú rồi — gỡ vai ngáo giải thích dễ hiểu giúp mình với!', isDontKnow: true, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
-    state.giangHintVisible = false;
-    state.giangLoading = true;
-    renderActiveTab();
-    scrollChat();
-    const item = getItem();
-    const activeTopic = state.giangCustomTopic || `${item.subject} - ${item.chapter}`;
+    state.giangHintVisible = false; state.giangLoading = true; renderActiveTab(); scrollBox();
+    const it = getItem(), tp = state.giangCustomTopic || `${it.subject} - ${it.chapter}`;
     const lastBot = [...state.giangMessages].reverse().find(m => m.role === 'bot');
     try {
-      const prompt = `Người dùng bấm "🤷 Không rõ" cho câu hỏi của Bạn Ngáo Ngơ.
-Chủ đề: "${activeTopic}". Câu vừa hỏi: "${lastBot ? lastBot.text : activeTopic}". Bẫy Syllabus: ${item.keyTraps || ''}.
-Hãy TẠM GỠ VAI NGÁO: giải thích bản chất thật dễ hiểu trong 3 gạch đầu dòng (có ví dụ đời thường + thuật ngữ tiếng Anh IMAT), chốt 1 câu keyRule, rồi đặt lại 1 câu Feynman SIÊU NGẮN để người dùng diễn đạt lại 1 câu cho nhớ.
-Trả về JSON: {"explanation":"...","keyRule":"..."}`;
-      const res = await callGeminiAI(prompt, '', true);
-      if (!res || !res.explanation) throw new Error('Thiếu giải thích.');
-      state.giangMessages.push({ role: 'bot', text: String(res.explanation), tag: '🧠 Gỡ vai ngáo • Giải thích dễ hiểu', verdict: 'giải thích', keyRule: res.keyRule || item.keyTraps || '', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
-    } catch (err) {
-      const stepsTxt = item.microLesson?.steps?.filter(s => s.text).slice(0, 2).map(s => `• ${s.title}: ${s.text}`).join('\n') || `• Trọng tâm: ${(item.subtopics || []).slice(0, 3).join('; ')}`;
-      state.giangMessages.push({ role: 'bot', text: `Không sao đâu bà ơi, lú chỗ này là bình thường! Tui gỡ vai ngáo tóm tắt bản chất nha:\n\n${stepsTxt}\n\n👉 Giờ bà thử gõ lại 1 câu theo cách hiểu của bà để não chốt nhớ luôn nha!`, tag: '🧠 Gỡ vai ngáo • Giải thích chuẩn Syllabus', verdict: 'giải thích', keyRule: item.keyTraps || '', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
-    } finally {
-      state.giangLoading = false;
-      renderActiveTab();
-      scrollChat();
-    }
+      const prompt = `Người dùng bấm "🤷 Không rõ" cho câu: "${lastBot ? lastBot.text : tp}" (Chủ đề: "${tp}", Bẫy: ${it.keyTraps || ''}). TẠM GỠ VAI NGÁO: giải thích bản chất thật dễ hiểu trong 3 gạch đầu dòng (ví dụ đời thường + thuật ngữ tiếng Anh), chốt 1 câu keyRule, rồi đặt lại 1 câu Feynman siêu ngắn để người dùng tự diễn đạt lại. JSON: {"explanation":"...","keyRule":"..."}`;
+      const res = await callAI(prompt, true);
+      if (!res || !res.explanation) throw new Error('Thiếu giải thích');
+      state.giangMessages.push({ role: 'bot', text: String(res.explanation), tag: '🧠 Gỡ vai ngáo • Giải thích dễ hiểu', verdict: 'giải thích', keyRule: res.keyRule || it.keyTraps || '', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
+    } catch (_) {
+      const sTxt = (it.microLesson && Array.isArray(it.microLesson.steps))
+        ? it.microLesson.steps.filter(s => s.text).slice(0, 2).map(s => `• ${s.title}: ${s.text}`).join('\n')
+        : `• Trọng tâm cần nhớ: ${(it.subtopics || []).slice(0, 3).join('; ')}`;
+      state.giangMessages.push({ role: 'bot', text: `Không sao đâu bà ơi! Tui gỡ vai ngáo tóm tắt bản chất nha:\n\n${sTxt}\n\n👉 Giờ bà thử gõ lại 1 câu theo cách hiểu của bà để não chốt nhớ luôn nha!`, tag: '🧠 Gỡ vai ngáo • Tóm tắt chuẩn', verdict: 'giải thích', keyRule: it.keyTraps || '', time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
+    } finally { state.giangLoading = false; renderActiveTab(); scrollBox(); }
+  };
+
+  window.answerFocusedQuizOption = function (idx) {
+    if (state.giangQuizAnswered || !state.giangCurrentQuiz) return;
+    state.giangQuizAnswered = true; state.giangQuizSelected = idx;
+    const ok = idx === state.giangCurrentQuiz.correctIndex;
+    beep(ok ? 820 : 240, 0.14);
+    if (ok) state.xp = (state.xp || 0) + 15;
+    state.giangTurnCount++;
+    if (state.giangTurnCount >= 3 && typeof unlockCard === 'function') unlockCard('card-feynman');
+    if (typeof recordDailyProgress === 'function') recordDailyProgress(1);
+    if (typeof updateHeaderStats === 'function') updateHeaderStats();
+    renderActiveTab();
+  };
+
+  window.fetchNextFocusedTrapQuestion = async function () {
+    if (state.giangLoading) return;
+    const it = getItem();
+    state.giangLoading = true; renderActiveTab();
+    try {
+      const q = await callAI(`Đặt 1 câu trắc nghiệm 3 lựa chọn săn bẫy IMAT 2026 về "${it.subject} - ${it.chapter}" (${(it.subtopics || []).join('; ')}). JSON: {"question":"...","options":["A","B","C"],"correctIndex":0,"explain":"...","keyTrap":"..."}. Xáo đáp án đúng.`, true);
+      if (!q || !q.question || !Array.isArray(q.options)) throw new Error('err');
+      state.giangCurrentQuiz = { question: q.question, options: q.options, correctIndex: Math.max(0, Math.min(q.options.length - 1, Number(q.correctIndex) || 0)), explain: q.explain || it.keyTraps, keyTrap: q.keyTrap || it.keyTraps };
+      state.giangQuizAnswered = false; state.giangQuizSelected = null;
+    } catch (_) {
+      state.giangCurrentQuiz = makeQuiz(it); state.giangQuizAnswered = false; state.giangQuizSelected = null;
+      toast('ℹ️ Đang dùng câu hỏi sẵn có (gắn API Key để AI sinh thêm).', 'info');
+    } finally { state.giangLoading = false; renderActiveTab(); }
   };
 
   window.renderGiang = function (container) {
-    const subjects = ['Biology', 'Chemistry', 'Mathematics', 'Physics', 'Logical Reasoning', 'General Knowledge'];
-    const chapters = IMAT_2026_SYLLABUS.filter(it => it.subject === state.giangSubject);
-    const currentItem = getItem();
-    const activeStyle = FEYNMAN_STYLES.find(s => s.id === state.giangStyle) || FEYNMAN_STYLES[0];
-    const quiz = state.giangCurrentQuiz || buildSyllabusStarterQuiz(currentItem);
-    const letters = ['A', 'B', 'C', 'D'];
-    if (!Array.isArray(state.giangMessages) || !state.giangMessages.length) {
-      state.giangMessages = makeInitMsgs(currentItem, state.giangStyle, state.giangCustomTopic);
-    }
-    const lastHint = [...state.giangMessages].reverse().find(m => m.role === 'bot' && m.hintKeywords);
-    const pct = Math.min(100, Math.round((Math.min(state.giangTurnCount, 3) / 3) * 100));
+    try {
+      const pool = getPool();
+      const subjects = Array.from(new Set(pool.map(x => x.subject)));
+      if (!subjects.includes(state.giangSubject)) state.giangSubject = subjects[0];
+      const chapters = pool.filter(x => x.subject === state.giangSubject);
+      const cur = getItem();
+      const stObj = FEYNMAN_STYLES.find(s => s.id === state.giangStyle) || FEYNMAN_STYLES[0];
+      const quiz = state.giangCurrentQuiz || makeQuiz(cur);
+      const letters = ['A', 'B', 'C', 'D'];
+      if (!Array.isArray(state.giangMessages) || !state.giangMessages.length) state.giangMessages = initMsgs(cur, state.giangStyle, state.giangCustomTopic);
+      const lastHint = [...state.giangMessages].reverse().find(m => m.role === 'bot' && m.hintKeywords);
+      const pct = Math.min(100, Math.round((Math.min(state.giangTurnCount || 0, 3) / 3) * 100));
 
-    container.innerHTML = `
-      <div class="space-y-4 animate-pop">
-        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-[#FDE7F0] shadow-sm space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-display font-extrabold text-base sm:text-lg text-[#4A3441]">🤪 Bạn Ngáo Ngơ (Feynman) & Hỏi Đáp Trọng Tâm</h2>
-              <p class="text-xs text-slate-500">Bạn Ngáo Ngơ hỏi câu gây lú, hỏi xoáy, giăng bẫy — bạn tự gõ lời giải thích (hoặc bấm <b>🤷 Không rõ</b> để gỡ vai giải thích ngay!).</p>
-            </div>
-            <span class="px-3 py-1 rounded-xl bg-[#FDE7F0] text-[#B4457A] text-xs font-extrabold">🔥 ${state.giangTurnCount} lượt ${state.giangTurnCount >= 3 ? '• 🃏 Đã mở thẻ Feynman' : `(${pct}%)`}</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="switchGiangMode('feynman')" class="p-2.5 rounded-2xl border-2 text-left transition ${state.giangMode !== 'quiz' ? 'bg-[#FDE7F0] border-[#E06C9F] text-[#B4457A]' : 'bg-[#FFF7FA] border-[#FDE7F0] text-slate-600'}">
-              <div class="font-extrabold text-xs sm:text-sm">🤪 Bạn Ngáo Ngơ (Feynman)</div>
-              <div class="text-[11px] opacity-80">Tự gõ câu trả lời, hỏi xoáy, giăng bẫy, nút Không rõ</div>
-            </button>
-            <button onclick="switchGiangMode('quiz')" class="p-2.5 rounded-2xl border-2 text-left transition ${state.giangMode === 'quiz' ? 'bg-[#FDE7F0] border-[#E06C9F] text-[#B4457A]' : 'bg-[#FFF7FA] border-[#FDE7F0] text-slate-600'}">
-              <div class="font-extrabold text-xs sm:text-sm">🎯 Trắc Nghiệm Săn Bẫy Nhanh</div>
-              <div class="text-[11px] opacity-80">Chọn nhanh 3 đáp án A–C theo từng chương</div>
-            </button>
-          </div>
-
-          <div class="flex flex-wrap gap-1.5">
-            ${subjects.map(s => `<button onclick="selectGiangSubject('${s}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.giangSubject === s ? 'bg-[#E06C9F] text-white' : 'bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600'}">${s}</button>`).join('')}
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">📖 Chọn chương IMAT 2026 Syllabus:</label>
-              <select onchange="selectGiangChapter(this.value)" class="w-full px-3 py-2 rounded-xl border border-[#FDE7F0] text-xs font-bold">
-                ${chapters.map(ch => `<option value="${ch.id}" ${ch.id === state.giangChapterId ? 'selected' : ''}>${escapeHTML(ch.chapter)}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">✍️ Hoặc tự gõ chủ đề / khái niệm bất kỳ:</label>
-              <div class="flex gap-1.5">
-                <input id="giang-custom-topic" type="text" value="${escapeHTML(state.giangCustomTopic || '')}" onkeydown="if(event.key==='Enter') applyGiangCustomTopic()" placeholder="vd: Bohr effect, Operon Lac, Poiseuille..." class="flex-1 px-3 py-2 rounded-xl border border-[#FDE7F0] text-xs" />
-                <button onclick="applyGiangCustomTopic()" class="px-3 py-2 rounded-xl bg-[#4A3441] hover:bg-[#E06C9F] text-white font-bold text-xs shrink-0">Hỏi bài này</button>
-                ${state.giangCustomTopic ? `<button onclick="clearGiangCustomTopic()" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">✕</button>` : ''}
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-1">
-            <div class="text-[11px] font-bold text-slate-500">🎭 Kiểu hỏi của Bạn Ngáo Ngơ: <span class="text-[#B4457A] font-normal">${escapeHTML(activeStyle.desc)}</span></div>
-            <div class="flex flex-wrap gap-1.5">
-              ${FEYNMAN_STYLES.map(st => `<button onclick="selectGiangStyle('${st.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.giangStyle === st.id ? 'bg-[#4A3441] text-white shadow-sm' : 'bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600'}">${st.label}</button>`).join('')}
-            </div>
-          </div>
-        </div>
-
-        ${state.giangMode !== 'quiz' ? `
-          <div class="bg-white rounded-3xl p-4 sm:p-6 border border-[#FDE7F0] shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#FDE7F0]">
-              <div class="flex items-center gap-2">
-                <div class="w-9 h-9 rounded-2xl bg-[#FDE7F0] text-[#B4457A] flex items-center justify-center text-lg shrink-0">🤪</div>
-                <div>
-                  <div class="font-display font-extrabold text-sm text-[#4A3441]">Bạn Ngáo Ngơ • <span class="text-[#E06C9F]">${escapeHTML(state.giangCustomTopic || currentItem.chapter)}</span></div>
-                  <div class="text-[11px] text-slate-500">Bôi đen hoặc nhấp đúp từ tiếng Anh bất kỳ để tra EN→VI & lưu Anki!</div>
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="askFeynmanNewQuestion(false)" ${state.giangLoading ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">${state.giangLoading ? '⏳ Đang nghĩ...' : '🎲 Câu gây lú / bẫy mới'}</button>
-                <button onclick="resetFeynmanChat()" class="px-2.5 py-1.5 rounded-xl bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600 font-bold text-xs">🧹 Làm mới</button>
-              </div>
-            </div>
-
-            <div id="feynman-chat-box" class="space-y-3 max-h-[26rem] overflow-y-auto pr-1">
-              ${state.giangMessages.map(m => m.role === 'user' ? `
-                <div class="flex justify-end animate-pop">
-                  <div class="max-w-[88%] sm:max-w-[80%] p-3.5 rounded-2xl rounded-br-md text-xs sm:text-sm leading-relaxed shadow-sm ${m.isDontKnow ? 'bg-amber-50 border border-amber-300 text-amber-950 font-bold' : 'bg-[#E06C9F] text-white'}">
-                    <div class="text-[10px] opacity-80 font-bold mb-1">${m.isDontKnow ? '🤷 Bạn chọn Không rõ' : '👩‍⚕️ Bạn giảng (Feynman)'} • ${escapeHTML(m.time || '')}</div>
-                    <div class="whitespace-pre-line">${escapeHTML(m.text)}</div>
-                  </div>
-                </div>
-              ` : `
-                <div class="flex justify-start animate-pop">
-                  <div class="max-w-[92%] sm:max-w-[85%] p-3.5 sm:p-4 rounded-2xl rounded-bl-md bg-[#FFF7FA] border border-[#F8D3E3] text-[#4A3441] text-xs sm:text-sm leading-relaxed space-y-2">
-                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold text-[#B4457A]">
-                      <span>${escapeHTML(m.tag || '🤪 Bạn Ngáo Ngơ')}</span>
-                      ${m.verdict ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escapeHTML(m.verdict)}</span>` : ''}
-                      <span class="text-slate-400 font-normal ml-auto">${escapeHTML(m.time || '')}</span>
-                    </div>
-                    <div class="whitespace-pre-line">${escapeHTML(m.text)}</div>
-                    ${m.keyRule ? `<div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-950 text-xs font-bold">🔑 Key Rule: ${escapeHTML(m.keyRule)}</div>` : ''}
-                  </div>
-                </div>
-              `).join('')}
-              ${state.giangLoading ? `<div class="flex justify-start"><div class="px-4 py-3 rounded-2xl bg-[#FFF7FA] border border-[#FDE7F0] text-xs font-bold text-[#B4457A]">⏳ Bạn Ngáo Ngơ đang nghĩ câu hỏi xoáy tiếp theo...</div></div>` : ''}
-            </div>
-
-            ${state.giangHintVisible ? `
-              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 animate-pop">
-                <b>💡 Từ khóa gợi ý:</b> ${escapeHTML(lastHint?.hintKeywords || (currentItem.subtopics || []).slice(0, 3).join(' • '))}
-              </div>
-            ` : ''}
-
-            <div class="pt-3 border-t border-[#FDE7F0] space-y-2.5">
-              <textarea id="giang-feynman-input" rows="3" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendFeynmanReply(); }" placeholder="Gõ lời giải thích bằng ngôn ngữ đời thường (Enter để gửi, Shift+Enter xuống dòng)..." class="w-full p-3.5 rounded-2xl border-2 border-[#FDE7F0] focus:border-[#E06C9F] focus:outline-none text-xs sm:text-sm"></textarea>
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap gap-1.5">
-                  <button onclick="triggerFeynmanDontKnow()" ${state.giangLoading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">🤷 Không rõ (Giải thích giúp)</button>
-                  <button onclick="toggleFeynmanHint()" class="px-3 py-2 rounded-xl bg-[#FFF7FA] hover:bg-[#FDE7F0] text-[#B4457A] border border-[#FDE7F0] font-bold text-xs">💡 ${state.giangHintVisible ? 'Ẩn gợi ý' : 'Gợi ý từ khóa'}</button>
-                </div>
-                <button onclick="sendFeynmanReply()" ${state.giangLoading ? 'disabled' : ''} class="px-5 py-2.5 rounded-2xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-extrabold text-xs sm:text-sm">${state.giangLoading ? '⏳ Đang gửi...' : '📤 Gửi lời giải thích'}</button>
-              </div>
-            </div>
-          </div>
-        ` : `
-          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#FDE7F0] shadow-sm space-y-4">
+      container.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-[#FDE7F0] shadow-sm space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold">🎯 Trắc nghiệm săn bẫy nhanh</span>
-              <button onclick="fetchNextFocusedTrapQuestion()" ${state.giangLoading ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-sky-600 text-white font-bold text-xs">${state.giangLoading ? '⏳ Đang nghĩ...' : '✨ Đổi câu khác'}</button>
-            </div>
-            <div class="p-4 rounded-2xl bg-[#FFF7FA] border border-[#FDE7F0] text-sm font-bold text-[#4A3441] whitespace-pre-line">${escapeHTML(quiz.question)}</div>
-            <div class="space-y-2">
-              ${quiz.options.map((opt, idx) => {
-                let cls = 'bg-white border-[#FDE7F0] hover:border-[#E06C9F] text-[#4A3441]';
-                if (state.giangQuizAnswered) {
-                  if (idx === quiz.correctIndex) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
-                  else if (idx === state.giangQuizSelected) cls = 'bg-rose-50 border-rose-500 text-rose-950';
-                  else cls = 'bg-white border-slate-200 opacity-60';
-                }
-                return `<button onclick="answerFocusedQuizOption(${idx})" ${state.giangQuizAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 text-xs sm:text-sm flex items-start gap-3 ${cls}"><span class="w-6 h-6 rounded-lg bg-[#FDE7F0] text-[#B4457A] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx] || (idx + 1)}</span><span>${escapeHTML(opt)}</span></button>`;
-              }).join('')}
-            </div>
-            ${state.giangQuizAnswered ? `
-              <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs sm:text-sm space-y-1.5">
-                <div class="font-extrabold text-emerald-900">💡 Giải thích: ${escapeHTML(quiz.explain)}</div>
-                <div class="flex justify-end"><button onclick="fetchNextFocusedTrapQuestion()" class="px-4 py-2 rounded-xl bg-[#E06C9F] text-white font-bold text-xs">Câu tiếp theo →</button></div>
+              <div>
+                <h2 class="font-display font-extrabold text-base sm:text-lg text-[#4A3441]">🤪 Bạn Ngáo Ngơ (Feynman) & Hỏi Đáp Trọng Tâm</h2>
+                <p class="text-xs text-slate-500">Bạn Ngáo Ngơ hỏi câu gây lú, hỏi xoáy, giăng bẫy — bạn tự gõ lời giải thích (hoặc bấm <b>🤷 Không rõ</b> để gỡ vai giải thích ngay!).</p>
               </div>
-            ` : ''}
+              <span class="px-3 py-1 rounded-xl bg-[#FDE7F0] text-[#B4457A] text-xs font-extrabold">🔥 ${state.giangTurnCount || 0} lượt ${(state.giangTurnCount || 0) >= 3 ? '• 🃏 Đã mở thẻ Feynman' : `(${pct}%)`}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="switchGiangMode('feynman')" class="p-2.5 rounded-2xl border-2 text-left transition ${state.giangMode !== 'quiz' ? 'bg-[#FDE7F0] border-[#E06C9F] text-[#B4457A]' : 'bg-[#FFF7FA] border-[#FDE7F0] text-slate-600'}">
+                <div class="font-extrabold text-xs sm:text-sm">🤪 Bạn Ngáo Ngơ (Feynman)</div>
+                <div class="text-[11px] opacity-80">Tự gõ câu trả lời, hỏi xoáy, giăng bẫy, nút Không rõ</div>
+              </button>
+              <button onclick="switchGiangMode('quiz')" class="p-2.5 rounded-2xl border-2 text-left transition ${state.giangMode === 'quiz' ? 'bg-[#FDE7F0] border-[#E06C9F] text-[#B4457A]' : 'bg-[#FFF7FA] border-[#FDE7F0] text-slate-600'}">
+                <div class="font-extrabold text-xs sm:text-sm">🎯 Trắc Nghiệm Săn Bẫy Nhanh</div>
+                <div class="text-[11px] opacity-80">Chọn nhanh 3 đáp án A–C theo từng chương</div>
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${subjects.map(s => `<button onclick="selectGiangSubject('${s}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.giangSubject === s ? 'bg-[#E06C9F] text-white' : 'bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600'}">${s}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">📖 Chọn chương IMAT 2026:</label>
+                <select onchange="selectGiangChapter(this.value)" class="w-full px-3 py-2 rounded-xl border border-[#FDE7F0] text-xs font-bold">
+                  ${chapters.map(ch => `<option value="${ch.id}" ${ch.id === state.giangChapterId ? 'selected' : ''}>${esc(ch.chapter)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">✍️ Hoặc tự gõ chủ đề muốn luyện:</label>
+                <div class="flex gap-1.5">
+                  <input id="giang-custom-topic" type="text" value="${esc(state.giangCustomTopic || '')}" onkeydown="if(event.key==='Enter') applyGiangCustomTopic()" placeholder="vd: Bohr effect, Operon Lac, Poiseuille..." class="flex-1 px-3 py-2 rounded-xl border border-[#FDE7F0] text-xs" />
+                  <button onclick="applyGiangCustomTopic()" class="px-3 py-2 rounded-xl bg-[#4A3441] hover:bg-[#E06C9F] text-white font-bold text-xs shrink-0">Hỏi bài này</button>
+                  ${state.giangCustomTopic ? `<button onclick="clearGiangCustomTopic()" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">✕</button>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-slate-500">🎭 Kiểu hỏi: <span class="text-[#B4457A] font-normal">${esc(stObj.desc)}</span></div>
+              <div class="flex flex-wrap gap-1.5">
+                ${FEYNMAN_STYLES.map(st => `<button onclick="selectGiangStyle('${st.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.giangStyle === st.id ? 'bg-[#4A3441] text-white' : 'bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600'}">${st.label}</button>`).join('')}
+              </div>
+            </div>
           </div>
-        `}
-      </div>
-    `;
+
+          ${state.giangMode !== 'quiz' ? `
+            <div class="bg-white rounded-3xl p-4 sm:p-6 border border-[#FDE7F0] shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#FDE7F0]">
+                <div class="flex items-center gap-2">
+                  <div class="w-9 h-9 rounded-2xl bg-[#FDE7F0] text-[#B4457A] flex items-center justify-center text-lg shrink-0">🤪</div>
+                  <div>
+                    <div class="font-display font-extrabold text-sm text-[#4A3441]">Bạn Ngáo Ngơ • <span class="text-[#E06C9F]">${esc(state.giangCustomTopic || cur.chapter)}</span></div>
+                    <div class="text-[11px] text-slate-500">Gõ câu trả lời giải thích lại bằng ngôn ngữ đời thường!</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="askFeynmanNewQuestion(false)" ${state.giangLoading ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold text-xs">${state.giangLoading ? '⏳ Đang nghĩ...' : '🎲 Câu gây lú / bẫy mới'}</button>
+                  <button onclick="resetFeynmanChat()" class="px-2.5 py-1.5 rounded-xl bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600 font-bold text-xs">🧹 Làm mới</button>
+                </div>
+              </div>
+              <div id="feynman-chat-box" class="space-y-3 max-h-[26rem] overflow-y-auto pr-1">
+                ${state.giangMessages.map(m => m.role === 'user' ? `
+                  <div class="flex justify-end animate-pop">
+                    <div class="max-w-[88%] sm:max-w-[80%] p-3.5 rounded-2xl rounded-br-md text-xs sm:text-sm leading-relaxed ${m.isDontKnow ? 'bg-amber-50 border border-amber-300 text-amber-950 font-bold' : 'bg-[#E06C9F] text-white'}">
+                      <div class="text-[10px] opacity-80 font-bold mb-1">${m.isDontKnow ? '🤷 Bạn chọn Không rõ' : '👩‍⚕️ Bạn giảng (Feynman)'} • ${esc(m.time || '')}</div>
+                      <div class="whitespace-pre-line">${esc(m.text)}</div>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="flex justify-start animate-pop">
+                    <div class="max-w-[92%] sm:max-w-[85%] p-3.5 rounded-2xl rounded-bl-md bg-[#FFF7FA] border border-[#F8D3E3] text-[#4A3441] text-xs sm:text-sm leading-relaxed space-y-2">
+                      <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold text-[#B4457A]">
+                        <span>${esc(m.tag || '🤪 Bạn Ngáo Ngơ')}</span>
+                        ${m.verdict ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${esc(m.verdict)}</span>` : ''}
+                        <span class="text-slate-400 font-normal ml-auto">${esc(m.time || '')}</span>
+                      </div>
+                      <div class="whitespace-pre-line">${esc(m.text)}</div>
+                      ${m.keyRule ? `<div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-950 text-xs font-bold">🔑 Key Rule: ${esc(m.keyRule)}</div>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+                ${state.giangLoading ? `<div class="flex justify-start"><div class="px-4 py-3 rounded-2xl bg-[#FFF7FA] border border-[#FDE7F0] text-xs font-bold text-[#B4457A]">⏳ Bạn Ngáo Ngơ đang nghĩ câu tiếp theo...</div></div>` : ''}
+              </div>
+              ${state.giangHintVisible ? `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950"><b>💡 Từ khóa gợi ý:</b> ${esc((lastHint && lastHint.hintKeywords) ? lastHint.hintKeywords : (cur.subtopics || []).slice(0, 3).join(' • '))}</div>` : ''}
+              <div class="pt-3 border-t border-[#FDE7F0] space-y-2.5">
+                <textarea id="giang-feynman-input" rows="3" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendFeynmanReply(); }" placeholder="Gõ lời giải thích của bạn (Enter để gửi, Shift+Enter xuống dòng)..." class="w-full p-3.5 rounded-2xl border-2 border-[#FDE7F0] focus:border-[#E06C9F] focus:outline-none text-xs sm:text-sm"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="triggerFeynmanDontKnow()" ${state.giangLoading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">🤷 Không rõ (Giải thích giúp)</button>
+                    <button onclick="toggleFeynmanHint()" class="px-3 py-2 rounded-xl bg-[#FFF7FA] hover:bg-[#FDE7F0] text-[#B4457A] border border-[#FDE7F0] font-bold text-xs">💡 ${state.giangHintVisible ? 'Ẩn gợi ý' : 'Gợi ý từ khóa'}</button>
+                  </div>
+                  <button onclick="sendFeynmanReply()" ${state.giangLoading ? 'disabled' : ''} class="px-5 py-2.5 rounded-2xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-extrabold text-xs sm:text-sm">${state.giangLoading ? '⏳ Đang gửi...' : '📤 Gửi lời giải thích'}</button>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#FDE7F0] shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold">🎯 Trắc nghiệm săn bẫy nhanh</span>
+                <button onclick="fetchNextFocusedTrapQuestion()" ${state.giangLoading ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-sky-600 text-white font-bold text-xs">${state.giangLoading ? '⏳ Đang nghĩ...' : '✨ Đổi câu khác'}</button>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#FFF7FA] border border-[#FDE7F0] text-sm font-bold text-[#4A3441] whitespace-pre-line">${esc(quiz.question)}</div>
+              <div class="space-y-2">
+                ${quiz.options.map((opt, idx) => {
+                  let cls = 'bg-white border-[#FDE7F0] hover:border-[#E06C9F] text-[#4A3441]';
+                  if (state.giangQuizAnswered) {
+                    if (idx === quiz.correctIndex) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+                    else if (idx === state.giangQuizSelected) cls = 'bg-rose-50 border-rose-500 text-rose-950';
+                    else cls = 'bg-white border-slate-200 opacity-60';
+                  }
+                  return `<button onclick="answerFocusedQuizOption(${idx})" ${state.giangQuizAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 text-xs sm:text-sm flex items-start gap-3 ${cls}"><span class="w-6 h-6 rounded-lg bg-[#FDE7F0] text-[#B4457A] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx] || (idx + 1)}</span><span>${esc(opt)}</span></button>`;
+                }).join('')}
+              </div>
+              ${state.giangQuizAnswered ? `<div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs sm:text-sm space-y-1.5"><div class="font-extrabold text-emerald-900">💡 ${esc(quiz.explain)}</div><div class="flex justify-end"><button onclick="fetchNextFocusedTrapQuestion()" class="px-4 py-2 rounded-xl bg-[#E06C9F] text-white font-bold text-xs">Câu tiếp theo →</button></div></div>` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    } catch (err) {
+      container.innerHTML = `<div class="p-5 rounded-3xl bg-rose-50 border border-rose-300 text-rose-900 text-xs font-bold">⚠️ Lỗi hiển thị tab Bạn Ngáo Ngơ: ${esc(err.message)}</div>`;
+    }
   };
 
   if (typeof renderNavigation === 'function') renderNavigation();
