@@ -546,6 +546,83 @@
     html.dark .hm-lvl-2 { background-color: #831843 !important; border-color: #943A66 !important; }
     html.dark .hm-lvl-3 { background-color: #B4457A !important; border-color: #E06C9F !important; }
     html.dark .hm-lvl-4 { background-color: #F5A3C7 !important; border-color: #F9C4DA !important; }
+    html.dark .bg-orange-50 { background-color: rgba(249, 115, 22, 0.18) !important; }
+    html.dark .text-orange-700,
+    html.dark .text-orange-800 { color: #FDBA74 !important; }
+    html.dark .border-orange-200,
+    html.dark .border-orange-300 { border-color: rgba(251, 146, 60, 0.45) !important; }
+
+    /* Calendar Schedule Cards & Completion Checkboxes (Light & Dark) */
+    .cal-item-card {
+      background-color: #FFF7FA;
+      border: 1px solid #FDE7F0;
+      transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .cal-item-card.is-carryover {
+      background-color: #FFF7ED;
+      border: 1.5px solid #FDBA74;
+      border-left: 4px solid #EA580C;
+    }
+    .cal-item-card.is-done {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-left-width: 1px;
+      opacity: 0.72;
+    }
+    .cal-check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #D6337C;
+      background-color: #FFFFFF;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cal-check-btn:hover {
+      background-color: #FFF0F6;
+      transform: scale(1.05);
+    }
+    .cal-check-btn.is-carryover-box {
+      border-color: #EA580C;
+    }
+    .cal-check-btn.is-checked {
+      background-color: #10B981;
+      border-color: #10B981;
+      color: #FFFFFF;
+    }
+    html.dark .cal-item-card {
+      background-color: #1F1829 !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    html.dark .cal-item-card.is-carryover {
+      background-color: rgba(234, 88, 12, 0.14) !important;
+      border: 1.5px solid rgba(251, 146, 60, 0.48) !important;
+      border-left: 4px solid #FB923C !important;
+    }
+    html.dark .cal-item-card.is-done {
+      background-color: rgba(30, 24, 36, 0.55) !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      border-left-width: 1px !important;
+      opacity: 0.66;
+    }
+    html.dark .cal-check-btn {
+      background-color: #140F1C !important;
+      border-color: #F472B6 !important;
+    }
+    html.dark .cal-check-btn.is-carryover-box {
+      border-color: #FB923C !important;
+    }
+    html.dark .cal-check-btn.is-checked {
+      background-color: #10B981 !important;
+      border-color: #34D399 !important;
+      color: #FFFFFF !important;
+    }
+
     html.dark ::-webkit-scrollbar-track { background: #130F17; }
     html.dark ::-webkit-scrollbar-thumb { background: #352940; }
     html.dark ::-webkit-scrollbar-thumb:hover { background: #F5A3C7; }
@@ -971,10 +1048,12 @@
     }
     if (action === 'calendar') {
       var now = new Date();
+      var startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
       var endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-      var events = CalendarApp.getDefaultCalendar().getEvents(now, endOfToday);
+      var events = CalendarApp.getDefaultCalendar().getEvents(startOfToday, endOfToday);
       var list = events.filter(function(ev) {
-        return !ev.isAllDayEvent() && ev.getStartTime().getTime() >= now.getTime() && ev.getEndTime().getTime() > now.getTime();
+        var text = (ev.getTitle() || '') + ' ' + (ev.getDescription() || '');
+        return /(imat|anki)/i.test(text);
       }).map(function(ev) {
         return {
           id: ev.getId(),
@@ -1079,8 +1158,8 @@ function jsonOut(obj) {
         <div class="flex items-center gap-2">
           <i data-lucide="calendar-clock" class="w-5 h-5 text-emerald-600"></i>
           <div>
-            <h2 class="font-display font-extrabold text-base text-[#4A3441]">📅 Google Calendar • Lịch Sắp Diễn Ra Hôm Nay</h2>
-            <p class="text-[11px] text-slate-500">Chỉ hiển thị các sự kiện sắp diễn ra trong ngày hôm nay (từ hiện tại đến 23:59:59) và tự động chuẩn bị bài</p>
+            <h2 class="font-display font-extrabold text-base text-[#4A3441]">📅 Lịch Học IMAT & Anki Hôm Nay</h2>
+            <p class="text-[11px] text-slate-500">Lọc riêng lịch IMAT & Anki cả ngày (00:00 – 23:59) • Tick hoàn thành • Tự động dồn lịch chưa xong từ ngày trước</p>
           </div>
         </div>
         <button onclick="closeCalendarModal()" class="p-2 rounded-xl text-slate-500 hover:bg-[#FDE7F0]">
@@ -1105,8 +1184,8 @@ function jsonOut(obj) {
 
         <!-- Quick manual event input for today -->
         <div class="flex flex-wrap sm:flex-nowrap gap-2">
-          <input id="manual-cal-time" type="time" title="Giờ bắt đầu trong hôm nay (để trống = sau 15 phút)" class="w-28 px-2.5 py-2 rounded-xl border border-[#FDE7F0] text-xs font-bold shrink-0" />
-          <input id="manual-cal-title" type="text" onkeydown="if(event.key==='Enter') addManualCalendarEvent()" placeholder="Tự thêm lịch học hôm nay (vd: 20:30 Ôn Biology Enzymes & ETC)..." class="flex-1 min-w-[10rem] px-3.5 py-2 rounded-xl border border-[#FDE7F0] text-xs" />
+          <input id="manual-cal-time" type="time" title="Giờ bắt đầu trong hôm nay (để trống = giờ hiện tại)" class="w-28 px-2.5 py-2 rounded-xl border border-[#FDE7F0] text-xs font-bold shrink-0" />
+          <input id="manual-cal-title" type="text" onkeydown="if(event.key==='Enter') addManualCalendarEvent()" placeholder="Tự thêm lịch IMAT / Anki hôm nay (vd: 20:30 IMAT Biology Enzymes, Anki 50 thẻ)..." class="flex-1 min-w-[10rem] px-3.5 py-2 rounded-xl border border-[#FDE7F0] text-xs" />
           <button onclick="addManualCalendarEvent()" class="px-3.5 py-2 rounded-xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-bold text-xs shrink-0">Thêm lịch</button>
         </div>
 
@@ -4299,8 +4378,9 @@ function jsonOut(obj) {
       vocabShowBank: false,
       arenaShowVocab: false,
 
-      // Google Calendar Auto-Prep
+      // Google Calendar Auto-Prep (IMAT & Anki filter + completion & carry-over)
       calendarEvents: safeLoadJSON('imat_calendar_events_v1', []),
+      calendarCompleted: safeLoadJSON('imat_calendar_completed_v1', {}),
       calendarLoading: false
     };
 
@@ -10133,34 +10213,250 @@ function resetCustomDiagram(caseId) {
     }
 
     // =========================================================================
-    // 20C. GOOGLE CALENDAR AUTO-PREP (READ EVENTS & PREPARE STUDY SESSION)
+    // 20C. GOOGLE CALENDAR AUTO-PREP (IMAT & ANKI FILTER + FULL DAY + CARRY-OVER)
     // =========================================================================
-    function getUpcomingTodayCalendarEvents(events = state.calendarEvents) {
-      if (!Array.isArray(events) || events.length === 0) return [];
-      const now = new Date();
-      const nowMs = now.getTime();
-      const startOfTodayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
-      const endOfTodayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+    function getLocalDateKey(dateInput = new Date()) {
+      const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+      if (Number.isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
-      return events
-        .filter(ev => {
-          if (!ev || !ev.start || ev.allDay) return false;
-          const startDate = new Date(ev.start);
-          const startMs = startDate.getTime();
-          if (Number.isNaN(startMs)) return false;
-          const endDate = ev.end ? new Date(ev.end) : new Date(startMs + 60 * 60 * 1000);
-          const endMs = Number.isNaN(endDate.getTime()) ? (startMs + 60 * 60 * 1000) : endDate.getTime();
-          // Chỉ giữ sự kiện trong ngày hôm nay (startOfToday..23:59:59) VÀ chưa bắt đầu/chưa kết thúc (start >= now && end > now)
-          if (startMs < startOfTodayMs || startMs > endOfTodayMs) return false;
-          if (startMs < nowMs || endMs <= nowMs) return false;
-          return true;
-        })
-        .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+    function formatDateKeyDDMM(dateKey) {
+      const m = String(dateKey || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return dateKey || '';
+      return `${m[3]}/${m[2]}`;
+    }
+
+    function getCalendarEventDateKey(ev) {
+      if (!ev) return '';
+      if (typeof ev.dateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.dateKey)) {
+        return ev.dateKey;
+      }
+      if (ev.start) {
+        return getLocalDateKey(new Date(ev.start));
+      }
+      return '';
+    }
+
+    function getCalendarEventInstanceKey(ev) {
+      if (!ev) return '';
+      if (typeof ev.instanceKey === 'string' && ev.instanceKey.includes('::')) {
+        return ev.instanceKey;
+      }
+      const dateKey = getCalendarEventDateKey(ev);
+      const baseId = String(ev.id || `${ev.title || 'ev'}-${ev.start || ''}`).trim();
+      return `${baseId}::${dateKey}`;
+    }
+
+    function isImatOrAnkiCalendarEvent(ev) {
+      if (!ev) return false;
+      // Luôn giữ lại các lịch người dùng tự thêm trực tiếp trong app
+      if (ev.manual === true) return true;
+      const haystack = `${ev.title || ''} ${ev.description || ''}`;
+      return /(imat|anki)/i.test(haystack);
+    }
+
+    function getCalendarCompletedMeta(evOrKey) {
+      const map = (state.calendarCompleted && typeof state.calendarCompleted === 'object')
+        ? state.calendarCompleted
+        : {};
+      const key = typeof evOrKey === 'string' ? evOrKey : getCalendarEventInstanceKey(evOrKey);
+      if (!key) return null;
+      const entry = map[key];
+      if (!entry) return null;
+      if (entry === true) return { doneAt: '', completedOn: '', dateKey: '' };
+      if (typeof entry === 'object') return entry;
+      return null;
+    }
+
+    function isCalendarEventCompleted(evOrKey) {
+      return Boolean(getCalendarCompletedMeta(evOrKey));
+    }
+
+    function persistCalendarState() {
+      try {
+        localStorage.setItem('imat_calendar_events_v1', JSON.stringify(state.calendarEvents || []));
+        localStorage.setItem('imat_calendar_completed_v1', JSON.stringify(state.calendarCompleted || {}));
+      } catch (e) {}
+    }
+
+    function normalizeCalendarEvent(ev) {
+      if (!ev || !ev.start) return null;
+      const startDate = new Date(ev.start);
+      const startMs = startDate.getTime();
+      if (Number.isNaN(startMs)) return null;
+      let endMs = ev.end ? new Date(ev.end).getTime() : NaN;
+      if (Number.isNaN(endMs) || endMs <= startMs) {
+        endMs = startMs + 60 * 60 * 1000;
+      }
+      const dateKey = getCalendarEventDateKey({ dateKey: ev.dateKey, start: startDate.toISOString() });
+      if (!dateKey) return null;
+      const baseId = String(ev.id || `cal-${startMs}`).trim();
+      const instanceKey = `${baseId}::${dateKey}`;
+      return {
+        id: baseId,
+        instanceKey,
+        dateKey,
+        title: String(ev.title || '(Không có tiêu đề)').trim(),
+        description: String(ev.description || '').trim(),
+        start: startDate.toISOString(),
+        end: new Date(endMs).toISOString(),
+        allDay: Boolean(ev.allDay),
+        manual: Boolean(ev.manual)
+      };
+    }
+
+    function pruneAndPrepareCalendarEvents(events = state.calendarEvents, referenceDate = new Date()) {
+      if (!state.calendarCompleted || typeof state.calendarCompleted !== 'object') {
+        state.calendarCompleted = {};
+      }
+      const now = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+      const todayKey = getLocalDateKey(now);
+      if (!Array.isArray(events) || events.length === 0) return [];
+
+      // Deduplicate theo instanceKey (ID duy nhất + ngày diễn ra)
+      const byInstance = new Map();
+      events.forEach(rawEv => {
+        const norm = normalizeCalendarEvent(rawEv);
+        if (!norm) return;
+        // Yêu cầu 1: Chỉ giữ sự kiện có IMAT / Anki hoặc người dùng tự thêm trong app
+        if (!isImatOrAnkiCalendarEvent(norm)) return;
+        // Không hiển thị sự kiện thuộc các ngày tương lai (ngày mai, tuần sau...)
+        if (norm.dateKey > todayKey) return;
+
+        const doneMeta = getCalendarCompletedMeta(norm.instanceKey);
+        if (norm.dateKey < todayKey) {
+          // Sự kiện ngày cũ:
+          // - Nếu đã tick hoàn thành từ ngày trước -> tự động ẩn đi khi sang ngày mới
+          // - Nếu chưa tick hoàn thành -> giữ lại & dồn (carry-over) lên đầu danh sách hôm nay
+          // - Nếu người dùng VỪA tick hoàn thành bù ngay trong hôm nay (completedOn === todayKey) -> giữ hiển thị gạch ngang trong hôm nay, mai tự ẩn
+          if (doneMeta && doneMeta.completedOn !== todayKey) {
+            return;
+          }
+        }
+        // Sự kiện ngày hôm nay (00:00:00 - 23:59:59): giữ nguyên toàn bộ kể cả đã qua giờ hay đã tick
+        byInstance.set(norm.instanceKey, norm);
+      });
+
+      // Dọn các key hoàn thành quá cũ (> 60 ngày) để giữ localStorage gọn nhẹ
+      const cutoffDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 60);
+      const cutoffKey = getLocalDateKey(cutoffDate);
+      Object.keys(state.calendarCompleted).forEach(k => {
+        const meta = state.calendarCompleted[k];
+        const refKey = (meta && typeof meta === 'object' && (meta.completedOn || meta.dateKey)) || '';
+        if (refKey && refKey < cutoffKey) {
+          delete state.calendarCompleted[k];
+        }
+      });
+
+      const list = Array.from(byInstance.values());
+      // Sắp xếp:
+      // 1. Lịch tồn từ ngày trước (chưa xong lên đầu, theo thời gian tăng dần; sau đó lịch bù mới tick trong hôm nay)
+      // 2. Toàn bộ lịch ngày hôm nay theo thứ tự thời gian từ sáng đến tối (00:00 -> 23:59)
+      list.sort((a, b) => {
+        const aCarry = a.dateKey < todayKey ? 0 : 1;
+        const bCarry = b.dateKey < todayKey ? 0 : 1;
+        if (aCarry !== bCarry) return aCarry - bCarry;
+
+        if (aCarry === 0 && bCarry === 0) {
+          const aDone = isCalendarEventCompleted(a) ? 1 : 0;
+          const bDone = isCalendarEventCompleted(b) ? 1 : 0;
+          if (aDone !== bDone) return aDone - bDone;
+          return new Date(a.start).getTime() - new Date(b.start).getTime();
+        }
+
+        // Cùng trong ngày hôm nay: sắp xếp theo giờ từ sáng đến tối
+        if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
+        return new Date(a.start).getTime() - new Date(b.start).getTime();
+      });
+
+      return list;
+    }
+
+    function getActiveScheduleEvents(events = state.calendarEvents, referenceDate = new Date()) {
+      return pruneAndPrepareCalendarEvents(events, referenceDate);
+    }
+
+    // Alias tương thích ngược nếu có nơi khác gọi tên cũ
+    function getUpcomingTodayCalendarEvents(events = state.calendarEvents) {
+      return getActiveScheduleEvents(events);
+    }
+
+    function getIncompleteCalendarCount(events = state.calendarEvents, referenceDate = new Date()) {
+      return getActiveScheduleEvents(events, referenceDate).filter(ev => !isCalendarEventCompleted(ev)).length;
+    }
+
+    function getCalendarEventTimeStatus(ev, referenceDate = new Date()) {
+      const now = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+      const nowMs = now.getTime();
+      if (ev.allDay) {
+        return {
+          code: 'allday',
+          label: 'Cả ngày',
+          badgeClass: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/35 dark:text-sky-200 dark:border-sky-500/40'
+        };
+      }
+      const startMs = new Date(ev.start).getTime();
+      const endMs = ev.end ? new Date(ev.end).getTime() : (startMs + 60 * 60 * 1000);
+      if (nowMs >= endMs) {
+        return {
+          code: 'passed',
+          label: 'Đã qua giờ',
+          badgeClass: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:border-white/15'
+        };
+      }
+      if (nowMs >= startMs && nowMs < endMs) {
+        return {
+          code: 'ongoing',
+          label: 'Đang diễn ra',
+          badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/45 dark:text-emerald-200 dark:border-emerald-500/45'
+        };
+      }
+      return {
+        code: 'upcoming',
+        label: `Sắp tới • ${formatMinutesUntil(ev.start, now)}`,
+        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/35 dark:text-amber-200 dark:border-amber-500/40'
+      };
+    }
+
+    function toggleCalendarEventDone(instanceKey) {
+      if (!instanceKey) return;
+      if (!state.calendarCompleted || typeof state.calendarCompleted !== 'object') {
+        state.calendarCompleted = {};
+      }
+      const active = getActiveScheduleEvents();
+      const target = active.find(e => e.instanceKey === instanceKey || e.id === instanceKey);
+      const resolvedKey = target ? target.instanceKey : instanceKey;
+      const todayKey = getLocalDateKey(new Date());
+
+      if (isCalendarEventCompleted(resolvedKey)) {
+        delete state.calendarCompleted[resolvedKey];
+        showToast('↩️ Đã bỏ tick hoàn thành lịch học.', 'info');
+      } else {
+        state.calendarCompleted[resolvedKey] = {
+          doneAt: new Date().toISOString(),
+          completedOn: todayKey,
+          dateKey: target ? target.dateKey : todayKey
+        };
+        if (typeof playBeep === 'function') playBeep(760, 0.08);
+        showToast('✅ Đã hoàn thành mục lịch học!', 'success');
+      }
+
+      state.calendarEvents = pruneAndPrepareCalendarEvents(state.calendarEvents);
+      persistCalendarState();
+      updateCalendarBadge();
+      renderCalendarModalBody();
     }
 
     function openCalendarModal() {
       const m = document.getElementById('calendar-modal');
       if (!m) return;
+      state.calendarEvents = pruneAndPrepareCalendarEvents(state.calendarEvents);
+      persistCalendarState();
+      updateCalendarBadge();
       renderCalendarModalBody();
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -10175,7 +10471,7 @@ function resetCustomDiagram(caseId) {
     function openGoogleCalendarCreate() {
       const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
         encodeURIComponent('Ôn IMAT 2026') +
-        '&details=' + encodeURIComponent('Buổi ôn tập chuẩn bị tự động bởi IMAT Study Arena');
+        '&details=' + encodeURIComponent('Buổi ôn tập IMAT / Anki đồng bộ với IMAT Study Arena');
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
@@ -10204,43 +10500,45 @@ function resetCustomDiagram(caseId) {
       if (timeStr) {
         const [hh, mm] = timeStr.split(':').map(n => parseInt(n, 10));
         start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
-        if (start.getTime() < now.getTime()) {
-          showToast('⚠️ Giờ này đã trôi qua — hãy chọn giờ sắp diễn ra trong hôm nay nhé!', 'error');
-          return;
-        }
       } else {
-        const defaultLeadMs = (endOfToday.getTime() - now.getTime() > 16 * 60 * 1000) ? 15 * 60 * 1000 : 2 * 60 * 1000;
-        start = new Date(Math.min(endOfToday.getTime() - 60 * 1000, now.getTime() + defaultLeadMs));
-        if (start.getTime() < now.getTime()) {
-          showToast('⚠️ Đã sát cuối ngày 23:59:59, không thể thêm lịch sắp diễn ra hôm nay.', 'error');
-          return;
-        }
+        start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0, 0);
       }
 
       const end = new Date(Math.min(endOfToday.getTime(), start.getTime() + 60 * 60 * 1000));
+      const dateKey = getLocalDateKey(start);
+      const id = 'manual-' + Date.now();
       state.calendarEvents.push({
-        id: 'manual-' + Date.now(),
+        id,
+        instanceKey: `${id}::${dateKey}`,
+        dateKey,
         title,
-        description: 'Sự kiện người dùng tự thêm trong ngày',
+        description: 'Lịch người dùng tự thêm trong ngày',
         start: start.toISOString(),
         end: end.toISOString(),
         allDay: false,
         manual: true
       });
+      state.calendarEvents = pruneAndPrepareCalendarEvents(state.calendarEvents);
       if (inp) inp.value = '';
       if (timeInp) timeInp.value = '';
-      localStorage.setItem('imat_calendar_events_v1', JSON.stringify(state.calendarEvents));
+      persistCalendarState();
       updateCalendarBadge();
       renderCalendarModalBody();
-      showToast('📅 Đã thêm lịch học sắp diễn ra hôm nay!', 'success');
+      showToast('📅 Đã thêm lịch học hôm nay!', 'success');
     }
 
-    function removeCalendarEvent(evId) {
-      state.calendarEvents = (state.calendarEvents || []).filter(e => e.id !== evId);
-      localStorage.setItem('imat_calendar_events_v1', JSON.stringify(state.calendarEvents));
+    function removeCalendarEvent(keyOrId) {
+      state.calendarEvents = (state.calendarEvents || []).filter(e => {
+        const instKey = getCalendarEventInstanceKey(e);
+        return instKey !== keyOrId && e.id !== keyOrId;
+      });
+      if (state.calendarCompleted && state.calendarCompleted[keyOrId]) {
+        delete state.calendarCompleted[keyOrId];
+      }
+      persistCalendarState();
       updateCalendarBadge();
       renderCalendarModalBody();
-      showToast('🗑 Đã xóa sự kiện khỏi danh sách hôm nay.', 'info');
+      showToast('🗑 Đã xóa sự kiện khỏi lịch học.', 'info');
     }
 
     async function fetchGoogleCalendarEvents(showFeedback = false) {
@@ -10258,17 +10556,39 @@ function resetCustomDiagram(caseId) {
       try {
         const json = await callAppsScriptGet(url, 'action=calendar&days=1');
         if (json.status === 'error') throw new Error(json.message);
-        const remoteEvents = Array.isArray(json.events) ? json.events : [];
-        // Giữ lại các lịch người dùng tự thêm hôm nay (nếu chưa qua giờ) + sự kiện thật từ Google Calendar
-        const manualUpcoming = getUpcomingTodayCalendarEvents((state.calendarEvents || []).filter(e => e && e.manual));
-        const merged = [...remoteEvents, ...manualUpcoming];
-        state.calendarEvents = getUpcomingTodayCalendarEvents(merged);
-        localStorage.setItem('imat_calendar_events_v1', JSON.stringify(state.calendarEvents));
+        const rawRemote = Array.isArray(json.events) ? json.events : [];
+        const todayKey = getLocalDateKey(new Date());
+
+        // Bắt đầu từ các lịch hợp lệ hiện có (bảo toàn lịch tồn chưa xong từ ngày trước + lịch tự thêm + lịch đã tải đầu ngày trong hôm nay)
+        const existingValid = pruneAndPrepareCalendarEvents(state.calendarEvents || []);
+        const mergedMap = new Map();
+        existingValid.forEach(ev => mergedMap.set(ev.instanceKey, ev));
+
+        // Hợp nhất dữ liệu mới từ Google Calendar (chỉ giữ IMAT / Anki, không lấy ngày tương lai)
+        rawRemote.forEach(rawEv => {
+          const norm = normalizeCalendarEvent(rawEv);
+          if (!norm) return;
+          if (!isImatOrAnkiCalendarEvent(norm)) return;
+          if (norm.dateKey > todayKey) return;
+          mergedMap.set(norm.instanceKey, norm);
+        });
+
+        state.calendarEvents = pruneAndPrepareCalendarEvents(Array.from(mergedMap.values()));
+        persistCalendarState();
         updateCalendarBadge();
         renderCalendarModalBody();
+
         if (showFeedback) {
-          const count = state.calendarEvents.length;
-          showToast(count > 0 ? `📅 Có ${count} sự kiện sắp diễn ra trong hôm nay!` : '📅 Hôm nay không còn lịch nào sắp diễn ra.', 'success');
+          const active = state.calendarEvents;
+          const incomplete = active.filter(e => !isCalendarEventCompleted(e));
+          const carryIncomplete = incomplete.filter(e => e.dateKey < todayKey).length;
+          if (active.length === 0) {
+            showToast('📅 Hôm nay chưa có lịch IMAT hoặc Anki nào.', 'info');
+          } else if (carryIncomplete > 0) {
+            showToast(`📅 Còn ${incomplete.length} lịch chưa hoàn thành (gồm ${carryIncomplete} lịch tồn từ ngày trước).`, 'success');
+          } else {
+            showToast(`📅 Đã tải ${active.length} lịch IMAT & Anki (còn ${incomplete.length} mục chưa hoàn thành).`, 'success');
+          }
         }
       } catch (err) {
         if (showFeedback) {
@@ -10282,13 +10602,34 @@ function resetCustomDiagram(caseId) {
 
     function updateCalendarBadge() {
       const badge = document.getElementById('cal-today-badge');
+      const btn = document.getElementById('btn-calendar-sync');
       if (!badge) return;
-      const upcomingCount = getUpcomingTodayCalendarEvents().length;
-      if (upcomingCount > 0) {
-        badge.textContent = upcomingCount;
+      const now = new Date();
+      const todayKey = getLocalDateKey(now);
+      const active = getActiveScheduleEvents(state.calendarEvents, now);
+      const incompleteList = active.filter(ev => !isCalendarEventCompleted(ev));
+      const incompleteCount = incompleteList.length;
+      const carryOverIncomplete = incompleteList.filter(ev => ev.dateKey < todayKey).length;
+
+      if (incompleteCount > 0) {
+        badge.textContent = incompleteCount;
         badge.classList.remove('hidden');
+        if (carryOverIncomplete > 0) {
+          badge.classList.remove('bg-emerald-600');
+          badge.classList.add('bg-orange-600');
+        } else {
+          badge.classList.remove('bg-orange-600');
+          badge.classList.add('bg-emerald-600');
+        }
       } else {
+        badge.textContent = '0';
         badge.classList.add('hidden');
+      }
+
+      if (btn) {
+        btn.title = incompleteCount > 0
+          ? `Lịch học IMAT & Anki: còn ${incompleteCount} mục chưa hoàn thành${carryOverIncomplete > 0 ? ` (gồm ${carryOverIncomplete} lịch tồn từ ngày trước)` : ''}`
+          : 'Lịch học IMAT & Anki (Đã hoàn thành hết!)';
       }
     }
 
@@ -10297,7 +10638,7 @@ function resetCustomDiagram(caseId) {
       let subject = 'All';
       let exam = 'All';
       if (/thpt|thptqg|vsat|toán 12|hóa 12|sinh 12/.test(text)) exam = 'THPTQG / VSAT (VI)';
-      else if (/imat|alpha test|cambridge|bmat/.test(text)) exam = 'IMAT (EN)';
+      else if (/imat|alpha test|cambridge|bmat|anki/.test(text)) exam = 'IMAT (EN)';
 
       if (/bio|sinh|enzyme|meiosis|mitosis|giảm phân|nguyên phân|etc|ti thể|hô hấp|quang hợp|lên men|di truyền|phả hệ|dna|rna|pcr|biotech|giải phẫu|sinh lý|thần kinh|thận|miễn dịch|nội tiết|homeostasis|cell|tế bào|màng|vận chuyển|insulin|adh/.test(text)) subject = 'Biology';
       else if (/chem|hóa|vsepr|buffer|hệ đệm|ph|electron|4s|3d|khí lý tưởng|pv=nrt|stoichiometry|nồng độ|kinetics|cân bằng|le chatelier|acid|base|axit|redox|oxi hóa|organic|hữu cơ|lai hóa|đồng phân|ester|alcohol|aldehyde|ketone|amine|amide/.test(text)) subject = 'Chemistry';
@@ -10349,10 +10690,10 @@ function resetCustomDiagram(caseId) {
       return { subject, exam, microIdx, caseIdx };
     }
 
-    function autoPrepFromCalendarEvent(evId, mode = 'smart') {
-      const ev = getUpcomingTodayCalendarEvents().find(e => e.id === evId);
+    function autoPrepFromCalendarEvent(evKeyOrId, mode = 'smart') {
+      const ev = getActiveScheduleEvents().find(e => e.instanceKey === evKeyOrId || e.id === evKeyOrId);
       if (!ev) {
-        showToast('⏰ Sự kiện này đã bắt đầu hoặc không còn trong danh sách sắp diễn ra hôm nay.', 'info');
+        showToast('⏰ Không tìm thấy sự kiện này trong danh sách lịch hiện tại.', 'info');
         renderCalendarModalBody();
         updateCalendarBadge();
         return;
@@ -10404,78 +10745,195 @@ function resetCustomDiagram(caseId) {
       }
     }
 
-    function formatEventTimeRange(ev) {
+    function formatEventTimeRange(ev, todayKey = getLocalDateKey(new Date())) {
       try {
+        const dayPrefix = ev.dateKey && ev.dateKey < todayKey
+          ? `Ngày ${formatDateKeyDDMM(ev.dateKey)}`
+          : 'Hôm nay';
+        if (ev.allDay) return `${dayPrefix} • Cả ngày`;
         const s = new Date(ev.start);
         const e = new Date(ev.end);
         const t1 = s.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
         const t2 = e.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-        return `Hôm nay • ${t1} – ${t2}`;
+        return `${dayPrefix} • ${t1} – ${t2}`;
       } catch (err) {
         return 'Hôm nay';
       }
     }
 
-    function formatMinutesUntil(evStartStr) {
-      const diffMin = Math.max(0, Math.round((new Date(evStartStr).getTime() - Date.now()) / 60000));
-      if (diffMin < 60) return `Còn ${diffMin} phút`;
+    function formatMinutesUntil(evStartStr, referenceDate = new Date()) {
+      const refMs = referenceDate instanceof Date ? referenceDate.getTime() : Date.now();
+      const diffMin = Math.max(0, Math.round((new Date(evStartStr).getTime() - refMs) / 60000));
+      if (diffMin < 60) return `còn ${diffMin}p`;
       const h = Math.floor(diffMin / 60);
       const m = diffMin % 60;
-      return m > 0 ? `Còn ${h}g ${m}p` : `Còn ${h} giờ`;
+      return m > 0 ? `còn ${h}g ${m}p` : `còn ${h}g`;
+    }
+
+    function renderSingleCalendarCard(ev, todayKey, now) {
+      const match = analyzeCalendarEvent(ev);
+      const microLabel = match.microIdx >= 0 && IMAT_MICRO_TOPICS[match.microIdx] ? IMAT_MICRO_TOPICS[match.microIdx].title : '';
+      const caseLabel = match.caseIdx >= 0 && state.cases[match.caseIdx] ? state.cases[match.caseIdx].title : '';
+      const isCarryOver = ev.dateKey < todayKey;
+      const isDone = isCalendarEventCompleted(ev);
+      const timeStatus = getCalendarEventTimeStatus(ev, now);
+      const safeInstKey = escapeHTML(ev.instanceKey).replace(/'/g, '&#39;');
+      const cardClass = isDone ? 'is-done' : (isCarryOver ? 'is-carryover' : '');
+
+      return `
+        <div class="cal-item-card ${cardClass} p-3.5 sm:p-4 rounded-2xl">
+          <div class="flex items-start gap-3">
+            <!-- Ô tick đánh dấu hoàn thành -->
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked="${isDone ? 'true' : 'false'}"
+              onclick="toggleCalendarEventDone('${safeInstKey}')"
+              title="${isDone ? 'Bấm để bỏ đánh dấu hoàn thành' : 'Tick để đánh dấu đã hoàn thành lịch này'}"
+              class="cal-check-btn ${isDone ? 'is-checked' : (isCarryOver ? 'is-carryover-box' : '')} mt-0.5"
+            >
+              ${isDone ? '<span class="text-xs font-extrabold leading-none">✓</span>' : ''}
+            </button>
+
+            <!-- Nội dung chi tiết lịch -->
+            <div class="min-w-0 flex-1 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-white/90 dark:bg-[#2A2036] text-slate-700 dark:text-slate-200 border border-[#FDE7F0] dark:border-white/15 text-[11px] font-extrabold">
+                    🕒 ${escapeHTML(formatEventTimeRange(ev, todayKey))}
+                  </span>
+
+                  ${isCarryOver && !isDone ? `
+                    <span class="px-2.5 py-0.5 rounded-lg bg-orange-50 text-orange-800 border border-orange-300 text-[10px] font-extrabold">
+                      ⚠️ Chưa xong • Tồn từ ${escapeHTML(formatDateKeyDDMM(ev.dateKey))}
+                    </span>
+                  ` : ''}
+
+                  ${!isCarryOver && !isDone ? `
+                    <span class="px-2 py-0.5 rounded-lg border text-[10px] font-extrabold ${timeStatus.badgeClass}">
+                      ${timeStatus.code === 'ongoing' ? '🟢 ' : timeStatus.code === 'upcoming' ? '⏳ ' : '⏱ '}${escapeHTML(timeStatus.label)}
+                    </span>
+                  ` : ''}
+
+                  ${isDone ? `
+                    <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold">
+                      ✓ Hoàn thành${isCarryOver ? ` (bù từ ${escapeHTML(formatDateKeyDDMM(ev.dateKey))})` : ''}
+                    </span>
+                  ` : ''}
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-[#FDE7F0] text-[#B4457A] text-[10px] font-extrabold">
+                    ${escapeHTML(match.subject === 'All' ? (/anki/i.test(ev.title) ? 'Anki' : 'IMAT') : match.subject)}
+                  </span>
+                  ${ev.manual ? `
+                    <button type="button" onclick="removeCalendarEvent('${safeInstKey}')" title="Xóa lịch tự thêm" class="px-2 py-0.5 rounded-lg bg-white dark:bg-[#261D33] border border-slate-200 dark:border-white/15 text-slate-500 hover:text-rose-600 text-[10px] font-bold">✕</button>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div
+                onclick="toggleCalendarEventDone('${safeInstKey}')"
+                class="font-display font-extrabold text-sm cursor-pointer select-none ${isDone ? 'line-through text-slate-400 dark:text-slate-400' : 'text-[#4A3441] dark:text-white'}"
+              >
+                ${escapeHTML(ev.title)}
+              </div>
+
+              ${(microLabel || caseLabel) && !isDone ? `
+                <div class="text-[11px] text-slate-600 dark:text-slate-300">
+                  🎯 Phát hiện bài sẵn có: <b>${escapeHTML(microLabel || caseLabel)}</b>
+                </div>
+              ` : ''}
+
+              ${!isDone ? `
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                  <button type="button" onclick="autoPrepFromCalendarEvent('${safeInstKey}', 'smart')" class="px-3 py-1.5 rounded-xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-bold text-xs transition">
+                    🚀 Vào học ngay
+                  </button>
+                  <button type="button" onclick="autoPrepFromCalendarEvent('${safeInstKey}', 'arena')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#261D33] border border-[#FDE7F0] dark:border-white/15 text-[#B4457A] dark:text-pink-200 font-bold text-xs hover:bg-[#FDE7F0] transition">
+                    ⚔️ Luyện đề ${escapeHTML(match.subject === 'All' ? 'IMAT' : match.subject)}
+                  </button>
+                  <button type="button" onclick="autoPrepFromCalendarEvent('${safeInstKey}', 'ai_case')" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-bold text-xs hover:bg-sky-100 transition">
+                    ✨ AI Soạn Ca Bệnh
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderCalendarModalBody() {
       const body = document.getElementById('calendar-events-body');
       if (!body) return;
-      const upcoming = getUpcomingTodayCalendarEvents();
-      if (upcoming.length === 0) {
+      const now = new Date();
+      const todayKey = getLocalDateKey(now);
+      const active = getActiveScheduleEvents(state.calendarEvents, now);
+
+      if (active.length === 0) {
         body.innerHTML = `
           <div class="p-6 rounded-2xl bg-[#FFF7FA] border border-dashed border-[#F8D3E3] text-center space-y-2">
             <div class="text-3xl">📅</div>
-            <div class="font-bold text-[#4A3441]">Hôm nay không còn lịch nào sắp diễn ra.</div>
-            <p class="text-xs text-slate-500">Chỉ hiển thị sự kiện từ hiện tại đến 23:59:59 hôm nay (từ Google Calendar qua Apps Script hoặc lịch bạn tự thêm ở trên).</p>
+            <div class="font-bold text-[#4A3441]">Hôm nay chưa có lịch IMAT hoặc Anki nào.</div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Hệ thống chỉ hiển thị các sự kiện chứa từ khóa <b>IMAT</b> hoặc <b>Anki</b> trong ngày hôm nay (00:00 – 23:59), lịch chưa hoàn thành tồn từ ngày trước và lịch bạn tự thêm ở ô phía trên.
+            </p>
           </div>
         `;
         return;
       }
 
-      body.innerHTML = upcoming.map(ev => {
-        const match = analyzeCalendarEvent(ev);
-        const microLabel = match.microIdx >= 0 && IMAT_MICRO_TOPICS[match.microIdx] ? IMAT_MICRO_TOPICS[match.microIdx].title : '';
-        const caseLabel = match.caseIdx >= 0 && state.cases[match.caseIdx] ? state.cases[match.caseIdx].title : '';
-        const safeId = escapeHTML(ev.id).replace(/'/g, '&#39;');
-        return `
-          <div class="p-4 rounded-2xl bg-[#FFF7FA] border border-[#FDE7F0] space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold">🕒 ${escapeHTML(formatEventTimeRange(ev))}</span>
-                <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold">⏳ ${escapeHTML(formatMinutesUntil(ev.start))}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-lg bg-[#FDE7F0] text-[#B4457A] text-[10px] font-extrabold">${escapeHTML(match.subject === 'All' ? 'Tổng hợp' : match.subject)}</span>
-                ${ev.manual ? `<button onclick="removeCalendarEvent('${safeId}')" title="Xóa lịch tự thêm" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 text-[10px] font-bold">✕</button>` : ''}
-              </div>
+      const carryOverList = active.filter(ev => ev.dateKey < todayKey);
+      const todayList = active.filter(ev => ev.dateKey === todayKey);
+      const incompleteCount = active.filter(ev => !isCalendarEventCompleted(ev)).length;
+      const doneCount = active.length - incompleteCount;
+      const carryIncompleteCount = carryOverList.filter(ev => !isCalendarEventCompleted(ev)).length;
+
+      let html = `
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#221A2E] border border-slate-200 dark:border-white/10 text-[11px] font-bold">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[#4A3441] dark:text-slate-100">📋 Chưa xong: <b class="text-[#D6337C] dark:text-pink-300">${incompleteCount}</b></span>
+            <span class="text-slate-400">•</span>
+            <span class="text-emerald-700 dark:text-emerald-300">✓ Đã hoàn thành: <b>${doneCount}/${active.length}</b></span>
+          </div>
+          ${carryIncompleteCount > 0 ? `
+            <span class="px-2 py-0.5 rounded-lg bg-orange-50 text-orange-800 border border-orange-300 font-extrabold">
+              🔥 Tồn từ ngày trước: ${carryIncompleteCount}
+            </span>
+          ` : ''}
+        </div>
+      `;
+
+      if (carryOverList.length > 0) {
+        html += `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wide text-orange-700 dark:text-orange-300">
+                🔥 Lịch tồn từ ngày trước (${carryOverList.length})
+              </span>
+              <span class="text-[10px] font-semibold text-slate-500">Tick hoàn thành để ẩn sang ngày sau</span>
             </div>
-            <div class="font-display font-extrabold text-sm text-[#4A3441]">${escapeHTML(ev.title)}</div>
-            ${(microLabel || caseLabel) ? `
-              <div class="text-[11px] text-slate-600">
-                🎯 Phát hiện bài sẵn có: <b>${escapeHTML(microLabel || caseLabel)}</b>
-              </div>
-            ` : ''}
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              <button onclick="autoPrepFromCalendarEvent('${safeId}', 'smart')" class="px-3.5 py-1.5 rounded-xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-bold text-xs transition">
-                🚀 Vào học ngay (Tự chuẩn bị)
-              </button>
-              <button onclick="autoPrepFromCalendarEvent('${safeId}', 'arena')" class="px-3.5 py-1.5 rounded-xl bg-white border border-[#FDE7F0] text-[#B4457A] font-bold text-xs hover:bg-[#FDE7F0] transition">
-                ⚔️ Luyện đề ${escapeHTML(match.subject === 'All' ? 'Alpha' : match.subject)}
-              </button>
-              <button onclick="autoPrepFromCalendarEvent('${safeId}', 'ai_case')" class="px-3.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-bold text-xs hover:bg-sky-100 transition">
-                ✨ AI Soạn Ca Bệnh cho bài này
-              </button>
-            </div>
+            ${carryOverList.map(ev => renderSingleCalendarCard(ev, todayKey, now)).join('')}
           </div>
         `;
-      }).join('');
+      }
+
+      if (todayList.length > 0) {
+        html += `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+                📅 Lịch IMAT & Anki hôm nay • ${escapeHTML(formatDateKeyDDMM(todayKey))} (${todayList.length})
+              </span>
+              <span class="text-[10px] font-semibold text-slate-500">Từ sáng đến tối (00:00 – 23:59)</span>
+            </div>
+            ${todayList.map(ev => renderSingleCalendarCard(ev, todayKey, now)).join('')}
+          </div>
+        `;
+      }
+
+      body.innerHTML = html;
     }
 
     // =========================================================================
@@ -10489,14 +10947,17 @@ function resetCustomDiagram(caseId) {
       updateHeaderStats();
       updateTimerUI();
       updateRealSyncStatusBanner();
-      // Lọc sạch lịch cũ/ngoài ngày hôm nay ngay lúc khởi động và cập nhật theo thời gian thực mỗi 30 giây
-      state.calendarEvents = getUpcomingTodayCalendarEvents(state.calendarEvents);
-      localStorage.setItem('imat_calendar_events_v1', JSON.stringify(state.calendarEvents));
+      // Lọc chỉ giữ lịch IMAT/Anki hôm nay (00:00–23:59) + lịch chưa hoàn thành tồn từ ngày trước
+      state.calendarEvents = pruneAndPrepareCalendarEvents(state.calendarEvents);
+      persistCalendarState();
       updateCalendarBadge();
       if ((localStorage.getItem('imat_sheets_url') || '').trim()) {
         fetchGoogleCalendarEvents(false);
       }
       setInterval(() => {
+        // Cập nhật trạng thái giờ (Sắp tới / Đang diễn ra / Đã qua giờ) và tự động xử lý qua ngày mới (carry-over)
+        state.calendarEvents = pruneAndPrepareCalendarEvents(state.calendarEvents);
+        persistCalendarState();
         updateCalendarBadge();
         const calModal = document.getElementById('calendar-modal');
         if (calModal && !calModal.classList.contains('hidden')) {
