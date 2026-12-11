@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "IMAT Study Arena",
+  "short_name": "IMAT Arena",
+  "description": "Ứng dụng ôn thi IMAT toàn diện với Syllabus 5 tầng, Interactive Books, Video vi mô, Flashcards Anki và đồng bộ 2 chiều.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#E06C9F",
+  "background_color": "#FFF8FB",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

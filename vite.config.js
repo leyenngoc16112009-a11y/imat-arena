@@ -7,6 +7,7 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: true,
     hmr: false,
+    ws: false,
   },
   preview: {
     port: 3000,
