@@ -15,21 +15,26 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <!-- SQLite WASM & JSZip for genuine client-side Anki .apkg generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- PDF.js for lazy page-by-page parsing of large textbooks (e.g. EnterMedSchool 175p) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <script>
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
     if (window.tailwind) tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
-            display: ['"Plus Jakarta Sans"', '"Be Vietnam Pro"', 'sans-serif'],
+            sans: ['"Inter"', '"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Be Vietnam Pro"', '"Inter"', 'sans-serif'],
           }
         }
       }
@@ -928,6 +933,97 @@
       padding: 0 3px;
       border-radius: 4px;
       font-weight: 700;
+    }
+
+    /* Active Reading Cloze Masking & IMAT Trap Inline Highlight */
+    .cloze-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 8px;
+      margin: 0 2px;
+      border-radius: 8px;
+      border: 1.5px dashed #D6337C;
+      background: #FFF0F6;
+      color: #9D174D;
+      font-weight: 800;
+      font-size: 0.9em;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      vertical-align: baseline;
+    }
+    .cloze-chip:hover {
+      background: #FDE7F0;
+      transform: translateY(-1px);
+    }
+    .cloze-chip .cloze-hidden-label {
+      filter: blur(4px);
+      user-select: none;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .cloze-chip.is-revealed {
+      border-style: solid;
+      border-color: #10B981;
+      background: #ECFDF5;
+      color: #065F46;
+    }
+    html.dark .cloze-chip {
+      background: rgba(214, 51, 124, 0.22);
+      border-color: rgba(244, 114, 182, 0.7);
+      color: #FBCFE8;
+    }
+    html.dark .cloze-chip.is-revealed {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.75);
+      color: #A7F3D0;
+    }
+    .cloze-anki-mini {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 5px;
+      margin-left: 3px;
+      border-radius: 6px;
+      background: #4F46E5;
+      color: #FFFFFF !important;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.55;
+      cursor: pointer;
+    }
+    .cloze-anki-mini:hover { background: #4338CA; }
+
+    .trap-inline-mark {
+      background: rgba(249, 115, 22, 0.22);
+      border-bottom: 2px solid #EA580C;
+      color: #9A3412;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: help;
+    }
+    html.dark .trap-inline-mark {
+      background: rgba(251, 146, 60, 0.25);
+      border-bottom-color: #FB923C;
+      color: #FED7AA;
+    }
+
+    /* 5-Tier Formula & Textbook Extract Cards */
+    .micro-formula-card {
+      background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 100%);
+      border: 1px solid #C7D2FE;
+    }
+    html.dark .micro-formula-card {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.28) 0%, rgba(76, 29, 149, 0.24) 100%);
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+    .micro-extract-card {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFF7FA 100%);
+      border: 1.5px solid #FCD34D;
+    }
+    html.dark .micro-extract-card {
+      background: linear-gradient(135deg, rgba(120, 53, 15, 0.26) 0%, rgba(45, 28, 60, 0.45) 100%);
+      border-color: rgba(251, 191, 36, 0.38);
     }
   </style>
 </head>
@@ -5396,15 +5492,46 @@ function jsonOut(obj) {
       anatNeuronTimeMs: 2.2, // 0 to 6.0 ms
       anatNeuronPlaying: false,
 
-      // Interactive Books (/books)
+      // Interactive Books — Active Reading Studio (/books)
       customBooks: safeLoadJSON('imat_interactive_books_v1', []),
       bookActiveId: 'bio-notes',
       bookChapterIdx: 0,
+      bookSegmentIdx: 0,
       bookQuizAnswers: {},
       bookSelectedText: '',
       bookAiEli5Loading: false,
       bookAiEli5Result: '',
       bookImportOpen: false,
+      bookClozeMode: false,
+      bookClozeRevealed: {},
+      bookTrapHighlightsByKey: {},
+      bookTrapScanLoading: false,
+      bookMarginTab: 'eli5', // 'eli5' | 'arrows' | 'traps' | 'feynman'
+      bookArrowMapLoading: false,
+      bookArrowMapResult: '',
+      bookReadProgress: safeLoadJSON('imat_book_read_progress_v1', {}),
+      bookFeynmanPromptByKey: {},
+      bookFeynmanFeedbackByKey: {},
+      bookFeynmanAnswerDraft: {},
+      bookFeynmanLoading: false,
+      bookTocCollapsed: false,
+
+      // EnterMedSchool IMAT Biology 2027 (175p, 13-Chapter) Smart PDF Importer
+      emsPdfModalOpen: false,
+      emsPdfFileName: '',
+      emsPdfTotalPages: 0,
+      emsPdfPagesText: [],
+      emsPdfParsing: false,
+      emsPdfParseProgress: 0,
+      emsPdfChapters: [],
+      emsPdfLowTextPages: [],
+      emsPdfRawFile: null,
+      emsBatchRunning: false,
+      emsBatchPaused: false,
+      emsBatchCurrentCh: '',
+      emsBatchDoneCount: 0,
+      emsBatchTotalCount: 0,
+      emsBatchLog: [],
 
       // Pomodoro & Tab-Switch Detector
       timerMode: 'focus',
@@ -5495,6 +5622,7 @@ function jsonOut(obj) {
       hocLessonId: localStorage.getItem('imat_micro_last_lesson_v1') || 'bio-1-1',
       hocCompletedLessons: safeLoadJSON('imat_micro_completed_v1', {}),
       hocGeneratedLessons: safeLoadJSON('imat_micro_lesson_content_v1', {}),
+      hocBookExtracts: safeLoadJSON('imat_micro_book_extracts_v1', {}),
       hocLessonGenerating: {},
       hocYtKeyEditorOpen: false,
       hocVideoOptionsOpen: false,
@@ -6442,11 +6570,20 @@ function jsonOut(obj) {
       throw new Error('AI trả về JSON không hợp lệ.');
     }
 
+    const VIETNAMESE_UTF8_LOCK_RULE = 'QUY TẮC NGÔN NGỮ BẮT BUỘC: Tất cả nội dung giải thích bằng tiếng Việt BẮT BUỘC phải viết tiếng Việt có dấu đầy đủ, chuẩn chính tả UTF-8 (tuyệt đối không viết tiếng Việt không dấu), kết hợp thuật ngữ chuyên ngành tiếng Anh in đậm đặt trong ngoặc đơn (ví dụ: **tính thấm chọn lọc (selective permeability)**).';
+
+    function mergeVietnameseSystemInstruction(systemInstruction = '') {
+      const base = String(systemInstruction || '').trim();
+      if (base.includes('QUY TẮC NGÔN NGỮ BẮT BUỘC')) return base;
+      return base ? `${VIETNAMESE_UTF8_LOCK_RULE}\n\n${base}` : VIETNAMESE_UTF8_LOCK_RULE;
+    }
+
     async function callGeminiAI(prompt, systemInstruction = '', expectJson = false, extraParts = []) {
+      const enforcedSystem = mergeVietnameseSystemInstruction(systemInstruction);
       const hasMediaParts = Array.isArray(extraParts) && extraParts.length > 0;
       const sample = (hasMediaParts || getActiveApiKey()) ? null : await getClaudeSample();
       if (sample) {
-        const full = (systemInstruction ? systemInstruction + '\n\n' : '') + prompt +
+        const full = enforcedSystem + '\n\n' + prompt +
           (expectJson ? '\n\nChỉ trả về JSON hợp lệ, không thêm chữ nào khác, không bọc trong ```.' : '');
         try {
           lastAIProvider = 'Claude';
@@ -6468,7 +6605,7 @@ function jsonOut(obj) {
         }
       }
       lastAIProvider = 'Gemini';
-      return callGeminiDirect(prompt, systemInstruction, expectJson, extraParts);
+      return callGeminiDirect(prompt, enforcedSystem, expectJson, extraParts);
     }
 
     async function callGeminiDirect(prompt, systemInstruction = '', expectJson = false, extraParts = []) {
@@ -6479,16 +6616,15 @@ function jsonOut(obj) {
         throw new Error('Chưa có Gemini API Key: bấm ⚙️ Cài đặt để dán Gemini API Key (AIza...) để đọc PDF / gọi AI trực tiếp.');
       }
 
+      const enforcedSystem = mergeVietnameseSystemInstruction(systemInstruction);
       const userParts = Array.isArray(extraParts) && extraParts.length > 0
         ? [...extraParts, { text: prompt }]
         : [{ text: prompt }];
 
       const payload = {
-        contents: [{ role: 'user', parts: userParts }]
+        contents: [{ role: 'user', parts: userParts }],
+        systemInstruction: { parts: [{ text: enforcedSystem }] }
       };
-      if (systemInstruction) {
-        payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-      }
       if (expectJson) {
         payload.generationConfig = { responseMimeType: 'application/json' };
       }
@@ -7160,6 +7296,218 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
       try {
         localStorage.setItem(MICRO_LESSON_CONTENT_STORAGE_KEY, JSON.stringify(state.hocGeneratedLessons || {}));
       } catch (_) {}
+      if (typeof scheduleSheetAutoSync === 'function') scheduleSheetAutoSync();
+    }
+
+    function persistBookExtracts() {
+      try {
+        localStorage.setItem('imat_micro_book_extracts_v1', JSON.stringify(state.hocBookExtracts || {}));
+      } catch (_) {}
+      if (typeof scheduleSheetAutoSync === 'function') scheduleSheetAutoSync();
+    }
+
+    const BIO_ANATOMY_OUTSIDE_EMS_IDS = new Set(['bio-4-1', 'bio-4-2', 'bio-4-3', 'bio-4-4', 'bio-4-5']);
+    function isAnatomyOutsideEmsLesson(lessonId) {
+      return BIO_ANATOMY_OUTSIDE_EMS_IDS.has(String(lessonId || ''));
+    }
+
+    function getBookExtractsForLesson(lessonId) {
+      if (!lessonId || !state.hocBookExtracts || typeof state.hocBookExtracts !== 'object') return [];
+      const arr = state.hocBookExtracts[lessonId];
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    // Gộp dữ liệu trích xuất từ Giáo trình (không ghi đè Note cũ, cho phép nối tiếp nhiều nguồn sách)
+    function mergeBookExtractIntoSyllabus(lessonIds, extractObj) {
+      const ids = Array.isArray(lessonIds) ? lessonIds.filter(Boolean) : [lessonIds].filter(Boolean);
+      if (!ids.length || !extractObj) return 0;
+      if (!state.hocBookExtracts || typeof state.hocBookExtracts !== 'object') state.hocBookExtracts = {};
+      let mergedCount = 0;
+      const baseId = extractObj.id || ('ext-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+      ids.forEach((lid, idx) => {
+        if (!Array.isArray(state.hocBookExtracts[lid])) state.hocBookExtracts[lid] = [];
+        const entry = {
+          id: `${baseId}-${idx}`,
+          sourceBook: String(extractObj.sourceBook || 'Giáo trình IMAT').trim(),
+          chapterCode: String(extractObj.chapterCode || '').trim(),
+          chapterTitle: String(extractObj.chapterTitle || '').trim(),
+          pageRange: String(extractObj.pageRange || '').trim(),
+          eli5: String(extractObj.eli5 || '').trim(),
+          summaryPoints: Array.isArray(extractObj.summaryPoints) ? extractObj.summaryPoints.map(s => String(s || '').trim()).filter(Boolean) : [],
+          lightbulbMoments: Array.isArray(extractObj.lightbulbMoments) ? extractObj.lightbulbMoments.map(s => String(s || '').trim()).filter(Boolean) : [],
+          keepInMind: Array.isArray(extractObj.keepInMind) ? extractObj.keepInMind.map(s => String(s || '').trim()).filter(Boolean) : [],
+          examTips: Array.isArray(extractObj.examTips) ? extractObj.examTips.map(s => String(s || '').trim()).filter(Boolean) : [],
+          formulas: Array.isArray(extractObj.formulas) ? extractObj.formulas.filter(Boolean) : [],
+          keywords: Array.isArray(extractObj.keywords) ? extractObj.keywords.filter(k => k && k.term) : [],
+          traps: Array.isArray(extractObj.traps) ? extractObj.traps.filter(Boolean) : [],
+          createdAt: extractObj.createdAt || new Date().toISOString().slice(0, 10)
+        };
+        // Tránh trùng lặp y hệt cùng sách + chương + trang -> cập nhật chính block đó, vẫn giữ nguyên tất cả block nguồn khác & Note gốc
+        const dupIdx = state.hocBookExtracts[lid].findIndex(x =>
+          x.sourceBook === entry.sourceBook &&
+          x.chapterCode === entry.chapterCode &&
+          x.pageRange === entry.pageRange &&
+          entry.chapterCode
+        );
+        if (dupIdx >= 0) {
+          state.hocBookExtracts[lid][dupIdx] = { ...entry, id: state.hocBookExtracts[lid][dupIdx].id };
+        } else {
+          state.hocBookExtracts[lid].push(entry);
+        }
+        mergedCount++;
+      });
+      persistBookExtracts();
+      return mergedCount;
+    }
+
+    function deleteBookExtract(lessonId, extractId) {
+      if (!state.hocBookExtracts || !Array.isArray(state.hocBookExtracts[lessonId])) return;
+      state.hocBookExtracts[lessonId] = state.hocBookExtracts[lessonId].filter(x => x.id !== extractId);
+      persistBookExtracts();
+      showToast('🗑 Đã gỡ đoạn trích giáo trình khỏi bài này (Note chính vẫn giữ nguyên).', 'info');
+      renderActiveTab();
+    }
+
+    function saveBookExtractKeywordToAnki(lessonId, extractId, kwIdx) {
+      const ext = getBookExtractsForLesson(lessonId).find(x => x.id === extractId);
+      const kw = ext && Array.isArray(ext.keywords) ? ext.keywords[kwIdx] : null;
+      if (!kw) return;
+      saveVocabToAnkiBank({
+        term: kw.term,
+        ipa: kw.ipa || '',
+        vi: kw.vi || '',
+        context: kw.context || `${ext.sourceBook} (${ext.chapterCode})`,
+        topic: `${ext.sourceBook} · ${ext.chapterCode}`
+      });
+      renderActiveTab();
+    }
+
+    function exportSubjectNotesMarkdown(subjectGroup = '') {
+      const targetSubject = subjectGroup && subjectGroup !== 'Tất cả' ? subjectGroup : (state.hocSubjectFilter && state.hocSubjectFilter !== 'Tất cả' ? state.hocSubjectFilter : 'Tất cả');
+      const allLessons = getAllMicroLessons();
+      const lessons = targetSubject === 'Tất cả'
+        ? allLessons
+        : allLessons.filter(l => l.subjectGroup === targetSubject);
+      if (!lessons.length) {
+        showToast('Chưa có bài học nào trong môn này để xuất Markdown.', 'info');
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      const lines = [
+        '---',
+        `title: "IMAT 2026 Notes — ${targetSubject}"`,
+        `subject: "${targetSubject}"`,
+        `exported_at: "${today}"`,
+        `total_lessons: ${lessons.length}`,
+        'tags: [IMAT, StudyNotes, Obsidian]',
+        '---',
+        '',
+        `# 📚 IMAT 2026 — Bộ Note Chuẩn 5 Tầng (${targetSubject})`,
+        `> Xuất tự động từ IMAT Study Arena ngày ${today} · Gồm Note bài giảng, Công thức, Bẫy IMAT, Từ vựng Anki và Ghi chú trích xuất từ Giáo trình.`,
+        ''
+      ];
+
+      lessons.forEach(l => {
+        const res = resolveMicroLessonContent(l);
+        const les = res.lesson;
+        const extracts = getBookExtractsForLesson(l.id);
+        const doneMark = isMicroLessonCompleted(l.id) ? '✅' : '⬜';
+        lines.push(`## ${doneMark} ${l.code} — ${l.title}`);
+        lines.push(`- **Chương:** ${l.chapterTitle} | **Môn:** ${l.subjectGroup}`);
+        if (isAnatomyOutsideEmsLesson(l.id)) {
+          lines.push(`- **Phạm vi giáo trình:** ⚠️ Ngoài 13 chương EnterMedSchool Biology (Anatomy & Physiology — học theo Note chuẩn Syllabus IMAT)`);
+        }
+        lines.push('');
+        if (les) {
+          if (les.eli5 || les.intuition) {
+            lines.push('### 1. 👶 Giải thích siêu dễ hiểu (ELI5)');
+            lines.push(les.eli5 || les.intuition);
+            lines.push('');
+          }
+          if (Array.isArray(les.mechanism) && les.mechanism.length) {
+            lines.push('### 2. 🗺️ Bản đồ kiến thức & Cơ chế từng bước');
+            les.mechanism.forEach((m, idx) => {
+              if (m && typeof m === 'object') {
+                lines.push(`${idx + 1}. **${m.title || 'Bước ' + (idx + 1)}:** ${m.text || ''}`);
+                if (m.example) lines.push(`   - 💡 *Ví dụ thực tế:* ${m.example}`);
+              } else {
+                lines.push(`${idx + 1}. ${String(m)}`);
+              }
+            });
+            lines.push('');
+          }
+          if (les.comparisonTable && Array.isArray(les.comparisonTable.rows) && les.comparisonTable.rows.length) {
+            const cL = les.comparisonTable.leftLabel || 'Đối tượng A';
+            const cR = les.comparisonTable.rightLabel || 'Đối tượng B';
+            lines.push(`| Tiêu chí so sánh | ${cL} | ${cR} |`);
+            lines.push('| --- | --- | --- |');
+            les.comparisonTable.rows.forEach(r => {
+              lines.push(`| ${String(r.aspect || '').replace(/\|/g, '/')} | ${String(r.left || '').replace(/\|/g, '/')} | ${String(r.right || '').replace(/\|/g, '/')} |`);
+            });
+            lines.push('');
+          }
+          if (Array.isArray(les.formulas) && les.formulas.length) {
+            lines.push('### 3. 📐 Công thức / Quy luật cốt lõi');
+            les.formulas.forEach(f => {
+              if (f && typeof f === 'object') {
+                lines.push(`- **\`${f.formula || ''}\`** — ${f.meaning || ''}${f.units ? ` *(Đơn vị SI: ${f.units})*` : ''}`);
+                if (f.mentalTip) lines.push(`  - ⚡ *Mẹo tính nhẩm không máy tính:* ${f.mentalTip}`);
+              } else {
+                lines.push(`- ${String(f)}`);
+              }
+            });
+            lines.push('');
+          }
+          if (Array.isArray(les.traps) && les.traps.length) {
+            lines.push('### 4. 🪤 Bẫy đề thi IMAT & Ví dụ thực chiến');
+            les.traps.forEach((tr, idx) => {
+              if (tr && typeof tr === 'object') {
+                lines.push(`- **⚠️ ${tr.title || 'Bẫy #' + (idx + 1)}**`);
+                if (tr.trap) lines.push(`  - ❌ *Đề hay lừa:* ${tr.trap}`);
+                if (tr.truth) lines.push(`  - ✅ *Sự thật là:* ${tr.truth}`);
+                if (tr.example) lines.push(`  - 🎯 *Ví dụ thực chiến:* ${tr.example}`);
+              } else {
+                lines.push(`- ⚠️ ${String(tr)}`);
+              }
+            });
+            lines.push('');
+          }
+          if (Array.isArray(les.keywords) && les.keywords.length) {
+            lines.push('### 5. 📇 Từ vựng Anki cốt lõi (EN – VI)');
+            les.keywords.forEach(k => {
+              lines.push(`- **${k.term}** ${k.ipa ? `\`${k.ipa}\`` : ''} — ${k.vi}${k.context ? ` *(${k.context})*` : ''}`);
+            });
+            lines.push('');
+          }
+        }
+        if (extracts.length) {
+          lines.push('### 📖 Ghi chú trích xuất từ Giáo trình (Merged)');
+          extracts.forEach(ext => {
+            lines.push(`#### 📘 ${ext.sourceBook} — ${ext.chapterCode} ${ext.chapterTitle}${ext.pageRange ? ` (Trang ${ext.pageRange})` : ''}`);
+            if (ext.eli5) lines.push(`> **Tóm tắt ELI5:** ${ext.eli5}`);
+            (ext.summaryPoints || []).forEach(p => lines.push(`- ${p}`));
+            if (ext.lightbulbMoments && ext.lightbulbMoments.length) {
+              lines.push('- **💡 Lightbulb Moments:**');
+              ext.lightbulbMoments.forEach(x => lines.push(`  - ${x}`));
+            }
+            if (ext.keepInMind && ext.keepInMind.length) {
+              lines.push('- **📌 Keep This in Mind:**');
+              ext.keepInMind.forEach(x => lines.push(`  - ${x}`));
+            }
+            if (ext.examTips && ext.examTips.length) {
+              lines.push('- **🎯 Exam Tips:**');
+              ext.examTips.forEach(x => lines.push(`  - ${x}`));
+            }
+            lines.push('');
+          });
+        }
+        lines.push('---', '');
+      });
+
+      const slug = targetSubject.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'all';
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      saveFileDownload(blob, `IMAT-Notes-${slug}-${today}.md`);
+      showToast(`📥 Đã xuất toàn bộ Note môn "${targetSubject}" (${lessons.length} bài) chuẩn Obsidian (.md)!`, 'success');
     }
 
     function getMicroSubjectProgress() {
@@ -7329,7 +7677,7 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
     }
 
     function toggleAllMicroLectureSections(collapseAll) {
-      const keys = ['eli5', 'mechanism', 'keywords', 'traps', 'quiz'];
+      const keys = ['eli5', 'mechanism', 'formulas', 'traps', 'keywords', 'quiz', 'extracts'];
       if (!state.hocCollapsedSections || typeof state.hocCollapsedSections !== 'object') {
         state.hocCollapsedSections = {};
       }
@@ -8585,6 +8933,45 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
       if (!les || typeof les !== 'object') return null;
       const rawLes = les.lesson && typeof les.lesson === 'object' ? les.lesson : null;
       if (!rawLes) return null;
+
+      // Bảng so sánh nhanh (Tier 2 - tùy chọn)
+      let cleanComparison = null;
+      const rawComp = rawLes.comparisonTable;
+      if (rawComp && typeof rawComp === 'object' && Array.isArray(rawComp.rows) && rawComp.rows.length) {
+        const rows = rawComp.rows.map(r => ({
+          aspect: String(r.aspect || r.criteria || '').trim(),
+          left: String(r.left || r.colA || '').trim(),
+          right: String(r.right || r.colB || '').trim()
+        })).filter(r => r.aspect && (r.left || r.right));
+        if (rows.length) {
+          cleanComparison = {
+            title: String(rawComp.title || 'Bảng so sánh nhanh các cặp dễ nhầm').trim(),
+            leftLabel: String(rawComp.leftLabel || 'Đối tượng A').trim(),
+            rightLabel: String(rawComp.rightLabel || 'Đối tượng B').trim(),
+            rows: rows.slice(0, 8)
+          };
+        }
+      }
+
+      // Công thức / Quy luật cốt lõi (Tier 3)
+      const cleanFormulas = Array.isArray(rawLes.formulas)
+        ? rawLes.formulas.map(f => {
+            if (f && typeof f === 'object') {
+              const formula = String(f.formula || f.rule || '').trim();
+              const meaning = String(f.meaning || f.desc || '').trim();
+              if (!formula && !meaning) return null;
+              return {
+                formula: formula || meaning,
+                meaning: formula ? meaning : '',
+                units: String(f.units || f.siUnits || '').trim(),
+                mentalTip: String(f.mentalTip || f.trick || '').trim()
+              };
+            }
+            const s = String(f || '').trim();
+            return s ? { formula: s, meaning: '', units: '', mentalTip: '' } : null;
+          }).filter(Boolean).slice(0, 8)
+        : [];
+
       const cleanLesson = {
         eli5: String(rawLes.eli5 || rawLes.intuition || '').trim(),
         mechanism: Array.isArray(rawLes.mechanism) ? rawLes.mechanism.map((item, idx) => {
@@ -8600,7 +8987,9 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
           const s = String(item || '').trim();
           return s || null;
         }).filter(Boolean) : [],
-        keywords: Array.isArray(rawLes.keywords) ? rawLes.keywords.filter(k => k && k.term).slice(0, 8).map(k => ({
+        comparisonTable: cleanComparison,
+        formulas: cleanFormulas,
+        keywords: Array.isArray(rawLes.keywords) ? rawLes.keywords.filter(k => k && k.term).slice(0, 10).map(k => ({
           term: String(k.term).trim(),
           ipa: String(k.ipa || '').trim(),
           vi: String(k.vi || '').trim(),
@@ -8624,6 +9013,7 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
       };
       const cleanSteps = (Array.isArray(les.steps) ? les.steps : [])
         .filter(st => st && st.q && Array.isArray(st.options) && st.options.length >= 2)
+        .slice(0, 5)
         .map((st, idx) => ({
           title: st.title || `Câu hỏi kiểm tra IMAT #${idx + 1} (5 lựa chọn A–E)`,
           q: String(st.q),
@@ -8645,7 +9035,7 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
         : Boolean((localStorage.getItem('imat_gemini_key') || '').trim());
       if (!hasGemini) {
         if (!silent) {
-          showToast('🔑 Nhập Gemini API Key trong ⚙️ Cài đặt để AI tự động soạn bài giảng riêng cho từng mục nhỏ nhé!', 'info');
+          showToast('🔑 Nhập Gemini API Key trong ⚙️ Cài đặt để AI tự động soạn Note chuẩn Syllabus 5 tầng nhé!', 'info');
           openSettingsModal();
         }
         return false;
@@ -8654,30 +9044,34 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
       state.hocLessonGenerating[lesson.id] = true;
       renderActiveTab();
 
-      const prompt = `Bạn là gia sư IMAT 2026 cực kỳ dễ hiểu, chuyên giảng kiến thức y sinh – khoa học cho học sinh Việt Nam.
-Hãy soạn nội dung bài giảng Học Vi Mô chuyên sâu dành RIÊNG cho bài học chuẩn Syllabus IMAT 2026 sau:
+      const needsFormulaFocus = ['Chemistry', 'Physics', 'Mathematics', 'Biology'].includes(lesson.subjectGroup);
+      const prompt = `Bạn là gia sư IMAT 2026–2027 cực kỳ dễ hiểu, chuyên soạn Note bài giảng 5 tầng cho học sinh Việt Nam.
+TẤT CẢ giải thích tiếng Việt BẮT BUỘC phải viết tiếng Việt có dấu đầy đủ chuẩn UTF-8, tuyệt đối không viết không dấu, kèm thuật ngữ chuyên ngành tiếng Anh đặt trong ngoặc đơn (ví dụ: tính thấm chọn lọc (selective permeability)).
+
+Hãy soạn Note chuẩn Syllabus IMAT 5 Tầng dành RIÊNG cho bài học sau:
 - Chương: "${lesson.chapterTitle}"
 - Bài ${lesson.code}: "${lesson.title}"
 - Môn: ${lesson.subjectGroup}
 
-YÊU CẦU BẮT BUỘC (trả về DUY NHẤT JSON hợp lệ, không thêm markdown):
-1. "lesson.eli5": Giải thích cho trẻ lên 5 (Explain Like I'm 5) trong 3–4 câu ngắn bằng ngôn ngữ đời thường gần gũi nhất (so sánh với đồ vật/hành động hằng ngày, KHÔNG dùng thuật ngữ hàn lâm khó hiểu).
-2. "lesson.mechanism": Mảng 3–4 object [{ "title", "text", "example" }] — "text" siêu dễ hiểu bằng tiếng Việt xen thuật ngữ tiếng Anh chuẩn IMAT có mũi tên "→"; "example" BẮT BUỘC là 1 ví dụ thực tế cụ thể (con số hoặc tình huống đời sống/lâm sàng).
-3. "lesson.keywords": Mảng 4–6 từ khóa Tiếng Anh – Tiếng Việt cốt lõi [{ "term", "ipa", "vi", "context" }] để lưu Anki.
-4. "lesson.traps": Mảng 2 object [{ "title", "trap", "truth", "example" }] — chỉ rõ Đề hay lừa chỗ nào, Sự thật bản chất là gì, và 1 ví dụ bẫy thực chiến.
-5. "steps": Đúng 2 câu hỏi trắc nghiệm chuẩn IMAT bằng tiếng Anh có ĐÚNG 5 lựa chọn A–E, xáo ngẫu nhiên vị trí đáp án đúng (0..4), giải thích chi tiết bằng tiếng Việt cho từng phương án A–E.
+CẤU TRÚC 5 TẦNG BẮT BUỘC (trả về DUY NHẤT JSON hợp lệ, không bọc markdown):
+1. Tầng 1 — "lesson.eli5": Giải thích như nói với trẻ lên 5 (3–4 câu ngắn tiếng Việt có dấu đầy đủ, ví dụ so sánh đời thường cực dễ hình dung).
+2. Tầng 2 — "lesson.mechanism": Mảng 3–4 object [{ "title", "text", "example" }] trình bày cơ chế từng bước bằng tiếng Việt bình dân + thuật ngữ tiếng Anh trong ngoặc đơn, dùng mũi tên "→" để chỉ nguyên nhân–kết quả; "example" BẮT BUỘC là 1 ví dụ thực tế cụ thể (con số hoặc tình huống đời sống/lâm sàng). Kèm "lesson.comparisonTable" (bảng so sánh nhanh 2 khái niệm dễ nhầm nhất của bài: { "title", "leftLabel", "rightLabel", "rows": [{"aspect","left","right"}] }).
+3. Tầng 3 — "lesson.formulas": ${needsFormulaFocus ? 'Mảng 2–4 công thức / quy luật định lượng cốt lõi của bài [{ "formula", "meaning", "units", "mentalTip" }] nêu rõ đơn vị SI và mẹo tính nhẩm không dùng máy tính trong phòng thi IMAT.' : 'Mảng 2–3 quy luật/cấu trúc tư duy cốt lõi của bài [{ "formula", "meaning", "units", "mentalTip" }] nêu mẹo nhận diện nhanh trong 45 giây.'}
+4. Tầng 4 — "lesson.traps": Mảng 2–3 object [{ "title", "trap", "truth", "example" }] chỉ rõ Đề hay lừa chỗ nào? → Sự thật là gì? + 1 ví dụ câu hỏi bẫy thực chiến & cách loại trừ nhanh.
+5. Tầng 5 — "lesson.keywords": Mảng 6–10 thuật ngữ song ngữ EN–VI cốt lõi [{ "term", "ipa", "vi", "context" }] để lưu Anki; VÀ "steps": Đúng 3 câu hỏi trắc nghiệm chuẩn độ khó đề thi IMAT bằng tiếng Anh có ĐÚNG 5 lựa chọn A–E, xáo ngẫu nhiên đáp án đúng (0..4), phần "explain" bằng tiếng Việt có dấu đầy đủ giải thích vì sao 1 đáp án đúng và TẤT CẢ 4 đáp án còn lại sai.
 
 Mẫu JSON:
 {
   "lesson": {
     "eli5": "...",
     "mechanism": [{"title":"...","text":"... → ...","example":"..."}],
+    "comparisonTable": {"title":"So sánh nhanh ...","leftLabel":"...","rightLabel":"...","rows":[{"aspect":"...","left":"...","right":"..."}]},
+    "formulas": [{"formula":"...","meaning":"...","units":"...","mentalTip":"..."}],
     "keywords": [{"term":"...","ipa":"/.../","vi":"...","context":"..."}],
     "traps": [{"title":"...","trap":"...","truth":"...","example":"..."}]
   },
   "steps": [
-    {"title":"Câu hỏi kiểm tra IMAT #1 (5 lựa chọn A–E)","q":"...","options":["A","B","C","D","E"],"answer":1,"explain":"• A sai: ...\\n• B ĐÚNG: ...\\n• C sai: ...\\n• D sai: ...\\n• E sai: ..."},
-    {"title":"Câu hỏi kiểm tra IMAT #2 (5 lựa chọn A–E)","q":"...","options":["A","B","C","D","E"],"answer":3,"explain":"• A sai: ...\\n• B sai: ...\\n• C sai: ...\\n• D ĐÚNG: ...\\n• E sai: ..."}
+    {"title":"Câu hỏi IMAT #1 (5 lựa chọn A–E)","q":"...","options":["A","B","C","D","E"],"answer":1,"explain":"• A sai: ...\\n• B ĐÚNG: ...\\n• C sai: ...\\n• D sai: ...\\n• E sai: ..."}
   ]
 }`;
       try {
@@ -8691,16 +9085,17 @@ Mẫu JSON:
         }
         state.hocGeneratedLessons[lesson.id] = {
           ...normalized,
+          tierVersion: 5,
           generatedAt: new Date().toISOString().slice(0, 10)
         };
         persistGeneratedMicroLessons();
         if (!silent) {
-          showToast(`✨ Đã soạn & lưu bài giảng chuyên sâu riêng cho bài ${lesson.code}!`, 'success');
+          showToast(`✨ Đã tạo / nâng cấp Note 5 tầng chuẩn Syllabus cho bài ${lesson.code}!`, 'success');
         }
         return true;
       } catch (err) {
         if (!silent) {
-          showToast('❌ Không thể tạo bài giảng riêng bằng AI: ' + err.message, 'error');
+          showToast('❌ Không thể tạo Note chuẩn Syllabus bằng AI: ' + err.message, 'error');
         }
         return false;
       } finally {
@@ -8823,13 +9218,15 @@ ${notes ? 'Bám sát GHI CHÚ / BÀI HỌC CỦA NGƯỜI HỌC sau (giữ cách
 ${buildLearnerContext()}
 
 YÊU CẦU BẮT BUỘC:
-1. Cấu trúc bài giảng 4 phần siêu dễ hiểu trong object "lesson":
-   - "eli5": Giải thích cho trẻ lên 5 (Explain Like I'm 5) trong 3–4 câu ngắn bằng ngôn ngữ đời thường gần gũi nhất (không dùng thuật ngữ hàn lâm khó hiểu).
+1. Cấu trúc Note bài giảng 5 TẦNG siêu dễ hiểu trong object "lesson" (tiếng Việt có dấu đầy đủ chuẩn UTF-8 + thuật ngữ tiếng Anh trong ngoặc đơn):
+   - "eli5": Giải thích cho trẻ lên 5 (3–4 câu ngắn bằng ngôn ngữ đời thường gần gũi nhất).
    - "mechanism": mảng 3–4 object [{ "title", "text", "example" }] — "text" tiếng Việt dễ hiểu xen thuật ngữ tiếng Anh có mũi tên "→", "example" BẮT BUỘC có 1 ví dụ thực tế cụ thể.
-   - "keywords": mảng 4–6 từ khóa Tiếng Anh – Tiếng Việt cốt lõi [{ "term", "ipa", "vi", "context" }] để lưu Anki.
+   - "comparisonTable": { "title", "leftLabel", "rightLabel", "rows": [{"aspect","left","right"}] } so sánh cặp khái niệm dễ nhầm nhất.
+   - "formulas": mảng 2–3 công thức / quy luật cốt lõi [{ "formula", "meaning", "units", "mentalTip" }] kèm đơn vị SI & mẹo tính nhẩm không máy tính.
+   - "keywords": mảng 6–8 từ khóa Tiếng Anh – Tiếng Việt cốt lõi [{ "term", "ipa", "vi", "context" }] để lưu Anki.
    - "traps": mảng 2 object [{ "title", "trap", "truth", "example" }] — nêu rõ Đề hay lừa chỗ nào, Sự thật là gì, và 1 ví dụ bẫy thực chiến.
 2. Mục "video": Gợi ý 1 từ khóa tìm kiếm YouTube từ Cognito hoặc Professor Dave Explains (TUYỆT ĐỐI KHÔNG bịa Video ID!).
-3. Mục "steps": đúng 2 câu hỏi kiểm tra chuẩn IMAT tiếng Anh có ĐÚNG 5 lựa chọn A–E, xáo vị trí đáp án đúng (0..4), giải thích tiếng Việt cho từng phương án A–E.
+3. Mục "steps": đúng 3 câu hỏi kiểm tra chuẩn IMAT tiếng Anh có ĐÚNG 5 lựa chọn A–E, xáo vị trí đáp án đúng (0..4), giải thích tiếng Việt có dấu đầy đủ cho cả 5 phương án A–E.
 
 Trả về DUY NHẤT JSON hợp lệ theo mẫu:
 {
@@ -8844,12 +9241,15 @@ Trả về DUY NHẤT JSON hợp lệ theo mẫu:
   "lesson": {
     "eli5": "...",
     "mechanism": [{ "title": "...", "text": "... → ...", "example": "..." }],
+    "comparisonTable": { "title": "...", "leftLabel": "...", "rightLabel": "...", "rows": [{"aspect":"...","left":"...","right":"..."}] },
+    "formulas": [{ "formula": "...", "meaning": "...", "units": "...", "mentalTip": "..." }],
     "keywords": [{ "term": "...", "ipa": "/.../", "vi": "...", "context": "..." }],
     "traps": [{ "title": "...", "trap": "...", "truth": "...", "example": "..." }]
   },
   "steps": [
     {"title": "Câu hỏi kiểm tra IMAT #1 (5 lựa chọn A–E)", "q": "...", "options": ["A", "B", "C", "D", "E"], "answer": 1, "explain": "..."},
-    {"title": "Câu hỏi kiểm tra IMAT #2 (5 lựa chọn A–E)", "q": "...", "options": ["A", "B", "C", "D", "E"], "answer": 3, "explain": "..."}
+    {"title": "Câu hỏi kiểm tra IMAT #2 (5 lựa chọn A–E)", "q": "...", "options": ["A", "B", "C", "D", "E"], "answer": 3, "explain": "..."},
+    {"title": "Câu hỏi kiểm tra IMAT #3 (5 lựa chọn A–E)", "q": "...", "options": ["A", "B", "C", "D", "E"], "answer": 0, "explain": "..."}
   ]
 }`;
       try {
@@ -9003,7 +9403,17 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                 <span>📊 Tổng tiến độ Syllabus IMAT 2026:</span>
                 <span class="text-[#D6337C] dark:text-pink-300">${prog.overall.done}/${prog.overall.total} bài (${prog.overall.pct}%)</span>
               </div>
-              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-300">Bấm vào thẻ môn để lọc nhanh Playlist</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="exportSubjectNotesMarkdown('${escapeHTML(activeFilter).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white/10 hover:bg-slate-800 dark:hover:bg-white/20 text-white text-[11px] font-extrabold transition">
+                  📥 Xuất Note ${activeFilter === 'Tất cả' ? 'tất cả' : escapeHTML(activeFilter)} (.md)
+                </button>
+                <button type="button" onclick="exportSynapseProTSV()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold transition">
+                  📇 Xuất Anki (.tsv)
+                </button>
+                <button type="button" onclick="state.emsPdfModalOpen=true; switchTab('books');" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold transition">
+                  📚 Nạp PDF EnterMedSchool
+                </button>
+              </div>
             </div>
             <div class="micro-progress-track h-3 rounded-full w-full">
               <div class="h-full rounded-full bg-gradient-to-r from-[#E06C9F] via-rose-500 to-emerald-500 transition-all duration-300" style="width: ${prog.overall.pct}%"></div>
@@ -9160,13 +9570,15 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                             >${statusSymbol}</button>
                             <div class="min-w-0 flex-1">
                               <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${
-                                  isActive
-                                    ? 'bg-[#D6337C] text-white'
-                                    : 'bg-[#FFF0F6] dark:bg-white/10 text-[#9D174D] dark:text-pink-200'
-                                }">${escapeHTML(it.code)}</span>
-                                ${savedCount > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-900/45 text-indigo-700 dark:text-indigo-200 text-[9.5px] font-extrabold">🎬 +${savedCount}</span>` : ''}
-                                ${isActive && isDone ? '<span class="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">✅ Đã xong</span>' : ''}
+                                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${
+                                    isActive
+                                      ? 'bg-[#D6337C] text-white'
+                                      : 'bg-[#FFF0F6] dark:bg-white/10 text-[#9D174D] dark:text-pink-200'
+                                  }">${escapeHTML(it.code)}</span>
+                                  ${savedCount > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-900/45 text-indigo-700 dark:text-indigo-200 text-[9.5px] font-extrabold">🎬 +${savedCount}</span>` : ''}
+                                  ${getBookExtractsForLesson(it.id).length > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/45 text-amber-800 dark:text-amber-200 text-[9.5px] font-extrabold">📖 +${getBookExtractsForLesson(it.id).length}</span>` : ''}
+                                  ${isAnatomyOutsideEmsLesson(it.id) ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-900/45 text-rose-700 dark:text-rose-200 text-[9.5px] font-extrabold" title="Ngoài 13 chương EnterMedSchool (Anatomy & Physiology)">🩺 Ngoài EMS</span>` : ''}
+                                  ${isActive && isDone ? '<span class="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">✅ Đã xong</span>' : ''}
                               </div>
                               <div class="text-xs font-bold leading-snug mt-0.5 ${isDone && !isActive ? 'opacity-80' : ''}">${escapeHTML(it.title)}</div>
                             </div>
@@ -9553,7 +9965,10 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
         : 0;
 
       const secCollapsed = state.hocCollapsedSections || {};
-      const allSectionsCollapsed = ['eli5', 'mechanism', 'keywords', 'traps', 'quiz'].every(k => Boolean(secCollapsed[k]));
+      const allSectionsCollapsed = ['eli5', 'mechanism', 'formulas', 'traps', 'keywords', 'quiz', 'extracts'].every(k => Boolean(secCollapsed[k]));
+      const bookExtracts = getBookExtractsForLesson(activeLesson.id);
+      const isOutsideEmsAnatomy = isAnatomyOutsideEmsLesson(activeLesson.id);
+      const safeSubjGroup = escapeHTML(activeLesson.subjectGroup || 'Tất cả').replace(/'/g, '&#39;');
 
       container.innerHTML = `
         <div class="space-y-4 animate-pop">
@@ -9580,17 +9995,18 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
             </div>
           `}
 
-          <!-- 4. NỘI DUNG BÀI GIẢNG ĐỒNG BỘ 100% VỚI BÀI ĐANG PHÁT (HỖ TRỢ THU GỌN TỪNG MỤC & THU GỌN TẤT CẢ) -->
+          <!-- 4. NỘI DUNG BÀI GIẢNG CHUẨN 5 TẦNG + GHI CHÚ TRÍCH XUẤT TỪ GIÁO TRÌNH -->
           <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#FDE7F0] shadow-sm space-y-5">
-            <!-- Thanh thông tin & nút Thu gọn tất cả / Mở tất cả -->
+            <!-- Thanh thông tin & nút Tạo/Nâng cấp Note chuẩn Syllabus 5 tầng + Xuất Obsidian/Anki -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#FDE7F0] dark:border-white/10">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2.5 py-1 rounded-xl bg-[#FDE7F0] text-[#B4457A] text-xs font-extrabold">📖 Nội dung bài ${escapeHTML(activeLesson.code)}</span>
+                <span class="px-2.5 py-1 rounded-xl bg-[#FDE7F0] text-[#B4457A] text-xs font-extrabold">📖 Note 5 tầng · ${escapeHTML(activeLesson.code)}</span>
                 ${resolved.sourceMode === 'ai-lesson'
-                  ? '<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">✨ Đã cá nhân hóa riêng bằng Gemini AI</span>'
+                  ? '<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">✨ Note chuẩn Syllabus AI</span>'
                   : resolved.sourceMode === 'chapter-foundation'
-                    ? '<span class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">📚 Đang hiển thị kiến thức nền của chương</span>'
+                    ? '<span class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">📚 Kiến thức nền của chương</span>'
                     : '<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">🇻🇳🇬🇧 Bài giảng chuẩn IMAT 2026</span>'}
+                ${bookExtracts.length ? `<span class="px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-extrabold">📘 +${bookExtracts.length} nguồn giáo trình</span>` : ''}
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
@@ -9605,23 +10021,24 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                     type="button"
                     onclick="autoGenerateSyllabusLessonContent('${safeId}', false)"
                     ${isGeneratingThis ? 'disabled' : ''}
-                    class="px-3.5 py-1.5 rounded-xl bg-[#D6337C] hover:bg-[#AD1E62] text-white font-extrabold text-xs transition disabled:opacity-60"
+                    class="px-3.5 py-1.5 rounded-xl bg-[#D6337C] hover:bg-[#AD1E62] text-white font-extrabold text-xs transition disabled:opacity-60 shadow-sm"
                   >
                     ${isGeneratingThis
-                      ? '⏳ Gemini đang soạn riêng bài này...'
-                      : resolved.sourceMode === 'ai-lesson'
-                        ? '🔄 AI soạn lại bài riêng này'
-                        : `✨ AI soạn riêng cho ${escapeHTML(activeLesson.code)}`}
+                      ? '⏳ Gemini đang soạn Note 5 tầng...'
+                      : '✨ Tạo / Nâng cấp Note chuẩn Syllabus'}
                   </button>
                 ` : ''}
                 <button
                   type="button"
                   onclick="generateAIPracticeQuestions(${JSON.stringify(activeLesson.code + ' ' + activeLesson.title).replace(/"/g, '&quot;')}, ${JSON.stringify(activeLesson.subjectGroup).replace(/"/g, '&quot;')}, 5)"
                   ${state.hocLoading ? 'disabled' : ''}
-                  class="px-3.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 font-bold text-xs transition"
+                  class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 font-bold text-xs transition"
                 >${state.hocLoading ? '⏳ Đang soạn...' : '🧪 AI ra 5 câu A–E'}</button>
-                <button type="button" onclick="switchTab('cabenh')" class="px-3 py-1.5 rounded-xl bg-[#FFF7FA] border border-[#FDE7F0] text-[#9D174D] hover:bg-[#FDE7F0] font-bold text-xs transition">
-                  📚 Kho Anki (${(state.vocabBank || []).length} từ)
+                <button type="button" onclick="exportSubjectNotesMarkdown('${safeSubjGroup}')" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white/10 text-white font-bold text-xs transition hover:opacity-90">
+                  📥 Xuất Note môn này (.md)
+                </button>
+                <button type="button" onclick="exportSynapseProTSV()" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-500/35 text-indigo-800 dark:text-indigo-200 font-bold text-xs transition">
+                  📇 Xuất Anki (.tsv · ${(state.vocabBank || []).length})
                 </button>
                 ${activeLesson.custom ? `
                   <button type="button" onclick="deleteCustomMicroLessonById('${safeId}')" class="px-3 py-1.5 rounded-xl bg-white border border-[#FDE7F0] text-slate-500 hover:text-rose-600 font-bold text-xs transition">
@@ -9631,29 +10048,41 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
               </div>
             </div>
 
+            ${isOutsideEmsAnatomy ? `
+              <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-500/35 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-0.5 text-xs sm:text-sm text-rose-950 dark:text-rose-100">
+                  <div class="font-extrabold">🩺 Phạm vi giáo trình: Ngoài 13 chương EnterMedSchool Biology (Anatomy &amp; Physiology)</div>
+                  <div class="text-xs opacity-90">Giáo trình <i>EnterMedSchool IMAT Biology 2027</i> chỉ phủ từ Sinh học Tế bào đến Vi sinh (Ch.01–Ch.13). Với chuyên đề giải phẫu – sinh lý người <b>${escapeHTML(activeLesson.code)}</b>, bấm nút bên phải để AI tạo Note 5 tầng chuẩn Syllabus IMAT!</div>
+                </div>
+                <button type="button" onclick="autoGenerateSyllabusLessonContent('${safeId}', false)" ${isGeneratingThis ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shrink-0 shadow-sm transition">
+                  ${isGeneratingThis ? '⏳ Đang tạo Note...' : '✨ Tạo Note chuẩn Syllabus IMAT'}
+                </button>
+              </div>
+            ` : ''}
+
             ${isGeneratingThis ? `
               <div class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-500/35 text-xs sm:text-sm font-bold text-sky-900 dark:text-sky-100 flex items-center gap-2.5">
                 <span class="animate-spin inline-block">⏳</span>
-                <span>Gemini AI đang tự động soạn bài giảng 4 phần chuẩn ELI5 + Ví dụ thực tế + Anki + Quiz A–E cho bài <b>${escapeHTML(activeLesson.code)} ${escapeHTML(activeLesson.title)}</b>... Bạn có thể xem video hoặc đọc kiến thức nền bên dưới trong lúc chờ nhé!</span>
+                <span>Gemini AI đang soạn bộ Note 5 tầng (ELI5 + Bản đồ cơ chế &amp; Bảng so sánh + Công thức/Mẹo tính nhẩm + Bẫy IMAT + 6–10 Từ vựng Anki &amp; 3 câu A–E) cho bài <b>${escapeHTML(activeLesson.code)} ${escapeHTML(activeLesson.title)}</b>...</span>
               </div>
             ` : ''}
 
             <!-- Sơ đồ trực quan (nếu có) -->
             ${renderVisualDiagramBox(resolved.diagramKey || activeLesson.id, '', activeLesson.title)}
 
-            <!-- BÀI GIẢNG 4 PHẦN SIÊU DỄ HIỂU (CÓ THỂ THU GỌN TỪNG MỤC) -->
+            <!-- BÀI GIẢNG 5 TẦNG SIÊU DỄ HIỂU (CÓ THỂ THU GỌN TỪNG MỤC) -->
             ${les ? `
               <div class="space-y-4">
-                <!-- PHẦN 1: GIẢI THÍCH ELI5 -->
+                <!-- TẦNG 1: GIẢI THÍCH ELI5 -->
                 ${(les.eli5 || les.intuition) ? `
                   <section class="micro-eli5-card rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-sm">
                     <button type="button" onclick="toggleMicroLectureSection('eli5')" class="w-full text-left flex flex-wrap items-center justify-between gap-2 cursor-pointer">
                       <div class="flex items-center gap-2">
                         <span class="w-7 h-7 rounded-xl bg-amber-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
-                        <h3 class="font-display font-extrabold text-sm sm:text-base text-amber-950 dark:text-amber-200">👶 Giải thích ELI5 (Như nói với trẻ lên 5)</h3>
+                        <h3 class="font-display font-extrabold text-sm sm:text-base text-amber-950 dark:text-amber-200">👶 Giải thích như nói với trẻ lên 5 (ELI5)</h3>
                       </div>
                       <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 text-[11px] font-extrabold">✨ Đọc 10 giây hiểu liền</span>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 text-[11px] font-extrabold">✨ Đọc 10 giây hiểu bản chất</span>
                         <span class="text-xs font-extrabold text-amber-900 dark:text-amber-200">${secCollapsed.eli5 ? '▶ Mở' : '▼ Thu gọn'}</span>
                       </div>
                     </button>
@@ -9663,13 +10092,13 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                   </section>
                 ` : ''}
 
-                <!-- PHẦN 2: SƠ ĐỒ CƠ CHẾ TỪNG BƯỚC + VÍ DỤ THỰC TẾ -->
+                <!-- TẦNG 2: BẢN ĐỒ KIẾN THỨC, CƠ CHẾ TỪNG BƯỚC & BẢNG SO SÁNH NHANH -->
                 ${Array.isArray(les.mechanism) && les.mechanism.length ? `
                   <section class="micro-section-card rounded-2xl p-4 sm:p-5 space-y-3.5">
                     <button type="button" onclick="toggleMicroLectureSection('mechanism')" class="w-full text-left flex flex-wrap items-center justify-between gap-2 cursor-pointer">
                       <div class="flex items-center gap-2">
                         <span class="w-7 h-7 rounded-xl bg-[#D6337C] text-white font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
-                        <h3 class="font-display font-extrabold text-sm sm:text-base text-[#9D174D] dark:text-pink-300">🔬 Sơ đồ cơ chế từng bước & Ví dụ thực tế</h3>
+                        <h3 class="font-display font-extrabold text-sm sm:text-base text-[#9D174D] dark:text-pink-300">🗺️ Bản đồ kiến thức &amp; Cơ chế từng bước</h3>
                       </div>
                       <div class="flex items-center gap-2">
                         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-300">${les.mechanism.length} bước cốt lõi</span>
@@ -9704,76 +10133,74 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                             </div>
                           `;
                         }).join('')}
+
+                        ${les.comparisonTable && Array.isArray(les.comparisonTable.rows) && les.comparisonTable.rows.length ? `
+                          <div class="mt-3 rounded-xl overflow-hidden border border-[#F5D5E4] dark:border-white/15">
+                            <div class="px-3.5 py-2 bg-[#FFF0F6] dark:bg-pink-950/40 font-display font-extrabold text-xs text-[#9D174D] dark:text-pink-200">
+                              ⚖️ ${escapeHTML(les.comparisonTable.title || 'Bảng so sánh nhanh')}
+                            </div>
+                            <div class="overflow-x-auto">
+                              <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+                                <thead>
+                                  <tr class="bg-slate-50 dark:bg-white/5 font-extrabold text-slate-700 dark:text-slate-200">
+                                    <th class="py-2 px-3 border-b border-slate-200 dark:border-white/10">Tiêu chí</th>
+                                    <th class="py-2 px-3 border-b border-slate-200 dark:border-white/10">${escapeHTML(les.comparisonTable.leftLabel || 'Đối tượng A')}</th>
+                                    <th class="py-2 px-3 border-b border-slate-200 dark:border-white/10">${escapeHTML(les.comparisonTable.rightLabel || 'Đối tượng B')}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  ${les.comparisonTable.rows.map(r => `
+                                    <tr class="border-b border-slate-100 dark:border-white/5 align-top">
+                                      <td class="py-2 px-3 font-extrabold text-[#1E293B] dark:text-white">${escapeHTML(r.aspect)}</td>
+                                      <td class="py-2 px-3 text-slate-700 dark:text-slate-200">${escapeHTML(r.left)}</td>
+                                      <td class="py-2 px-3 text-slate-700 dark:text-slate-200">${escapeHTML(r.right)}</td>
+                                    </tr>
+                                  `).join('')}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        ` : ''}
                       </div>
                     ` : ''}
                   </section>
                 ` : ''}
 
-                <!-- PHẦN 3: TỪ VỰNG ANKI (TIẾNG ANH - TIẾNG VIỆT) -->
-                ${Array.isArray(les.keywords) && les.keywords.length ? `
-                  <section class="micro-section-card rounded-2xl p-4 sm:p-5 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <button type="button" onclick="toggleMicroLectureSection('keywords')" class="flex items-center gap-2 text-left cursor-pointer">
-                        <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
-                        <h3 class="font-display font-extrabold text-sm sm:text-base text-indigo-900 dark:text-indigo-200">🔤 Từ vựng Anki cốt lõi (EN – VI)</h3>
-                        <span class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 ml-1">${secCollapsed.keywords ? '▶ Mở' : '▼ Thu gọn'}</span>
-                      </button>
+                <!-- TẦNG 3: CÔNG THỨC / QUY LUẬT CỐT LÕI (HÓA, LÝ, TOÁN & DI TRUYỀN) -->
+                ${Array.isArray(les.formulas) && les.formulas.length ? `
+                  <section class="micro-formula-card rounded-2xl p-4 sm:p-5 space-y-3">
+                    <button type="button" onclick="toggleMicroLectureSection('formulas')" class="w-full text-left flex flex-wrap items-center justify-between gap-2 cursor-pointer">
                       <div class="flex items-center gap-2">
-                        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-300">Đã lưu ${savedKeywordsCount}/${les.keywords.length}</span>
-                        <button type="button" onclick="saveAllMicroLessonKeywordsToAnki('${safeId}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-200 font-extrabold text-xs transition">+ Lưu tất cả vào Anki</button>
+                        <span class="w-7 h-7 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                        <h3 class="font-display font-extrabold text-sm sm:text-base text-blue-950 dark:text-blue-200">📐 Công thức / Quy luật cốt lõi &amp; Mẹo tính nhẩm</h3>
                       </div>
-                    </div>
-
-                    ${!secCollapsed.keywords ? `
-                      <div class="overflow-x-auto rounded-xl border micro-kw-table">
-                        <table class="w-full text-left border-collapse">
-                          <thead>
-                            <tr class="bg-[#FFF7FA] dark:bg-white/5 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-300 font-extrabold">
-                              <th class="py-2.5 px-3">Thuật ngữ IMAT (EN)</th>
-                              <th class="py-2.5 px-3">Nghĩa & Ngữ cảnh cốt lõi (VI)</th>
-                              <th class="py-2.5 px-3 text-right w-32">Thẻ Anki</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            ${les.keywords.map((kw, kwIdx) => {
-                              const saved = isVocabSaved(kw.term);
-                              return `
-                                <tr class="micro-kw-row align-top">
-                                  <td class="py-3 px-3">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                      <span class="font-extrabold text-sm text-[#1E293B] dark:text-white">${escapeHTML(kw.term)}</span>
-                                      <button type="button" onclick="speakEnglishTerm(${JSON.stringify(kw.term).replace(/"/g, '&quot;')})" title="Nghe phát âm tiếng Anh" class="px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-white/10 text-xs">🔊</button>
-                                    </div>
-                                    ${kw.ipa ? `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(kw.ipa)}</div>` : ''}
-                                  </td>
-                                  <td class="py-3 px-3">
-                                    <div class="font-bold text-sm text-[#9D174D] dark:text-pink-300">${escapeHTML(kw.vi)}</div>
-                                    ${kw.context ? `<div class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">${escapeHTML(kw.context)}</div>` : ''}
-                                  </td>
-                                  <td class="py-3 px-3 text-right whitespace-nowrap">
-                                    <button type="button" onclick="saveMicroLessonKeywordToAnki('${safeId}', ${kwIdx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
-                                      saved
-                                        ? 'bg-emerald-50 dark:bg-emerald-900/35 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200'
-                                        : 'bg-[#D6337C] hover:bg-[#AD1E62] text-white shadow-sm'
-                                    }">${saved ? '✓ Đã lưu' : '+ Lưu Anki'}</button>
-                                  </td>
-                                </tr>
-                              `;
-                            }).join('')}
-                          </tbody>
-                        </table>
+                      <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold text-blue-800 dark:text-blue-200">${les.formulas.length} quy luật</span>
+                        <span class="text-xs font-extrabold text-blue-800 dark:text-blue-200">${secCollapsed.formulas ? '▶ Mở' : '▼ Thu gọn'}</span>
+                      </div>
+                    </button>
+                    ${!secCollapsed.formulas ? `
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        ${les.formulas.map(f => `
+                          <div class="rounded-xl p-3.5 bg-white/90 dark:bg-[#1E1A2D] border border-blue-200/80 dark:border-blue-500/30 space-y-1.5">
+                            <div class="font-mono font-extrabold text-sm sm:text-base text-blue-800 dark:text-blue-200">${escapeHTML(f.formula)}</div>
+                            ${f.meaning ? `<div class="text-xs sm:text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHTML(f.meaning)}</div>` : ''}
+                            ${f.units ? `<div class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">📏 Đơn vị chuẩn SI: ${escapeHTML(f.units)}</div>` : ''}
+                            ${f.mentalTip ? `<div class="text-[11.5px] font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/35 rounded-lg px-2.5 py-1.5">⚡ Mẹo tính nhẩm IMAT: ${escapeHTML(f.mentalTip)}</div>` : ''}
+                          </div>
+                        `).join('')}
                       </div>
                     ` : ''}
                   </section>
                 ` : ''}
 
-                <!-- PHẦN 4: BẪY ĐỀ THI IMAT -->
+                <!-- TẦNG 4: BẪY ĐỀ THI IMAT -->
                 ${Array.isArray(les.traps) && les.traps.length ? `
                   <section class="micro-trap-card rounded-2xl p-4 sm:p-5 space-y-3.5">
                     <button type="button" onclick="toggleMicroLectureSection('traps')" class="w-full text-left flex flex-wrap items-center justify-between gap-2 cursor-pointer">
                       <div class="flex items-center gap-2">
                         <span class="w-7 h-7 rounded-xl bg-rose-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
-                        <h3 class="font-display font-extrabold text-sm sm:text-base text-rose-900 dark:text-rose-200">🪤 Bẫy IMAT (Exam Trap) & Ví dụ thực chiến</h3>
+                        <h3 class="font-display font-extrabold text-sm sm:text-base text-rose-900 dark:text-rose-200">🪤 Bẫy đề thi IMAT &amp; Ví dụ thực chiến</h3>
                       </div>
                       <div class="flex items-center gap-2">
                         <span class="text-[11px] font-bold text-rose-700 dark:text-rose-200">${les.traps.length} bẫy kinh điển</span>
@@ -9812,6 +10239,64 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                     ` : ''}
                   </section>
                 ` : ''}
+
+                <!-- TẦNG 5A: TỪ VỰNG ANKI (6–10 TỪ SONG NGỮ EN–VI) -->
+                ${Array.isArray(les.keywords) && les.keywords.length ? `
+                  <section class="micro-section-card rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <button type="button" onclick="toggleMicroLectureSection('keywords')" class="flex items-center gap-2 text-left cursor-pointer">
+                        <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">5</span>
+                        <h3 class="font-display font-extrabold text-sm sm:text-base text-indigo-900 dark:text-indigo-200">📇 Từ vựng Anki cốt lõi (EN – VI)</h3>
+                        <span class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 ml-1">${secCollapsed.keywords ? '▶ Mở' : '▼ Thu gọn'}</span>
+                      </button>
+                      <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-300">Đã lưu ${savedKeywordsCount}/${les.keywords.length}</span>
+                        <button type="button" onclick="saveAllMicroLessonKeywordsToAnki('${safeId}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-200 font-extrabold text-xs transition">+ Lưu tất cả vào Anki</button>
+                      </div>
+                    </div>
+
+                    ${!secCollapsed.keywords ? `
+                      <div class="overflow-x-auto rounded-xl border micro-kw-table">
+                        <table class="w-full text-left border-collapse">
+                          <thead>
+                            <tr class="bg-[#FFF7FA] dark:bg-white/5 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-300 font-extrabold">
+                              <th class="py-2.5 px-3">Thuật ngữ IMAT (EN)</th>
+                              <th class="py-2.5 px-3">Nghĩa &amp; Ngữ cảnh cốt lõi (VI)</th>
+                              <th class="py-2.5 px-3 text-right w-32">Thẻ Anki</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            ${les.keywords.map((kw, kwIdx) => {
+                              const saved = isVocabSaved(kw.term);
+                              return `
+                                <tr class="micro-kw-row align-top">
+                                  <td class="py-3 px-3">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                      <span class="font-extrabold text-sm text-[#1E293B] dark:text-white">${escapeHTML(kw.term)}</span>
+                                      <button type="button" onclick="speakEnglishTerm(${JSON.stringify(kw.term).replace(/"/g, '&quot;')})" title="Nghe phát âm tiếng Anh" class="px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-white/10 text-xs">🔊</button>
+                                    </div>
+                                    ${kw.ipa ? `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(kw.ipa)}</div>` : ''}
+                                  </td>
+                                  <td class="py-3 px-3">
+                                    <div class="font-bold text-sm text-[#9D174D] dark:text-pink-300">${escapeHTML(kw.vi)}</div>
+                                    ${kw.context ? `<div class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">${escapeHTML(kw.context)}</div>` : ''}
+                                  </td>
+                                  <td class="py-3 px-3 text-right whitespace-nowrap">
+                                    <button type="button" onclick="saveMicroLessonKeywordToAnki('${safeId}', ${kwIdx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                                      saved
+                                        ? 'bg-emerald-50 dark:bg-emerald-900/35 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200'
+                                        : 'bg-[#D6337C] hover:bg-[#AD1E62] text-white shadow-sm'
+                                    }">${saved ? '✓ Đã lưu' : '+ Lưu Anki'}</button>
+                                  </td>
+                                </tr>
+                              `;
+                            }).join('')}
+                          </tbody>
+                        </table>
+                      </div>
+                    ` : ''}
+                  </section>
+                ` : ''}
               </div>
             ` : `
               <div class="space-y-3">
@@ -9823,6 +10308,86 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                 `).join('')}
               </div>
             `}
+
+            <!-- GHI CHÚ TRÍCH XUẤT TỪ GIÁO TRÌNH (GỘP AN TOÀN — KHÔNG GHI ĐÈ NOTE CŨ) -->
+            ${bookExtracts.length ? `
+              <section class="micro-extract-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+                <button type="button" onclick="toggleMicroLectureSection('extracts')" class="w-full text-left flex flex-wrap items-center justify-between gap-2 cursor-pointer">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-xl bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">📖</span>
+                    <h3 class="font-display font-extrabold text-sm sm:text-base text-amber-950 dark:text-amber-200">📖 Ghi chú trích xuất từ Giáo trình (${bookExtracts.length} nguồn đã gộp)</h3>
+                  </div>
+                  <span class="text-xs font-extrabold text-amber-900 dark:text-amber-200">${secCollapsed.extracts ? '▶ Mở' : '▼ Thu gọn'}</span>
+                </button>
+                ${!secCollapsed.extracts ? `
+                  <div class="space-y-3 pt-1">
+                    ${bookExtracts.map(ext => {
+                      const safeExtId = escapeHTML(ext.id).replace(/'/g, '&#39;');
+                      return `
+                        <div class="rounded-xl p-4 bg-white/95 dark:bg-[#1E182A] border border-amber-300/70 dark:border-amber-500/30 space-y-3">
+                          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-amber-100 dark:border-white/10">
+                            <div>
+                              <span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 text-[11px] font-extrabold">${escapeHTML(ext.sourceBook)}</span>
+                              <span class="font-display font-extrabold text-sm text-[#1E293B] dark:text-white ml-1.5">${escapeHTML(ext.chapterCode)} ${escapeHTML(ext.chapterTitle)}</span>
+                              ${ext.pageRange ? `<span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 ml-1">(Trang ${escapeHTML(ext.pageRange)})</span>` : ''}
+                            </div>
+                            <button type="button" onclick="deleteBookExtract('${safeId}', '${safeExtId}')" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition">✕ Gỡ đoạn trích</button>
+                          </div>
+
+                          ${ext.eli5 ? `<div class="case-prose text-sm"><b>👶 Tóm tắt cốt lõi:</b> ${escapeHTML(ext.eli5)}</div>` : ''}
+
+                          ${Array.isArray(ext.summaryPoints) && ext.summaryPoints.length ? `
+                            <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                              ${ext.summaryPoints.map(pt => `<li>${formatMicroMechanismHTML(pt)}</li>`).join('')}
+                            </ul>
+                          ` : ''}
+
+                          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                            ${Array.isArray(ext.lightbulbMoments) && ext.lightbulbMoments.length ? `
+                              <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-500/30 space-y-1">
+                                <div class="text-xs font-extrabold text-amber-900 dark:text-amber-200">💡 Lightbulb Moments</div>
+                                <ul class="space-y-1 text-xs text-amber-950 dark:text-amber-100 leading-relaxed">
+                                  ${ext.lightbulbMoments.map(x => `<li>• ${escapeHTML(x)}</li>`).join('')}
+                                </ul>
+                              </div>
+                            ` : ''}
+                            ${Array.isArray(ext.keepInMind) && ext.keepInMind.length ? `
+                              <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-500/30 space-y-1">
+                                <div class="text-xs font-extrabold text-sky-900 dark:text-sky-200">📌 Keep This in Mind</div>
+                                <ul class="space-y-1 text-xs text-sky-950 dark:text-sky-100 leading-relaxed">
+                                  ${ext.keepInMind.map(x => `<li>• ${escapeHTML(x)}</li>`).join('')}
+                                </ul>
+                              </div>
+                            ` : ''}
+                            ${Array.isArray(ext.examTips) && ext.examTips.length ? `
+                              <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-500/30 space-y-1">
+                                <div class="text-xs font-extrabold text-rose-900 dark:text-rose-200">🎯 Exam Tips</div>
+                                <ul class="space-y-1 text-xs text-rose-950 dark:text-rose-100 leading-relaxed">
+                                  ${ext.examTips.map(x => `<li>• ${escapeHTML(x)}</li>`).join('')}
+                                </ul>
+                              </div>
+                            ` : ''}
+                          </div>
+
+                          ${Array.isArray(ext.keywords) && ext.keywords.length ? `
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                              ${ext.keywords.map((kw, kIdx) => {
+                                const saved = isVocabSaved(kw.term);
+                                return `<button type="button" onclick="saveBookExtractKeywordToAnki('${safeId}', '${safeExtId}', ${kIdx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                                  saved
+                                    ? 'bg-emerald-50 dark:bg-emerald-900/40 border-emerald-300 text-emerald-800 dark:text-emerald-200'
+                                    : 'bg-indigo-50 dark:bg-indigo-900/35 border-indigo-200 dark:border-indigo-500/35 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100'
+                                }">${saved ? '✓ ' : '+ Anki: '}<b>${escapeHTML(kw.term)}</b> — ${escapeHTML(kw.vi || '')}</button>`;
+                              }).join('')}
+                            </div>
+                          ` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </section>
+            ` : ''}
 
             <!-- PHẦN 5: CÂU HỎI TRẮC NGHIỆM 5 LỰA CHỌN (A–E) -->
             ${quizEntries.length ? `
@@ -13027,6 +13592,9 @@ function resetCustomDiagram(caseId) {
         vocabBank: state.vocabBank,
         solvedCases: state.solvedCases,
         hocCompletedLessons: state.hocCompletedLessons,
+        hocGeneratedLessons: state.hocGeneratedLessons || {},
+        hocBookExtracts: state.hocBookExtracts || {},
+        bookReadProgress: state.bookReadProgress || {},
         lessonVideos: state.lessonVideos || {},
         caseVideos: state.caseVideos || {},
         deletedVideoIds: state.deletedVideoIds || {},
@@ -13074,6 +13642,33 @@ function resetCustomDiagram(caseId) {
       if (data.hocCompletedLessons && typeof data.hocCompletedLessons === 'object') {
         state.hocCompletedLessons = { ...state.hocCompletedLessons, ...data.hocCompletedLessons };
         try { localStorage.setItem('imat_micro_completed_v1', JSON.stringify(state.hocCompletedLessons)); } catch (_) {}
+      }
+      if (data.hocGeneratedLessons && typeof data.hocGeneratedLessons === 'object') {
+        state.hocGeneratedLessons = { ...(state.hocGeneratedLessons || {}), ...data.hocGeneratedLessons };
+        try { localStorage.setItem(MICRO_LESSON_CONTENT_STORAGE_KEY, JSON.stringify(state.hocGeneratedLessons)); } catch (_) {}
+      }
+      if (data.hocBookExtracts && typeof data.hocBookExtracts === 'object') {
+        const mergedExtracts = { ...(state.hocBookExtracts || {}) };
+        Object.keys(data.hocBookExtracts).forEach(lid => {
+          const incoming = Array.isArray(data.hocBookExtracts[lid]) ? data.hocBookExtracts[lid] : [];
+          const existing = Array.isArray(mergedExtracts[lid]) ? mergedExtracts[lid] : [];
+          const seen = new Set(existing.map(x => `${x.sourceBook}|${x.chapterCode}|${x.pageRange}`));
+          const combined = [...existing];
+          incoming.forEach(item => {
+            const sig = `${item.sourceBook}|${item.chapterCode}|${item.pageRange}`;
+            if (!seen.has(sig)) {
+              combined.push(item);
+              seen.add(sig);
+            }
+          });
+          mergedExtracts[lid] = combined;
+        });
+        state.hocBookExtracts = mergedExtracts;
+        try { localStorage.setItem('imat_micro_book_extracts_v1', JSON.stringify(state.hocBookExtracts)); } catch (_) {}
+      }
+      if (data.bookReadProgress && typeof data.bookReadProgress === 'object') {
+        state.bookReadProgress = { ...(state.bookReadProgress || {}), ...data.bookReadProgress };
+        try { localStorage.setItem('imat_book_read_progress_v1', JSON.stringify(state.bookReadProgress)); } catch (_) {}
       }
       if (data.lessonVideos || data.caseVideos || data.deletedVideoIds) {
         state.deletedVideoIds = mergeDeletedTombstones(state.deletedVideoIds, data.deletedVideoIds);
@@ -15827,6 +16422,23 @@ function resetCustomDiagram(caseId) {
       }
     ];
 
+    // ---- ENTERMEDSCHOOL IMAT BIOLOGY 2027 (175 TRANG, 13 CHƯƠNG) — CATALOG & MAP SYLLABUS ----
+    const ENTERMEDSCHOOL_CHAPTER_CATALOG = [
+      { ch: 1, code: 'Ch.01', title: 'Introduction to Biology', topics: 'Water, Weak bonds, Acids–Bases & Buffers', syllabusIds: ['bio-1-1'], syllabusLabel: 'Biology 1.1', defaultStart: 1, defaultEnd: 14, regex: /\b(?:chapter|ch\.?)\s*0?1\b|introduction\s+to\s+biology/i },
+      { ch: 2, code: 'Ch.02', title: 'Biological Macromolecules', topics: 'Carbohydrates, Amino Acids/Proteins, Lipids, Nucleic Acids', syllabusIds: ['bio-1-2', 'bio-1-3', 'bio-1-4'], syllabusLabel: 'Biology 1.2–1.4', defaultStart: 15, defaultEnd: 32, regex: /\b(?:chapter|ch\.?)\s*0?2\b|biological\s+macromolecules/i },
+      { ch: 3, code: 'Ch.03', title: 'Cell Biology', topics: 'Organelles, Prokaryote vs Eukaryote, Endomembrane, Cytoskeleton', syllabusIds: ['bio-2-1', 'bio-2-3'], syllabusLabel: 'Biology 2.1, 2.3', defaultStart: 33, defaultEnd: 48, regex: /\b(?:chapter|ch\.?)\s*0?3\b|\bcell\s+biology\b/i },
+      { ch: 4, code: 'Ch.04', title: 'The Plasma Membrane', topics: 'Gradients, Membrane Proteins, Fluidity, Active/Passive Transport', syllabusIds: ['bio-2-2'], syllabusLabel: 'Biology 2.2', defaultStart: 49, defaultEnd: 62, regex: /\b(?:chapter|ch\.?)\s*0?4\b|plasma\s+membrane/i },
+      { ch: 5, code: 'Ch.05', title: 'Energy, Metabolism & Enzymes', topics: 'Thermodynamics, ATP, Enzymes, Competitive/Non-competitive Inhibition', syllabusIds: ['bio-1-3', 'bio-1-5'], syllabusLabel: 'Biology 1.3, 1.5', defaultStart: 63, defaultEnd: 76, regex: /\b(?:chapter|ch\.?)\s*0?5\b|energy.*metabolism|enzymes\s+and\s+metabolism/i },
+      { ch: 6, code: 'Ch.06', title: 'Cellular Respiration & Photosynthesis', topics: 'Glycolysis, Krebs, ETC, Oxidative Phosphorylation, Light & Calvin Cycle', syllabusIds: ['bio-1-5'], syllabusLabel: 'Biology 1.5', defaultStart: 77, defaultEnd: 94, regex: /\b(?:chapter|ch\.?)\s*0?6\b|cellular\s+respiration|photosynthesis/i },
+      { ch: 7, code: 'Ch.07', title: 'The Cell Reproduction Cycle', topics: 'Interphase, Checkpoints, Mitosis & Meiosis, Crossing-over', syllabusIds: ['bio-2-4'], syllabusLabel: 'Biology 2.4', defaultStart: 95, defaultEnd: 108, regex: /\b(?:chapter|ch\.?)\s*0?7\b|cell\s+reproduction|cell\s+cycle/i },
+      { ch: 8, code: 'Ch.08', title: "Mendel's Experiments and Heredity", topics: 'Mendelian genetics, Non-Mendelian, Sex-linked, Pedigrees', syllabusIds: ['bio-3-3'], syllabusLabel: 'Biology 3.3', defaultStart: 109, defaultEnd: 122, regex: /\b(?:chapter|ch\.?)\s*0?8\b|mendel.*heredity|mendelian\s+genetics/i },
+      { ch: 9, code: 'Ch.09', title: 'The Central Dogma', topics: 'DNA Replication, Transcription, Splicing, Translation, Gene Regulation', syllabusIds: ['bio-3-1', 'bio-3-2'], syllabusLabel: 'Biology 3.1, 3.2', defaultStart: 123, defaultEnd: 138, regex: /\b(?:chapter|ch\.?)\s*0?9\b|central\s+dogma/i },
+      { ch: 10, code: 'Ch.10', title: 'Biotechnology', topics: 'PCR, Gel Electrophoresis, Restriction Enzymes, Cloning, CRISPR', syllabusIds: ['bio-3-4'], syllabusLabel: 'Biology 3.4', defaultStart: 139, defaultEnd: 149, regex: /\b(?:chapter|ch\.?)\s*10\b|\bbiotechnology\b/i },
+      { ch: 11, code: 'Ch.11', title: 'Evolution', topics: 'Natural Selection, Speciation, Genetic Drift, Hardy–Weinberg', syllabusIds: ['bio-3-4'], syllabusLabel: 'Biology 3.4', defaultStart: 150, defaultEnd: 159, regex: /\b(?:chapter|ch\.?)\s*11\b|\bevolution\b/i },
+      { ch: 12, code: 'Ch.12', title: 'Viruses', topics: 'Viral Structure, Lytic & Lysogenic Cycles, Retroviruses, Prions', syllabusIds: ['bio-2-1', 'bio-3-2'], syllabusLabel: 'Biology 2.1, 3.2', defaultStart: 160, defaultEnd: 167, regex: /\b(?:chapter|ch\.?)\s*12\b|\bviruses\b/i },
+      { ch: 13, code: 'Ch.13', title: 'Bacteria and Archaea', topics: 'Gram +/- Cell Wall, Binary Fission, Horizontal Gene Transfer, Operons', syllabusIds: ['bio-2-1', 'bio-3-2'], syllabusLabel: 'Biology 2.1, 3.2', defaultStart: 168, defaultEnd: 175, regex: /\b(?:chapter|ch\.?)\s*13\b|bacteria\s+and\s+archaea/i }
+    ];
+
     function getAllInteractiveBooks() {
       return [...(state.customBooks || []), ...BUILTIN_INTERACTIVE_BOOKS];
     }
@@ -15835,16 +16447,261 @@ function resetCustomDiagram(caseId) {
       try { localStorage.setItem('imat_interactive_books_v1', JSON.stringify(state.customBooks || [])); } catch (_) {}
     }
 
+    function persistBookReadProgress() {
+      try { localStorage.setItem('imat_book_read_progress_v1', JSON.stringify(state.bookReadProgress || {})); } catch (_) {}
+      if (typeof scheduleSheetAutoSync === 'function') scheduleSheetAutoSync();
+    }
+
+    function getBookSegmentKey(bookId, chIdx, segIdx) {
+      return `${bookId}__ch${chIdx}__seg${segIdx}`;
+    }
+
+    function stripHtmlToPlainText(html) {
+      return String(html || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|li|h[1-6]|div)>/gi, '\n')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    // Tách nội dung chương thành các đoạn đọc ngắn theo thẻ <h4> hoặc nhóm đoạn để có thanh tiến độ % & Feynman Check
+    function splitChapterIntoSegments(chapterHtml) {
+      const raw = String(chapterHtml || '').trim();
+      if (!raw) return [{ title: 'Phần 1', html: '<p>Chương chưa có nội dung văn bản.</p>' }];
+      const h4Parts = raw.split(/(?=<h4\b[^>]*>)/i).map(s => s.trim()).filter(Boolean);
+      if (h4Parts.length >= 2) {
+        return h4Parts.map((part, idx) => {
+          const m = part.match(/<h4\b[^>]*>([\s\S]*?)<\/h4>/i);
+          const title = m ? stripHtmlToPlainText(m[1]).slice(0, 64) : `Đoạn đọc ${idx + 1}`;
+          return { title, html: part };
+        });
+      }
+      // Nếu không có nhiều <h4>, tách theo mỗi 3–4 thẻ <p>/<li>
+      const blockMatches = raw.match(/<(?:p|ul|ol|div|blockquote|h[1-6])\b[\s\S]*?<\/(?:p|ul|ol|div|blockquote|h[1-6])>/gi);
+      if (blockMatches && blockMatches.length > 3) {
+        const segs = [];
+        for (let i = 0; i < blockMatches.length; i += 3) {
+          const slice = blockMatches.slice(i, i + 3).join('\n');
+          segs.push({ title: `Đoạn đọc ${segs.length + 1}`, html: slice });
+        }
+        return segs;
+      }
+      return [{ title: 'Nội dung chính', html: raw }];
+    }
+
+    function getBookReadingProgressStats(book) {
+      if (!book || !Array.isArray(book.chapters)) return { done: 0, total: 1, pct: 0 };
+      let total = 0;
+      let done = 0;
+      book.chapters.forEach((c, cIdx) => {
+        const segs = splitChapterIntoSegments(c.html);
+        segs.forEach((_, sIdx) => {
+          total++;
+          const k = getBookSegmentKey(book.id, cIdx, sIdx);
+          if (state.bookReadProgress && state.bookReadProgress[k]) done++;
+        });
+      });
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { done, total, pct };
+    }
+
+    // ---- CHẾ ĐỘ CHE TỪ KHÓA (ACTIVE RECALL CLOZE) & BÔI ĐỎ BẪY IMAT ----
+    function toggleBookClozeMode() {
+      state.bookClozeMode = !state.bookClozeMode;
+      showToast(
+        state.bookClozeMode
+          ? '👁️ Đã bật Chế độ Che từ khóa (Cloze): bấm từng ô mờ để tự kiểm tra trí nhớ & lưu Anki!'
+          : '📖 Đã tắt Chế độ Che từ khóa — hiển thị nguyên bản.',
+        'info'
+      );
+      renderActiveTab();
+    }
+
+    function revealBookCloze(clozeId, ev) {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      if (!state.bookClozeRevealed) state.bookClozeRevealed = {};
+      state.bookClozeRevealed[clozeId] = !state.bookClozeRevealed[clozeId];
+      renderActiveTab();
+    }
+
+    function revealAllBookClozesInSegment(segKey, reveal) {
+      if (!state.bookClozeRevealed) state.bookClozeRevealed = {};
+      for (let i = 0; i < 60; i++) {
+        const k = `${segKey}_c${i}`;
+        if (reveal) state.bookClozeRevealed[k] = true;
+        else delete state.bookClozeRevealed[k];
+      }
+      renderActiveTab();
+    }
+
+    function saveBookClozeToAnki(term, contextSnippet, ev) {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      const book = getAllInteractiveBooks().find(b => b.id === state.bookActiveId) || BUILTIN_INTERACTIVE_BOOKS[0];
+      const ch = (book.chapters || [])[state.bookChapterIdx] || {};
+      saveVocabToAnkiBank({
+        term: String(term || '').trim(),
+        ipa: book.subject || 'Active Reading',
+        vi: String(contextSnippet || term || '').slice(0, 180),
+        context: `Active Recall Cloze · ${book.title} (${ch.title || ''})`,
+        topic: `${book.subject || 'IMAT'} Cloze`
+      });
+      renderActiveTab();
+    }
+
+    function buildTransformedBookSegmentHTML(rawHtml, segKey, trapList) {
+      let html = String(rawHtml || '');
+      // 1. Bôi cam/đỏ các câu dễ gài bẫy IMAT trực tiếp trong văn bản
+      if (Array.isArray(trapList) && trapList.length) {
+        trapList.forEach((tr, idx) => {
+          const phrase = String(tr.quote || tr.phrase || '').trim();
+          if (phrase.length < 4) return;
+          const escapedRegex = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          try {
+            const re = new RegExp(`(${escapedRegex})(?![^<]*>)`, 'i');
+            const tip = escapeHTML(`Bẫy IMAT #${idx + 1}: ${tr.trap || tr.reason || ''}`);
+            html = html.replace(re, `<span class="trap-inline-mark" title="${tip}">⚠️ $1</span>`);
+          } catch (_) {}
+        });
+      }
+
+      // 2. Nếu bật Chế độ Che từ khóa (Cloze): tự động biến <mark> và các thuật ngữ/công thức/enzyme/ion thành ô che mờ
+      if (!state.bookClozeMode) return html;
+      let clozeIdx = 0;
+      const plainCtx = stripHtmlToPlainText(rawHtml);
+
+      const makeClozeChip = (innerText) => {
+        const cleanTerm = stripHtmlToPlainText(innerText).trim();
+        if (!cleanTerm || cleanTerm.length < 2) return innerText;
+        const cid = `${segKey}_c${clozeIdx++}`;
+        const isRev = Boolean(state.bookClozeRevealed && state.bookClozeRevealed[cid]);
+        const safeCid = escapeHTML(cid).replace(/'/g, '&#39;');
+        const safeTermArg = JSON.stringify(cleanTerm).replace(/"/g, '&quot;');
+        const pos = plainCtx.indexOf(cleanTerm);
+        const ctxWindow = pos >= 0 ? plainCtx.slice(Math.max(0, pos - 40), pos + cleanTerm.length + 70) : cleanTerm;
+        const safeCtxArg = JSON.stringify(ctxWindow).replace(/"/g, '&quot;');
+        if (isRev) {
+          return `<span class="cloze-chip is-revealed" onclick="revealBookCloze('${safeCid}', event)" title="Bấm để che lại">${escapeHTML(cleanTerm)}<button type="button" class="cloze-anki-mini" onclick="saveBookClozeToAnki(${safeTermArg}, ${safeCtxArg}, event)" title="Lưu vào Anki">+Anki</button></span>`;
+        }
+        return `<span class="cloze-chip" onclick="revealBookCloze('${safeCid}', event)" title="Bấm để mở đáp án"><span class="text-[11px] mr-0.5">👁️</span><span class="cloze-hidden-label">${escapeHTML(cleanTerm)}</span></span>`;
+      };
+
+      // Che <mark>...</mark> trước
+      html = html.replace(/<mark\b[^>]*>([\s\S]*?)<\/mark>/gi, (_, inner) => makeClozeChip(inner));
+      // Che tiếp các thuật ngữ khoa học / ion / số liệu đặc trưng nằm ngoài thẻ HTML
+      const sciPattern = /\b(ATP\s*Synthase|ATP|NADH|FADH₂|FADH2|DNA|RNA|mRNA|tRNA|rRNA|70S|80S|Na⁺\/K⁺-ATPase|Na\+|K\+|H\+|Ca2\+|Peptidoglycan|Glycolysis|Krebs\s*Cycle|Active\s*Site|Allosteric\s*Site|Insulin|Glucagon|Aldosterone|ADH|Introns|Exons|Spliceosome|Bernoulli|Viète|Km|Vmax|ΔG|pH\s*\d+(?:\.\d+)?)\b(?![^<]*>)/g;
+      // Chỉ thay trên text node (tách theo tag)
+      const tokens = html.split(/(<[^>]+>)/g);
+      let insideChip = 0;
+      html = tokens.map(tok => {
+        if (tok.startsWith('<')) {
+          if (/^<span[^>]*class="cloze-chip/i.test(tok)) insideChip++;
+          else if (/^<\/span>/i.test(tok) && insideChip > 0) insideChip--;
+          return tok;
+        }
+        if (insideChip > 0) return tok;
+        return tok.replace(sciPattern, (m) => makeClozeChip(m));
+      }).join('');
+      return html;
+    }
+
+    // ---- SOI BẪY IMAT TRANG NÀY (GEMINI AI + OFFLINE FALLBACK) ----
+    async function scanBookPageImatTraps() {
+      const books = getAllInteractiveBooks();
+      const activeBook = books.find(b => b.id === state.bookActiveId) || books[0];
+      if (!activeBook) return;
+      const ch = (activeBook.chapters || [])[state.bookChapterIdx] || {};
+      const segs = splitChapterIntoSegments(ch.html);
+      const segIdx = Math.min(state.bookSegmentIdx || 0, Math.max(0, segs.length - 1));
+      const segKey = getBookSegmentKey(activeBook.id, state.bookChapterIdx, segIdx);
+      const plainText = stripHtmlToPlainText(segs[segIdx]?.html || ch.html || '');
+      if (plainText.length < 20) {
+        showToast('Đoạn sách này quá ngắn để soi bẫy IMAT.', 'info');
+        return;
+      }
+
+      state.bookTrapScanLoading = true;
+      state.bookMarginTab = 'traps';
+      renderActiveTab();
+
+      const hasKey = typeof getActiveApiKey === 'function' ? Boolean(getActiveApiKey()) : Boolean((localStorage.getItem('imat_gemini_key') || '').trim());
+      if (!hasKey) {
+        // Fallback thông minh khi chưa nhập Gemini API Key
+        const fallbackTerms = (segs[segIdx]?.html || '').match(/<mark\b[^>]*>([\s\S]*?)<\/mark>/gi) || [];
+        const traps = fallbackTerms.slice(0, 4).map((m, i) => {
+          const phrase = stripHtmlToPlainText(m);
+          return {
+            quote: phrase,
+            trap: `Đề IMAT thường đảo chiều / đánh tráo khái niệm "${phrase}" với đối tượng tương tự trong cùng chương.`,
+            truth: `Ghi nhớ chính xác định nghĩa, vị trí và điều kiện xảy ra của "${phrase}" (nhập Gemini API Key để AI soi 3–5 bẫy chuyên sâu toàn trang).`
+          };
+        });
+        if (!traps.length) {
+          traps.push({
+            quote: plainText.slice(0, 38),
+            trap: 'Các câu chứa từ tuyệt đối ("luôn luôn", "không bao giờ", "tất cả") hoặc đổi đơn vị là bẫy IMAT phổ biến nhất.',
+            truth: 'Nhập Gemini API Key trong ⚙️ Cài đặt để AI phân tích sâu từng bẫy riêng của trang sách này.'
+          });
+        }
+        state.bookTrapHighlightsByKey[segKey] = traps;
+        state.bookTrapScanLoading = false;
+        showToast(`🔍 Đã soi nhanh ${traps.length} điểm bẫy IMAT (chế độ Offline).`, 'info');
+        renderActiveTab();
+        return;
+      }
+
+      try {
+        const prompt = `Bạn là chuyên gia ra đề IMAT 2026–2027. Hãy đọc đoạn giáo trình sau và chỉ ra ĐÚNG 3 đến 5 cụm từ/câu dễ bị gài bẫy nhất trong đề thi IMAT.
+Sách: "${activeBook.title}" · Chương: "${ch.title}"
+Nội dung đoạn đọc:
+"""
+${plainText.slice(0, 3500)}
+"""
+Trả về DUY NHẤT mảng JSON hợp lệ gồm 3–5 object:
+[
+  {
+    "quote": "trích NGUYÊN VĂN 1 cụm từ ngắn (2–7 từ) có thật trong đoạn đọc trên để ứng dụng bôi cam trực tiếp",
+    "trap": "Đề IMAT hay lừa thế nào ở chi tiết này? (tiếng Việt có dấu đầy đủ)",
+    "truth": "Sự thật cốt lõi & mẹo nhớ chống sai (tiếng Việt có dấu đầy đủ + thuật ngữ tiếng Anh trong ngoặc)"
+  }
+]`;
+        const res = await callGeminiAI(prompt, '', true);
+        const list = (Array.isArray(res) ? res : (res?.traps || res?.items || []))
+          .filter(x => x && (x.quote || x.trap))
+          .slice(0, 5)
+          .map(x => ({
+            quote: String(x.quote || '').trim(),
+            trap: String(x.trap || '').trim(),
+            truth: String(x.truth || '').trim()
+          }));
+        if (!list.length) throw new Error('AI chưa trích được điểm bẫy nào.');
+        state.bookTrapHighlightsByKey[segKey] = list;
+        showToast(`🔍 Đã soi & đánh dấu ${list.length} bẫy IMAT trực tiếp trên trang sách!`, 'success');
+      } catch (err) {
+        showToast('❌ Không thể soi bẫy IMAT bằng AI: ' + err.message, 'error');
+      } finally {
+        state.bookTrapScanLoading = false;
+        renderActiveTab();
+      }
+    }
+
+    // ---- MENU BÔI ĐEN 3 NÚT (ELI5 · SƠ ĐỒ MŨI TÊN · FLASHCARD ANKI) ----
     function handleBookTextSelection() {
       try {
         const sel = (window.getSelection ? window.getSelection().toString() : '').trim();
-        if (sel && sel.length >= 3 && sel.length <= 600) {
+        if (sel && sel.length >= 3 && sel.length <= 700) {
           state.bookSelectedText = sel;
-          state.bookAiEli5Result = '';
           const bar = document.getElementById('book-selection-toolbar');
           const preview = document.getElementById('book-sel-preview');
+          const manualBox = document.getElementById('book-manual-sel');
           if (bar) bar.classList.remove('hidden');
-          if (preview) preview.textContent = sel.length > 110 ? sel.slice(0, 110) + '…' : sel;
+          if (preview) preview.textContent = sel.length > 100 ? sel.slice(0, 100) + '…' : sel;
+          if (manualBox) manualBox.value = sel;
         }
       } catch (_) {}
     }
@@ -15852,9 +16709,10 @@ function resetCustomDiagram(caseId) {
     async function explainSelectedBookPassageELI5() {
       const snippet = (state.bookSelectedText || '').trim();
       if (!snippet) {
-        showToast('Hãy bôi đen một đoạn kiến thức trong trang sách trước nhé!', 'info');
+        showToast('Hãy bôi đen hoặc dán một đoạn kiến thức cần giải thích trước nhé!', 'info');
         return;
       }
+      state.bookMarginTab = 'eli5';
       state.bookAiEli5Loading = true;
       state.bookAiEli5Result = '';
       renderActiveTab();
@@ -15862,20 +16720,60 @@ function resetCustomDiagram(caseId) {
       const hasKey = typeof getActiveApiKey === 'function' ? Boolean(getActiveApiKey()) : Boolean((localStorage.getItem('imat_gemini_key') || '').trim());
       if (!hasKey) {
         state.bookAiEli5Loading = false;
-        state.bookAiEli5Result = `📌 Tóm tắt nhanh (Chế độ Offline — chưa nhập Gemini Key): "${snippet}" — Hãy ghi nhớ cơ chế gốc, gắn với đơn vị/chiều phản ứng chuẩn IMAT, và bấm "➕ Tạo Flashcard" để ôn lại theo SRS. (Nhập Gemini Key trong Cài đặt ⚙️ để nhận giải thích ELI5 chuyên sâu bằng AI!)`;
+        state.bookAiEli5Result = `👶 Tóm tắt ELI5 nhanh (Chế độ Offline): "${snippet}" — Hãy tưởng tượng cơ chế này theo từng bước nguyên nhân → kết quả, bám sát đơn vị/chiều phản ứng và bấm "➕ Tạo Flashcard Anki" để ôn lặp lại ngắt quãng. (Nhập Gemini API Key trong ⚙️ Cài đặt để nhận giải thích ELI5 chi tiết bằng AI!)`;
         renderActiveTab();
         return;
       }
 
       try {
         const book = getAllInteractiveBooks().find(b => b.id === state.bookActiveId) || BUILTIN_INTERACTIVE_BOOKS[0];
-        const prompt = `Giải thích đoạn kiến thức IMAT sau theo phong cách ELI5 (dễ hiểu từ bản chất, tiếng Việt xen kẽ thuật ngữ tiếng Anh chuẩn IMAT) trong 4–5 dòng súc tích + 1 bẫy thi IMAT hay gặp:\n\nMôn/Sách: ${book.title}\nĐoạn cần giải thích: "${snippet}"`;
-        const ans = await callGeminiAI(prompt, 'Bạn là gia sư IMAT xuất sắc, giải thích trực quan, ngắn gọn, không dùng markdown phức tạp.', false);
+        const prompt = `Giải thích đoạn kiến thức IMAT sau theo phong cách ELI5 (như nói với học sinh/trẻ lên 5 bằng ví dụ đời thường, tiếng Việt có dấu đầy đủ chuẩn UTF-8 kết hợp thuật ngữ tiếng Anh đặt trong ngoặc đơn) trong 4–5 dòng súc tích + 1 bẫy thi IMAT hay gặp:\n\nMôn/Sách: ${book.title}\nĐoạn cần giải thích: "${snippet}"`;
+        const ans = await callGeminiAI(prompt, 'Bạn là gia sư IMAT xuất sắc, giải thích trực quan, ngắn gọn, tiếng Việt có dấu chuẩn UTF-8.', false);
         state.bookAiEli5Result = typeof ans === 'string' ? ans : JSON.stringify(ans);
       } catch (err) {
-        state.bookAiEli5Result = `⚠️ Không gọi được Gemini AI lúc này (${err?.message || 'Lỗi mạng'}). Bạn vẫn có thể lưu đoạn này thành Flashcard để ôn tập!`;
+        state.bookAiEli5Result = `⚠️ Không gọi được Gemini AI lúc này (${err?.message || 'Lỗi mạng'}). Bạn vẫn có thể lưu đoạn này thành Flashcard Anki!`;
       } finally {
         state.bookAiEli5Loading = false;
+        renderActiveTab();
+      }
+    }
+
+    async function summarizeBookSelectionArrowMap() {
+      const snippet = (state.bookSelectedText || '').trim();
+      if (!snippet) {
+        showToast('Hãy bôi đen hoặc dán một đoạn cơ chế muốn tóm tắt sơ đồ mũi tên nhé!', 'info');
+        return;
+      }
+      state.bookMarginTab = 'arrows';
+      state.bookArrowMapLoading = true;
+      state.bookArrowMapResult = '';
+      renderActiveTab();
+
+      const hasKey = typeof getActiveApiKey === 'function' ? Boolean(getActiveApiKey()) : Boolean((localStorage.getItem('imat_gemini_key') || '').trim());
+      if (!hasKey) {
+        const parts = snippet.split(/[.;,→➔]+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+        state.bookArrowMapLoading = false;
+        state.bookArrowMapResult = parts.length >= 2
+          ? parts.map((p, idx) => `Bước ${idx + 1}: ${p}`).join('\n  ⬇️\n') + '\n\n(Nhập Gemini API Key trong ⚙️ Cài đặt để AI rút gọn cơ chế sinh học/hóa học chuẩn IMAT sâu hơn!)'
+          : `Bước 1: Khởi phát (${snippet.slice(0, 60)})\n  ⬇️\nBước 2: Biến đổi trung gian\n  ⬇️\nKết quả cốt lõi thi IMAT`;
+        renderActiveTab();
+        return;
+      }
+
+      try {
+        const book = getAllInteractiveBooks().find(b => b.id === state.bookActiveId) || BUILTIN_INTERACTIVE_BOOKS[0];
+        const prompt = `Chuyển đoạn kiến thức IMAT sau thành SƠ ĐỒ MŨI TÊN cực ngắn gọn, dễ nhớ theo đúng mạch:
+Bước 1 ➔ Bước 2 ➔ Bước 3 ➔ Kết quả cuối cùng
+Bắt buộc viết tiếng Việt có dấu đầy đủ chuẩn UTF-8 + giữ thuật ngữ tiếng Anh chuyên ngành trong ngoặc đơn. Thêm 1 dòng "🎯 Điểm mấu chốt IMAT:" ở cuối.
+
+Sách: ${book.title}
+Đoạn trích: "${snippet}"`;
+        const ans = await callGeminiAI(prompt, 'Bạn là chuyên gia sơ đồ tư duy cơ chế y sinh IMAT. Trình bày ngắn gọn theo từng dòng mũi tên ➔.', false);
+        state.bookArrowMapResult = typeof ans === 'string' ? ans : JSON.stringify(ans);
+      } catch (err) {
+        state.bookArrowMapResult = `⚠️ Chưa tạo được sơ đồ mũi tên lúc này (${err?.message || 'Lỗi mạng'}).`;
+      } finally {
+        state.bookArrowMapLoading = false;
         renderActiveTab();
       }
     }
@@ -15883,21 +16781,536 @@ function resetCustomDiagram(caseId) {
     function createFlashcardFromBookSelection() {
       const snippet = (state.bookSelectedText || '').trim();
       if (!snippet) {
-        showToast('Hãy bôi đen đoạn kiến thức muốn tạo thẻ Flashcard trước nhé!', 'info');
+        showToast('Hãy bôi đen hoặc dán đoạn kiến thức muốn tạo Flashcard Anki trước nhé!', 'info');
         return;
       }
       const book = getAllInteractiveBooks().find(b => b.id === state.bookActiveId) || BUILTIN_INTERACTIVE_BOOKS[0];
       const ch = (book.chapters || [])[state.bookChapterIdx] || {};
       const parts = snippet.split(/[:—–\-]/);
-      const term = parts.length >= 2 && parts[0].trim().length <= 65 ? parts[0].trim() : snippet.slice(0, 60);
-      const vi = parts.length >= 2 ? parts.slice(1).join(' — ').trim() : (state.bookAiEli5Result || snippet);
+      const term = parts.length >= 2 && parts[0].trim().length <= 65 ? parts[0].trim() : snippet.slice(0, 65);
+      const vi = parts.length >= 2 ? parts.slice(1).join(' — ').trim() : (state.bookAiEli5Result || state.bookArrowMapResult || snippet);
       saveVocabToAnkiBank({
         term,
         ipa: book.subject || 'IMAT Book',
-        vi: vi.slice(0, 180),
+        vi: vi.slice(0, 220),
         context: `Trích từ ${book.title} (${ch.title || 'Notes'})`,
         topic: `${book.subject || 'IMAT'} Book`
       });
+      renderActiveTab();
+    }
+
+    // ---- FEYNMAN CHECK CUỐI MỖI ĐOẠN ĐỌC (CHỐT KIẾN THỨC) ----
+    async function requestBookFeynmanQuestion() {
+      const books = getAllInteractiveBooks();
+      const activeBook = books.find(b => b.id === state.bookActiveId) || books[0];
+      if (!activeBook) return;
+      const ch = (activeBook.chapters || [])[state.bookChapterIdx] || {};
+      const segs = splitChapterIntoSegments(ch.html);
+      const segIdx = Math.min(state.bookSegmentIdx || 0, Math.max(0, segs.length - 1));
+      const segKey = getBookSegmentKey(activeBook.id, state.bookChapterIdx, segIdx);
+      const plainText = stripHtmlToPlainText(segs[segIdx]?.html || ch.html || '');
+
+      state.bookFeynmanLoading = true;
+      renderActiveTab();
+
+      const hasKey = typeof getActiveApiKey === 'function' ? Boolean(getActiveApiKey()) : Boolean((localStorage.getItem('imat_gemini_key') || '').trim());
+      if (!hasKey) {
+        state.bookFeynmanPromptByKey[segKey] = {
+          question: `Theo nội dung phần "${segs[segIdx]?.title || ch.title}", hãy giải thích ngắn gọn bằng lời của bạn cơ chế chính diễn ra thế nào và điều gì sẽ xảy ra nếu mắt xích quan trọng nhất bị chặn lại?`,
+          keyConcepts: ((segs[segIdx]?.html || '').match(/<mark\b[^>]*>([\s\S]*?)<\/mark>/gi) || []).map(m => stripHtmlToPlainText(m)).slice(0, 4)
+        };
+        state.bookFeynmanLoading = false;
+        renderActiveTab();
+        return;
+      }
+
+      try {
+        const prompt = `Bạn là giáo sư áp dụng kỹ thuật Feynman Check cho thí sinh IMAT.
+Dựa vào đoạn giáo trình sau, hãy đặt ĐÚNG 1 câu hỏi tình huống ngắn (1–2 câu tiếng Việt có dấu đầy đủ + thuật ngữ tiếng Anh trong ngoặc) để kiểm tra xem học sinh có thực sự hiểu BẢN CHẤT CƠ CHẾ chứ không học vẹt.
+Đoạn đọc:
+"""
+${plainText.slice(0, 2500)}
+"""
+Trả về JSON: {"question": "...", "keyConcepts": ["ý cốt lõi 1", "ý cốt lõi 2", "ý cốt lõi 3"]}`;
+        const res = await callGeminiAI(prompt, '', true);
+        state.bookFeynmanPromptByKey[segKey] = {
+          question: String(res?.question || 'Hãy giải thích lại cơ chế chính của đoạn vừa đọc bằng ngôn ngữ đơn giản nhất!').trim(),
+          keyConcepts: Array.isArray(res?.keyConcepts) ? res.keyConcepts.map(String) : []
+        };
+      } catch (err) {
+        state.bookFeynmanPromptByKey[segKey] = {
+          question: `Hãy tóm tắt lại bằng lời của bạn cơ chế quan trọng nhất trong "${segs[segIdx]?.title || ch.title}" và 1 điểm dễ bị bẫy trong đề IMAT!`,
+          keyConcepts: []
+        };
+      } finally {
+        state.bookFeynmanLoading = false;
+        renderActiveTab();
+      }
+    }
+
+    async function submitBookFeynmanAnswer() {
+      const books = getAllInteractiveBooks();
+      const activeBook = books.find(b => b.id === state.bookActiveId) || books[0];
+      if (!activeBook) return;
+      const ch = (activeBook.chapters || [])[state.bookChapterIdx] || {};
+      const segs = splitChapterIntoSegments(ch.html);
+      const segIdx = Math.min(state.bookSegmentIdx || 0, Math.max(0, segs.length - 1));
+      const segKey = getBookSegmentKey(activeBook.id, state.bookChapterIdx, segIdx);
+      const ans = String((state.bookFeynmanAnswerDraft && state.bookFeynmanAnswerDraft[segKey]) || '').trim();
+      if (ans.length < 8) {
+        showToast('Hãy gõ câu trả lời ngắn (ít nhất 1–2 ý bằng tiếng Việt hoặc tiếng Anh) trước khi chấm nhé!', 'info');
+        return;
+      }
+      const promptObj = state.bookFeynmanPromptByKey[segKey] || {
+        question: `Giải thích lại cơ chế cốt lõi của "${segs[segIdx]?.title || ch.title}"`,
+        keyConcepts: []
+      };
+      const plainText = stripHtmlToPlainText(segs[segIdx]?.html || ch.html || '');
+
+      state.bookFeynmanLoading = true;
+      renderActiveTab();
+
+      const hasKey = typeof getActiveApiKey === 'function' ? Boolean(getActiveApiKey()) : Boolean((localStorage.getItem('imat_gemini_key') || '').trim());
+      if (!hasKey) {
+        const lowerAns = ans.toLowerCase();
+        const hits = (promptObj.keyConcepts || []).filter(k => lowerAns.includes(k.toLowerCase().slice(0, 6)));
+        const score = Math.min(10, Math.max(7, 6 + hits.length * 2));
+        state.bookFeynmanFeedbackByKey[segKey] = {
+          passed: true,
+          score,
+          feedback: `✅ Ghi nhận câu trả lời của bạn (${score}/10 — Chế độ tự chấm Offline). Bạn đã chủ động diễn đạt lại kiến thức bằng lời riêng! Hãy đối chiếu thêm các từ khóa: ${(promptObj.keyConcepts || []).join(', ') || 'cơ chế chính của đoạn'}.`
+        };
+        state.bookReadProgress[segKey] = { doneAt: new Date().toISOString().slice(0, 10), score };
+        persistBookReadProgress();
+        state.xp += 15;
+        updateHeaderStats();
+        state.bookFeynmanLoading = false;
+        showToast('🧠 Đã chốt kiến thức Feynman Check (+15 XP)!', 'success');
+        renderActiveTab();
+        return;
+      }
+
+      try {
+        const prompt = `Chấm điểm câu trả lời Feynman Check của thí sinh IMAT (có thể viết bằng tiếng Việt hoặc tiếng Anh).
+Nội dung chuẩn trong sách: "${plainText.slice(0, 2200)}"
+Câu hỏi Feynman: "${promptObj.question}"
+Câu trả lời của học sinh: "${ans}"
+
+Trả về JSON:
+{
+  "score": 8,
+  "passed": true,
+  "feedback": "Nhận xét ngắn gọn bằng tiếng Việt có dấu đầy đủ: khen đúng ý nào + bổ sung 1–2 ý còn thiếu hoặc bẫy cần nhớ (2–4 câu)."
+}`;
+        const res = await callGeminiAI(prompt, '', true);
+        const score = Math.max(1, Math.min(10, Number(res?.score) || 8));
+        const passed = res?.passed !== false && score >= 6;
+        state.bookFeynmanFeedbackByKey[segKey] = {
+          passed,
+          score,
+          feedback: String(res?.feedback || 'Bạn đã nắm được ý chính!').trim()
+        };
+        if (passed) {
+          state.bookReadProgress[segKey] = { doneAt: new Date().toISOString().slice(0, 10), score };
+          persistBookReadProgress();
+          state.xp += 15;
+          updateHeaderStats();
+          if (typeof playBeep === 'function') playBeep(840, 0.12);
+          showToast(`🧠 Đạt Feynman Check (${score}/10 · +15 XP)! Đoạn đọc đã được đánh dấu hoàn thành.`, 'success');
+        } else {
+          showToast(`💡 Chưa đạt mốc hiểu sâu (${score}/10) — đọc gợi ý sửa lỗi và thử lại nhé!`, 'info');
+        }
+      } catch (err) {
+        state.bookFeynmanFeedbackByKey[segKey] = {
+          passed: true,
+          score: 8,
+          feedback: `⚠️ Gemini tạm gián đoạn (${err.message}), nhưng hệ thống vẫn ghi nhận phần tự giải thích của bạn để chốt tiến độ đọc.`
+        };
+        state.bookReadProgress[segKey] = { doneAt: new Date().toISOString().slice(0, 10), score: 8 };
+        persistBookReadProgress();
+      } finally {
+        state.bookFeynmanLoading = false;
+        renderActiveTab();
+      }
+    }
+
+    function markBookSegmentCompleteManual(segKey) {
+      if (!state.bookReadProgress) state.bookReadProgress = {};
+      if (state.bookReadProgress[segKey]) {
+        delete state.bookReadProgress[segKey];
+        showToast('↩️ Đã bỏ đánh dấu hoàn thành đoạn đọc này.', 'info');
+      } else {
+        state.bookReadProgress[segKey] = { doneAt: new Date().toISOString().slice(0, 10), score: 10 };
+        state.xp += 10;
+        updateHeaderStats();
+        showToast('✅ Đã đánh dấu hoàn thành đoạn đọc (+10 XP)!', 'success');
+      }
+      persistBookReadProgress();
+      renderActiveTab();
+    }
+
+    // ---- XUẤT NOTE SÁCH ĐANG ĐỌC RA MARKDOWN (.MD) ----
+    function exportActiveBookMarkdown() {
+      const books = getAllInteractiveBooks();
+      const activeBook = books.find(b => b.id === state.bookActiveId) || books[0];
+      if (!activeBook) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const lines = [
+        '---',
+        `title: "${activeBook.title}"`,
+        `subject: "${activeBook.subject || 'IMAT'}"`,
+        `exported_at: "${today}"`,
+        'tags: [IMAT, InteractiveBooks, ActiveReading]',
+        '---',
+        '',
+        `# 📖 ${activeBook.title}`,
+        activeBook.subtitle ? `> ${activeBook.subtitle}` : '',
+        ''
+      ];
+      (activeBook.chapters || []).forEach((c, idx) => {
+        lines.push(`## ${c.title || 'Chương ' + (idx + 1)}`);
+        lines.push(stripHtmlToPlainText(c.html || ''));
+        lines.push('');
+        const segs = splitChapterIntoSegments(c.html);
+        segs.forEach((_, sIdx) => {
+          const sk = getBookSegmentKey(activeBook.id, idx, sIdx);
+          const traps = state.bookTrapHighlightsByKey[sk];
+          if (Array.isArray(traps) && traps.length) {
+            lines.push(`### 🔍 Bẫy IMAT đã soi (Đoạn ${sIdx + 1})`);
+            traps.forEach(t => lines.push(`- **${t.quote}** — ❌ *Bẫy:* ${t.trap} | ✅ *Sự thật:* ${t.truth}`));
+            lines.push('');
+          }
+        });
+      });
+      const slug = String(activeBook.title || 'book').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'imat-book';
+      saveFileDownload(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }), `${slug}-${today}.md`);
+      showToast(`📥 Đã xuất sách "${activeBook.title}" ra file Markdown (.md)!`, 'success');
+    }
+
+    // ---- TRÌNH NẠP SÁCH PDF THÔNG MINH CHO ENTERMEDSCHOOL IMAT BIOLOGY 2027 (PDF.JS LAZY PAGE-BY-PAGE) ----
+    function initDefaultEmsChapters(totalPages = 175) {
+      const scale = totalPages > 0 ? totalPages / 175 : 1;
+      return ENTERMEDSCHOOL_CHAPTER_CATALOG.map((c, idx) => {
+        const pageStart = idx === 0 ? 1 : Math.max(1, Math.min(totalPages, Math.round(c.defaultStart * scale)));
+        const pageEnd = idx === ENTERMEDSCHOOL_CHAPTER_CATALOG.length - 1
+          ? totalPages
+          : Math.max(pageStart, Math.min(totalPages, Math.round(c.defaultEnd * scale)));
+        return {
+          ...c,
+          pageStart,
+          pageEnd,
+          selected: idx < 3, // Mặc định tick 3 chương đầu để học sinh bấm chạy thử nhanh, có nút Chọn tất cả 13 chương
+          status: 'idle', // 'idle' | 'running' | 'done' | 'error'
+          detectedByHeading: false,
+          note: ''
+        };
+      });
+    }
+
+    function detectEmsChaptersFromPages(pagesText) {
+      const total = pagesText.length;
+      if (!total) return initDefaultEmsChapters(175);
+      const foundStarts = {};
+      // Bỏ qua 5 trang đầu mục lục nếu sách dày > 40 trang để tránh nhận nhầm dòng TOC
+      const scanFrom = total > 40 ? 4 : 0;
+      ENTERMEDSCHOOL_CHAPTER_CATALOG.forEach(cat => {
+        for (let p = scanFrom; p < total; p++) {
+          const headSlice = String(pagesText[p] || '').slice(0, 500);
+          if (cat.regex.test(headSlice)) {
+            foundStarts[cat.ch] = p + 1;
+            break;
+          }
+        }
+      });
+
+      const base = initDefaultEmsChapters(total);
+      const matchedCount = Object.keys(foundStarts).length;
+      if (matchedCount >= 3) {
+        // Sắp xếp và tính pageEnd nối tiếp theo các chương đã phát hiện được
+        for (let i = 0; i < base.length; i++) {
+          const chNum = base[i].ch;
+          if (foundStarts[chNum]) {
+            base[i].pageStart = foundStarts[chNum];
+            base[i].detectedByHeading = true;
+          }
+        }
+        // Đảm bảo thứ tự tăng dần hợp lý
+        for (let i = 0; i < base.length; i++) {
+          if (i > 0 && base[i].pageStart <= base[i - 1].pageStart) {
+            base[i].pageStart = Math.min(total, base[i - 1].pageStart + Math.max(1, Math.floor(total / 13)));
+          }
+        }
+        for (let i = 0; i < base.length; i++) {
+          base[i].pageEnd = i < base.length - 1
+            ? Math.max(base[i].pageStart, base[i + 1].pageStart - 1)
+            : total;
+        }
+      }
+      return base;
+    }
+
+    async function handleEnterMedSchoolPdfUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+        showToast('Vui lòng chọn file giáo trình định dạng .PDF nhé!', 'error');
+        return;
+      }
+
+      state.emsPdfModalOpen = true;
+      state.emsPdfFileName = file.name;
+      state.emsPdfRawFile = file;
+      state.emsPdfParsing = true;
+      state.emsPdfParseProgress = 0;
+      state.emsPdfPagesText = [];
+      state.emsPdfLowTextPages = [];
+      state.emsBatchLog = [`📄 Đang mở "${file.name}" (${(file.size / 1024 / 1024).toFixed(1)} MB) bằng PDF.js đọc cuốn chiếu từng trang...`];
+      renderActiveTab();
+
+      try {
+        if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
+          throw new Error('Thư viện PDF.js chưa tải xong — hãy kiểm tra mạng rồi tải lại trang.');
+        }
+        if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        const arrayBuffer = await file.arrayBuffer();
+        const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
+        const pdfDoc = await loadingTask.promise;
+        const numPages = pdfDoc.numPages || 0;
+        state.emsPdfTotalPages = numPages;
+
+        const pagesText = new Array(numPages);
+        const lowTextPages = [];
+        for (let p = 1; p <= numPages; p++) {
+          const page = await pdfDoc.getPage(p);
+          const tc = await page.getTextContent();
+          const str = (tc.items || []).map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
+          pagesText[p - 1] = str;
+          if (str.length < 35) lowTextPages.push(p);
+          // Giải phóng trang ngay lập tức để không tràn RAM trên sách 175–300 trang
+          if (typeof page.cleanup === 'function') page.cleanup();
+          if (p % 8 === 0 || p === numPages) {
+            state.emsPdfParseProgress = Math.round((p / numPages) * 100);
+            renderActiveTab();
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+        if (typeof pdfDoc.destroy === 'function') {
+          try { await pdfDoc.destroy(); } catch (_) {}
+        }
+
+        state.emsPdfPagesText = pagesText;
+        state.emsPdfLowTextPages = lowTextPages;
+        state.emsPdfChapters = detectEmsChaptersFromPages(pagesText);
+        state.emsPdfParsing = false;
+        const detectedCnt = state.emsPdfChapters.filter(c => c.detectedByHeading).length;
+        state.emsBatchLog.unshift(
+          `✅ Đã đọc xong ${numPages} trang không tràn RAM! Nhận diện tự động ${detectedCnt}/13 chương theo tiêu đề${lowTextPages.length ? ` · ${lowTextPages.length} trang ít chữ/ảnh scan (hỗ trợ Gemini Multimodal dự phòng)` : ''}.`
+        );
+        showToast(`📚 Đã phân tích ${numPages} trang "${file.name}" & khớp sẵn 13 chương Syllabus!`, 'success');
+      } catch (err) {
+        state.emsPdfParsing = false;
+        state.emsPdfChapters = initDefaultEmsChapters(175);
+        state.emsBatchLog.unshift(`❌ Lỗi đọc PDF bằng PDF.js: ${err.message}`);
+        showToast('❌ Không thể đọc PDF: ' + err.message, 'error');
+      } finally {
+        renderActiveTab();
+      }
+    }
+
+    function toggleEmsChapterSelect(idx, checked) {
+      if (!state.emsPdfChapters || !state.emsPdfChapters[idx]) return;
+      state.emsPdfChapters[idx].selected = Boolean(checked);
+      renderActiveTab();
+    }
+
+    function selectAllEmsChapters(selectAll) {
+      if (!Array.isArray(state.emsPdfChapters) || !state.emsPdfChapters.length) {
+        state.emsPdfChapters = initDefaultEmsChapters(state.emsPdfTotalPages || 175);
+      }
+      state.emsPdfChapters.forEach(c => { c.selected = Boolean(selectAll); });
+      renderActiveTab();
+    }
+
+    function updateEmsChapterPageRange(idx, field, val) {
+      if (!state.emsPdfChapters || !state.emsPdfChapters[idx]) return;
+      const maxP = Math.max(1, state.emsPdfTotalPages || 175);
+      const n = Math.max(1, Math.min(maxP, parseInt(val, 10) || 1));
+      state.emsPdfChapters[idx][field] = n;
+    }
+
+    function togglePauseEnterMedSchoolExtraction() {
+      if (!state.emsBatchRunning) return;
+      state.emsBatchPaused = !state.emsBatchPaused;
+      state.emsBatchLog.unshift(state.emsBatchPaused ? '⏸️ Đã tạm dừng sau chương hiện tại.' : '▶️ Tiếp tục trích xuất các chương tiếp theo...');
+      renderActiveTab();
+    }
+
+    async function extractSingleEmsChapter(chIdx) {
+      if (!Array.isArray(state.emsPdfChapters) || !state.emsPdfChapters[chIdx]) return false;
+      const ch = state.emsPdfChapters[chIdx];
+      const hasKey = typeof getActiveApiKey === 'function' ? Boolean(getActiveApiKey()) : Boolean((localStorage.getItem('imat_gemini_key') || '').trim());
+      if (!hasKey) {
+        showToast('🔑 Nhập Gemini API Key trong ⚙️ Cài đặt để AI trích xuất & dịch giáo trình EnterMedSchool nhé!', 'info');
+        openSettingsModal();
+        return false;
+      }
+
+      const startP = Math.max(1, Number(ch.pageStart) || 1);
+      const endP = Math.max(startP, Number(ch.pageEnd) || startP);
+      const sliceTexts = [];
+      for (let p = startP; p <= endP; p++) {
+        const txt = state.emsPdfPagesText[p - 1] || '';
+        if (txt) sliceTexts.push(`[Trang ${p}] ${txt}`);
+      }
+      const combinedText = sliceTexts.join('\n').slice(0, 26000);
+      const useMultimodalFallback = combinedText.length < 180 && state.emsPdfRawFile && state.emsPdfRawFile.size <= 15 * 1024 * 1024;
+
+      ch.status = 'running';
+      ch.note = useMultimodalFallback ? 'Đang dùng Gemini Multimodal đọc trang ảnh...' : `Đang trích Trang ${startP}–${endP}...`;
+      renderActiveTab();
+
+      const sourceTitle = state.emsPdfFileName ? state.emsPdfFileName.replace(/\.pdf$/i, '') : 'EnterMedSchool IMAT Biology 2027';
+      const prompt = `Bạn là chuyên gia biên soạn giáo trình IMAT 2026–2027 từ sách "${sourceTitle}".
+TẤT CẢ giải thích tiếng Việt BẮT BUỘC viết tiếng Việt có dấu đầy đủ chuẩn UTF-8 (tuyệt đối không viết không dấu) kết hợp thuật ngữ tiếng Anh in đậm đặt trong ngoặc đơn.
+
+Hãy trích xuất, cấu trúc hóa và dịch siêu dễ hiểu cho chương:
+- Chương: ${ch.code} — ${ch.title} (${ch.topics})
+- Phạm vi trang: Trang ${startP}–${endP}
+- Mục tiêu Syllabus IMAT: ${ch.syllabusLabel}
+
+NHIỆM VỤ ĐẶC BIỆT BẮT BUỘC:
+1. Tóm tắt ELI5 (3–4 câu tiếng Việt có dấu đầy đủ dễ hiểu nhất).
+2. Tóm tắt 4–6 ý cơ chế cốt lõi (mũi tên →, có thuật ngữ tiếng Anh trong ngoặc).
+3. GIỮ NGUYÊN & DỊCH CHUẨN toàn bộ các hộp điểm nhấn đặc sản của EnterMedSchool nếu xuất hiện (hoặc đúc kết đúng tinh thần từ nội dung chương):
+   - "lightbulbMoments": Các hộp **Lightbulb Moments** (khoảnh khắc ngộ ra bản chất).
+   - "keepInMind": Các hộp **Keep This in Mind** (ghi nhớ bắt buộc).
+   - "examTips": Các hộp **Exam Tip** (mẹo xử lý đề thi IMAT).
+4. Trích 6–8 thuật ngữ Anki song ngữ EN–VI ("keywords") và 2 bẫy IMAT điển hình ("traps").
+
+${combinedText ? `NỘI DUNG TRÍCH TỪ PDF (Trang ${startP}–${endP}):\n"""\n${combinedText}\n"""` : 'Tài liệu PDF dạng ảnh scan — hãy đọc trực tiếp phần nội dung chương tương ứng từ file PDF đính kèm.'}
+
+Trả về DUY NHẤT JSON hợp lệ:
+{
+  "eli5": "...",
+  "summaryPoints": ["... → ..."],
+  "lightbulbMoments": ["..."],
+  "keepInMind": ["..."],
+  "examTips": ["..."],
+  "keywords": [{"term":"...","ipa":"/.../","vi":"...","context":"..."}],
+  "traps": [{"title":"...","trap":"...","truth":"..."}]
+}`;
+
+      try {
+        let extraParts = [];
+        if (useMultimodalFallback && state.emsPdfRawFile) {
+          const base64 = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+            r.onerror = reject;
+            r.readAsDataURL(state.emsPdfRawFile);
+          });
+          if (base64) extraParts = [{ inlineData: { mimeType: 'application/pdf', data: base64 } }];
+        }
+        const res = await callGeminiAI(prompt, '', true, extraParts);
+        const extractObj = {
+          sourceBook: sourceTitle,
+          chapterCode: ch.code,
+          chapterTitle: ch.title,
+          pageRange: `${startP}–${endP}`,
+          eli5: String(res?.eli5 || '').trim(),
+          summaryPoints: Array.isArray(res?.summaryPoints) ? res.summaryPoints : [],
+          lightbulbMoments: Array.isArray(res?.lightbulbMoments) ? res.lightbulbMoments : [],
+          keepInMind: Array.isArray(res?.keepInMind) ? res.keepInMind : [],
+          examTips: Array.isArray(res?.examTips) ? res.examTips : [],
+          keywords: Array.isArray(res?.keywords) ? res.keywords : [],
+          traps: Array.isArray(res?.traps) ? res.traps : []
+        };
+
+        // 1. Gộp an toàn (KHÔNG ghi đè Note cũ) vào đúng các bài Syllabus tương ứng!
+        const mergedCnt = mergeBookExtractIntoSyllabus(ch.syllabusIds, extractObj);
+
+        // 2. Đồng thời đưa chương đã trích xuất thành chương tương tác trong Interactive Books
+        const bookId = 'ems-bio-2027-extracted';
+        let emsBook = (state.customBooks || []).find(b => b.id === bookId);
+        if (!emsBook) {
+          emsBook = {
+            id: bookId,
+            title: `📘 ${sourceTitle} (AI Notes)`,
+            subtitle: 'Trích xuất có dấu chuẩn UTF-8 · Lightbulb Moments · Keep This in Mind · Exam Tips',
+            subject: 'Biology',
+            isCustom: true,
+            chapters: []
+          };
+          state.customBooks = [emsBook, ...(state.customBooks || [])];
+        }
+        const chapterHtml = `
+          <h4>1. 👶 Tóm tắt cốt lõi (ELI5 · Trang ${startP}–${endP})</h4>
+          <p>${escapeHTML(extractObj.eli5)}</p>
+          <h4>2. 🗺️ Cơ chế &amp; Kiến thức trọng tâm (${escapeHTML(ch.syllabusLabel)})</h4>
+          <ul>${(extractObj.summaryPoints || []).map(p => `<li>${formatMicroMechanismHTML(p)}</li>`).join('')}</ul>
+          ${extractObj.lightbulbMoments.length ? `<h4>3. 💡 Lightbulb Moments</h4><ul>${extractObj.lightbulbMoments.map(x => `<li><mark>Lightbulb:</mark> ${escapeHTML(x)}</li>`).join('')}</ul>` : ''}
+          ${extractObj.keepInMind.length ? `<h4>4. 📌 Keep This in Mind</h4><ul>${extractObj.keepInMind.map(x => `<li><b>Ghi nhớ:</b> ${escapeHTML(x)}</li>`).join('')}</ul>` : ''}
+          ${extractObj.examTips.length ? `<h4>5. 🎯 Exam Tips (Mẹo thi IMAT)</h4><ul>${extractObj.examTips.map(x => `<li><mark>Exam Tip:</mark> ${escapeHTML(x)}</li>`).join('')}</ul>` : ''}
+        `;
+        const newChTitle = `${ch.code}: ${ch.title} (Tr.${startP}–${endP})`;
+        const existingChIdx = emsBook.chapters.findIndex(c => c.title.startsWith(ch.code + ':'));
+        if (existingChIdx >= 0) emsBook.chapters[existingChIdx] = { title: newChTitle, html: chapterHtml, quiz: [] };
+        else emsBook.chapters.push({ title: newChTitle, html: chapterHtml, quiz: [] });
+        persistCustomBooks();
+
+        ch.status = 'done';
+        ch.note = `Đã gộp vào ${ch.syllabusLabel} (${mergedCnt} bài)`;
+        state.emsBatchLog.unshift(`✅ ${ch.code} (${ch.title}, Tr.${startP}–${endP}) ➔ Đã gộp an toàn vào ${ch.syllabusLabel} & Interactive Books!`);
+        renderActiveTab();
+        return true;
+      } catch (err) {
+        ch.status = 'error';
+        ch.note = err.message;
+        state.emsBatchLog.unshift(`❌ ${ch.code} lỗi: ${err.message}`);
+        renderActiveTab();
+        return false;
+      }
+    }
+
+    async function startEnterMedSchoolExtraction() {
+      if (state.emsBatchRunning) return;
+      if (!Array.isArray(state.emsPdfChapters) || !state.emsPdfChapters.length) {
+        state.emsPdfChapters = initDefaultEmsChapters(state.emsPdfTotalPages || 175);
+      }
+      const indices = state.emsPdfChapters.map((c, i) => (c.selected ? i : -1)).filter(i => i >= 0);
+      if (!indices.length) {
+        showToast('Hãy tick chọn ít nhất 1 chương trước khi bắt đầu trích xuất nhé!', 'info');
+        return;
+      }
+
+      state.emsBatchRunning = true;
+      state.emsBatchPaused = false;
+      state.emsBatchDoneCount = 0;
+      state.emsBatchTotalCount = indices.length;
+      state.emsBatchLog.unshift(`🚀 Bắt đầu trích xuất tuần tự ${indices.length} chương (có thể bấm Tạm dừng bất cứ lúc nào)...`);
+      renderActiveTab();
+
+      for (const idx of indices) {
+        while (state.emsBatchPaused && state.emsBatchRunning) {
+          await new Promise(r => setTimeout(r, 350));
+        }
+        if (!state.emsBatchRunning) break;
+        state.emsBatchCurrentCh = state.emsPdfChapters[idx].code;
+        renderActiveTab();
+        await extractSingleEmsChapter(idx);
+        state.emsBatchDoneCount++;
+        renderActiveTab();
+        // Nghỉ ngắn giữa các chương tránh chạm rate limit 429
+        await new Promise(r => setTimeout(r, 600));
+      }
+
+      state.emsBatchRunning = false;
+      state.emsBatchPaused = false;
+      state.emsBatchCurrentCh = '';
+      showToast(`🎉 Hoàn tất trích xuất & gộp an toàn ${state.emsBatchDoneCount}/${state.emsBatchTotalCount} chương vào Syllabus IMAT!`, 'success');
+      renderActiveTab();
     }
 
     function handleBookFileUpload(event) {
@@ -15906,20 +17319,25 @@ function resetCustomDiagram(caseId) {
       const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
       const bookId = 'custom-book-' + Date.now();
       if (isPdf) {
+        // Tự động kích hoạt trình đọc PDF.js thông minh nếu là sách lớn (> 2MB hoặc tên chứa EnterMedSchool / Biology)
+        if (file.size > 2 * 1024 * 1024 || /entermedschool|biology|imat/i.test(file.name)) {
+          handleEnterMedSchoolPdfUpload(event);
+        }
         const blobUrl = URL.createObjectURL(file);
         const newBook = {
           id: bookId,
           title: file.name.replace(/\.pdf$/i, ''),
-          subtitle: 'Tài liệu PDF cá nhân (Trình xem tích hợp)',
+          subtitle: 'Tài liệu PDF cá nhân (Trình xem tích hợp + PDF.js Importer)',
           subject: 'Custom PDF',
           isCustom: true,
           isPdf: true,
           pdfUrl: blobUrl,
-          chapters: [{ title: 'Trình đọc PDF & Ghi chú bôi đen', html: `<p>Tài liệu PDF <b>${escapeHTML(file.name)}</b> đang mở ở khung dưới. Bạn có thể dán đoạn cần giải thích vào ô ghi chú nhanh để dùng <b>✨ Giải thích ELI5</b> hoặc <b>➕ Tạo Flashcard</b>.</p>`, quiz: [] }]
+          chapters: [{ title: 'Trình đọc PDF & Ghi chú bôi đen', html: `<p>Tài liệu PDF <b>${escapeHTML(file.name)}</b> đang mở ở khung dưới. Bạn có thể bấm nút <b>📚 Nạp PDF EnterMedSchool (13 Chương)</b> ở thanh công cụ phía trên để tách chương &amp; gộp vào Syllabus, hoặc dán đoạn khó sang Cột Trợ Lý bên phải để dùng <b>👶 Giải thích ELI5</b>, <b>🗺️ Sơ đồ mũi tên</b>, <b>➕ Flashcard Anki</b>.</p>`, quiz: [] }]
         };
         state.customBooks = [newBook, ...(state.customBooks || [])];
         state.bookActiveId = bookId;
         state.bookChapterIdx = 0;
+        state.bookSegmentIdx = 0;
         state.bookImportOpen = false;
         showToast(`📖 Đã mở file PDF "${file.name}" trong Interactive Books!`, 'success');
         renderActiveTab();
@@ -15958,6 +17376,7 @@ function resetCustomDiagram(caseId) {
         persistCustomBooks();
         state.bookActiveId = bookId;
         state.bookChapterIdx = 0;
+        state.bookSegmentIdx = 0;
         state.bookImportOpen = false;
         showToast(`📚 Đã nạp "${newBook.title}" (${chapters.length} chương) vào Interactive Books!`, 'success');
         renderActiveTab();
@@ -15977,6 +17396,153 @@ function resetCustomDiagram(caseId) {
       renderActiveTab();
     }
 
+    function renderEnterMedSchoolImporterPanel() {
+      const chapters = (Array.isArray(state.emsPdfChapters) && state.emsPdfChapters.length)
+        ? state.emsPdfChapters
+        : initDefaultEmsChapters(state.emsPdfTotalPages || 175);
+      const selectedCount = chapters.filter(c => c.selected).length;
+      const doneCount = chapters.filter(c => c.status === 'done').length;
+      const anatomyLessons = IMAT_SYLLABUS_LESSONS.filter(l => isAnatomyOutsideEmsLesson(l.id));
+
+      return `
+        <div class="bg-white dark:bg-[#1C1625] rounded-3xl p-5 border-2 border-amber-300 dark:border-amber-500/40 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 text-[11px] font-extrabold">PDF.js Smart Importer · Không tràn RAM</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 text-[11px] font-extrabold">Gộp an toàn · Không ghi đè Note cũ</span>
+              </div>
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-[#1E293B] dark:text-white mt-1.5">
+                📚 Trình Nạp Giáo Trình EnterMedSchool IMAT Biology 2027 (175 trang · 13 Chương)
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                Tự động tách từng trang bằng PDF.js, nhận diện 13 chương, giữ nguyên &amp; dịch có dấu chuẩn UTF-8 các hộp <b>Lightbulb Moments</b>, <b>Keep This in Mind</b>, <b>Exam Tip</b> rồi gộp thẳng vào đúng mục Syllabus IMAT.
+              </p>
+            </div>
+            <button type="button" onclick="state.emsPdfModalOpen=false; renderActiveTab();" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-extrabold">Thu gọn ✕</button>
+          </div>
+
+          <!-- Upload Bar & Controls -->
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs cursor-pointer shadow-sm transition">
+                📂 Chọn file PDF EnterMedSchool (175 tr.)
+                <input type="file" accept=".pdf,application/pdf" onchange="handleEnterMedSchoolPdfUpload(event)" class="hidden" />
+              </label>
+              <div class="text-xs font-bold text-amber-950 dark:text-amber-100">
+                ${state.emsPdfParsing
+                  ? `⏳ Đang đọc PDF.js cuốn chiếu từng trang: ${state.emsPdfParseProgress}%...`
+                  : state.emsPdfFileName
+                    ? `📄 Đã nạp: <b>${escapeHTML(state.emsPdfFileName)}</b> (${state.emsPdfTotalPages} trang · ${doneCount}/13 chương đã gộp)`
+                    : 'Chưa chọn PDF — bạn vẫn có thể xem trước bản đồ 13 chương chuẩn EnterMedSchool bên dưới.'}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="selectAllEmsChapters(true)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-amber-300 dark:border-white/15 text-[11px] font-extrabold text-amber-900 dark:text-amber-200">☑ Chọn tất cả 13</button>
+              <button type="button" onclick="selectAllEmsChapters(false)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/15 text-[11px] font-extrabold text-slate-600 dark:text-slate-300">☐ Bỏ chọn</button>
+              ${state.emsBatchRunning ? `
+                <button type="button" onclick="togglePauseEnterMedSchoolExtraction()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm">
+                  ${state.emsBatchPaused ? '▶️ Tiếp tục trích xuất' : '⏸️ Tạm dừng'}
+                </button>
+              ` : `
+                <button type="button" onclick="startEnterMedSchoolExtraction()" ${state.emsPdfParsing || selectedCount === 0 ? 'disabled' : ''} class="px-4 py-1.5 rounded-xl bg-[#D6337C] hover:bg-[#AD1E62] text-white font-extrabold text-xs shadow-sm disabled:opacity-50 transition">
+                  🤖 Trích xuất &amp; Gộp ${selectedCount} chương đã chọn
+                </button>
+              `}
+            </div>
+          </div>
+
+          ${state.emsPdfParsing ? `
+            <div class="w-full h-2.5 rounded-full bg-amber-100 dark:bg-white/10 overflow-hidden">
+              <div class="h-full bg-amber-500 transition-all duration-200" style="width:${state.emsPdfParseProgress}%"></div>
+            </div>
+          ` : ''}
+
+          ${state.emsBatchRunning ? `
+            <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/35 text-xs font-bold text-indigo-900 dark:text-indigo-200 flex items-center justify-between gap-2">
+              <span>${state.emsBatchPaused ? '⏸️ Đang tạm dừng' : `⏳ Đang xử lý ${escapeHTML(state.emsBatchCurrentCh)}...`} (${state.emsBatchDoneCount}/${state.emsBatchTotalCount} chương)</span>
+              <span>Tiến độ ${state.emsBatchTotalCount ? Math.round((state.emsBatchDoneCount / state.emsBatchTotalCount) * 100) : 0}%</span>
+            </div>
+          ` : ''}
+
+          <!-- 13-Chapter Syllabus Mapping Table -->
+          <div class="overflow-x-auto rounded-2xl border border-[#FDE7F0] dark:border-white/10">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#FFF7FA] dark:bg-white/5 text-[11px] font-extrabold text-slate-600 dark:text-slate-300">
+                  <th class="py-2 px-2.5 w-8">Chọn</th>
+                  <th class="py-2 px-2.5">Chương EnterMedSchool (13 Chương)</th>
+                  <th class="py-2 px-2.5">Khớp Syllabus IMAT</th>
+                  <th class="py-2 px-2.5 w-36">Trang đầu – cuối</th>
+                  <th class="py-2 px-2.5 text-right">Trạng thái / Chạy lẻ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${chapters.map((c, idx) => `
+                  <tr class="border-t border-[#FDE7F0] dark:border-white/10 align-middle hover:bg-[#FFFBFD] dark:hover:bg-white/5">
+                    <td class="py-2 px-2.5">
+                      <input type="checkbox" ${c.selected ? 'checked' : ''} onchange="toggleEmsChapterSelect(${idx}, this.checked)" class="w-4 h-4 accent-[#D6337C] cursor-pointer" />
+                    </td>
+                    <td class="py-2 px-2.5">
+                      <div class="font-extrabold text-[#1E293B] dark:text-white">${escapeHTML(c.code)}: ${escapeHTML(c.title)}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(c.topics)}</div>
+                    </td>
+                    <td class="py-2 px-2.5">
+                      <span class="px-2 py-0.5 rounded-lg bg-[#FDE7F0] dark:bg-pink-900/45 text-[#9D174D] dark:text-pink-200 font-extrabold text-[11px] whitespace-nowrap">${escapeHTML(c.syllabusLabel)}</span>
+                    </td>
+                    <td class="py-2 px-2.5 whitespace-nowrap">
+                      <input type="number" min="1" max="${Math.max(1, state.emsPdfTotalPages || 175)}" value="${c.pageStart}" onchange="updateEmsChapterPageRange(${idx}, 'pageStart', this.value)" class="w-12 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-white/15 text-center font-bold text-[11px]" />
+                      <span class="mx-0.5 text-slate-400">–</span>
+                      <input type="number" min="1" max="${Math.max(1, state.emsPdfTotalPages || 175)}" value="${c.pageEnd}" onchange="updateEmsChapterPageRange(${idx}, 'pageEnd', this.value)" class="w-12 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-white/15 text-center font-bold text-[11px]" />
+                    </td>
+                    <td class="py-2 px-2.5 text-right whitespace-nowrap">
+                      ${c.status === 'running'
+                        ? '<span class="text-indigo-600 dark:text-indigo-300 font-extrabold">⏳ Đang trích...</span>'
+                        : c.status === 'done'
+                          ? `<span class="text-emerald-700 dark:text-emerald-300 font-extrabold">✅ Đã gộp</span>`
+                          : `<button type="button" onclick="extractSingleEmsChapter(${idx})" ${state.emsBatchRunning ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100 font-extrabold text-[11px]">✨ Trích riêng</button>`}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          ${state.emsBatchLog && state.emsBatchLog.length ? `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 max-h-28 overflow-y-auto space-y-1 text-[11px] text-slate-700 dark:text-slate-300">
+              ${state.emsBatchLog.slice(0, 8).map(l => `<div>${escapeHTML(l)}</div>`).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Badge phạm vi Giải phẫu & Sinh lý người (Biology 4.1–4.5 ngoài 13 chương EnterMedSchool) -->
+          <div class="p-4 rounded-2xl bg-rose-50/90 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-500/35 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-extrabold text-rose-900 dark:text-rose-200">
+                🩺 Cảnh báo phạm vi: Biology 4.1–4.5 (Anatomy &amp; Physiology) nằm ngoài 13 chương EnterMedSchool
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-rose-200/80 dark:bg-rose-900/60 text-rose-900 dark:text-rose-100 text-[10.5px] font-extrabold">Tạo trực tiếp bằng Note 5 tầng AI</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${anatomyLessons.map(al => {
+                const safeAlId = escapeHTML(al.id).replace(/'/g, '&#39;');
+                const hasNote = Boolean(state.hocGeneratedLessons && state.hocGeneratedLessons[al.id]);
+                return `
+                  <button type="button" onclick="selectMicroLesson('${safeAlId}'); switchTab('hoc'); autoGenerateSyllabusLessonContent('${safeAlId}', false);" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${
+                    hasNote
+                      ? 'bg-emerald-50 dark:bg-emerald-900/35 border-emerald-300 text-emerald-800 dark:text-emerald-200'
+                      : 'bg-white dark:bg-[#241B30] border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 hover:bg-rose-600 hover:text-white'
+                  }">
+                    ${hasNote ? '✓ ' : '✨ '}${escapeHTML(al.code)} · Tạo Note chuẩn Syllabus
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderInteractiveBooks(container) {
       const books = getAllInteractiveBooks();
       const activeBook = books.find(b => b.id === state.bookActiveId) || books[0];
@@ -15984,113 +17550,215 @@ function resetCustomDiagram(caseId) {
       if (state.bookChapterIdx >= (activeBook.chapters || []).length) state.bookChapterIdx = 0;
       const ch = activeBook.chapters[state.bookChapterIdx] || { title: 'Nội dung', html: '', quiz: [] };
 
+      const segments = splitChapterIntoSegments(ch.html);
+      if ((state.bookSegmentIdx || 0) >= segments.length) state.bookSegmentIdx = 0;
+      const segIdx = state.bookSegmentIdx || 0;
+      const curSeg = segments[segIdx] || { title: ch.title, html: ch.html };
+      const segKey = getBookSegmentKey(activeBook.id, state.bookChapterIdx, segIdx);
+      const safeSegKey = escapeHTML(segKey).replace(/'/g, '&#39;');
+
+      const bookProgress = getBookReadingProgressStats(activeBook);
+      const isSegDone = Boolean(state.bookReadProgress && state.bookReadProgress[segKey]);
+      const segTraps = state.bookTrapHighlightsByKey[segKey] || [];
+      const transformedHtml = buildTransformedBookSegmentHTML(curSeg.html, segKey, segTraps);
+      const feynmanPrompt = state.bookFeynmanPromptByKey[segKey] || null;
+      const feynmanFeedback = state.bookFeynmanFeedbackByKey[segKey] || null;
+      const feynmanDraft = (state.bookFeynmanAnswerDraft && state.bookFeynmanAnswerDraft[segKey]) || '';
+
       container.innerHTML = `
         <div class="space-y-4 animate-pop">
-          <!-- Top Library Bar -->
+          <!-- 1. TOP LIBRARY & ACTIVE READING HEADER -->
           <div class="bg-white dark:bg-[#1C1625] rounded-3xl p-5 border border-[#FDE7F0] dark:border-white/10 shadow-sm space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  <button onclick="switchTab('hub')" class="text-[#D6337C] dark:text-pink-300 hover:underline">← Bảng 7 Module</button> · Bôi đen đoạn bất kỳ để AI giải thích ELI5 hoặc tạo Flashcard
+                  <button onclick="switchTab('hub')" class="text-[#D6337C] dark:text-pink-300 hover:underline">← Bảng 7 Module</button> · Active Reading Studio (Cloze · Soi bẫy IMAT · ELI5 · Sơ đồ mũi tên · Feynman Check)
                 </div>
                 <h2 class="font-display font-extrabold text-xl text-[#4A3441] dark:text-white mt-0.5">
-                  Interactive Books — Sách & Tài Liệu Ôn Tập Tương Tác
+                  Interactive Books — Phòng Đọc Chủ Động IMAT
                 </h2>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="state.emsPdfModalOpen=!state.emsPdfModalOpen; renderActiveTab();" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-sm transition whitespace-nowrap">
+                  📚 ${state.emsPdfModalOpen ? 'Đóng' : 'Nạp PDF EnterMedSchool (13 Ch.)'}
+                </button>
                 <label class="px-3.5 py-2 rounded-xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-extrabold text-xs cursor-pointer transition whitespace-nowrap">
                   📥 Nạp sách HTML / PDF / TXT
                   <input type="file" accept=".html,.htm,.pdf,.txt,.md" onchange="handleBookFileUpload(event)" class="hidden" />
                 </label>
-                <button onclick="state.drivePanelOpen=true; switchTab('dautrum');" class="px-3.5 py-2 rounded-xl bg-[#FFF7FA] dark:bg-white/5 text-[#4A3441] dark:text-slate-200 border border-[#FDE7F0] dark:border-white/15 font-extrabold text-xs whitespace-nowrap">
-                  ☁️ Lấy sách từ Google Drive
+                <button type="button" onclick="exportActiveBookMarkdown()" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-white/10 text-white font-extrabold text-xs whitespace-nowrap">
+                  📥 Xuất Note (.md)
+                </button>
+                <button type="button" onclick="exportSynapseProTSV()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs whitespace-nowrap">
+                  📇 Xuất Anki (.tsv)
                 </button>
               </div>
             </div>
 
-            <!-- Book Selector Tabs -->
-            <div class="flex flex-wrap gap-2">
-              ${books.map(b => `
-                <button onclick="state.bookActiveId='${escapeHTML(b.id)}'; state.bookChapterIdx=0; state.bookSelectedText=''; state.bookAiEli5Result=''; renderActiveTab();" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold transition ${
-                  b.id === activeBook.id
-                    ? 'bg-[#4A3441] dark:bg-[#E06C9F] text-white shadow-sm'
-                    : 'bg-[#FFF7FA] dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-[#FDE7F0] dark:border-white/10 hover:border-[#E06C9F]'
+            <!-- Book Selector Tabs + Reading Progress Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                ${books.map(b => `
+                  <button onclick="state.bookActiveId='${escapeHTML(b.id)}'; state.bookChapterIdx=0; state.bookSegmentIdx=0; state.bookSelectedText=''; state.bookAiEli5Result=''; state.bookArrowMapResult=''; renderActiveTab();" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold transition ${
+                    b.id === activeBook.id
+                      ? 'bg-[#4A3441] dark:bg-[#E06C9F] text-white shadow-sm'
+                      : 'bg-[#FFF7FA] dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-[#FDE7F0] dark:border-white/10 hover:border-[#E06C9F]'
+                  }">
+                    📖 ${escapeHTML(b.title)}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-2 min-w-[200px]">
+                <span class="text-[11px] font-extrabold text-[#9D174D] dark:text-pink-300 whitespace-nowrap">Tiến độ đọc: ${bookProgress.done}/${bookProgress.total} đoạn (${bookProgress.pct}%)</span>
+                <div class="flex-1 h-2 rounded-full bg-[#FDE7F0] dark:bg-white/10 overflow-hidden min-w-[80px]">
+                  <div class="h-full bg-gradient-to-r from-[#D6337C] to-emerald-500 transition-all duration-300" style="width:${bookProgress.pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Collapsible Chapter Selector Strip -->
+            <div class="pt-2 border-t border-[#FDE7F0] dark:border-white/10 flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 mr-1">📑 Mục lục chương:</span>
+              ${(activeBook.chapters || []).map((c, idx) => `
+                <button onclick="state.bookChapterIdx=${idx}; state.bookSegmentIdx=0; state.bookSelectedText=''; state.bookAiEli5Result=''; state.bookArrowMapResult=''; renderActiveTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  idx === state.bookChapterIdx
+                    ? 'bg-[#FDE7F0] dark:bg-pink-950/55 text-[#9D174D] dark:text-pink-200 border border-[#F8D3E3] dark:border-pink-500/40'
+                    : 'bg-[#FFFBFD] dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-transparent hover:border-[#F8D3E3]'
                 }">
-                  📖 ${escapeHTML(b.title)}
+                  ${escapeHTML(c.title)}
                 </button>
               `).join('')}
             </div>
           </div>
 
-          <!-- Two-Column Reader Workspace -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <!-- TOC Sidebar -->
-            <aside class="lg:col-span-4 bg-white dark:bg-[#1C1625] rounded-3xl p-4 border border-[#FDE7F0] dark:border-white/10 space-y-3">
-              <div>
-                <div class="text-xs font-extrabold text-[#B4457A] dark:text-pink-300">Mục lục giáo trình</div>
-                <div class="font-display font-extrabold text-base text-[#4A3441] dark:text-white">${escapeHTML(activeBook.title)}</div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(activeBook.subtitle || '')}</p>
-              </div>
-              <div class="space-y-1.5">
-                ${(activeBook.chapters || []).map((c, idx) => `
-                  <button onclick="state.bookChapterIdx=${idx}; state.bookSelectedText=''; state.bookAiEli5Result=''; renderActiveTab();" class="w-full text-left px-3 py-2.5 rounded-2xl text-xs font-bold transition ${
-                    idx === state.bookChapterIdx
-                      ? 'bg-[#FDE7F0] dark:bg-pink-950/50 text-[#9D174D] dark:text-pink-200 border border-[#F8D3E3] dark:border-pink-500/35'
-                      : 'bg-[#FFFBFD] dark:bg-white/5 text-slate-700 dark:text-slate-300 hover:bg-[#FFF7FA]'
-                  }">
-                    ${escapeHTML(c.title)}
-                  </button>
-                `).join('')}
-              </div>
+          <!-- 2. ENTERMEDSCHOOL 13-CHAPTER SMART PDF.JS IMPORTER (TOGGLEABLE) -->
+          ${state.emsPdfModalOpen ? renderEnterMedSchoolImporterPanel() : ''}
 
-              <!-- Quick Manual Passage Input (Helpful on iPad/PDF) -->
-              <div class="pt-3 border-t border-[#FDE7F0] dark:border-white/10 space-y-2">
-                <div class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300">✨ Chọn/dán đoạn cần ELI5 hoặc tạo Flashcard:</div>
-                <textarea id="book-manual-sel" rows="2" oninput="state.bookSelectedText=this.value" placeholder="Bôi đen trực tiếp trên trang sách hoặc dán câu khó vào đây..." class="w-full p-2.5 rounded-xl border border-[#FDE7F0] dark:border-white/15 text-xs">${escapeHTML(state.bookSelectedText || '')}</textarea>
-                <div class="flex gap-1.5">
-                  <button onclick="explainSelectedBookPassageELI5()" ${state.bookAiEli5Loading ? 'disabled' : ''} class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] transition">
-                    ${state.bookAiEli5Loading ? '⏳ Đang giải...' : '✨ Giải thích ELI5'}
+          <!-- 3. SPLIT-SCREEN ACTIVE READING WORKSPACE (TRANG SÁCH TRÁI + CỘT TRỢ LÝ PHẢI) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- LEFT: MAIN READER CANVAS (8 cols) -->
+            <div class="lg:col-span-8 space-y-4 min-w-0">
+              <!-- Active Reading Toolbar -->
+              <div class="bg-white dark:bg-[#1C1625] rounded-2xl p-3.5 border border-[#FDE7F0] dark:border-white/10 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="toggleBookClozeMode()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border ${
+                    state.bookClozeMode
+                      ? 'bg-[#D6337C] text-white border-[#D6337C] shadow-sm'
+                      : 'bg-[#FFF0F6] dark:bg-pink-950/35 text-[#9D174D] dark:text-pink-200 border-[#F8D3E3] dark:border-pink-500/35 hover:bg-[#FDE7F0]'
+                  }">
+                    👁️ Chế độ Che từ khóa (Cloze): ${state.bookClozeMode ? 'ĐANG BẬT' : 'Tắt'}
                   </button>
-                  <button onclick="createFlashcardFromBookSelection()" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] transition">
-                    ➕ Tạo Flashcard
+                  ${state.bookClozeMode ? `
+                    <button type="button" onclick="revealAllBookClozesInSegment('${safeSegKey}', true)" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/35 text-emerald-800 dark:text-emerald-200 text-[11px] font-extrabold">Mở hết</button>
+                    <button type="button" onclick="revealAllBookClozesInSegment('${safeSegKey}', false)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[11px] font-extrabold">Che lại</button>
+                  ` : ''}
+                  <button type="button" onclick="scanBookPageImatTraps()" ${state.bookTrapScanLoading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold shadow-sm transition disabled:opacity-60">
+                    ${state.bookTrapScanLoading ? '⏳ AI đang soi bẫy...' : `🔍 Soi bẫy IMAT trang này${segTraps.length ? ` (${segTraps.length})` : ''}`}
                   </button>
                 </div>
-              </div>
-            </aside>
 
-            <!-- Reading Area & Chapter Quiz -->
-            <div class="lg:col-span-8 space-y-4">
-              <!-- Highlight Floating Action Bar -->
+                <!-- Segment switcher -->
+                <div class="flex items-center gap-1.5">
+                  ${segments.length > 1 ? segments.map((_, si) => {
+                    const sk = getBookSegmentKey(activeBook.id, state.bookChapterIdx, si);
+                    const done = Boolean(state.bookReadProgress && state.bookReadProgress[sk]);
+                    return `<button type="button" onclick="state.bookSegmentIdx=${si}; renderActiveTab();" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
+                      si === segIdx
+                        ? 'bg-[#4A3441] dark:bg-[#E06C9F] text-white'
+                        : done
+                          ? 'bg-emerald-50 dark:bg-emerald-900/35 text-emerald-700 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/35'
+                          : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                    }">${done ? '✓ ' : ''}Đoạn ${si + 1}</button>`;
+                  }).join('') : ''}
+                </div>
+              </div>
+
+              <!-- Floating Highlight Action Bar (3 buttons on text selection) -->
               <div id="book-selection-toolbar" class="${state.bookSelectedText ? '' : 'hidden '}bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-500/40 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="min-w-0 flex-1 text-indigo-950 dark:text-indigo-100">
-                  <b>Đoạn đang chọn:</b> <span id="book-sel-preview">${escapeHTML((state.bookSelectedText || '').slice(0, 110))}</span>
+                  <b>Đoạn đang chọn:</b> <span id="book-sel-preview">${escapeHTML((state.bookSelectedText || '').slice(0, 100))}</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="explainSelectedBookPassageELI5()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-extrabold text-[11px]">✨ Giải thích ELI5</button>
-                  <button onclick="createFlashcardFromBookSelection()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]">➕ Tạo Flashcard</button>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="explainSelectedBookPassageELI5()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px]">👶 Giải thích ELI5</button>
+                  <button type="button" onclick="summarizeBookSelectionArrowMap()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-[11px]">🗺️ Sơ đồ mũi tên</button>
+                  <button type="button" onclick="createFlashcardFromBookSelection()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px]">➕ Tạo Flashcard Anki</button>
                 </div>
               </div>
 
-              ${state.bookAiEli5Result ? `
-                <div class="bg-white dark:bg-[#241B30] rounded-3xl p-4 border-2 border-indigo-300 dark:border-indigo-500/40 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-indigo-700 dark:text-indigo-300">✨ Giải thích ELI5 từ đoạn đã chọn</span>
-                    <button onclick="state.bookAiEli5Result=''; renderActiveTab();" class="text-xs text-slate-400 hover:text-slate-600 font-bold">Đóng ✕</button>
-                  </div>
-                  <div>${escapeHTML(state.bookAiEli5Result)}</div>
-                </div>
-              ` : ''}
-
+              <!-- Book Page Content -->
               <div class="bg-white dark:bg-[#1C1625] rounded-3xl p-5 sm:p-6 border border-[#FDE7F0] dark:border-white/10 shadow-sm space-y-4" onmouseup="handleBookTextSelection()" ontouchend="handleBookTextSelection()">
-                <h3 class="font-display font-extrabold text-lg sm:text-xl text-[#4A3441] dark:text-white pb-2 border-b border-[#FDE7F0] dark:border-white/10">
-                  ${escapeHTML(ch.title)}
-                </h3>
-                <div class="book-prose text-slate-700 dark:text-slate-200">
-                  ${ch.html || ''}
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#FDE7F0] dark:border-white/10">
+                  <div>
+                    <div class="text-[11px] font-extrabold text-[#B4457A] dark:text-pink-300">${escapeHTML(ch.title)} · Đoạn ${segIdx + 1}/${segments.length}</div>
+                    <h3 class="font-display font-extrabold text-lg sm:text-xl text-[#1E293B] dark:text-white">${escapeHTML(curSeg.title || ch.title)}</h3>
+                  </div>
+                  <button type="button" onclick="markBookSegmentCompleteManual('${safeSegKey}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                    isSegDone
+                      ? 'bg-emerald-100 dark:bg-emerald-900/45 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-500/40'
+                      : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-emerald-50'
+                  }">${isSegDone ? '✅ Đã đọc xong đoạn này' : '○ Đánh dấu xong đoạn'}</button>
                 </div>
+
+                ${state.bookClozeMode ? `
+                  <div class="px-3 py-2 rounded-xl bg-[#FFF0F6] dark:bg-pink-950/35 border border-[#F8D3E3] dark:border-pink-500/35 text-xs font-bold text-[#9D174D] dark:text-pink-200">
+                    👁️ <b>Chế độ Active Recall Cloze đang bật:</b> Tự nhẩm đáp án rồi bấm vào từng ô mờ để lật mở. Sau khi mở, bấm <b>+Anki</b> ngay bên cạnh từ khóa để lưu thành thẻ ôn tập!
+                  </div>
+                ` : ''}
+
+                <div class="book-prose text-slate-800 dark:text-slate-100">
+                  ${transformedHtml}
+                </div>
+
                 ${activeBook.isPdf && activeBook.pdfUrl ? `
                   <div class="rounded-2xl overflow-hidden border border-[#FDE7F0] dark:border-white/15 bg-slate-900">
                     <iframe src="${escapeHTML(activeBook.pdfUrl)}" class="w-full h-[540px]" title="${escapeHTML(activeBook.title)}"></iframe>
+                  </div>
+                ` : ''}
+
+                <!-- Segment Next/Prev Footer -->
+                ${segments.length > 1 ? `
+                  <div class="pt-3 border-t border-[#FDE7F0] dark:border-white/10 flex items-center justify-between gap-2">
+                    <button type="button" onclick="state.bookSegmentIdx=Math.max(0, ${segIdx - 1}); renderActiveTab();" ${segIdx === 0 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-extrabold text-slate-700 dark:text-slate-200 disabled:opacity-40">← Đoạn trước</button>
+                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Đoạn ${segIdx + 1} / ${segments.length}</span>
+                    <button type="button" onclick="state.bookSegmentIdx=Math.min(${segments.length - 1}, ${segIdx + 1}); renderActiveTab();" ${segIdx >= segments.length - 1 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-[#D6337C] text-white text-xs font-extrabold disabled:opacity-40">Đoạn tiếp theo →</button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- 🧠 CHỐT KIẾN THỨC — FEYNMAN CHECK CUỐI MỖI ĐOẠN ĐỌC -->
+              <div class="bg-white dark:bg-[#1C1625] rounded-3xl p-5 border-2 border-emerald-200 dark:border-emerald-500/35 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-display font-extrabold text-base text-emerald-900 dark:text-emerald-200">🧠 Chốt kiến thức — Feynman Check (Đoạn ${segIdx + 1})</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Tự giải thích lại bản chất bằng ngôn ngữ của bạn (tiếng Việt hoặc tiếng Anh) để chắc chắn hiểu sâu trước khi sang đoạn mới.</p>
+                  </div>
+                  <button type="button" onclick="requestBookFeynmanQuestion()" ${state.bookFeynmanLoading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition disabled:opacity-60">
+                    ${state.bookFeynmanLoading ? '⏳ Đang tạo câu hỏi...' : (feynmanPrompt ? '🔄 Đổi câu hỏi Feynman' : '🤖 AI đặt câu hỏi Feynman')}
+                  </button>
+                </div>
+
+                ${feynmanPrompt ? `
+                  <div class="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-500/30 text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-100 leading-relaxed">
+                    ❓ <b>Thử thách Feynman:</b> ${escapeHTML(feynmanPrompt.question)}
+                  </div>
+                ` : ''}
+
+                <textarea rows="2" oninput="state.bookFeynmanAnswerDraft['${safeSegKey}']=this.value" placeholder="Gõ 1–3 câu giải thích cơ chế bằng lời của bạn (VI hoặc EN)..." class="w-full p-3 rounded-2xl border border-emerald-200 dark:border-white/15 bg-[#FFFBFD] dark:bg-[#241B30] text-xs sm:text-sm">${escapeHTML(feynmanDraft)}</textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Hoàn thành Feynman Check để nhận +15 XP &amp; tự động tăng % tiến độ đọc!</span>
+                  <button type="button" onclick="submitBookFeynmanAnswer()" ${state.bookFeynmanLoading ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-[#D6337C] hover:bg-[#AD1E62] text-white font-extrabold text-xs shadow-sm transition disabled:opacity-60">
+                    ${state.bookFeynmanLoading ? '⏳ AI đang chấm...' : '✅ Nộp & Chấm điểm ngay'}
+                  </button>
+                </div>
+
+                ${feynmanFeedback ? `
+                  <div class="p-3.5 rounded-2xl border text-xs sm:text-sm leading-relaxed ${
+                    feynmanFeedback.passed
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-500/40 text-emerald-950 dark:text-emerald-100'
+                      : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-500/40 text-amber-950 dark:text-amber-100'
+                  }">
+                    <div class="font-extrabold mb-1">${feynmanFeedback.passed ? '🎉 Đạt Feynman Check' : '💡 Cần bổ sung thêm ý'} · Điểm hiểu bản chất: ${feynmanFeedback.score}/10</div>
+                    <div class="whitespace-pre-line">${escapeHTML(feynmanFeedback.feedback)}</div>
                   </div>
                 ` : ''}
               </div>
@@ -16127,6 +17795,68 @@ function resetCustomDiagram(caseId) {
                 </div>
               ` : ''}
             </div>
+
+            <!-- RIGHT: SPLIT-SCREEN MARGIN COMPANION (4 cols) -->
+            <aside class="lg:col-span-4 space-y-3 lg:sticky lg:top-20 min-w-0">
+              <div class="bg-white dark:bg-[#1C1625] rounded-3xl p-4 border border-[#FDE7F0] dark:border-white/10 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-display font-extrabold text-sm text-[#9D174D] dark:text-pink-300">✨ Cột Trợ Lý Đọc Chủ Động</div>
+                  <span class="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">Split-Screen Companion</span>
+                </div>
+
+                <!-- Highlight / Paste Input + 3 Core Active Reading Actions -->
+                <div class="space-y-2">
+                  <textarea id="book-manual-sel" rows="2" oninput="state.bookSelectedText=this.value" placeholder="Bôi đen chữ bên trang sách hoặc dán câu khó vào đây..." class="w-full p-2.5 rounded-xl border border-[#FDE7F0] dark:border-white/15 bg-[#FFFBFD] dark:bg-[#241B30] text-xs">${escapeHTML(state.bookSelectedText || '')}</textarea>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-1.5">
+                    <button type="button" onclick="explainSelectedBookPassageELI5()" ${state.bookAiEli5Loading ? 'disabled' : ''} class="py-2 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] transition disabled:opacity-60">
+                      ${state.bookAiEli5Loading ? '⏳ ELI5...' : '👶 Giải thích ELI5'}
+                    </button>
+                    <button type="button" onclick="summarizeBookSelectionArrowMap()" ${state.bookArrowMapLoading ? 'disabled' : ''} class="py-2 px-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-[11px] transition disabled:opacity-60">
+                      ${state.bookArrowMapLoading ? '⏳ Sơ đồ...' : '🗺️ Sơ đồ mũi tên'}
+                    </button>
+                    <button type="button" onclick="createFlashcardFromBookSelection()" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] transition">
+                      ➕ Tạo Flashcard
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Companion Output Tabs -->
+                <div class="flex gap-1 pt-2 border-t border-[#FDE7F0] dark:border-white/10">
+                  <button type="button" onclick="state.bookMarginTab='eli5'; renderActiveTab();" class="flex-1 py-1.5 rounded-xl text-[11px] font-extrabold transition ${state.bookMarginTab === 'eli5' ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'}">👶 ELI5</button>
+                  <button type="button" onclick="state.bookMarginTab='arrows'; renderActiveTab();" class="flex-1 py-1.5 rounded-xl text-[11px] font-extrabold transition ${state.bookMarginTab === 'arrows' ? 'bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-200' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'}">🗺️ Mũi tên</button>
+                  <button type="button" onclick="state.bookMarginTab='traps'; renderActiveTab();" class="flex-1 py-1.5 rounded-xl text-[11px] font-extrabold transition ${state.bookMarginTab === 'traps' ? 'bg-orange-100 dark:bg-orange-900/50 text-orange-800 dark:text-orange-200' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'}">🔍 Bẫy (${segTraps.length})</button>
+                </div>
+
+                <!-- Margin Content Display -->
+                <div class="min-h-[160px] max-h-[440px] overflow-y-auto pr-0.5 space-y-2.5 text-xs leading-relaxed">
+                  ${state.bookMarginTab === 'eli5' ? (
+                    state.bookAiEli5Loading
+                      ? '<div class="p-4 text-center text-indigo-600 dark:text-indigo-300 font-bold">⏳ Gemini đang viết giải thích ELI5 siêu dễ hiểu...</div>'
+                      : state.bookAiEli5Result
+                        ? `<div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-500/35 text-slate-800 dark:text-slate-100 whitespace-pre-line">${escapeHTML(state.bookAiEli5Result)}</div>`
+                        : '<div class="p-3.5 rounded-2xl bg-[#FFFBFD] dark:bg-white/5 border border-dashed border-[#F8D3E3] dark:border-white/15 text-slate-500 dark:text-slate-400">Bôi đen bất kỳ đoạn nào trên trang sách bên trái rồi bấm <b>👶 Giải thích ELI5</b> — giải thích tiếng Việt có dấu chuẩn UTF-8 sẽ hiện ngay tại đây mà không che mất sách.</div>'
+                  ) : state.bookMarginTab === 'arrows' ? (
+                    state.bookArrowMapLoading
+                      ? '<div class="p-4 text-center text-purple-600 dark:text-purple-300 font-bold">⏳ Đang rút gọn chuỗi cơ chế mũi tên...</div>'
+                      : state.bookArrowMapResult
+                        ? `<div class="p-3.5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/35 border border-purple-200 dark:border-purple-500/35 text-slate-800 dark:text-slate-100 whitespace-pre-line font-medium">${escapeHTML(state.bookArrowMapResult)}</div>`
+                        : '<div class="p-3.5 rounded-2xl bg-[#FFFBFD] dark:bg-white/5 border border-dashed border-purple-200 dark:border-white/15 text-slate-500 dark:text-slate-400">Bôi đen một đoạn cơ chế dài rồi bấm <b>🗺️ Sơ đồ mũi tên</b> để AI rút gọn thành <code>Bước 1 ➔ Bước 2 ➔ Kết quả</code>.</div>'
+                  ) : (
+                    state.bookTrapScanLoading
+                      ? '<div class="p-4 text-center text-orange-600 dark:text-orange-300 font-bold">⏳ AI đang soi 3–5 câu dễ gài bẫy IMAT nhất trang này...</div>'
+                      : segTraps.length
+                        ? segTraps.map((tr, ti) => `
+                            <div class="p-3 rounded-2xl bg-orange-50/80 dark:bg-orange-950/35 border border-orange-200 dark:border-orange-500/35 space-y-1">
+                              <div class="font-extrabold text-orange-900 dark:text-orange-200">⚠️ Bẫy #${ti + 1}: "${escapeHTML(tr.quote)}"</div>
+                              <div class="text-rose-800 dark:text-rose-200"><b>❌ Đề hay lừa:</b> ${escapeHTML(tr.trap)}</div>
+                              <div class="text-emerald-800 dark:text-emerald-200"><b>✅ Sự thật:</b> ${escapeHTML(tr.truth)}</div>
+                            </div>
+                          `).join('')
+                        : '<div class="p-3.5 rounded-2xl bg-[#FFFBFD] dark:bg-white/5 border border-dashed border-orange-200 dark:border-white/15 text-slate-500 dark:text-slate-400">Bấm nút <b>🔍 Soi bẫy IMAT trang này</b> trên thanh công cụ để AI bôi cam trực tiếp các cụm từ dễ bị lừa ngay trong trang sách &amp; giải thích ở đây!</div>'
+                  )}
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       `;
