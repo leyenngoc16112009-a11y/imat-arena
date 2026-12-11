@@ -1566,14 +1566,15 @@
             <span id="api-key-type-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">Chưa kiểm tra</span>
           </div>
 
-          <div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-500/30 space-y-1.5">
+          <div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-500/30 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label for="set-gemini-key" class="block text-xs font-extrabold text-indigo-900 dark:text-indigo-200">🔑 Gemini API Key</label>
+              <label for="set-gemini-key" class="block text-xs font-extrabold text-indigo-900 dark:text-indigo-200">🔑 Gemini API Key (AQ. / AIza / Dán nguyên lệnh cURL)</label>
               <button type="button" onclick="toggleGeminiKeyVisibility()" id="btn-toggle-gemini-key" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300 hover:underline">👁️ Hiện key</button>
             </div>
-            <input id="set-gemini-key" type="password" autocomplete="off" oninput="updateApiKeyTypeBadge(this.value)" placeholder="Dán Gemini API Key AIzaSy... vào đây" class="w-full px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-500/35 text-xs font-mono" />
+            <input id="set-gemini-key" type="password" autocomplete="off" onpaste="handleGeminiKeyPaste(event)" oninput="handleGeminiKeyInput(this.value)" placeholder="Dán Key AQ..., AIzaSy... hoặc nguyên lệnh cURL Quickstart vào đây" class="w-full px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-500/35 text-xs font-mono" />
+            <div id="gemini-endpoint-preview" class="hidden px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-indigo-200/80 dark:border-indigo-500/30 text-[11px] text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 flex-wrap"></div>
             <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-              💡 Lưu cục bộ trên trình duyệt (<code>imat_gemini_api_key</code>) để chạy ổn định trên <b>GitHub Pages</b> &amp; bản tĩnh. Nếu để trống, ứng dụng sẽ tự động gọi qua máy chủ tích hợp (<code>/api/gemini/generate</code>) khi chạy trên Google AI Studio.
+              💡 Hỗ trợ cả key <b>Vertex Express (<code>AQ.</code>)</b>, key <b>Google AI Studio (<code>AIza...</code>)</b> và dán thẳng <b>lệnh <code>cURL Quickstart</code></b> (tự động bóc tách API Key + Endpoint lưu vào trình duyệt để chạy ổn định trên <b>GitHub Pages</b>). Nếu để trống, ứng dụng tự động gọi qua máy chủ tích hợp (<code>/api/gemini/generate</code>).
             </p>
           </div>
 
@@ -1591,9 +1592,9 @@
           <div>
             <label for="set-gemini-model" class="block text-xs font-bold text-slate-600 mb-1">🤖 Chọn Model Gemini:</label>
             <select id="set-gemini-model" class="w-full px-3 py-2 rounded-xl border border-[#FDE7F0] text-xs font-bold">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng - Nhanh &amp; Miễn phí)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định - Nhanh, tiết kiệm quota &amp; đọc PDF tốt)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh &amp; Ổn định - Dự phòng)</option>
               <option value="gemini-2.5-pro">gemini-2.5-pro (Suy luận sâu - Phân tích đề khó &amp; PDF)</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Dự phòng nhẹ &amp; ổn định)</option>
             </select>
           </div>
 
@@ -6548,14 +6549,24 @@ function jsonOut(obj) {
       `;
     }
 
-    const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite'];
-    const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash';
-    const GEMINI_FALLBACK_MODEL = 'gemini-2.5-flash-lite';
+    const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro'];
+    const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+    const GEMINI_FALLBACK_MODEL = 'gemini-2.5-flash';
     const serverGeminiStatus = {
       checked: false,
       configured: false,
       defaultModel: GEMINI_DEFAULT_MODEL
     };
+
+    function normalizeGeminiModelId(rawModel) {
+      const m = String(rawModel || '').trim();
+      if (m === 'gemini-2.5-flash-lite') return 'gemini-3.5-flash-lite';
+      if (GEMINI_MODELS.includes(m)) return m;
+      return GEMINI_DEFAULT_MODEL;
+    }
+
+    const GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY = 'imat_gemini_custom_endpoint';
+    let pendingGeminiCustomEndpoint = null; // null = đọc từ localStorage, '' = xóa, 'https://...' = endpoint mới bóc từ cURL
 
     function getClientGeminiApiKey() {
       try {
@@ -6565,14 +6576,149 @@ function jsonOut(obj) {
       }
     }
 
+    function isAllowedGeminiEndpointUrl(urlStr) {
+      try {
+        const parsed = new URL(String(urlStr || '').trim());
+        if (parsed.protocol !== 'https:') return false;
+        const host = parsed.hostname.toLowerCase();
+        return (
+          host === 'generativelanguage.googleapis.com' ||
+          host === 'aiplatform.googleapis.com' ||
+          /^[a-z0-9-]+-aiplatform\.googleapis\.com$/.test(host)
+        );
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function sanitizeCustomGeminiEndpoint(urlStr) {
+      const raw = String(urlStr || '').trim().replace(/^['"`]+|['"`\\,;]+$/g, '');
+      if (!raw || !isAllowedGeminiEndpointUrl(raw)) return '';
+      try {
+        const u = new URL(raw);
+        u.searchParams.delete('key');
+        u.searchParams.delete('alt');
+        u.pathname = u.pathname.replace(/:streamGenerateContent\b/i, ':generateContent');
+        const cleanQuery = u.searchParams.toString();
+        return `${u.origin}${u.pathname}${cleanQuery ? '?' + cleanQuery : ''}`;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function getClientGeminiCustomEndpoint() {
+      try {
+        const raw = (localStorage.getItem(GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY) || '').trim();
+        return sanitizeCustomGeminiEndpoint(raw);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function isPlaceholderKeyToken(token) {
+      const t = String(token || '').trim();
+      if (!t || t.length < 8) return true;
+      return /^(\$|\$\{|<|YOUR_|API_KEY|GEMINI_API_KEY|REPLACE_|INSERT_)/i.test(t);
+    }
+
+    function parseGeminiKeyOrCurlInput(rawInput) {
+      const raw = String(rawInput || '').trim();
+      if (!raw) {
+        return { apiKey: '', customEndpoint: '', detectedType: 'empty', detectedModel: '', wasCurl: false };
+      }
+
+      const flattened = raw.replace(/\\\r?\n/g, ' ').replace(/\r?\n/g, ' ').trim();
+      const looksLikeCurlOrUrl = /\bcurl\b/i.test(flattened) || /https?:\/\//i.test(flattened);
+
+      if (looksLikeCurlOrUrl) {
+        let extractedUrl = '';
+        let extractedKey = '';
+        let detectedModel = '';
+
+        // 1. Trích xuất URL thuộc Google API (aiplatform.googleapis.com hoặc generativelanguage.googleapis.com)
+        const urlMatches = flattened.match(/https:\/\/[^\s'"`\\]+/gi) || [];
+        for (const candidate of urlMatches) {
+          const trimmedCand = candidate.replace(/[;,`'")\]]+$/, '');
+          if (isAllowedGeminiEndpointUrl(trimmedCand)) {
+            extractedUrl = trimmedCand;
+            break;
+          }
+        }
+
+        // 2. Bóc tách API Key ưu tiên từ ?key= trong URL/text, sau đó từ header x-goog-api-key, sau đó từ token AQ./AIza
+        if (extractedUrl) {
+          try {
+            const parsedU = new URL(extractedUrl);
+            const qKey = (parsedU.searchParams.get('key') || '').trim();
+            if (qKey && !isPlaceholderKeyToken(qKey)) extractedKey = qKey;
+          } catch (_) {}
+        }
+        if (!extractedKey) {
+          const queryMatch = flattened.match(/[?&]key=([^&#\s'"`\\]+)/i);
+          if (queryMatch && queryMatch[1]) {
+            let decoded = queryMatch[1];
+            try { decoded = decodeURIComponent(decoded); } catch (_) {}
+            decoded = decoded.trim();
+            if (!isPlaceholderKeyToken(decoded)) extractedKey = decoded;
+          }
+        }
+        if (!extractedKey) {
+          const headerMatch = flattened.match(/x-goog-api-key\s*:\s*([^\s'"`\\]+)/i);
+          if (headerMatch && headerMatch[1] && !isPlaceholderKeyToken(headerMatch[1])) {
+            extractedKey = headerMatch[1].trim();
+          }
+        }
+        if (!extractedKey) {
+          const tokenMatch = flattened.match(/\b(AQ\.[A-Za-z0-9._-]{10,}|AIza[A-Za-z0-9_-]{15,})\b/);
+          if (tokenMatch && tokenMatch[1]) {
+            extractedKey = tokenMatch[1].trim();
+          }
+        }
+
+        const customEndpoint = sanitizeCustomGeminiEndpoint(extractedUrl);
+        if (customEndpoint) {
+          const mMatch = customEndpoint.match(/\/models\/([^:/?]+)(?::|$)/i);
+          if (mMatch && mMatch[1]) {
+            const rawM = decodeURIComponent(mMatch[1]).trim();
+            const normM = rawM === 'gemini-2.5-flash-lite' ? 'gemini-3.5-flash-lite' : rawM;
+            if (GEMINI_MODELS.includes(normM)) detectedModel = normM;
+          }
+        }
+
+        return {
+          apiKey: extractedKey,
+          customEndpoint,
+          detectedType: extractedKey || customEndpoint ? 'curl' : 'custom',
+          detectedModel,
+          wasCurl: true
+        };
+      }
+
+      const cleanKey = flattened.replace(/^['"`]+|['"`]+$/g, '').trim();
+      let detectedType = 'custom';
+      if (/^AQ\./.test(cleanKey)) detectedType = 'aq';
+      else if (/^AIza/.test(cleanKey)) detectedType = 'aiza';
+
+      return {
+        apiKey: cleanKey,
+        customEndpoint: '',
+        detectedType,
+        detectedModel: '',
+        wasCurl: false
+      };
+    }
+
     function getSelectedGeminiModel() {
-      const m = (localStorage.getItem('imat_gemini_model') || GEMINI_DEFAULT_MODEL).trim();
-      if (GEMINI_MODELS.includes(m)) return m;
-      return GEMINI_DEFAULT_MODEL;
+      const raw = (localStorage.getItem('imat_gemini_model') || '').trim();
+      const normalized = normalizeGeminiModelId(raw);
+      if (raw !== normalized) {
+        try { localStorage.setItem('imat_gemini_model', normalized); } catch (_) {}
+      }
+      return normalized;
     }
 
     function getGeminiModelFallbackChain(primaryModel) {
-      const clean = GEMINI_MODELS.includes(primaryModel) ? primaryModel : GEMINI_DEFAULT_MODEL;
+      const clean = normalizeGeminiModelId(primaryModel);
       const chain = [clean];
       if (!chain.includes(GEMINI_DEFAULT_MODEL)) chain.push(GEMINI_DEFAULT_MODEL);
       if (!chain.includes(GEMINI_FALLBACK_MODEL)) chain.push(GEMINI_FALLBACK_MODEL);
@@ -6582,8 +6728,14 @@ function jsonOut(obj) {
     function migrateOldGeminiCache() {
       try {
         const m = (localStorage.getItem('imat_gemini_model') || '').trim();
-        if (!m || !GEMINI_MODELS.includes(m)) {
-          localStorage.setItem('imat_gemini_model', GEMINI_DEFAULT_MODEL);
+        const migrated = normalizeGeminiModelId(m);
+        if (!m || m !== migrated) {
+          localStorage.setItem('imat_gemini_model', migrated);
+        }
+        // Xóa cache model cũ nếu đang trỏ tới gemini-2.5-flash-lite
+        const cached = safeLoadJSON('imat_gemini_cache_v1', null);
+        if (cached && cached.model && !GEMINI_MODELS.includes(cached.model)) {
+          localStorage.removeItem('imat_gemini_cache_v1');
         }
         // Migrate legacy key storage name if present
         const legacyKey = (localStorage.getItem('imat_gemini_key') || '').trim();
@@ -6591,7 +6743,15 @@ function jsonOut(obj) {
           localStorage.setItem('imat_gemini_api_key', legacyKey);
         }
         localStorage.removeItem('imat_gemini_key');
-        localStorage.removeItem('imat_gemini_endpoint');
+        // Giữ nguyên imat_gemini_custom_endpoint, chỉ dọn key legacy cũ nếu không hợp lệ
+        const legacyEp = (localStorage.getItem('imat_gemini_endpoint') || '').trim();
+        if (legacyEp) {
+          const safeEp = sanitizeCustomGeminiEndpoint(legacyEp);
+          if (safeEp && !localStorage.getItem(GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY)) {
+            localStorage.setItem(GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY, safeEp);
+          }
+          localStorage.removeItem('imat_gemini_endpoint');
+        }
       } catch (e) {}
     }
 
@@ -6622,23 +6782,119 @@ function jsonOut(obj) {
       if (btn) btn.textContent = isHidden ? '🙈 Ẩn key' : '👁️ Hiện key';
     }
 
-    function updateApiKeyTypeBadge(valOverride) {
+    function clearCustomGeminiEndpoint() {
+      pendingGeminiCustomEndpoint = '';
+      try { localStorage.removeItem(GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY); } catch (_) {}
+      clearCachedApiCombo();
+      const inpVal = document.getElementById('set-gemini-key')?.value || getClientGeminiApiKey();
+      updateApiKeyTypeBadge(inpVal, '');
+      showToast('🧹 Đã xóa Endpoint tùy chỉnh — hệ thống sẽ tự định tuyến theo loại Key!', 'info');
+    }
+
+    function handleGeminiKeyPaste(event) {
+      const pasted = event?.clipboardData?.getData('text') || '';
+      if (!pasted) return;
+      if (/\bcurl\b/i.test(pasted) || /https?:\/\//i.test(pasted)) {
+        event.preventDefault();
+        const parsed = parseGeminiKeyOrCurlInput(pasted);
+        const inp = document.getElementById('set-gemini-key');
+        const mEl = document.getElementById('set-gemini-model');
+        if (inp && parsed.apiKey) {
+          inp.value = parsed.apiKey;
+        } else if (inp) {
+          inp.value = pasted.replace(/\r?\n/g, ' ').trim();
+        }
+        pendingGeminiCustomEndpoint = parsed.customEndpoint || '';
+        if (parsed.detectedModel && mEl && GEMINI_MODELS.includes(parsed.detectedModel)) {
+          mEl.value = parsed.detectedModel;
+        }
+        updateApiKeyTypeBadge(inp ? inp.value : '', pendingGeminiCustomEndpoint);
+        if (parsed.apiKey && parsed.customEndpoint) {
+          showToast('⚡ Đã tự động bóc tách API Key + Endpoint từ lệnh cURL! Hãy bấm "Lưu cấu hình" hoặc "Test kết nối".', 'success');
+        } else if (parsed.apiKey) {
+          showToast('⚡ Đã tự động bóc tách API Key từ lệnh cURL!', 'success');
+        } else if (parsed.customEndpoint) {
+          showToast('⚠️ Đã bóc tách được Endpoint cURL nhưng chưa thấy API Key thật (hãy thay $API_KEY bằng key AQ. hoặc AIza của bạn).', 'info');
+        }
+      }
+    }
+
+    function handleGeminiKeyInput(val) {
+      const raw = String(val || '');
+      if (/\bcurl\b/i.test(raw) || /https?:\/\//i.test(raw)) {
+        const parsed = parseGeminiKeyOrCurlInput(raw);
+        if (parsed.apiKey) {
+          const inp = document.getElementById('set-gemini-key');
+          if (inp) inp.value = parsed.apiKey;
+        }
+        pendingGeminiCustomEndpoint = parsed.customEndpoint || '';
+        if (parsed.detectedModel) {
+          const mEl = document.getElementById('set-gemini-model');
+          if (mEl && GEMINI_MODELS.includes(parsed.detectedModel)) mEl.value = parsed.detectedModel;
+        }
+        updateApiKeyTypeBadge(parsed.apiKey || raw, pendingGeminiCustomEndpoint);
+        return;
+      }
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        pendingGeminiCustomEndpoint = '';
+      } else if (trimmed !== getClientGeminiApiKey() && pendingGeminiCustomEndpoint === null) {
+        // Người dùng tự nhập key mới không kèm cURL -> bỏ endpoint cũ để tự định tuyến chuẩn theo đầu AQ./AIza
+        pendingGeminiCustomEndpoint = '';
+      }
+      updateApiKeyTypeBadge(trimmed);
+    }
+
+    function updateApiKeyTypeBadge(valOverride, customEndpointOverride) {
       const badge = document.getElementById('api-key-type-badge');
-      if (!badge) return;
-      const clientKey = typeof valOverride === 'string' ? valOverride.trim() : getClientGeminiApiKey();
-      if (clientKey) {
-        badge.textContent = /^AIza/i.test(clientKey)
-          ? '✅ Dùng Gemini Key trình duyệt'
-          : '⚠️ Key trình duyệt tùy chỉnh';
-        badge.className = /^AIza/i.test(clientKey)
-          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800'
-          : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
-      } else if (serverGeminiStatus.configured) {
-        badge.textContent = '✅ Tự động qua máy chủ';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
-      } else {
-        badge.textContent = '⚠️ Chưa nhập Gemini Key';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
+      const epPreview = document.getElementById('gemini-endpoint-preview');
+      const rawInput = typeof valOverride === 'string' ? valOverride.trim() : getClientGeminiApiKey();
+      const parsed = parseGeminiKeyOrCurlInput(rawInput);
+      const clientKey = parsed.apiKey || rawInput;
+      const activeCustomEp = typeof customEndpointOverride === 'string'
+        ? sanitizeCustomGeminiEndpoint(customEndpointOverride)
+        : (parsed.customEndpoint || (pendingGeminiCustomEndpoint !== null ? sanitizeCustomGeminiEndpoint(pendingGeminiCustomEndpoint) : getClientGeminiCustomEndpoint()));
+
+      if (badge) {
+        if (clientKey) {
+          if (activeCustomEp) {
+            badge.textContent = /^AQ\./.test(clientKey)
+              ? '✅ Key AQ. + cURL Endpoint'
+              : '✅ Đã bóc tách cURL + Key';
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+          } else if (/^AQ\./.test(clientKey)) {
+            badge.textContent = '✅ Vertex Express Key (AQ.)';
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+          } else if (/^AIza/.test(clientKey)) {
+            badge.textContent = '✅ Gemini Studio Key (AIza)';
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+          } else {
+            badge.textContent = '✅ Key trình duyệt (Tùy chỉnh)';
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800';
+          }
+        } else if (serverGeminiStatus.configured) {
+          badge.textContent = '✅ Tự động qua máy chủ';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = '⚠️ Chưa nhập Gemini Key';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
+        }
+      }
+
+      if (epPreview) {
+        if (activeCustomEp) {
+          epPreview.classList.remove('hidden');
+          epPreview.innerHTML = `<span class="truncate max-w-[360px]" title="${escapeHTML(activeCustomEp)}">🔗 <b>Endpoint cURL:</b> <code class="font-mono text-[10px]">${escapeHTML(activeCustomEp)}</code></span><button type="button" onclick="clearCustomGeminiEndpoint()" class="text-[10px] font-extrabold text-rose-600 hover:underline shrink-0">✕ Xóa endpoint</button>`;
+        } else if (clientKey && /^AQ\./.test(clientKey)) {
+          epPreview.classList.remove('hidden');
+          epPreview.innerHTML = `<span class="truncate">🔗 <b>Tự định tuyến Vertex Express:</b> <code class="font-mono text-[10px]">aiplatform.googleapis.com/v1/publishers/google/models/...</code> (tự dự phòng v1beta nếu 404/400)</span>`;
+        } else if (clientKey) {
+          epPreview.classList.remove('hidden');
+          epPreview.innerHTML = `<span class="truncate">🔗 <b>Endpoint chuẩn:</b> <code class="font-mono text-[10px]">generativelanguage.googleapis.com/v1beta/models/...</code></span>`;
+        } else {
+          epPreview.classList.add('hidden');
+          epPreview.innerHTML = '';
+        }
       }
     }
 
@@ -6691,6 +6947,7 @@ function jsonOut(obj) {
     function openSettingsModal() {
       const m = document.getElementById('settings-modal');
       if (!m) return;
+      pendingGeminiCustomEndpoint = null;
       const gKeyEl = document.getElementById('set-gemini-key');
       const ytEl = document.getElementById('set-youtube-key');
       const sEl = document.getElementById('set-sheets-url');
@@ -6731,7 +6988,7 @@ function jsonOut(obj) {
       if (drEl) drEl.value = df.resources || '';
       if (duEl) duEl.value = df.ultimate || '';
       if (typeof renderSettingsDriveScanResults === 'function') renderSettingsDriveScanResults();
-      updateApiKeyTypeBadge(gKeyEl ? gKeyEl.value : '');
+      updateApiKeyTypeBadge(gKeyEl ? gKeyEl.value : '', getClientGeminiCustomEndpoint());
       refreshServerGeminiStatus();
       updateYouTubeKeyBadge(ytEl ? ytEl.value : '');
       m.classList.remove('hidden');
@@ -6743,24 +7000,59 @@ function jsonOut(obj) {
       if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
     }
 
+    function resolveAndSaveGeminiInputFromForm() {
+      const gKeyEl = document.getElementById('set-gemini-key');
+      const mEl = document.getElementById('set-gemini-model');
+      const rawInput = (gKeyEl?.value || '').trim();
+      const parsed = parseGeminiKeyOrCurlInput(rawInput);
+
+      const finalKey = parsed.apiKey;
+      let finalCustomEndpoint = '';
+      if (parsed.wasCurl) {
+        finalCustomEndpoint = parsed.customEndpoint;
+      } else if (pendingGeminiCustomEndpoint !== null) {
+        finalCustomEndpoint = sanitizeCustomGeminiEndpoint(pendingGeminiCustomEndpoint);
+      } else if (finalKey) {
+        finalCustomEndpoint = getClientGeminiCustomEndpoint();
+      }
+
+      if (gKeyEl && finalKey) gKeyEl.value = finalKey;
+
+      if (finalKey) {
+        localStorage.setItem('imat_gemini_api_key', finalKey);
+      } else {
+        localStorage.removeItem('imat_gemini_api_key');
+      }
+
+      if (finalCustomEndpoint) {
+        localStorage.setItem(GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY, finalCustomEndpoint);
+      } else {
+        localStorage.removeItem(GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY);
+      }
+      pendingGeminiCustomEndpoint = null;
+
+      let rawModel = (mEl?.value || GEMINI_DEFAULT_MODEL).trim();
+      if (parsed.wasCurl && parsed.detectedModel && GEMINI_MODELS.includes(parsed.detectedModel)) {
+        rawModel = parsed.detectedModel;
+        if (mEl) mEl.value = rawModel;
+      }
+      const selectedModel = normalizeGeminiModelId(rawModel);
+      localStorage.setItem('imat_gemini_model', selectedModel);
+
+      return { finalKey, finalCustomEndpoint, selectedModel, wasCurl: parsed.wasCurl };
+    }
+
     function saveSettingsForm() {
-      const geminiKey = (document.getElementById('set-gemini-key')?.value || '').trim();
+      const { finalKey, finalCustomEndpoint, selectedModel } = resolveAndSaveGeminiInputFromForm();
       const ytKey = (document.getElementById('set-youtube-key')?.value || '').trim();
       const sheetsUrl = (document.getElementById('set-sheets-url')?.value || '').trim();
       const syncApiKeysChecked = document.getElementById('set-sync-api-keys')?.checked !== false;
-      const rawModel = (document.getElementById('set-gemini-model')?.value || GEMINI_DEFAULT_MODEL).trim();
-      const selectedModel = GEMINI_MODELS.includes(rawModel) ? rawModel : GEMINI_DEFAULT_MODEL;
 
       const imatDate = (document.getElementById('set-imat-date')?.value || '2027-09-16').trim();
       const thptDate = (document.getElementById('set-thpt-date')?.value || '2027-06-26').trim();
       const dailyGoal = Math.max(1, parseInt(document.getElementById('set-daily-goal')?.value || '20', 10) || 20);
       state.examConfig = { imatDate, thptDate, dailyGoal };
 
-      if (geminiKey) {
-        localStorage.setItem('imat_gemini_api_key', geminiKey);
-      } else {
-        localStorage.removeItem('imat_gemini_api_key');
-      }
       localStorage.setItem('imat_youtube_api_key', ytKey);
       localStorage.setItem('imat_gemini_model', selectedModel);
       localStorage.setItem('imat_sheets_url', sheetsUrl);
@@ -6770,7 +7062,7 @@ function jsonOut(obj) {
       persistAll();
       updateCountdownAndGoalUI();
       updateRealSyncStatusBanner();
-      updateApiKeyTypeBadge(geminiKey);
+      updateApiKeyTypeBadge(finalKey, finalCustomEndpoint);
       updateYouTubeKeyBadge(ytKey);
       if (typeof scheduleAutoCloudPush === 'function') scheduleAutoCloudPush(1000);
       if (['errorlog', 'hoc', 'dautrum', 'hub'].includes(state.activeTab)) renderActiveTab();
@@ -6842,14 +7134,91 @@ function jsonOut(obj) {
     }
     let lastAIProvider = 'Gemini';
 
+    function sleepMs(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function extractBalancedJsonSlice(str) {
+      const s = String(str || '');
+      let startIdx = -1;
+      let openChar = '';
+      let closeChar = '';
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === '{' || s[i] === '[') {
+          startIdx = i;
+          openChar = s[i];
+          closeChar = s[i] === '{' ? '}' : ']';
+          break;
+        }
+      }
+      if (startIdx < 0) return '';
+      let depth = 0;
+      let inString = false;
+      let escaped = false;
+      for (let i = startIdx; i < s.length; i++) {
+        const ch = s[i];
+        if (inString) {
+          if (escaped) {
+            escaped = false;
+          } else if (ch === '\\') {
+            escaped = true;
+          } else if (ch === '"') {
+            inString = false;
+          }
+          continue;
+        }
+        if (ch === '"') {
+          inString = true;
+        } else if (ch === openChar) {
+          depth++;
+        } else if (ch === closeChar) {
+          depth--;
+          if (depth === 0) return s.slice(startIdx, i + 1);
+        }
+      }
+      return '';
+    }
+
     function parseLooseJSON(text) {
-      const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
-      try { return JSON.parse(t); } catch (e) {}
-      const a = t.indexOf('['), o = t.indexOf('{');
+      const raw = String(text || '').replace(/^\uFEFF/, '').trim();
+      if (!raw) throw new Error('AI trả về nội dung rỗng khi yêu cầu JSON.');
+
+      const candidates = [];
+      // 1. Gỡ markdown code fence bao ngoài (```json ... ```)
+      const strippedFence = raw
+        .replace(/^```(?:json|JSON)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      candidates.push(strippedFence);
+
+      // 2. Nếu có block ```json ... ``` nằm giữa văn bản giải thích
+      const fencedMatch = raw.match(/```(?:json|JSON)?\s*([\s\S]*?)```/i);
+      if (fencedMatch && fencedMatch[1]) {
+        candidates.push(fencedMatch[1].trim());
+      }
+
+      // 3. Cắt chính xác khối JSON cân bằng dấu ngoặc đầu tiên ({...} hoặc [...])
+      const balanced = extractBalancedJsonSlice(strippedFence);
+      if (balanced) candidates.push(balanced);
+
+      // 4. Fallback cắt theo chỉ số đầu-cuối
+      const a = strippedFence.indexOf('[');
+      const o = strippedFence.indexOf('{');
       const start = (a >= 0 && (o < 0 || a < o)) ? a : o;
-      const end = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
-      if (start >= 0 && end > start) return JSON.parse(t.slice(start, end + 1));
-      throw new Error('AI trả về JSON không hợp lệ.');
+      const end = Math.max(strippedFence.lastIndexOf(']'), strippedFence.lastIndexOf('}'));
+      if (start >= 0 && end > start) {
+        candidates.push(strippedFence.slice(start, end + 1));
+      }
+
+      for (const cand of candidates) {
+        if (!cand) continue;
+        try { return JSON.parse(cand); } catch (_) {}
+        // Dọn dấu phẩy thừa trước } hoặc ] nếu model vô tình sinh ra
+        const noTrailingComma = cand.replace(/,\s*([}\]])/g, '$1');
+        try { return JSON.parse(noTrailingComma); } catch (_) {}
+      }
+
+      throw new Error('AI trả về JSON không hợp lệ — hãy bấm thử lại để AI tạo lại định dạng sạch.');
     }
 
     const VIETNAMESE_UTF8_LOCK_RULE = 'QUY TẮC NGÔN NGỮ BẮT BUỘC: Tất cả nội dung giải thích bằng tiếng Việt BẮT BUỘC phải viết tiếng Việt có dấu đầy đủ, chuẩn chính tả UTF-8 (tuyệt đối không viết tiếng Việt không dấu), kết hợp thuật ngữ chuyên ngành tiếng Anh in đậm đặt trong ngoặc đơn (ví dụ: **tính thấm chọn lọc (selective permeability)**).';
@@ -6860,19 +7229,19 @@ function jsonOut(obj) {
       return base ? `${VIETNAMESE_UTF8_LOCK_RULE}\n\n${base}` : VIETNAMESE_UTF8_LOCK_RULE;
     }
 
-    async function callGeminiAI(prompt, systemInstruction = '', expectJson = false, extraParts = []) {
-      const enforcedSystem = mergeVietnameseSystemInstruction(systemInstruction);
-      lastAIProvider = 'Gemini';
-      return callGeminiDirect(prompt, enforcedSystem, expectJson, extraParts);
-    }
-
     function sanitizeApiErrorText(msg) {
       return String(msg || '')
         .replace(/AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z._-]{10,}/g, '[redacted]')
+        .replace(/([?&]key=)[^&\s'"`]+/gi, '$1[redacted]')
         .trim();
     }
 
     function extractGeminiTextFromRestPayload(data) {
+      if (!data) return '';
+      // Hỗ trợ cả payload mảng chunk (nếu endpoint stream trả về JSON array)
+      if (Array.isArray(data)) {
+        return data.map((item) => extractGeminiTextFromRestPayload(item)).filter(Boolean).join('').trim();
+      }
       const parts = data?.candidates?.[0]?.content?.parts;
       if (!Array.isArray(parts)) return '';
       return parts
@@ -6882,14 +7251,102 @@ function jsonOut(obj) {
         .trim();
     }
 
-    // Ưu tiên gọi trực tiếp Google Gemini v1beta nếu người dùng nhập imat_gemini_api_key (tương thích GitHub Pages),
-    // nếu để trống thì gọi qua route máy chủ /api/gemini/generate (Google AI Studio / Full-stack).
-    async function callGeminiDirect(prompt, systemInstruction = '', expectJson = false, extraParts = []) {
+    function applyModelAndActionToGeminiUrl(baseUrl, model, apiKey, isStream = false) {
+      const action = isStream ? 'streamGenerateContent' : 'generateContent';
+      const u = new URL(baseUrl);
+      if (/\/models\/[^:/?]+(?::[a-zA-Z]+)?/i.test(u.pathname)) {
+        u.pathname = u.pathname.replace(
+          /\/models\/[^:/?]+(?::[a-zA-Z]+)?/i,
+          `/models/${encodeURIComponent(model)}:${action}`
+        );
+      } else if (!u.pathname.endsWith(`:${action}`)) {
+        u.pathname = `${u.pathname.replace(/\/+$/, '')}/models/${encodeURIComponent(model)}:${action}`;
+      }
+      u.searchParams.set('key', apiKey);
+      if (isStream) {
+        u.searchParams.set('alt', 'sse');
+      } else {
+        u.searchParams.delete('alt');
+      }
+      return u.toString();
+    }
+
+    function buildGeminiEndpointCandidates(apiKey, model, customEndpoint = '', isStream = false) {
+      const action = isStream ? 'streamGenerateContent' : 'generateContent';
+      const sseQuery = isStream ? '&alt=sse' : '';
+      const encodedModel = encodeURIComponent(model);
+      const encodedKey = encodeURIComponent(apiKey);
+      const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:${action}?key=${encodedKey}${sseQuery}`;
+      const studioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:${action}?key=${encodedKey}${sseQuery}`;
+
+      const candidates = [];
+      const seen = new Set();
+      const pushCand = (url, label) => {
+        if (!url || seen.has(url)) return;
+        seen.add(url);
+        candidates.push({ url, label });
+      };
+
+      const safeCustom = sanitizeCustomGeminiEndpoint(customEndpoint);
+      if (safeCustom) {
+        try {
+          const customUrl = applyModelAndActionToGeminiUrl(safeCustom, model, apiKey, isStream);
+          const host = new URL(safeCustom).hostname;
+          pushCand(customUrl, `Endpoint cURL (${host})`);
+        } catch (_) {}
+      }
+
+      if (/^AQ\./.test(apiKey)) {
+        pushCand(vertexUrl, 'Vertex AI Express (aiplatform.googleapis.com)');
+        pushCand(studioUrl, 'Google Gemini API v1beta (Dự phòng)');
+      } else if (/^AIza/.test(apiKey)) {
+        pushCand(studioUrl, 'Google Gemini API v1beta (Trực tiếp)');
+      } else {
+        pushCand(studioUrl, 'Google Gemini API v1beta (Trực tiếp)');
+        pushCand(vertexUrl, 'Vertex AI Express (Dự phòng)');
+      }
+
+      return candidates;
+    }
+
+    async function fetchGeminiWithCorsFallback(url, apiKey, payload) {
+      const bodyStr = JSON.stringify(payload);
+      try {
+        return await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: bodyStr
+        });
+      } catch (firstErr) {
+        // Nếu preflight CORS bị chặn khi gửi kèm x-goog-api-key trên một số gateway, tự thử lại bằng ?key= trong URL
+        return await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: bodyStr
+        });
+      }
+    }
+
+    // =========================================================================
+    // HÀM GỌI GEMINI AI HỢP NHẤT DUY NHẤT (callGeminiUnified)
+    // Toàn bộ tính năng AI (Feynman, Note 5 tầng, Đọc PDF, Quét bẫy, Gợi ý Reel,
+    // Giải thích đáp án nhiễu, Từ vựng Anki, Test kết nối) đều đi qua hàm này.
+    // =========================================================================
+    async function callGeminiUnified(prompt, systemInstruction = '', expectJson = false, extraParts = []) {
       const enforcedSystem = mergeVietnameseSystemInstruction(systemInstruction);
       const selectedModel = getSelectedGeminiModel();
       const clientKey = getClientGeminiApiKey();
+      const customEndpoint = getClientGeminiCustomEndpoint();
+      const MAX_OVERLOAD_RETRIES = 2;
+      const RETRY_DELAY_MS = 1500;
+      lastAIProvider = 'Gemini';
 
-      // ---- NHÁNH 1: GỌI TRỰC TIẾP QUA GEMINI REST API V1BETA (CLIENT KEY / GITHUB PAGES) ----
+      // ---- NHÁNH 1: GỌI TRỰC TIẾP TỪ TRÌNH DUYỆT (AQ. / AIza / cURL Endpoint) ----
       if (clientKey) {
         const cleanExtra = Array.isArray(extraParts) ? extraParts : [];
         const userParts = prompt ? [...cleanExtra, { text: String(prompt) }] : cleanExtra;
@@ -6905,122 +7362,178 @@ function jsonOut(obj) {
 
         const modelsToTry = getGeminiModelFallbackChain(selectedModel);
         let lastErrMsg = '';
+        let authFatalErr = '';
 
         for (const model of modelsToTry) {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-          let res;
-          try {
-            res = await fetch(url, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': clientKey
-              },
-              body: JSON.stringify(payload)
-            });
-          } catch (err) {
-            throw new Error(`Lỗi mạng khi gọi Google Gemini API: ${sanitizeApiErrorText(err?.message || 'Không có kết nối Internet.')}`);
-          }
+          const endpointCandidates = buildGeminiEndpointCandidates(clientKey, model, customEndpoint, false);
 
-          const rawBody = await res.text();
-          let data = null;
-          try { data = JSON.parse(rawBody); } catch (_) {}
+          for (let epIdx = 0; epIdx < endpointCandidates.length; epIdx++) {
+            const ep = endpointCandidates[epIdx];
+            const hasMoreEndpoints = epIdx < endpointCandidates.length - 1;
 
-          if (!res.ok) {
-            const googleMsg = sanitizeApiErrorText(
-              data?.error?.message ||
-              (rawBody && !rawBody.trim().startsWith('<') ? rawBody.slice(0, 320) : '') ||
-              res.statusText ||
-              'Lỗi không xác định từ Google Gemini API.'
-            );
-            const googleStatus = data?.error?.status ? ` (${data.error.status})` : '';
-            lastErrMsg = `HTTP ${res.status}${googleStatus}: ${googleMsg}`;
-            // Tự động chuyển model dự phòng nếu quá tải / tạm gián đoạn / model không khả dụng
-            if ([429, 500, 503, 504, 404].includes(res.status)) {
-              continue;
+            for (let retryAttempt = 0; retryAttempt <= MAX_OVERLOAD_RETRIES; retryAttempt++) {
+              let res;
+              try {
+                res = await fetchGeminiWithCorsFallback(ep.url, clientKey, payload);
+              } catch (err) {
+                lastErrMsg = `Lỗi mạng khi gọi ${ep.label}: ${sanitizeApiErrorText(err?.message || 'Không thể kết nối Internet hoặc bị chặn CORS.')}`;
+                break; // Thử endpoint tiếp theo (nếu có)
+              }
+
+              const rawBody = await res.text();
+              let data = null;
+              try { data = JSON.parse(rawBody); } catch (_) {}
+
+              if (!res.ok) {
+                const googleMsg = sanitizeApiErrorText(
+                  data?.error?.message ||
+                  (Array.isArray(data) ? data?.[0]?.error?.message : '') ||
+                  (rawBody && !rawBody.trim().startsWith('<') ? rawBody.slice(0, 360) : '') ||
+                  res.statusText ||
+                  'Lỗi không xác định từ Google Gemini API.'
+                );
+                const googleStatus = data?.error?.status ? ` (${data.error.status})` : '';
+                lastErrMsg = `HTTP ${res.status}${googleStatus}: ${googleMsg}`;
+
+                // Tự động đợi 1.5s và thử lại tối đa 2 lần nếu máy chủ quá tải (429 / 503)
+                if ((res.status === 429 || res.status === 503) && retryAttempt < MAX_OVERLOAD_RETRIES) {
+                  if (retryAttempt === 0) {
+                    showToast(`⏳ Gemini đang bận (HTTP ${res.status}), tự động thử lại sau 1.5s...`, 'info');
+                  }
+                  await sleepMs(RETRY_DELAY_MS);
+                  continue;
+                }
+
+                // Nếu lỗi 404 hoặc 400 -> thử endpoint dự phòng (ví dụ aiplatform -> generativelanguage) hoặc model dự phòng
+                if (res.status === 404 || res.status === 400) {
+                  if (res.status === 400 && /API_KEY_INVALID|API key not valid/i.test(googleMsg) && !hasMoreEndpoints) {
+                    authFatalErr = lastErrMsg;
+                  }
+                  break;
+                }
+
+                // Nếu vẫn 429/500/503/504 sau khi đã retry -> chuyển sang model dự phòng (gemini-2.5-flash)
+                if ([429, 500, 503, 504].includes(res.status)) {
+                  break;
+                }
+
+                // Lỗi xác thực 401/403: nếu còn endpoint khác (vd AQ. thử sang v1beta) thì thử nốt, không thì dừng báo nguyên văn
+                if ((res.status === 401 || res.status === 403) && !hasMoreEndpoints) {
+                  throw new Error(lastErrMsg);
+                }
+                break;
+              }
+
+              const text = extractGeminiTextFromRestPayload(data);
+              if (!text) {
+                const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'NO_TEXT_CANDIDATE';
+                lastErrMsg = `HTTP ${res.status}: Model ${model} không trả về văn bản (finishReason: ${finishReason}).`;
+                break;
+              }
+
+              saveCachedApiCombo({
+                label: ep.label,
+                model
+              });
+              if (expectJson) return parseLooseJSON(text);
+              return text;
             }
-            throw new Error(lastErrMsg);
-          }
 
-          const text = extractGeminiTextFromRestPayload(data);
-          if (!text) {
-            const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'NO_TEXT_CANDIDATE';
-            lastErrMsg = `HTTP ${res.status}: Model ${model} không trả về văn bản (finishReason: ${finishReason}).`;
-            continue;
+            if (authFatalErr) {
+              throw new Error(authFatalErr);
+            }
           }
-
-          saveCachedApiCombo({
-            label: 'Google Gemini API v1beta (Trực tiếp)',
-            model
-          });
-          if (expectJson) return parseLooseJSON(text);
-          return text;
         }
 
         throw new Error(lastErrMsg || 'Không thể nhận phản hồi từ Google Gemini API.');
       }
 
-      // ---- NHÁNH 2: GỌI QUA ROUTE MÁY CHỦ (/api/gemini/generate) ----
-      let res;
-      try {
-        res = await fetch('/api/gemini/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prompt: String(prompt || ''),
-            systemInstruction: enforcedSystem,
-            expectJson: Boolean(expectJson),
-            extraParts: Array.isArray(extraParts) ? extraParts : [],
-            model: selectedModel
-          })
-        });
-      } catch (err) {
-        throw new Error(formatVietnameseApiError({ isNetwork: true, message: err?.message }));
-      }
+      // ---- NHÁNH 2: GỌI QUA ROUTE MÁY CHỦ (/api/gemini/generate) VỚI AUTO-RETRY 429/503 ----
+      let lastServerErr = '';
+      for (let retryAttempt = 0; retryAttempt <= MAX_OVERLOAD_RETRIES; retryAttempt++) {
+        let res;
+        try {
+          res = await fetch('/api/gemini/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: String(prompt || ''),
+              systemInstruction: enforcedSystem,
+              expectJson: Boolean(expectJson),
+              extraParts: Array.isArray(extraParts) ? extraParts : [],
+              model: selectedModel
+            })
+          });
+        } catch (err) {
+          throw new Error(formatVietnameseApiError({ isNetwork: true, message: err?.message }));
+        }
 
-      const ct = (res.headers.get('content-type') || '').toLowerCase();
-      const rawBody = await res.text();
-      let data = null;
-      if (ct.includes('application/json') || rawBody.trim().startsWith('{')) {
-        try { data = JSON.parse(rawBody); } catch (_) {}
-      }
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        const rawBody = await res.text();
+        let data = null;
+        if (ct.includes('application/json') || rawBody.trim().startsWith('{')) {
+          try { data = JSON.parse(rawBody); } catch (_) {}
+        }
 
-      if (!res.ok) {
+        if (!res.ok) {
+          if (!data) {
+            throw new Error(`HTTP ${res.status}: Không tìm thấy route máy chủ /api/gemini/generate (nếu bạn đang chạy trên GitHub Pages, hãy dán Gemini API Key AQ./AIza hoặc lệnh cURL vào ⚙️ Cài đặt).`);
+          }
+          const msg = sanitizeApiErrorText(data?.error || formatVietnameseApiError({ status: res.status, detail: '' }));
+          lastServerErr = msg;
+          const isUnconfigured = res.status === 503 && /chưa cấu hình|GEMINI_API_KEY/i.test(msg);
+          if (isUnconfigured) {
+            serverGeminiStatus.configured = false;
+            updateApiKeyTypeBadge();
+            throw new Error(msg);
+          }
+          if ((res.status === 429 || res.status === 503) && retryAttempt < MAX_OVERLOAD_RETRIES) {
+            if (retryAttempt === 0) {
+              showToast(`⏳ Máy chủ Gemini đang bận (HTTP ${res.status}), tự động thử lại sau 1.5s...`, 'info');
+            }
+            await sleepMs(RETRY_DELAY_MS);
+            continue;
+          }
+          throw new Error(msg);
+        }
+
         if (!data) {
-          throw new Error(`HTTP ${res.status}: Không tìm thấy route máy chủ /api/gemini/generate (nếu bạn đang chạy trên GitHub Pages, hãy dán Gemini API Key vào ⚙️ Cài đặt).`);
+          throw new Error(`HTTP ${res.status}: Phản hồi từ /api/gemini/generate không phải JSON hợp lệ (hãy dán Gemini API Key trong ⚙️ Cài đặt nếu đang chạy bản tĩnh GitHub Pages).`);
         }
-        const msg = sanitizeApiErrorText(data?.error || formatVietnameseApiError({ status: res.status, detail: '' }));
-        if (res.status === 503) {
-          serverGeminiStatus.configured = false;
-          updateApiKeyTypeBadge();
+
+        const text = typeof data?.text === 'string' ? data.text.trim() : '';
+        if (!text) {
+          throw new Error(`HTTP ${res.status}: ${sanitizeApiErrorText(data?.error || 'Phản hồi JSON thiếu trường text từ máy chủ.')}`);
         }
-        throw new Error(msg);
+
+        serverGeminiStatus.configured = true;
+        saveCachedApiCombo({
+          label: 'Server-side Gemini API (/api/gemini/generate)',
+          model: data?.model || selectedModel || GEMINI_DEFAULT_MODEL
+        });
+
+        if (expectJson) return parseLooseJSON(text);
+        return text;
       }
 
-      if (!data) {
-        throw new Error(`HTTP ${res.status}: Phản hồi từ /api/gemini/generate không phải JSON hợp lệ (hãy dán Gemini API Key trong ⚙️ Cài đặt nếu đang chạy bản tĩnh GitHub Pages).`);
-      }
-
-      const text = typeof data?.text === 'string' ? data.text.trim() : '';
-      if (!text) {
-        throw new Error(`HTTP ${res.status}: ${sanitizeApiErrorText(data?.error || 'Phản hồi JSON thiếu trường text từ máy chủ.')}`);
-      }
-
-      serverGeminiStatus.configured = true;
-      saveCachedApiCombo({
-        label: 'Server-side Gemini API (/api/gemini/generate)',
-        model: data?.model || selectedModel || GEMINI_DEFAULT_MODEL
-      });
-
-      if (expectJson) return parseLooseJSON(text);
-      return text;
+      throw new Error(lastServerErr || 'Không thể kết nối tới máy chủ Gemini AI.');
     }
 
-    // Streaming qua SSE (ưu tiên Client Key trực tiếp nếu có, nếu không gọi /api/gemini/stream)
+    // Các hàm gọi cũ trỏ thẳng về hàm hợp nhất callGeminiUnified
+    async function callGeminiAI(prompt, systemInstruction = '', expectJson = false, extraParts = []) {
+      return callGeminiUnified(prompt, systemInstruction, expectJson, extraParts);
+    }
+
+    async function callGeminiDirect(prompt, systemInstruction = '', expectJson = false, extraParts = []) {
+      return callGeminiUnified(prompt, systemInstruction, expectJson, extraParts);
+    }
+
+    // Streaming qua SSE (dùng chung bộ định tuyến Endpoint AQ./AIza/cURL + auto-retry 429/503)
     async function callGeminiStream(prompt, systemInstruction = '', onChunk = null, extraParts = []) {
       const enforcedSystem = mergeVietnameseSystemInstruction(systemInstruction);
       const selectedModel = getSelectedGeminiModel();
       const clientKey = getClientGeminiApiKey();
+      const customEndpoint = getClientGeminiCustomEndpoint();
 
       if (clientKey) {
         const cleanExtra = Array.isArray(extraParts) ? extraParts : [];
@@ -7031,49 +7544,67 @@ function jsonOut(obj) {
         if (enforcedSystem) {
           payload.systemInstruction = { parts: [{ text: enforcedSystem }] };
         }
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selectedModel)}:streamGenerateContent?alt=sse`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': clientKey
-            },
-            body: JSON.stringify(payload)
-          }
-        );
-        if (!res.ok || !res.body) {
-          const rawErr = await res.text().catch(() => '');
-          let errMsg = `HTTP ${res.status}`;
-          try {
-            const parsed = JSON.parse(rawErr);
-            if (parsed?.error?.message) errMsg = `HTTP ${res.status}: ${sanitizeApiErrorText(parsed.error.message)}`;
-          } catch (_) {}
-          throw new Error(errMsg);
-        }
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let fullText = '';
-        let buf = '';
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += decoder.decode(value, { stream: true });
-          const lines = buf.split('\n');
-          buf = lines.pop() || '';
-          for (const line of lines) {
-            if (!line.startsWith('data:')) continue;
-            const raw = line.slice(5).trim();
-            if (!raw || raw === '[DONE]') continue;
-            const evt = JSON.parse(raw);
-            const chunkText = extractGeminiTextFromRestPayload(evt);
-            if (chunkText) {
-              fullText += chunkText;
-              if (typeof onChunk === 'function') onChunk(chunkText, fullText);
+        const modelsToTry = getGeminiModelFallbackChain(selectedModel);
+        let lastErrMsg = '';
+        for (const model of modelsToTry) {
+          const endpointCandidates = buildGeminiEndpointCandidates(clientKey, model, customEndpoint, true);
+          for (const ep of endpointCandidates) {
+            for (let retryAttempt = 0; retryAttempt <= 2; retryAttempt++) {
+              let res;
+              try {
+                res = await fetchGeminiWithCorsFallback(ep.url, clientKey, payload);
+              } catch (err) {
+                lastErrMsg = sanitizeApiErrorText(err?.message || 'Lỗi kết nối streaming.');
+                break;
+              }
+              if (!res.ok || !res.body) {
+                const rawErr = await res.text().catch(() => '');
+                let errMsg = `HTTP ${res.status}`;
+                try {
+                  const parsed = JSON.parse(rawErr);
+                  if (parsed?.error?.message) errMsg = `HTTP ${res.status}: ${sanitizeApiErrorText(parsed.error.message)}`;
+                } catch (_) {}
+                lastErrMsg = errMsg;
+                if ((res.status === 429 || res.status === 503) && retryAttempt < 2) {
+                  await sleepMs(1500);
+                  continue;
+                }
+                if ([429, 500, 503, 504, 404, 400].includes(res.status)) break;
+                throw new Error(errMsg);
+              }
+              const reader = res.body.getReader();
+              const decoder = new TextDecoder();
+              let fullText = '';
+              let buf = '';
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buf += decoder.decode(value, { stream: true });
+                const lines = buf.split('\n');
+                buf = lines.pop() || '';
+                for (const line of lines) {
+                  if (!line.startsWith('data:')) continue;
+                  const raw = line.slice(5).trim();
+                  if (!raw || raw === '[DONE]') continue;
+                  try {
+                    const evt = JSON.parse(raw);
+                    const chunkText = extractGeminiTextFromRestPayload(evt);
+                    if (chunkText) {
+                      fullText += chunkText;
+                      if (typeof onChunk === 'function') onChunk(chunkText, fullText);
+                    }
+                  } catch (_) {}
+                }
+              }
+              if (fullText) {
+                saveCachedApiCombo({ label: ep.label, model });
+                return fullText;
+              }
+              break;
             }
           }
         }
-        return fullText;
+        throw new Error(lastErrMsg || 'Không thể nhận dữ liệu streaming từ Google Gemini API.');
       }
 
       const res = await fetch('/api/gemini/stream', {
@@ -7118,35 +7649,33 @@ function jsonOut(obj) {
 
     // Backward-compatible wrapper used across all tabs
     async function callGemini(prompt, expectJSON = false) {
-      return callGeminiAI(prompt, '', expectJSON);
+      return callGeminiUnified(prompt, '', expectJSON, []);
     }
 
     async function testGeminiConnection() {
       const btn = document.getElementById('btn-test-api');
       const statusBox = document.getElementById('api-test-status');
       const badge = document.getElementById('api-key-type-badge');
-      const rawKey = (document.getElementById('set-gemini-key')?.value || '').trim();
-      const rawModel = (document.getElementById('set-gemini-model')?.value || GEMINI_DEFAULT_MODEL).trim();
-      const selModel = GEMINI_MODELS.includes(rawModel) ? rawModel : GEMINI_DEFAULT_MODEL;
+      const { finalKey, finalCustomEndpoint, selectedModel } = resolveAndSaveGeminiInputFromForm();
 
-      if (rawKey) {
-        localStorage.setItem('imat_gemini_api_key', rawKey);
-      } else {
-        localStorage.removeItem('imat_gemini_api_key');
-      }
-      localStorage.setItem('imat_gemini_model', selModel);
       clearCachedApiCombo();
-      updateApiKeyTypeBadge(rawKey);
+      updateApiKeyTypeBadge(finalKey, finalCustomEndpoint);
+
+      const routeHint = finalCustomEndpoint
+        ? `Endpoint cURL (${new URL(finalCustomEndpoint).hostname})`
+        : (finalKey
+          ? (/^AQ\./.test(finalKey) ? 'Vertex AI Express (AQ.) → tự dự phòng v1beta' : 'Trực tiếp Google API v1beta')
+          : 'Máy chủ /api/gemini/generate');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang kiểm tra kết nối...'; }
       if (statusBox) {
         statusBox.classList.remove('hidden');
         statusBox.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-sky-50 border-sky-200 text-sky-900';
-        statusBox.innerHTML = `⏳ Đang gửi prompt kiểm tra tới model <b>${escapeHTML(selModel)}</b> (${rawKey ? 'Trực tiếp Google API v1beta' : 'Máy chủ /api/gemini/generate'})...`;
+        statusBox.innerHTML = `⏳ Đang gửi prompt kiểm tra tới model <b>${escapeHTML(selectedModel)}</b> (${escapeHTML(routeHint)})...`;
       }
 
       try {
-        const reply = await callGeminiAI('Trả lời đúng 2 từ: "Kết nối OK!"', '', false);
+        const reply = await callGeminiUnified('Trả lời đúng 2 từ: "Kết nối OK!"', '', false);
         const cached = getCachedApiCombo();
         if (badge) {
           badge.textContent = '✅ Kết nối Gemini AI thành công!';
@@ -7154,13 +7683,13 @@ function jsonOut(obj) {
         }
         if (statusBox) {
           statusBox.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-950';
-          statusBox.innerHTML = `<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] mb-1.5">✅ Kết nối Gemini AI thành công!</span><br>• Phản hồi AI: <i>${escapeHTML(String(reply).slice(0, 80))}</i><br>• Model đang chạy: <b>${escapeHTML(cached?.model || selModel)}</b><br>• Cổng kết nối: <b>${escapeHTML(cached?.label || (rawKey ? 'Google Gemini API v1beta (Trực tiếp)' : 'Server-side Gemini API'))}</b>`;
+          statusBox.innerHTML = `<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] mb-1.5">✅ Kết nối Gemini AI thành công!</span><br>• Phản hồi AI: <i>${escapeHTML(String(reply).slice(0, 80))}</i><br>• Model đang chạy: <b>${escapeHTML(cached?.model || selectedModel)}</b><br>• Cổng kết nối: <b>${escapeHTML(cached?.label || routeHint)}</b>`;
         }
         showToast('✅ Kết nối Gemini AI thành công!', 'success');
       } catch (err) {
         if (statusBox) {
           statusBox.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-rose-50 border-rose-200 text-rose-950';
-          statusBox.innerHTML = `❌ <b>Kết nối thất bại:</b><br><span class="font-mono break-words">${escapeHTML(err?.message || 'Lỗi không xác định')}</span>`;
+          statusBox.innerHTML = `❌ <b>Kết nối thất bại (nguyên văn lỗi từ Google API):</b><br><span class="font-mono break-words">${escapeHTML(err?.message || 'Lỗi không xác định')}</span>`;
         }
         showToast('❌ Test kết nối AI thất bại — xem chi tiết mã lỗi trong Cài đặt!', 'error');
       } finally {
@@ -15094,6 +15623,7 @@ function resetCustomDiagram(caseId) {
       if (includeKeys) {
         payload.apiConfig = {
           imat_gemini_api_key: getClientGeminiApiKey(),
+          imat_gemini_custom_endpoint: getClientGeminiCustomEndpoint(),
           imat_youtube_api_key: (localStorage.getItem('imat_youtube_api_key') || '').trim(),
           imat_gemini_model: getSelectedGeminiModel()
         };
@@ -15321,19 +15851,23 @@ function resetCustomDiagram(caseId) {
           try { localStorage.setItem('imat_last_session_v1', JSON.stringify(state.lastSession)); } catch (_) {}
         }
       }
-      // Khôi phục API Keys & Model nếu gói đồng bộ có chứa và đang bật
+      // Khôi phục API Keys, Custom Endpoint & Model nếu gói đồng bộ có chứa và đang bật
       if (data.apiConfig && typeof data.apiConfig === 'object') {
         const gKey = String(data.apiConfig.imat_gemini_api_key || '').trim();
+        const gEp = sanitizeCustomGeminiEndpoint(data.apiConfig.imat_gemini_custom_endpoint || '');
         const yKey = String(data.apiConfig.imat_youtube_api_key || '').trim();
         const gModel = String(data.apiConfig.imat_gemini_model || '').trim();
         if (gKey && isSyncApiKeysEnabled()) {
           localStorage.setItem('imat_gemini_api_key', gKey);
         }
+        if (gEp && isSyncApiKeysEnabled()) {
+          localStorage.setItem(GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY, gEp);
+        }
         if (yKey && isSyncApiKeysEnabled()) {
           localStorage.setItem('imat_youtube_api_key', yKey);
         }
-        if (gModel && GEMINI_MODELS.includes(gModel)) {
-          localStorage.setItem('imat_gemini_model', gModel);
+        if (gModel) {
+          localStorage.setItem('imat_gemini_model', normalizeGeminiModelId(gModel));
         }
         updateApiKeyTypeBadge();
         updateYouTubeKeyBadge(localStorage.getItem('imat_youtube_api_key') || '');
@@ -15607,8 +16141,13 @@ function resetCustomDiagram(caseId) {
       const includeKeys = document.getElementById('set-sync-api-keys')
         ? document.getElementById('set-sync-api-keys').checked
         : isSyncApiKeysEnabled();
-      const geminiKey = includeKeys
+      const geminiKeyRaw = includeKeys
         ? (document.getElementById('set-gemini-key')?.value || getClientGeminiApiKey() || '').trim()
+        : '';
+      const parsedMagicKey = parseGeminiKeyOrCurlInput(geminiKeyRaw);
+      const geminiKey = includeKeys ? (parsedMagicKey.apiKey || geminiKeyRaw) : '';
+      const geminiCustomEndpoint = includeKeys
+        ? (parsedMagicKey.customEndpoint || getClientGeminiCustomEndpoint())
         : '';
       const youtubeKey = includeKeys
         ? (document.getElementById('set-youtube-key')?.value || localStorage.getItem('imat_youtube_api_key') || '').trim()
@@ -15629,6 +16168,7 @@ function resetCustomDiagram(caseId) {
       const cfgObj = {
         appsScriptUrl,
         geminiKey,
+        geminiCustomEndpoint,
         youtubeKey,
         geminiModel: GEMINI_MODELS.includes(geminiModel) ? geminiModel : GEMINI_DEFAULT_MODEL,
         syncApiKeys: includeKeys,
@@ -15689,12 +16229,19 @@ function resetCustomDiagram(caseId) {
           localStorage.setItem('imat_gemini_api_key', cfg.geminiKey.trim());
           appliedCount++;
         }
+        if (typeof cfg.geminiCustomEndpoint === 'string' && cfg.geminiCustomEndpoint.trim()) {
+          const safeEp = sanitizeCustomGeminiEndpoint(cfg.geminiCustomEndpoint);
+          if (safeEp) {
+            localStorage.setItem(GEMINI_CUSTOM_ENDPOINT_STORAGE_KEY, safeEp);
+            appliedCount++;
+          }
+        }
         if (typeof cfg.youtubeKey === 'string' && cfg.youtubeKey.trim()) {
           localStorage.setItem('imat_youtube_api_key', cfg.youtubeKey.trim());
           appliedCount++;
         }
-        if (typeof cfg.geminiModel === 'string' && GEMINI_MODELS.includes(cfg.geminiModel.trim())) {
-          localStorage.setItem('imat_gemini_model', cfg.geminiModel.trim());
+        if (typeof cfg.geminiModel === 'string' && cfg.geminiModel.trim()) {
+          localStorage.setItem('imat_gemini_model', normalizeGeminiModelId(cfg.geminiModel));
           appliedCount++;
         }
         if (typeof cfg.syncApiKeys === 'boolean') {

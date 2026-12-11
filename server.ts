@@ -9,8 +9,8 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
-const ALLOWED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite']);
+const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+const ALLOWED_MODELS = new Set(['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro']);
 const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
   'image/png',
@@ -48,7 +48,8 @@ function getGeminiClient() {
 }
 
 function resolveModelCandidates(requestedModel) {
-  const clean = typeof requestedModel === 'string' ? requestedModel.trim() : '';
+  let clean = typeof requestedModel === 'string' ? requestedModel.trim() : '';
+  if (clean === 'gemini-2.5-flash-lite') clean = 'gemini-3.5-flash-lite';
   if (clean && ALLOWED_MODELS.has(clean)) {
     const fallbacks = DEFAULT_MODELS.filter((m) => m !== clean);
     return [clean, ...fallbacks];
@@ -150,33 +151,52 @@ async function createApp() {
     if (expectJson) config.responseMimeType = 'application/json';
 
     const candidates = resolveModelCandidates(body.model);
+    const MAX_OVERLOAD_RETRIES = 2;
+    const RETRY_DELAY_MS = 1500;
     let lastStatus = 502;
     let lastDetail = '';
 
     for (const model of candidates) {
-      try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: [{ role: 'user', parts: userParts }],
-          config,
-        });
-        const text = typeof response?.text === 'string' ? response.text : '';
-        if (!text) {
-          const finishReason = response?.candidates?.[0]?.finishReason || response?.promptFeedback?.blockReason || 'NO_TEXT_CANDIDATE';
-          lastStatus = 502;
-          lastDetail = `Model ${model} không trả về văn bản (finishReason: ${finishReason}).`;
-          continue;
-        }
-        res.json({ text, model });
-        return;
-      } catch (err) {
-        lastStatus = extractUpstreamStatus(err);
-        lastDetail = extractUpstreamMessage(err);
-        // Stop immediately on invalid key / auth errors; allow fallback on 429/503/404
-        if (lastStatus === 400 || lastStatus === 401 || lastStatus === 403) {
+      let fatalAuth = false;
+      for (let retryAttempt = 0; retryAttempt <= MAX_OVERLOAD_RETRIES; retryAttempt++) {
+        try {
+          const response = await ai.models.generateContent({
+            model,
+            contents: [{ role: 'user', parts: userParts }],
+            config,
+          });
+          const parts = response?.candidates?.[0]?.content?.parts;
+          const assembledParts = Array.isArray(parts)
+            ? parts
+                .filter((p) => p && typeof p.text === 'string' && !p.thought)
+                .map((p) => p.text)
+                .join('')
+                .trim()
+            : '';
+          const text = assembledParts || (typeof response?.text === 'string' ? response.text.trim() : '');
+          if (!text) {
+            const finishReason = response?.candidates?.[0]?.finishReason || response?.promptFeedback?.blockReason || 'NO_TEXT_CANDIDATE';
+            lastStatus = 502;
+            lastDetail = `Model ${model} không trả về văn bản (finishReason: ${finishReason}).`;
+            break;
+          }
+          res.json({ text, model });
+          return;
+        } catch (err) {
+          lastStatus = extractUpstreamStatus(err);
+          lastDetail = extractUpstreamMessage(err);
+          if ((lastStatus === 429 || lastStatus === 503) && retryAttempt < MAX_OVERLOAD_RETRIES) {
+            await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+            continue;
+          }
+          // Stop immediately on invalid key / auth errors; allow fallback on 429/503/404
+          if (lastStatus === 400 || lastStatus === 401 || lastStatus === 403) {
+            fatalAuth = true;
+          }
           break;
         }
       }
+      if (fatalAuth) break;
     }
 
     res.status(lastStatus).json({
