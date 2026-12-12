@@ -1,10 +1,21 @@
 // =============================================================================
-// IMAT ARENA — INTERACTIVE ANATOMY & PHYSIOLOGY SIMULATOR (Biology 4.1–4.5 + 2)
-// 7 Interactive SVG Systems · Step-by-Step Mechanism Player · Hotspots · Quiz
+// IMAT ARENA — ANATOMY & PHYSIOLOGY SIMULATOR
+// Kiến trúc tách rời:
+//   • ANATOMY_DATA  — kho dữ liệu giải phẫu (mỗi hệ cơ quan là 1 module độc lập)
+//   • AnatomyPlayer — bộ điều khiển giao diện dùng chung cho mọi module
+// Cắm thêm hệ cơ quan mới (từ file khác, nạp SAU file này):
+//   window.ANATOMY_DATA.register({ id, code, shortTitle, title, subtitle, legend,
+//     defaultPart, parts, quizPins, steps, stage(ctx), chart?(ctx), controls?(ctx), styles? });
+//   AnatomyPlayer tự hiển thị module mới trong thanh chọn hệ cơ quan.
+// Tương thích ngược: window.IMAT_ANATOMY_SIM === window.AnatomyPlayer
+// (index.html gọi IMAT_ANATOMY_SIM.render / stopTimers / getMasteryStats).
 // =============================================================================
 (function () {
   'use strict';
 
+  // ===========================================================================
+  // 0. TIỆN ÍCH DÙNG CHUNG
+  // ===========================================================================
   const STORAGE_KEY = 'imat_anatomy_mastery_v1';
 
   const PALETTE = {
@@ -13,8 +24,8 @@
     nerve: '#EAB308',
     muscle: '#F43F5E',
     renal: '#92400E',
-    accent: '#2A6F68',
-    emerald: '#059669'
+    accent: '#0F766E',
+    emerald: '#16A34A'
   };
 
   function safeLoad(key, fallback) {
@@ -42,149 +53,646 @@
   }
 
   // ===========================================================================
-  // 1. COMPREHENSIVE DATA FOR 7 ANATOMICAL SYSTEMS
+  // 1. ANATOMY_DATA — KHO DỮ LIỆU GIẢI PHẪU (REGISTRY)
   // ===========================================================================
-  const SYSTEMS = [
-    // -------------------------------------------------------------------------
-    // 1) BIOLOGY 4.1 — CIRCULATORY SYSTEM (HEART & CARDIAC CYCLE)
-    // -------------------------------------------------------------------------
-    {
+  const ANATOMY_DATA = (window.ANATOMY_DATA && Array.isArray(window.ANATOMY_DATA.modules))
+    ? window.ANATOMY_DATA
+    : { modules: [] };
+
+  ANATOMY_DATA.register = function register(mod) {
+    if (!mod || !mod.id || !mod.parts || !Array.isArray(mod.steps) || typeof mod.stage !== 'function') {
+      if (window.console) console.warn('[ANATOMY_DATA] Module không hợp lệ, cần id, parts, steps, stage():', mod && mod.id);
+      return false;
+    }
+    if (!Array.isArray(mod.quizPins)) mod.quizPins = Object.keys(mod.parts);
+    if (!mod.defaultPart) mod.defaultPart = Object.keys(mod.parts)[0];
+    const idx = ANATOMY_DATA.modules.findIndex((m) => m.id === mod.id);
+    if (idx >= 0) ANATOMY_DATA.modules[idx] = mod;
+    else ANATOMY_DATA.modules.push(mod);
+    if (window.AnatomyPlayer && typeof window.AnatomyPlayer.refresh === 'function') {
+      window.AnatomyPlayer.refresh();
+    }
+    return true;
+  };
+
+  ANATOMY_DATA.get = function get(id) {
+    return ANATOMY_DATA.modules.find((m) => m.id === id) || null;
+  };
+
+  window.ANATOMY_DATA = ANATOMY_DATA;
+
+  // ===========================================================================
+  // 2. TRẠNG THÁI PLAYER (dùng chung cho mọi module)
+  // ===========================================================================
+  const simState = {
+    systemId: 'heart',
+    stepIdx: 0,
+    lastRenderedStep: null,
+    lastRenderedSystem: null,
+    playing: false,
+    timerId: null,
+    selectedPart: 'lv',
+    hoveredPart: null,
+    mode: 'explore', // 'explore' | 'quiz'
+    quizActivePinIdx: 0,
+    quizAnswers: {}, // { pinIdx: { chosenId, correct } }
+    quizFeedback: null,
+    // Tham số sinh lý tương tác của từng module (thận, nơ-ron…)
+    adhLevel: 1,
+    aldoLevel: 1,
+    stimMv: -48,
+    mastery: safeLoad(STORAGE_KEY, {}) // { [systemId]: { bestScore, total, completed } }
+  };
+
+  // ===========================================================================
+  // 3. ANATOMY KIT — HELPER SVG MÀ MỌI MODULE ĐỀU DÙNG ĐƯỢC
+  // ===========================================================================
+  function isQuizMode() {
+    return simState.mode === 'quiz';
+  }
+
+  function partAttrs(partId, extraClass) {
+    const isQuiz = isQuizMode();
+    const isSel = !isQuiz && simState.selectedPart === partId;
+    const cls = `anat-part ${isSel ? 'is-selected' : ''} ${extraClass || ''}`.trim();
+    if (isQuiz) {
+      return `class="${cls}"`;
+    }
+    return `class="${cls}" data-part="${partId}" tabindex="0" role="button" aria-label="${escHtml(partLabelFor(partId))}" onmouseenter="IMAT_ANATOMY_SIM.hoverPart('${partId}')" onmouseleave="IMAT_ANATOMY_SIM.leavePart()" onfocus="IMAT_ANATOMY_SIM.hoverPart('${partId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();IMAT_ANATOMY_SIM.selectPart('${partId}')}" onclick="IMAT_ANATOMY_SIM.selectPart('${partId}')"`;
+  }
+
+  function partLabelFor(partId) {
+    const mod = getSystem();
+    const p = mod && mod.parts ? mod.parts[partId] : null;
+    return p ? `${p.vi} (${p.en})` : partId;
+  }
+
+  function renderQuizPinsOverlay(sys) {
+    if (!isQuizMode()) return '';
+    return sys.quizPins
+      .map((partId, idx) => {
+        const part = sys.parts[partId];
+        if (!part || !part.pin) return '';
+        const { x, y } = part.pin;
+        const ans = simState.quizAnswers[idx];
+        const isActive = simState.quizActivePinIdx === idx;
+        let fill = '#1E293B';
+        const stroke = '#FFFFFF';
+        let text = String(idx + 1);
+        if (ans) {
+          fill = ans.correct ? '#16A34A' : '#E11D48';
+          text = ans.correct ? '✓' : '✕';
+        } else if (isActive) {
+          fill = '#0F766E';
+        }
+        return `
+          <g class="anat-quiz-pin ${isActive ? 'is-active' : ''}"
+             onclick="IMAT_ANATOMY_SIM.selectQuizPin(${idx})"
+             ondragover="IMAT_ANATOMY_SIM.handleDragOver(event)"
+             ondrop="IMAT_ANATOMY_SIM.handleDrop(event, ${idx})"
+             style="cursor:pointer;">
+            ${isActive && !ans ? `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-dasharray="4 3" class="anat-pin-ring"/>` : ''}
+            <circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+            <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="JetBrains Mono, monospace">${text}</text>
+          </g>
+        `;
+      })
+      .join('');
+  }
+
+  function svgLabel(x, y, text, opts) {
+    if (isQuizMode()) return '';
+    const o = opts || {};
+    const anchor = o.anchor || 'middle';
+    const size = o.size || 10.5;
+    const fill = o.fill || 'currentColor';
+    const weight = o.weight || 700;
+    const extra = o.cls ? `class="${o.cls}"` : '';
+    return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" ${extra} pointer-events="none">${text}</text>`;
+  }
+
+  // Bộ công cụ truyền vào stage(ctx) của từng module
+  const AnatomyKit = {
+    PALETTE,
+    escHtml,
+    partAttrs,
+    svgLabel,
+    quizPins: renderQuizPinsOverlay,
+    isQuiz: isQuizMode,
+    state: simState
+  };
+  window.AnatomyKit = AnatomyKit;
+
+  function getSystem(id) {
+    const mods = ANATOMY_DATA.modules;
+    return mods.find((s) => s.id === (id || simState.systemId)) || mods[0];
+  }
+
+  // ===========================================================================
+  // 4. MODULE MẪU SỐ 1 — BIOLOGY 4.1: TIM & CHU TRÌNH TIM (HEART & CARDIAC CYCLE)
+  // ===========================================================================
+  (function registerHeartModule() {
+    const OXY = '#E11D48';
+    const DEOXY = '#2563EB';
+    const NERVE = '#EAB308';
+
+    // Góc xoay lá van (độ). Van nhĩ thất mở = lá van rủ vào thất; van bán nguyệt mở = lá van bật lên động mạch.
+    const AV_OPEN = 62;
+    const SEMI_OPEN = 72;
+
+    // Trạng thái sân khấu của từng bước (dùng cho SVG, dòng chảy, van, dẫn truyền)
+    const STAGE_STATES = [
+      { av: 'open', semi: 'closed', squeeze: null, flows: ['svc', 'ivc', 'pv1', 'pv2', 'ra_rv', 'la_lv'], speed: 'slow', conduction: null, sound: null },
+      { av: 'open', semi: 'closed', squeeze: 'atria', flows: ['ra_rv', 'la_lv', 'svc', 'ivc', 'pv1', 'pv2'], speed: 'fast', conduction: 'sa', sound: null },
+      { av: 'closed', semi: 'open', squeeze: 'ventricles', flows: ['rv_pa', 'pa_r', 'pa_l', 'lv_ao', 'svc', 'ivc', 'pv1', 'pv2'], speed: 'fast', conduction: 'his', sound: 'S1' },
+      { av: 'closed', semi: 'closed', squeeze: null, flows: ['svc', 'ivc', 'pv1', 'pv2'], speed: 'slow', conduction: null, sound: 'S2' }
+    ];
+
+    const HEART_STYLES = `
+      .hv-heart .hv-flow { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 7 9; opacity: 0.95; animation: hvFlow 1.6s linear infinite; }
+      .hv-heart .hv-flow-fast { animation-duration: 0.7s; stroke-width: 3.1; }
+      @keyframes hvFlow { to { stroke-dashoffset: -32; } }
+      .hv-heart .hv-leaflet { transform-box: view-box; transform-origin: var(--hx) var(--hy); transform: rotate(var(--to)); animation: hvSwing 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+      @keyframes hvSwing { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
+      .hv-heart .hv-chamber { transform-box: fill-box; transform-origin: 50% 50%; }
+      .hv-heart .hv-chamber.hv-squeeze { animation: hvSqueeze 0.9s ease-in-out infinite alternate; }
+      .hv-heart .hv-chamber.hv-squeeze-strong { animation-duration: 0.7s; }
+      @keyframes hvSqueeze { from { transform: scale(1); } to { transform: scale(0.93); } }
+      .hv-heart .hv-cond-line { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 5; opacity: 0.35; }
+      .hv-heart .hv-cond-line.is-live { opacity: 1; stroke-width: 2.8; animation: hvFlow 0.6s linear infinite; }
+      .hv-heart .hv-node-ring { transform-box: fill-box; transform-origin: 50% 50%; animation: hvRing 1s ease-out infinite; }
+      @keyframes hvRing { from { transform: scale(0.8); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+      .hv-heart .hv-lbl { font: 600 11.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); paint-order: stroke; stroke: var(--anat-stage-bg); stroke-width: 4px; stroke-linejoin: round; }
+      .hv-heart .hv-lbl-in { font: 700 13px 'Be Vietnam Pro', sans-serif; fill: #FFFFFF; paint-order: stroke; stroke: rgba(15, 23, 42, 0.28); stroke-width: 3px; stroke-linejoin: round; }
+      .hv-heart .hv-lbl-sm { font: 600 10.5px 'Be Vietnam Pro', sans-serif; fill: #1E293B; paint-order: stroke; stroke: rgba(255, 255, 255, 0.92); stroke-width: 3.5px; stroke-linejoin: round; }
+      .hv-heart .hv-lbl-nerve { font: 600 9.5px 'JetBrains Mono', monospace; fill: #713F12; paint-order: stroke; stroke: #FEF9C3; stroke-width: 3px; stroke-linejoin: round; }
+      .hv-heart .hv-sound-box { fill: var(--bg-card); stroke: var(--sem-trap, #E11D48); stroke-width: 1.5; animation: hvPulse 0.9s ease-out 1; }
+      .hv-heart .hv-sound-big { font: 600 14px 'JetBrains Mono', monospace; fill: var(--text-primary); }
+      .hv-heart .hv-sound-sub { font: 500 10px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
+      @keyframes hvPulse { 0% { stroke-width: 6; } 100% { stroke-width: 1.5; } }
+      .hv-heart .anat-part.is-selected > path:not([stroke="transparent"]),
+      .hv-heart .anat-part.is-selected .hv-leaflet path { stroke: var(--accent) !important; stroke-width: 3.2px; }
+      .hv-heart .anat-part.is-selected.hv-valve .hv-leaflet path { stroke-width: 5px; }
+      .hv-heart .anat-part:focus-visible { outline: none; }
+      .hv-heart .anat-part:focus-visible > path { stroke: var(--accent); stroke-width: 3px; }
+      .hv-wiggers { color: var(--text-primary); }
+      .hv-wiggers-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 4px; }
+      .hv-wiggers-title { font-size: 12.5px; font-weight: 600; }
+      .hv-wiggers-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--text-secondary); }
+      .hv-wiggers-legend b { font-weight: 600; color: var(--text-primary); }
+      .hv-wiggers-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+      .hv-wiggers-legend i.is-dash { height: 0; border-top: 2px dashed; background: none !important; }
+      .hv-wiggers .hv-band { fill: transparent; cursor: pointer; }
+      .hv-wiggers .hv-band:hover { fill: var(--bg-subtle); }
+      .hv-wiggers .hv-band.is-active { fill: var(--accent-soft); }
+      .hv-wiggers .hv-band-num { font: 600 10px 'JetBrains Mono', monospace; fill: var(--text-tertiary, #94A3B8); pointer-events: none; }
+      .hv-wiggers .hv-band-num.is-active { fill: var(--accent); }
+      .hv-wiggers .hv-grid { stroke: var(--border-color); stroke-width: 1; }
+      .hv-wiggers .hv-axis { font: 500 9.5px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
+      .hv-wiggers .hv-curve { fill: none; stroke-width: 2.2; stroke-linejoin: round; pointer-events: none; }
+      .hv-wiggers .hv-curve-lv { stroke-width: 2.6; }
+      .hv-wiggers .hv-curve-ao { stroke: var(--text-secondary); stroke-dasharray: 5 4; }
+      .hv-wiggers .hv-sound-line { stroke: var(--text-tertiary, #94A3B8); stroke-width: 1; stroke-dasharray: 2 3; }
+      .hv-wiggers .hv-sound-line.is-active { stroke: var(--sem-trap, #E11D48); stroke-width: 1.6; stroke-dasharray: none; }
+      .hv-wiggers .hv-sound-tag { font: 600 10px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
+      .hv-wiggers .hv-sound-tag.is-active { fill: var(--sem-trap, #E11D48); }
+      .hv-wiggers .hv-sweep { stroke: var(--accent); stroke-width: 1.5; opacity: 0.8; pointer-events: none; }
+      @media (prefers-reduced-motion: reduce) {
+        .hv-heart .hv-flow, .hv-heart .hv-chamber.hv-squeeze, .hv-heart .hv-cond-line.is-live, .hv-heart .hv-node-ring { animation: none !important; }
+        .hv-heart .hv-leaflet { animation: none !important; }
+      }
+    `;
+
+    // Khoảng thời gian của từng bước trên Wiggers (giây, chu kỳ 0,83 s ≈ 72 nhịp/phút)
+    const BANDS = [[0, 0.35], [0.35, 0.45], [0.45, 0.75], [0.75, 0.83]];
+    const T_CYCLE = 0.83;
+
+    const FLOW_PATHS = {
+      svc: 'M 188 44 L 190 196',
+      ivc: 'M 167 534 L 172 306',
+      pv1: 'M 546 193 C 514 197 486 204 458 212',
+      pv2: 'M 546 283 C 514 279 486 272 458 264',
+      ra_rv: 'M 204 236 C 214 286 222 322 232 362 C 242 398 262 428 288 450',
+      la_lv: 'M 420 230 C 416 280 412 320 406 360 C 400 400 386 428 372 444',
+      rv_pa: 'M 290 430 C 291 350 290 270 292 214 C 294 168 300 140 304 128',
+      pa_r: 'M 296 134 C 252 133 196 136 146 142',
+      pa_l: 'M 312 128 C 364 120 432 118 494 124',
+      lv_ao: 'M 380 426 C 362 378 350 320 344 244 C 340 186 340 128 350 96 C 366 64 414 58 440 84 C 448 104 446 200 446 292'
+    };
+    const FLOW_COLOR = {
+      svc: DEOXY, ivc: DEOXY, ra_rv: DEOXY, rv_pa: DEOXY, pa_r: DEOXY, pa_l: DEOXY,
+      pv1: OXY, pv2: OXY, la_lv: OXY, lv_ao: OXY
+    };
+
+    function leaflet(hx, hy, tx, ty, from, to, color, width) {
+      return `<g class="hv-leaflet" style="--hx:${hx}px;--hy:${hy}px;--from:${from}deg;--to:${to}deg;">
+          <path d="M ${hx} ${hy} Q ${(hx + tx) / 2} ${(hy + ty) / 2 + 3} ${tx} ${ty}" stroke="${color}" stroke-width="${width || 4.2}" stroke-linecap="round" fill="none"/>
+        </g>`;
+    }
+
+    // Cặp lá van: hinge trái → đầu lá hướng phải; hinge phải → đầu lá hướng trái
+    function valvePair(id, a, b, openAngle, isOpen, wasOpen, opts) {
+      const o = opts || {};
+      const midX = (a[0] + b[0]) / 2;
+      const midY = (a[1] + b[1]) / 2;
+      const sign = o.semilunar ? -1 : 1; // AV mở xuống (thất); bán nguyệt mở lên (động mạch)
+      const toL = isOpen ? sign * openAngle : 0;
+      const toR = isOpen ? -sign * openAngle : 0;
+      const fromL = wasOpen ? sign * openAngle : 0;
+      const fromR = wasOpen ? -sign * openAngle : 0;
+      const color = o.color || '#FFF7ED';
+      return `
+        <g ${partAttrs(id, 'hv-valve')}>
+          <path d="M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}" stroke="transparent" stroke-width="22" stroke-linecap="round" fill="none"/>
+          <circle cx="${a[0]}" cy="${a[1]}" r="3.4" fill="#7F1D1D"/>
+          <circle cx="${b[0]}" cy="${b[1]}" r="3.4" fill="#7F1D1D"/>
+          ${leaflet(a[0], a[1], midX - 1, midY, fromL, toL, color, o.width)}
+          ${leaflet(b[0], b[1], midX + 1, midY, fromR, toR, color, o.width)}
+        </g>`;
+    }
+
+    function flowLine(key, speed) {
+      return `<path d="${FLOW_PATHS[key]}" class="hv-flow hv-flow-${speed}" stroke="${FLOW_COLOR[key] === OXY ? '#FFE4E6' : '#DBEAFE'}" marker-end="url(#hv-arrow-${FLOW_COLOR[key] === OXY ? 'o' : 'd'})"/>`;
+    }
+
+    function stage(ctx) {
+      const { module: sys, stepIdx, prevStepIdx } = ctx;
+      const st = STAGE_STATES[stepIdx] || STAGE_STATES[0];
+      const prev = STAGE_STATES[prevStepIdx == null ? stepIdx : prevStepIdx] || st;
+      const quiz = AnatomyKit.isQuiz();
+      const sqA = st.squeeze === 'atria' ? 'hv-squeeze' : '';
+      const sqV = st.squeeze === 'ventricles' ? 'hv-squeeze hv-squeeze-strong' : '';
+      const condSA = st.conduction === 'sa';
+      const condHis = st.conduction === 'his';
+
+      const L = (x, y, t, cls, anchor) => quiz ? '' :
+        `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" class="${cls}" pointer-events="none">${t}</text>`;
+
+      return `
+      <svg viewBox="0 0 600 560" class="anat-svg-canvas hv-heart w-full h-auto select-none" role="img" aria-label="Sơ đồ giải phẫu tim bốn ngăn và chu trình tim, bước ${stepIdx + 1}">
+        <defs>
+          <linearGradient id="hv-oxy" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FB7185"/>
+            <stop offset="55%" stop-color="${OXY}"/>
+            <stop offset="100%" stop-color="#9F1239"/>
+          </linearGradient>
+          <linearGradient id="hv-deoxy" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#60A5FA"/>
+            <stop offset="55%" stop-color="${DEOXY}"/>
+            <stop offset="100%" stop-color="#1E3A8A"/>
+          </linearGradient>
+          <linearGradient id="hv-oxy-v" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#BE123C"/>
+            <stop offset="45%" stop-color="#FB7185"/>
+            <stop offset="100%" stop-color="#9F1239"/>
+          </linearGradient>
+          <linearGradient id="hv-deoxy-v" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1D4ED8"/>
+            <stop offset="45%" stop-color="#60A5FA"/>
+            <stop offset="100%" stop-color="#1E3A8A"/>
+          </linearGradient>
+          <linearGradient id="hv-muscle" x1="0" y1="0" x2="0.6" y2="1">
+            <stop offset="0%" stop-color="#F6C7C3"/>
+            <stop offset="60%" stop-color="#E79A97"/>
+            <stop offset="100%" stop-color="#C96F6F"/>
+          </linearGradient>
+          <radialGradient id="hv-sheen" cx="0.35" cy="0.3" r="0.75">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+          </radialGradient>
+          <marker id="hv-arrow-o" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 1 L 9 5 L 0 9 z" fill="#FFE4E6"/></marker>
+          <marker id="hv-arrow-d" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 1 L 9 5 L 0 9 z" fill="#DBEAFE"/></marker>
+        </defs>
+
+        <!-- LỚP SAU: tĩnh mạch phổi, động mạch chủ, động mạch phổi phải, tĩnh mạch chủ dưới -->
+        <g ${partAttrs('pulm_veins')}>
+          <path d="M 460 200 C 490 196 520 190 550 186 L 550 201 C 520 205 490 211 462 215 Z" fill="url(#hv-oxy-v)"/>
+          <path d="M 460 262 C 490 266 520 272 550 276 L 550 291 C 520 287 490 281 460 277 Z" fill="url(#hv-oxy-v)"/>
+        </g>
+
+        <g ${partAttrs('aorta')}>
+          <path d="M 366 50 C 364 38 362 26 360 14 L 374 14 C 376 26 378 38 379 49 Z" fill="url(#hv-oxy-v)"/>
+          <path d="M 388 46 C 389 34 390 24 391 12 L 405 12 C 404 24 403 34 401 46 Z" fill="url(#hv-oxy-v)"/>
+          <path d="M 412 48 C 416 38 420 28 424 18 L 437 22 C 433 32 428 42 424 52 Z" fill="url(#hv-oxy-v)"/>
+          <path d="M 328 246 L 326 132 C 324 80 352 46 392 46 C 434 46 458 78 458 122 L 458 312 L 434 312 L 434 124 C 434 92 416 72 392 72 C 368 72 352 92 354 130 L 356 246 Z" fill="url(#hv-oxy)"/>
+          <path d="M 336 230 L 334 136 C 333 96 352 62 384 56" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <g ${partAttrs('vena_cava')}>
+          <path d="M 150 548 C 152 470 154 380 158 294 L 190 298 C 188 380 186 470 184 548 Z" fill="url(#hv-deoxy-v)"/>
+        </g>
+
+        <!-- CƠ TIM (MYOCARDIUM) -->
+        <path d="M 172 168 C 140 176 126 218 133 258 C 139 300 156 330 172 350 C 202 410 262 472 332 508 C 392 482 452 420 474 345 C 490 290 488 228 468 192 C 452 164 414 150 378 158 C 350 150 318 148 290 152 C 255 148 205 150 172 168 Z" fill="url(#hv-muscle)" stroke="#B45B5B" stroke-width="1.4"/>
+        <path d="M 172 168 C 140 176 126 218 133 258 C 139 300 156 330 172 350 C 202 410 262 472 332 508 C 392 482 452 420 474 345 C 490 290 488 228 468 192 C 452 164 414 150 378 158 C 350 150 318 148 290 152 C 255 148 205 150 172 168 Z" fill="url(#hv-sheen)" pointer-events="none"/>
+        <!-- Rãnh liên thất trước (động mạch vành) -->
+        <path d="M 318 162 C 326 250 330 360 334 500" stroke="#B45B5B" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-dasharray="2 5" pointer-events="none"/>
+
+        <!-- TĨNH MẠCH CHỦ TRÊN (đổ vào nhĩ phải từ trên) -->
+        <g ${partAttrs('vena_cava')}>
+          <path d="M 168 36 C 170 90 171 140 173 200 L 208 196 C 206 140 205 90 204 36 Z" fill="url(#hv-deoxy-v)"/>
+        </g>
+
+        <!-- BUỒNG TIM -->
+        <g class="hv-chamber ${sqA}" ${partAttrs('ra')}>
+          <path d="M 180 190 C 160 200 151 230 157 260 C 163 290 190 306 226 302 C 246 298 254 276 251 250 C 248 220 238 196 214 187 C 200 183 189 185 180 190 Z" fill="url(#hv-deoxy)"/>
+        </g>
+        <g class="hv-chamber ${sqA}" ${partAttrs('la')}>
+          <path d="M 378 196 C 400 176 440 176 460 199 C 476 219 475 256 458 279 C 440 299 405 301 388 291 C 374 281 370 251 372 226 Z" fill="url(#hv-oxy)"/>
+        </g>
+        <g class="hv-chamber ${sqV}" ${partAttrs('rv')}>
+          <path d="M 192 330 C 208 386 254 440 306 470 C 312 440 302 400 300 360 C 298 300 302 250 306 208 L 278 204 C 272 240 266 288 254 314 C 236 326 212 326 192 330 Z" fill="url(#hv-deoxy)"/>
+        </g>
+        <g class="hv-chamber ${sqV}" ${partAttrs('lv')}>
+          <path d="M 330 234 L 356 234 C 358 262 362 290 372 312 L 430 312 C 445 318 444 330 440 340 C 432 380 400 420 366 454 C 356 464 346 458 347 442 C 349 400 344 330 330 234 Z" fill="url(#hv-oxy)"/>
+        </g>
+
+        <!-- DÒNG MÁU (nét đứt chuyển động) -->
+        <g class="hv-flows" pointer-events="none">
+          ${st.flows.map((k) => flowLine(k, st.speed)).join('')}
+        </g>
+
+        <!-- ĐỘNG MẠCH PHỔI (thân + nhánh phải/trái, nằm phía trước) -->
+        <g ${partAttrs('pulm_artery')}>
+          <path d="M 296 124 C 252 122 196 124 140 132 L 140 150 C 196 143 252 141 300 143 Z" fill="url(#hv-deoxy-v)"/>
+          <path d="M 310 120 C 352 110 424 106 500 115 L 500 134 C 424 127 356 131 316 142 Z" fill="url(#hv-deoxy-v)"/>
+          <path d="M 276 208 C 272 172 276 142 292 120 L 320 120 C 316 150 310 180 308 210 Z" fill="url(#hv-deoxy)"/>
+          <path d="M 284 196 C 283 168 288 142 300 126" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        ${st.flows.includes('rv_pa') ? `<g class="hv-flows" pointer-events="none">${flowLine('pa_r', st.speed)}${flowLine('pa_l', st.speed)}</g>` : ''}
+
+        <!-- VAN TIM (lá van xoay đóng/mở theo pha) -->
+        ${valvePair('tricuspid', [196, 318], [248, 312], AV_OPEN, st.av === 'open', prev.av === 'open')}
+        ${valvePair('mitral', [384, 306], [436, 306], AV_OPEN, st.av === 'open', prev.av === 'open')}
+        ${valvePair('pulm_valve', [279, 204], [306, 208], SEMI_OPEN, st.semi === 'open', prev.semi === 'open', { semilunar: true, width: 3.6 })}
+        ${valvePair('aortic_valve', [330, 234], [356, 234], SEMI_OPEN, st.semi === 'open', prev.semi === 'open', { semilunar: true, width: 3.6 })}
+
+        <!-- HỆ DẪN TRUYỀN ĐIỆN TIM -->
+        <g class="hv-conduction ${condSA || condHis ? 'is-on' : ''}" pointer-events="none">
+          <path d="M 206 198 C 262 182 330 176 404 204" class="hv-cond-line ${condSA ? 'is-live' : ''}" stroke="${NERVE}"/>
+          <path d="M 262 306 L 304 332 L 318 420 L 330 482" class="hv-cond-line ${condHis ? 'is-live' : ''}" stroke="${NERVE}"/>
+          <path d="M 318 420 C 292 444 252 424 222 382" class="hv-cond-line ${condHis ? 'is-live' : ''}" stroke="${NERVE}"/>
+          <path d="M 322 444 C 362 462 412 432 440 380" class="hv-cond-line ${condHis ? 'is-live' : ''}" stroke="${NERVE}"/>
+          <circle cx="206" cy="198" r="6" fill="${NERVE}" stroke="#713F12" stroke-width="1.2"/>
+          ${condSA ? '<circle cx="206" cy="198" r="10" fill="none" stroke="#EAB308" stroke-width="2" class="hv-node-ring"/>' : ''}
+          <circle cx="262" cy="306" r="5" fill="${NERVE}" stroke="#713F12" stroke-width="1.2"/>
+          ${condHis ? '<circle cx="262" cy="306" r="9" fill="none" stroke="#EAB308" stroke-width="2" class="hv-node-ring"/>' : ''}
+        </g>
+
+        <!-- NHÃN (ẩn trong chế độ tự kiểm tra) -->
+        ${L(186, 28, 'TM chủ trên', 'hv-lbl')}
+        ${L(167, 556, 'TM chủ dưới', 'hv-lbl')}
+        ${L(466, 92, 'ĐM chủ', 'hv-lbl', 'start')}
+        ${L(506, 128, 'ĐM phổi', 'hv-lbl', 'start')}
+        ${L(552, 242, 'TM phổi', 'hv-lbl', 'end')}
+        ${L(204, 248, 'Nhĩ phải', 'hv-lbl-in')}
+        ${L(248, 384, 'Thất phải', 'hv-lbl-in')}
+        ${L(420, 242, 'Nhĩ trái', 'hv-lbl-in')}
+        ${L(394, 392, 'Thất trái', 'hv-lbl-in')}
+        ${L(222, 342, 'Van ba lá', 'hv-lbl-sm')}
+        ${L(410, 332, 'Van hai lá', 'hv-lbl-sm')}
+        ${L(272, 186, 'Van ĐMP', 'hv-lbl-sm', 'end')}
+        ${L(364, 252, 'Van ĐMC', 'hv-lbl-sm', 'start')}
+        ${L(198, 222, 'Nút SA', 'hv-lbl-nerve', 'end')}
+        ${L(254, 320, 'Nút AV', 'hv-lbl-nerve', 'end')}
+        ${st.sound ? `<g class="hv-sound" pointer-events="none">
+            <rect x="24" y="470" width="112" height="44" rx="8" class="hv-sound-box"/>
+            <text x="80" y="489" text-anchor="middle" class="hv-sound-big">${st.sound === 'S1' ? 'S1 · "Lubb"' : 'S2 · "Dupp"'}</text>
+            <text x="80" y="505" text-anchor="middle" class="hv-sound-sub">${st.sound === 'S1' ? 'van nhĩ thất đóng' : 'van bán nguyệt đóng'}</text>
+          </g>` : ''}
+
+        ${renderQuizPinsOverlay(sys)}
+      </svg>`;
+    }
+
+    // ---------------- Wiggers diagram thu gọn ----------------
+    function smoothPath(pts) {
+      if (pts.length < 2) return '';
+      let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2] || p2;
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+        const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+        const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function chart(ctx) {
+      const X0 = 46, X1 = 548, Y0 = 150, YT = 22, PMAX = 130;
+      const tx = (t) => X0 + (t / T_CYCLE) * (X1 - X0);
+      const py = (p) => Y0 - (p / PMAX) * (Y0 - YT);
+      const map = (arr) => arr.map(([t, p]) => [tx(t), py(p)]);
+      const LV = [[0, 4], [0.12, 5], [0.24, 6], [0.35, 7], [0.4, 11], [0.45, 9], [0.475, 34], [0.5, 82], [0.55, 112], [0.6, 120], [0.67, 115], [0.75, 98], [0.78, 40], [0.81, 9], [0.83, 4]];
+      const AO = [[0, 96], [0.15, 90], [0.3, 85], [0.45, 80], [0.5, 82], [0.55, 112], [0.6, 120], [0.67, 116], [0.75, 100], [0.762, 94], [0.78, 99], [0.83, 96]];
+      const LA = [[0, 6], [0.2, 7], [0.35, 8], [0.4, 12], [0.45, 7], [0.475, 10], [0.5, 5], [0.62, 9], [0.75, 15], [0.79, 12], [0.83, 6]];
+      const band = BANDS[ctx.stepIdx] || BANDS[0];
+      const bx0 = tx(band[0]), bx1 = tx(band[1]);
+      const s1 = tx(0.46), s2 = tx(0.755);
+      const names = ['1', '2', '3', '4'];
+      return `
+        <div class="hv-wiggers">
+          <div class="hv-wiggers-head">
+            <span class="hv-wiggers-title">Wiggers diagram thu gọn</span>
+            <span class="hv-wiggers-legend">
+              <span><i style="background:${OXY}"></i>Thất trái (<b>left ventricle</b>)</span>
+              <span><i class="is-dash" style="border-color:var(--text-secondary)"></i>Động mạch chủ (<b>aorta</b>)</span>
+              <span><i style="background:${DEOXY}"></i>Nhĩ trái (<b>left atrium</b>)</span>
+            </span>
+          </div>
+          <svg viewBox="0 0 560 190" class="w-full h-auto" role="img" aria-label="Biểu đồ Wiggers: áp suất thất trái, động mạch chủ, nhĩ trái và thời điểm tiếng tim S1, S2">
+            ${BANDS.map((b, i) => `<rect x="${tx(b[0]).toFixed(1)}" y="${YT - 8}" width="${(tx(b[1]) - tx(b[0])).toFixed(1)}" height="${Y0 - YT + 8}" class="${i === ctx.stepIdx ? 'hv-band is-active' : 'hv-band'}" onclick="IMAT_ANATOMY_SIM.goStep(${i})"/>
+              <text x="${((tx(b[0]) + tx(b[1])) / 2).toFixed(1)}" y="${YT - 0}" text-anchor="middle" class="hv-band-num ${i === ctx.stepIdx ? 'is-active' : ''}">${names[i]}</text>`).join('')}
+            ${[0, 40, 80, 120].map((p) => `<line x1="${X0}" x2="${X1}" y1="${py(p).toFixed(1)}" y2="${py(p).toFixed(1)}" class="hv-grid"/><text x="${X0 - 6}" y="${(py(p) + 3.5).toFixed(1)}" text-anchor="end" class="hv-axis">${p}</text>`).join('')}
+            <text x="12" y="${((Y0 + YT) / 2).toFixed(1)}" transform="rotate(-90 12 ${((Y0 + YT) / 2).toFixed(1)})" text-anchor="middle" class="hv-axis">mmHg</text>
+            <path d="${smoothPath(map(AO))}" class="hv-curve hv-curve-ao"/>
+            <path d="${smoothPath(map(LA))}" class="hv-curve" stroke="${DEOXY}"/>
+            <path d="${smoothPath(map(LV))}" class="hv-curve hv-curve-lv" stroke="${OXY}"/>
+            <line x1="${s1.toFixed(1)}" x2="${s1.toFixed(1)}" y1="${YT - 8}" y2="${Y0 + 6}" class="hv-sound-line ${ctx.stepIdx === 2 ? 'is-active' : ''}"/>
+            <line x1="${s2.toFixed(1)}" x2="${s2.toFixed(1)}" y1="${YT - 8}" y2="${Y0 + 6}" class="hv-sound-line ${ctx.stepIdx === 3 ? 'is-active' : ''}"/>
+            <text x="${s1.toFixed(1)}" y="${Y0 + 20}" text-anchor="middle" class="hv-sound-tag ${ctx.stepIdx === 2 ? 'is-active' : ''}">S1 Lubb</text>
+            <text x="${s2.toFixed(1)}" y="${Y0 + 20}" text-anchor="middle" class="hv-sound-tag ${ctx.stepIdx === 3 ? 'is-active' : ''}">S2 Dupp</text>
+            <line x1="${bx0.toFixed(1)}" x2="${bx0.toFixed(1)}" y1="${YT - 8}" y2="${Y0}" class="hv-sweep">
+              <animate attributeName="x1" from="${bx0.toFixed(1)}" to="${bx1.toFixed(1)}" dur="2.6s" repeatCount="indefinite"/>
+              <animate attributeName="x2" from="${bx0.toFixed(1)}" to="${bx1.toFixed(1)}" dur="2.6s" repeatCount="indefinite"/>
+            </line>
+            <text x="${X0}" y="186" class="hv-axis">0 s</text>
+            <text x="${X1}" y="186" text-anchor="end" class="hv-axis">0,83 s · 1 chu kỳ ≈ 72 nhịp/phút</text>
+          </svg>
+        </div>`;
+    }
+
+    ANATOMY_DATA.register({
       id: 'heart',
       code: 'Bio 4.1',
       shortTitle: 'Hệ Tuần hoàn',
-      title: 'Tim 4 ngăn & Chu trình tim (Heart & Cardiac Cycle)',
-      subtitle: 'Vòng tuần hoàn phổi – hệ thống, đóng mở van tim, dẫn truyền điện & ECG',
-      accentColor: PALETTE.arterial,
+      title: 'Tim & Chu trình tim (Heart & Cardiac Cycle)',
+      subtitle: 'Tim bốn ngăn, van tim đóng/mở theo áp suất, dòng máu và tiếng tim Lubb – Dupp',
+      accentColor: OXY,
       defaultPart: 'lv',
       legend: [
-        { color: PALETTE.arterial, label: 'Máu giàu O₂ (Động mạch)' },
-        { color: PALETTE.venous, label: 'Máu nghèo O₂ (Tĩnh mạch)' },
-        { color: PALETTE.nerve, label: 'Hệ dẫn truyền điện tim' }
+        { color: OXY, label: 'Máu giàu O₂' },
+        { color: DEOXY, label: 'Máu nghèo O₂' },
+        { color: NERVE, label: 'Hệ dẫn truyền điện tim' }
       ],
       parts: {
         vena_cava: {
-          vi: 'Tĩnh mạch chủ trên/dưới',
-          en: 'Superior & Inferior Vena Cava',
-          role: 'Thu nhận máu nghèo O₂ từ toàn bộ cơ thể đổ trực tiếp về Tâm nhĩ phải.',
-          metrics: 'Áp suất ~2–6 mmHg · SpO₂ ~75%',
-          pin: { x: 102, y: 74 }
+          vi: 'Tĩnh mạch chủ trên & dưới', en: 'superior & inferior vena cava',
+          role: 'Đưa máu nghèo O₂ từ nửa trên và nửa dưới cơ thể đổ thẳng vào tâm nhĩ phải. Chỗ đổ vào nhĩ không có van thật sự.',
+          metrics: 'Áp suất ~2–6 mmHg · SpO₂ ~75%', pin: { x: 188, y: 80 }
         },
         ra: {
-          vi: 'Tâm nhĩ phải',
-          en: 'Right Atrium (RA)',
-          role: 'Tiếp nhận máu tĩnh mạch nghèo O₂ và chứa nút xoang nhĩ (SA Node) phát chủ nhịp.',
-          metrics: 'Áp suất 0–8 mmHg · Thành mỏng',
-          pin: { x: 146, y: 150 }
+          vi: 'Tâm nhĩ phải', en: 'right atrium',
+          role: 'Nhận máu nghèo O₂ từ tĩnh mạch chủ. Thành mỏng, chứa nút xoang nhĩ (SA node) – máy tạo nhịp tự nhiên của tim.',
+          metrics: 'Áp suất 0–8 mmHg', pin: { x: 204, y: 262 }
         },
         tricuspid: {
-          vi: 'Van 3 lá (Van nhĩ–thất phải)',
-          en: 'Tricuspid Valve (Right AV Valve)',
-          role: 'Cho máu chảy 1 chiều từ Nhĩ phải xuống Thất phải; đóng chặt khi thất co.',
-          metrics: 'Đóng tạo tiếng S1 ("LUB")',
-          pin: { x: 162, y: 204 }
+          vi: 'Van ba lá', en: 'tricuspid valve',
+          role: 'Van nhĩ thất bên phải gồm 3 lá, được giữ bởi dây chằng (chordae tendineae) và cơ nhú. Mở trong tâm trương, đóng khi tâm thất co.',
+          metrics: 'Đóng ➔ góp phần tạo S1 "Lubb"', pin: { x: 222, y: 316 }
         },
         rv: {
-          vi: 'Tâm thất phải',
-          en: 'Right Ventricle (RV)',
-          role: 'Bơm máu nghèo O₂ lên phổi qua Động mạch phổi để trao đổi khí (vòng tuần hoàn nhỏ).',
-          metrics: 'Áp suất tâm thu ~25 mmHg',
-          pin: { x: 196, y: 274 }
+          vi: 'Tâm thất phải', en: 'right ventricle',
+          role: 'Bơm máu nghèo O₂ lên phổi qua động mạch phổi (tuần hoàn phổi). Thành mỏng vì chỉ cần thắng sức cản thấp của phổi.',
+          metrics: 'Áp suất ~25/4 mmHg · Thành ~3–5 mm', pin: { x: 250, y: 404 }
         },
         pulm_valve: {
-          vi: 'Van động mạch phổi',
-          en: 'Pulmonary Semilunar Valve',
-          role: 'Mở khi áp suất Thất phải > Động mạch phổi; đóng khi thất giãn chống trào ngược.',
-          metrics: 'Đóng tạo tiếng S2 ("DUB")',
-          pin: { x: 224, y: 152 }
+          vi: 'Van động mạch phổi', en: 'pulmonary valve',
+          role: 'Van bán nguyệt 3 lá giữa tâm thất phải và động mạch phổi. Mở khi thất phải co, đóng khi thất giãn để chặn máu trào ngược.',
+          metrics: 'Đóng ➔ góp phần tạo S2 "Dupp"', pin: { x: 292, y: 206 }
         },
         pulm_artery: {
-          vi: 'Động mạch phổi',
-          en: 'Pulmonary Artery',
-          role: 'Đưa máu NGHÈO O₂ từ Thất phải lên phổi — ngoại lệ kinh điển trong đề IMAT.',
-          metrics: 'Áp suất ~25/10 mmHg · Máu nghèo O₂',
-          pin: { x: 202, y: 66 }
+          vi: 'Động mạch phổi', en: 'pulmonary artery',
+          role: 'Đưa máu NGHÈO O₂ từ tâm thất phải lên hai phổi. Ở người trưởng thành, đây là động mạch duy nhất mang máu nghèo O₂.',
+          metrics: 'Áp suất ~25/10 mmHg · SpO₂ ~75%', pin: { x: 226, y: 137 }
+        },
+        pulm_veins: {
+          vi: 'Tĩnh mạch phổi', en: 'pulmonary veins',
+          role: 'Bốn tĩnh mạch đưa máu GIÀU O₂ từ phổi về tâm nhĩ trái.',
+          metrics: 'SpO₂ ~98% · Áp suất ~8 mmHg', pin: { x: 520, y: 238 }
         },
         la: {
-          vi: 'Tâm nhĩ trái',
-          en: 'Left Atrium (LA)',
-          role: 'Nhận máu GIÀU O₂ từ phổi về qua 4 Tĩnh mạch phổi rồi chuyển xuống Thất trái.',
-          metrics: 'Áp suất 4–12 mmHg · SpO₂ ~98%',
-          pin: { x: 382, y: 150 }
+          vi: 'Tâm nhĩ trái', en: 'left atrium',
+          role: 'Nhận máu giàu O₂ từ tĩnh mạch phổi rồi chuyển xuống tâm thất trái qua van hai lá.',
+          metrics: 'Áp suất 4–12 mmHg', pin: { x: 422, y: 256 }
         },
         mitral: {
-          vi: 'Van 2 lá (Van nhĩ–thất trái)',
-          en: 'Bicuspid / Mitral Valve (Left AV)',
-          role: 'Ngăn máu giàu O₂ trào ngược từ Thất trái lên Nhĩ trái khi thất trái co bóp mạnh.',
-          metrics: 'Đóng tạo tiếng S1 ("LUB")',
-          pin: { x: 364, y: 204 }
+          vi: 'Van hai lá', en: 'bicuspid / mitral valve',
+          role: 'Van nhĩ thất bên trái, chỉ có 2 lá van. Ngăn máu trào ngược lên nhĩ trái khi tâm thất trái co mạnh.',
+          metrics: 'Đóng ➔ tạo S1 "Lubb" (nghe rõ nhất ở mỏm tim)', pin: { x: 410, y: 306 }
         },
         lv: {
-          vi: 'Tâm thất trái',
-          en: 'Left Ventricle (LV)',
-          role: 'Thành cơ tim dày nhất (~3× Thất phải), tống máu giàu O₂ vào Động mạch chủ đi nuôi cơ thể.',
-          metrics: 'Áp suất ~120/8 mmHg · SV ~70 mL',
-          pin: { x: 328, y: 278 }
+          vi: 'Tâm thất trái', en: 'left ventricle',
+          role: 'Buồng có thành cơ dày nhất (~3 lần thất phải), tống máu giàu O₂ vào động mạch chủ để nuôi toàn cơ thể (tuần hoàn hệ thống).',
+          metrics: 'Áp suất ~120/8 mmHg · Thành ~10–15 mm', pin: { x: 392, y: 410 }
+        },
+        aortic_valve: {
+          vi: 'Van động mạch chủ', en: 'aortic valve',
+          role: 'Van bán nguyệt giữa tâm thất trái và động mạch chủ. Ngay phía trên van là lỗ xuất phát của hai động mạch vành.',
+          metrics: 'Mở khi P thất trái > ~80 mmHg · Đóng ➔ S2', pin: { x: 343, y: 236 }
         },
         aorta: {
-          vi: 'Động mạch chủ',
-          en: 'Aorta & Aortic Semilunar Valve',
-          role: 'Động mạch đàn hồi lớn nhất cơ thể, phân nhánh ĐM vành đầu tiên nuôi chính cơ tim.',
-          metrics: 'Áp suất ~120/80 mmHg · Elastin cao',
-          pin: { x: 326, y: 62 }
-        },
-        sa_node: {
-          vi: 'Nút xoang nhĩ & Nút nhĩ–thất',
-          en: 'SA Node (Pacemaker) & AV Node',
-          role: 'SA phát xung tự động 60–100 nhịp/phút; AV làm trễ ~0.1s để nhĩ kịp tống hết máu.',
-          metrics: 'SA: 70 bpm · Trễ AV: 0.10 s',
-          pin: { x: 118, y: 124 }
+          vi: 'Động mạch chủ', en: 'aorta',
+          role: 'Động mạch lớn và đàn hồi nhất. Nhận máu giàu O₂ từ thất trái và phân nhánh đi khắp cơ thể; thành đàn hồi giữ huyết áp trong tâm trương.',
+          metrics: 'Áp suất ~120/80 mmHg', pin: { x: 392, y: 59 }
         }
       },
-      quizPins: ['vena_cava', 'pulm_artery', 'aorta', 'tricuspid', 'lv', 'sa_node'],
+      quizPins: ['vena_cava', 'ra', 'tricuspid', 'rv', 'pulm_valve', 'pulm_artery', 'pulm_veins', 'la', 'mitral', 'lv', 'aortic_valve', 'aorta'],
       steps: [
         {
-          short: 'Máu về tâm nhĩ',
-          title: 'Bước 1: Hồi lưu tĩnh mạch & Đổ đầy hai tâm nhĩ (Venous Return)',
-          tag: 'Cuối tâm trương · ECG đẳng điện',
-          mechanism: 'Máu nghèo O₂ từ cơ thể đổ về <b>Tâm nhĩ phải (Right Atrium)</b> qua <b>Tĩnh mạch chủ (Vena Cava)</b>, đồng thời máu giàu O₂ từ phổi về <b>Tâm nhĩ trái (Left Atrium)</b> qua 4 <b>Tĩnh mạch phổi (Pulmonary Veins)</b>. Cả 4 buồng tim đều đang giãn nghỉ.',
-          clinical: 'Hồi lưu tĩnh mạch phụ thuộc lớn vào van tĩnh mạch một chiều ở chi dưới và bơm cơ xương. Đứng lâu bất động làm giảm lượng máu về tim gây tụt huyết áp tư thế.',
-          trap: 'Bẫy IMAT kinh điển: <b>Tĩnh mạch phổi (Pulmonary Vein)</b> mang máu <b>GIÀU O₂</b>, còn <b>Động mạch phổi (Pulmonary Artery)</b> lại mang máu <b>NGHÈO O₂</b>. Định nghĩa Động/Tĩnh mạch dựa vào <i>hướng chảy</i> (ra/vào tim), KHÔNG phải nồng độ O₂!'
+          short: 'Tâm trương toàn bộ',
+          title: 'Bước 1: Tâm trương toàn bộ (ventricular diastole – passive filling)',
+          tag: 'Van nhĩ thất MỞ · Van bán nguyệt ĐÓNG',
+          mechanism: 'Cả bốn buồng tim đang giãn. Máu nghèo O₂ từ <b>tĩnh mạch chủ trên và dưới (superior &amp; inferior vena cava)</b> đổ về <b>tâm nhĩ phải (right atrium)</b>; máu giàu O₂ từ <b>tĩnh mạch phổi (pulmonary veins)</b> đổ về <b>tâm nhĩ trái (left atrium)</b>. Vì áp suất tâm nhĩ cao hơn tâm thất đang giãn, <b>van nhĩ thất (atrioventricular valves)</b> gồm <b>van ba lá (tricuspid valve)</b> và <b>van hai lá (bicuspid / mitral valve)</b> mở ra, còn <b>van bán nguyệt (semilunar valves)</b> đóng vì áp suất động mạch cao hơn tâm thất. Khoảng <b>70%</b> lượng máu chảy thụ động từ nhĩ xuống thất.',
+          physiology: [
+            ['Áp suất nhĩ trái', '~5–8 mmHg'],
+            ['Áp suất thất trái', '~2–8 mmHg (thấp hơn nhĩ)'],
+            ['Áp suất động mạch chủ', 'giảm dần ~95 → 80 mmHg'],
+            ['Van nhĩ thất', 'MỞ', 'open'],
+            ['Van bán nguyệt', 'ĐÓNG', 'closed'],
+            ['Thể tích thất trái', '~50 → 85 mL (đổ đầy nhanh)'],
+            ['ECG', 'đoạn TP đẳng điện']
+          ],
+          clinical: '<b>Động mạch vành (coronary arteries)</b> nhận phần lớn lưu lượng máu trong tâm trương, khi cơ tim giãn và không chèn ép mạch. Nhịp tim quá nhanh rút ngắn tâm trương nên làm giảm tưới máu cơ tim.',
+          trap: 'Bẫy: cho rằng phần lớn máu xuống thất là nhờ tâm nhĩ co. Thực tế ~70% máu xuống thất <b>thụ động</b> ngay trong tâm trương; nhĩ co chỉ bổ sung ~30%. Ngoài ra, van tim đóng/mở hoàn toàn <b>thụ động theo chênh lệch áp suất (pressure gradient)</b>, không có cơ nào kéo van.'
         },
         {
-          short: 'Van AV mở (Tâm trương)',
-          title: 'Bước 2: Tâm trương — Van nhĩ–thất mở, đổ đầy thụ động (Ventricular Diastole)',
-          tag: 'Van AV: MỞ · Van bán nguyệt: ĐÓNG',
-          mechanism: 'Khi áp suất tâm nhĩ lớn hơn tâm thất đang giãn, <b>Van 3 lá (Tricuspid Valve)</b> và <b>Van 2 lá (Mitral Valve)</b> mở rộng. Khoảng <b>70–80%</b> thể tích máu chảy thụ động thẳng từ nhĩ xuống hai tâm thất theo trọng lực và chênh lệch áp suất.',
-          clinical: 'Động mạch vành (Coronary arteries) nuôi cơ tim nhận lượng máu nhiều nhất trong pha <b>tâm trương</b> khi cơ tim giãn ra, không chèn ép mạch máu.',
-          trap: 'Nhiều thí sinh nhầm rằng tâm nhĩ phải co mới đẩy được đa số máu xuống thất. Thực tế ~75% máu xuống tâm thất một cách <b>thụ động</b> ngay trong pha tâm trương!'
+          short: 'Tâm thu nhĩ',
+          title: 'Bước 2: Tâm thu nhĩ (atrial systole)',
+          tag: 'Nút SA phát xung · Sóng P · Đạt EDV',
+          mechanism: '<b>Nút xoang nhĩ (sinoatrial node, SA node)</b> nằm ở thành tâm nhĩ phải, gần chỗ đổ của tĩnh mạch chủ trên, tự phát xung theo tính <b>tự động của cơ tim (myogenic)</b>. Sóng khử cực lan khắp hai tâm nhĩ (<b>sóng P (P wave)</b> trên ECG) làm hai tâm nhĩ co, đẩy nốt khoảng <b>30%</b> máu còn lại xuống tâm thất qua van nhĩ thất đang mở. Cuối pha này, tâm thất đạt <b>thể tích cuối tâm trương (end-diastolic volume, EDV)</b> ≈ 120 mL. Xung điện bị giữ chậm ~0,1 giây tại <b>nút nhĩ thất (atrioventricular node, AV node)</b>.',
+          physiology: [
+            ['Áp suất nhĩ trái', 'tăng lên ~10–12 mmHg (sóng a)'],
+            ['Áp suất thất trái', '~10 mmHg'],
+            ['Van nhĩ thất', 'MỞ', 'open'],
+            ['Van bán nguyệt', 'ĐÓNG', 'closed'],
+            ['Thể tích thất trái', '~120 mL (EDV)'],
+            ['ECG', 'sóng P → đoạn PR'],
+            ['Nhịp nút xoang', '60–100 lần/phút']
+          ],
+          clinical: 'Trong <b>rung nhĩ (atrial fibrillation)</b>, sóng P biến mất và mất phần ~30% máu do nhĩ co; máu ứ trong tâm nhĩ dễ tạo huyết khối gây đột quỵ.',
+          trap: 'Bẫy: nghĩ rằng não ra lệnh cho tim đập. Tim có tính <b>tự động (myogenic)</b>, hệ thần kinh tự chủ chỉ điều chỉnh tần số. Đề cũng hay hỏi vai trò của sự chậm trễ tại <b>nút AV (AV node)</b>: giúp tâm nhĩ co xong trước khi tâm thất co.'
         },
         {
-          short: 'Tâm thu nhĩ (Sóng P)',
-          title: 'Bước 3: Tâm thu nhĩ — Nút SA phát xung & Sóng P (Atrial Systole)',
-          tag: 'ECG: Sóng P · Đẩy nốt ~20–30% máu',
-          mechanism: '<b>Nút xoang nhĩ (SA Node)</b> ở thành trên Nhĩ phải phát xung điện lan khắp 2 tâm nhĩ (tạo <b>Sóng P</b> trên ECG). Hai tâm nhĩ co đồng thời tống nốt ~20–30% máu xuống hai tâm thất đạt <b>Thể tích cuối tâm trương (EDV ~120 mL)</b>. Xung điện tạm dừng ~0.1s tại <b>Nút AV (AV Node)</b>.',
-          clinical: 'Ở bệnh nhân <b>Rung nhĩ (Atrial Fibrillation)</b>, sóng P biến mất và mất pha bơm phụ 20–30% này, dễ hình thành cục máu đông trong tâm nhĩ gây đột quỵ.',
-          trap: 'Tim người có tính tự phát (<b>Myogenic</b>): Nút SA tự tạo nhịp không cần não ra lệnh; hệ thần kinh tự chủ (Giao cảm/Phó giao cảm) chỉ điều chỉnh tăng/giảm nhịp tim.'
+          short: 'Tâm thu thất & tống máu',
+          title: 'Bước 3: Tâm thu thất đẳng tích & tống máu (ventricular systole)',
+          tag: 'QRS · Van nhĩ thất đóng sập: S1 "Lubb" · Van bán nguyệt mở',
+          mechanism: 'Xung đi từ nút AV qua <b>bó His (bundle of His)</b>, hai nhánh bó và <b>mạng Purkinje (Purkinje fibres)</b>, làm tâm thất co từ mỏm tim lên đáy tim (<b>phức bộ QRS (QRS complex)</b>). Áp suất thất vượt áp suất nhĩ ➔ <b>van nhĩ thất đóng sập</b>, tạo <b>tiếng tim thứ nhất (first heart sound, S1 – "Lubb")</b>. Trong pha <b>co đẳng tích (isovolumetric contraction)</b> mọi van đều đóng, thể tích không đổi còn áp suất tăng vọt. Khi áp suất thất trái vượt ~80 mmHg (thất phải vượt ~10 mmHg), <b>van bán nguyệt mở</b> và máu được tống vào <b>động mạch chủ (aorta)</b> và <b>động mạch phổi (pulmonary artery)</b>.',
+          physiology: [
+            ['Áp suất thất trái', '10 → đỉnh ~120 mmHg'],
+            ['Áp suất thất phải', 'đỉnh ~25 mmHg'],
+            ['Áp suất động mạch chủ', '80 → 120 mmHg'],
+            ['Van nhĩ thất', 'ĐÓNG (S1)', 'closed'],
+            ['Van bán nguyệt', 'MỞ khi P thất > P động mạch', 'open'],
+            ['Thể tích nhát bóp', '~70 mL (EDV 120 − ESV 50)'],
+            ['ECG', 'phức bộ QRS → đoạn ST']
+          ],
+          clinical: '<b>Hở van hai lá (mitral regurgitation)</b> làm máu phụt ngược lên nhĩ trái trong tâm thu thất, gây âm thổi toàn tâm thu. <b>Hẹp van động mạch chủ (aortic stenosis)</b> buộc thất trái tạo áp suất cao hơn, lâu dần gây phì đại thất trái.',
+          trap: 'Bẫy kinh điển: tiếng tim sinh ra do <b>ĐÓNG van</b>, không phải mở van; S1 là lúc van nhĩ thất đóng. Bẫy thứ hai: hai tâm thất tống <b>cùng một thể tích nhát bóp</b> (~70 mL) dù áp suất <b>tâm thất trái (left ventricle)</b> cao gấp ~5 lần và thành dày gấp ~3 lần thất phải.'
         },
         {
-          short: 'Tâm thu thất (QRS)',
-          title: 'Bước 4: Tâm thu thất — Đóng van AV & Mở van bán nguyệt (Ventricular Systole)',
-          tag: 'ECG: QRS · Tiếng tim S1 ("LUB")',
-          mechanism: 'Xung truyền qua <b>Bó His (Bundle of His)</b> và <b>Sợi Purkinje</b> làm tâm thất co mạnh từ mỏm tim hướng lên đáy tim (tạo <b>Phức bộ QRS</b>). Áp suất thất tăng vọt làm đóng sập <b>Van AV (Van 3 lá & 2 lá)</b> → phát ra <b>tiếng tim thứ nhất S1 ("LUB")</b>. Khi áp suất Thất trái vượt ~80 mmHg, <b>Van bán nguyệt (Semilunar Valves)</b> bật mở.',
-          clinical: 'Hở van 2 lá (Mitral regurgitation) làm máu phụt ngược về nhĩ trái trong pha tâm thu thất, tạo âm thổi toàn tâm thu đặc trưng và dần dẫn tới suy tim trái.',
-          trap: 'Bẫy thứ tự: Tiếng <b>"LUB" (S1)</b> là do <b>ĐÓNG van nhĩ–thất (AV)</b> ở đầu tâm thu thất, KHÔNG phải do mở van! Và cả 2 tâm thất bơm <b>cùng một thể tích máu (~70 mL/nhát)</b> dù áp suất thất trái cao gấp 5 lần thất phải.'
-        },
-        {
-          short: 'Tống máu & S2 ("DUB")',
-          title: 'Bước 5: Tống máu vào Động mạch & Tái cực thất (Ejection & Repolarization)',
-          tag: 'ECG: Sóng T · Tiếng tim S2 ("DUB")',
-          mechanism: 'Máu giàu O₂ từ Thất trái tống mạnh vào <b>Động mạch chủ (Aorta)</b>, máu nghèo O₂ từ Thất phải tống lên <b>Động mạch phổi (Pulmonary Artery)</b>. Khi cơ thất tái cực (<b>Sóng T</b>) và giãn ra, áp suất thất tụt dưới áp suất động mạch làm đóng sập <b>Van bán nguyệt</b> → tạo <b>tiếng tim thứ hai S2 ("DUB")</b>.',
-          clinical: 'Huyết áp chuẩn <b>120/80 mmHg</b> phản ánh áp suất đỉnh tâm thu (120) và áp suất duy trì nhờ thành đàn hồi của Aorta khi tim giãn tâm trương (80).',
-          trap: 'Nhớ mẹo IMAT: <b>S1 ("LUB") = đóng van AV</b> (đầu tâm thu thất); <b>S2 ("DUB") = đóng van Bán nguyệt</b> (đầu tâm trương). Khoảng thời gian giữa S1→S2 ngắn hơn S2→S1.'
+          short: 'Giãn đẳng tích',
+          title: 'Bước 4: Giãn đẳng tích (isovolumetric relaxation)',
+          tag: 'Sóng T · Van bán nguyệt đóng sập: S2 "Dupp"',
+          mechanism: 'Cơ thất tái cực (<b>sóng T (T wave)</b>) và bắt đầu giãn, áp suất trong thất tụt nhanh xuống dưới áp suất động mạch. Máu trong động mạch có xu hướng trào ngược về thất, đẩy <b>van bán nguyệt (semilunar valves)</b> gồm <b>van động mạch chủ (aortic valve)</b> và <b>van động mạch phổi (pulmonary valve)</b> <b>đóng sập</b>, tạo <b>tiếng tim thứ hai (second heart sound, S2 – "Dupp")</b> và khuyết <b>dicrotic notch</b> trên đường áp suất động mạch chủ. Van nhĩ thất vẫn đóng nên thể tích thất giữ nguyên ở <b>thể tích cuối tâm thu (end-systolic volume, ESV)</b> ≈ 50 mL. Khi áp suất thất tụt dưới áp suất nhĩ, van nhĩ thất mở và chu kỳ mới bắt đầu.',
+          physiology: [
+            ['Áp suất thất trái', '~100 → ~5 mmHg (tụt nhanh)'],
+            ['Áp suất động mạch chủ', '~100 mmHg, có khuyết dicrotic'],
+            ['Áp suất nhĩ trái', 'tăng dần (sóng v) do máu tĩnh mạch phổi đổ về'],
+            ['Van nhĩ thất', 'ĐÓNG', 'closed'],
+            ['Van bán nguyệt', 'ĐÓNG (S2)', 'closed'],
+            ['Thể tích thất trái', '~50 mL (ESV)'],
+            ['ECG', 'sóng T']
+          ],
+          clinical: 'Huyết áp <b>120/80 mmHg</b>: 120 là áp suất đỉnh tâm thu, 80 là áp suất tâm trương được duy trì nhờ <b>tính đàn hồi của động mạch chủ (aortic elasticity)</b> sau khi van động mạch chủ đóng.',
+          trap: 'Bẫy: <b>động mạch phổi (pulmonary artery)</b> mang máu <b>nghèo O₂</b>, còn <b>tĩnh mạch phổi (pulmonary veins)</b> mang máu <b>giàu O₂</b>; động/tĩnh mạch được định nghĩa theo hướng máu rời/về tim, không theo nồng độ O₂. Nhớ thêm: S2 là lúc van bán nguyệt đóng, đánh dấu kết thúc tâm thu và bắt đầu tâm trương.'
         }
-      ]
-    },
+      ],
+      stage,
+      chart,
+      styles: HEART_STYLES
+    });
 
+    // Chấm màu cho nút bộ phận: đỏ = máu giàu O₂, xanh = máu nghèo O₂
+    const DOTS = {
+      vena_cava: DEOXY, ra: DEOXY, tricuspid: DEOXY, rv: DEOXY, pulm_valve: DEOXY, pulm_artery: DEOXY,
+      pulm_veins: OXY, la: OXY, mitral: OXY, lv: OXY, aortic_valve: OXY, aorta: OXY
+    };
+    const heartModule = ANATOMY_DATA.get('heart');
+    if (heartModule) Object.keys(DOTS).forEach((k) => { if (heartModule.parts[k]) heartModule.parts[k].dot = DOTS[k]; });
+  })();
+
+  // ===========================================================================
+  // 5. CÁC MODULE HỆ CƠ QUAN KHÁC (Bio 4.2 → hệ vận động) — dữ liệu + sân khấu SVG
+  //    Mỗi module tự đăng ký vào ANATOMY_DATA; AnatomyPlayer không cần sửa.
+  // ===========================================================================
+  (function registerOrganSystemModules() {
+    const LEGACY_SYSTEMS = [
     // -------------------------------------------------------------------------
     // 2) BIOLOGY 4.2 — RESPIRATORY SYSTEM (BREATHING & ALVEOLAR GAS EXCHANGE)
     // -------------------------------------------------------------------------
@@ -879,298 +1387,7 @@
         }
       ]
     }
-  ];
-
-  // ===========================================================================
-  // 2. INTERNAL SIMULATOR STATE
-  // ===========================================================================
-  const simState = {
-    systemId: 'heart',
-    stepIdx: 0,
-    playing: false,
-    timerId: null,
-    selectedPart: 'lv',
-    hoveredPart: null,
-    mode: 'explore', // 'explore' | 'quiz'
-    quizActivePinIdx: 0,
-    quizAnswers: {}, // { pinIdx: { chosenId, correct } }
-    quizFeedback: null,
-    // Physiology interactive controls preserved & enhanced
-    adhLevel: 1, // 0 Low, 1 Normal, 2 High
-    aldoLevel: 1, // 0 Low, 1 Normal, 2 High
-    stimMv: -48, // -70 .. -35 mV
-    mastery: safeLoad(STORAGE_KEY, {}) // { [systemId]: { bestScore, total, completed } }
-  };
-
-  function getSystem(id) {
-    return SYSTEMS.find((s) => s.id === (id || simState.systemId)) || SYSTEMS[0];
-  }
-
-  function stopTimers() {
-    if (simState.timerId) {
-      clearInterval(simState.timerId);
-      simState.timerId = null;
-    }
-    simState.playing = false;
-    if (window.state && window.state.anatInterval) {
-      clearInterval(window.state.anatInterval);
-      window.state.anatInterval = null;
-      window.state.anatHeartPlaying = false;
-      window.state.anatNeuronPlaying = false;
-    }
-  }
-
-  function getMasteryStats() {
-    let completed = 0;
-    SYSTEMS.forEach((s) => {
-      if (simState.mastery[s.id] && simState.mastery[s.id].completed) completed++;
-    });
-    return {
-      completed,
-      total: SYSTEMS.length,
-      pct: Math.round((completed / SYSTEMS.length) * 100)
-    };
-  }
-
-  function rerender() {
-    const host = document.getElementById('anat-sim-root');
-    if (host) {
-      renderInto(host);
-    } else if (typeof window.renderActiveTab === 'function') {
-      window.renderActiveTab();
-    }
-  }
-
-  // ===========================================================================
-  // 3. SHARED SVG HELPERS (HOTSPOT ATTRIBUTES & QUIZ PINS)
-  // ===========================================================================
-  function partAttrs(partId, extraClass) {
-    const isQuiz = simState.mode === 'quiz';
-    const isSel = !isQuiz && simState.selectedPart === partId;
-    const cls = `anat-part ${isSel ? 'is-selected' : ''} ${extraClass || ''}`.trim();
-    if (isQuiz) {
-      return `class="${cls}"`;
-    }
-    return `class="${cls}" data-part="${partId}" onmouseenter="IMAT_ANATOMY_SIM.hoverPart('${partId}')" onmouseleave="IMAT_ANATOMY_SIM.leavePart()" onclick="IMAT_ANATOMY_SIM.selectPart('${partId}')"`;
-  }
-
-  function renderQuizPinsOverlay(sys) {
-    if (simState.mode !== 'quiz') return '';
-    return sys.quizPins
-      .map((partId, idx) => {
-        const part = sys.parts[partId];
-        if (!part || !part.pin) return '';
-        const { x, y } = part.pin;
-        const ans = simState.quizAnswers[idx];
-        const isActive = simState.quizActivePinIdx === idx;
-        let fill = '#1E293B';
-        let stroke = '#FFFFFF';
-        let text = String(idx + 1);
-        if (ans) {
-          fill = ans.correct ? '#059669' : '#E11D48';
-          text = ans.correct ? '✓' : '✕';
-        } else if (isActive) {
-          fill = '#2A6F68';
-        }
-        return `
-          <g class="anat-quiz-pin ${isActive ? 'is-active' : ''}"
-             onclick="IMAT_ANATOMY_SIM.selectQuizPin(${idx})"
-             ondragover="IMAT_ANATOMY_SIM.handleDragOver(event)"
-             ondrop="IMAT_ANATOMY_SIM.handleDrop(event, ${idx})"
-             style="cursor:pointer;">
-            ${isActive && !ans ? `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#2A6F68" stroke-width="2.2" stroke-dasharray="4 3" class="anat-pin-ring"/>` : ''}
-            <circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
-            <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="JetBrains Mono, monospace">${text}</text>
-          </g>
-        `;
-      })
-      .join('');
-  }
-
-  function svgLabel(x, y, text, opts) {
-    if (simState.mode === 'quiz') return '';
-    const o = opts || {};
-    const anchor = o.anchor || 'middle';
-    const size = o.size || 10.5;
-    const fill = o.fill || 'currentColor';
-    const weight = o.weight || 700;
-    const extra = o.cls ? `class="${o.cls}"` : '';
-    return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" ${extra} pointer-events="none">${text}</text>`;
-  }
-
-  // ===========================================================================
-  // 4. HANDCRAFTED INTERACTIVE SVG DIAGRAMS (ALL 7 SYSTEMS)
-  // ===========================================================================
-
-  // --- 4.1 HEART & CARDIAC CYCLE ---
-  function buildHeartSVG(sys, step) {
-    const hide = simState.mode === 'quiz';
-    const avOpen = step === 1 || step === 2;
-    const semiOpen = step === 3 || step === 4;
-    const atriaActive = step === 0 || step === 2;
-    const ventActive = step === 3 || step === 4;
-    const saActive = step === 2;
-    const avNodeActive = step === 2 || step === 3;
-
-    const ecgPaths = [
-      'M 18 42 L 72 42',
-      'M 18 42 L 72 42',
-      'M 72 42 Q 94 18 116 42',
-      'M 142 42 L 154 52 L 170 8 L 186 58 L 198 42',
-      'M 232 42 Q 262 14 292 42'
     ];
-    const ecgHi = ecgPaths[step] || ecgPaths[0];
-    const soundLabel =
-      step === 3 ? 'S1 ("LUB") — Đóng Van AV' : step === 4 ? 'S2 ("DUB") — Đóng Van Bán nguyệt' : step === 2 ? 'Sóng P — Khử cực tâm nhĩ' : 'Tâm trương — Đổ đầy thụ động';
-
-    return `
-      <svg viewBox="0 0 560 400" class="anat-svg-canvas w-full h-auto select-none" role="img" aria-label="Sơ đồ Tim 4 ngăn và Chu trình tim">
-        <defs>
-          <marker id="arr-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="${PALETTE.arterial}"/>
-          </marker>
-          <marker id="arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="${PALETTE.venous}"/>
-          </marker>
-        </defs>
-
-        <!-- Background subtle chamber guide -->
-        <rect x="8" y="8" width="544" height="316" rx="12" fill="var(--bg-subtle)" fill-opacity="0.45" stroke="var(--border-color)" stroke-width="1"/>
-        ${!hide ? `<text x="22" y="28" font-size="10.5" font-weight="600" fill="var(--text-secondary)">Góc nhìn giải phẫu trước (Phải bệnh nhân = Bên trái màn hình)</text>` : ''}
-
-        <!-- Superior & Inferior Vena Cava -->
-        <g ${partAttrs('vena_cava')}>
-          <path d="M 84 40 L 122 40 L 122 128 L 84 128 Z" fill="#DBEAFE" stroke="${PALETTE.venous}" stroke-width="2.2" rx="6"/>
-          <path d="M 92 276 L 122 276 L 122 316 L 92 316 Z" fill="#DBEAFE" stroke="${PALETTE.venous}" stroke-width="2" opacity="0.85"/>
-          ${svgLabel(103, 35, 'TM Chủ (Vena Cava)', { fill: PALETTE.venous, size: 10 })}
-        </g>
-
-        <!-- Pulmonary Veins (Left side from lungs, Oxygenated RED!) -->
-        <g ${partAttrs('la')}>
-          <path d="M 412 118 L 486 110 L 486 130 L 412 138 Z" fill="#FFE4E6" stroke="${PALETTE.arterial}" stroke-width="2"/>
-          <path d="M 412 152 L 486 154 L 486 174 L 412 172 Z" fill="#FFE4E6" stroke="${PALETTE.arterial}" stroke-width="2"/>
-          ${svgLabel(472, 102, 'TM Phổi (Giàu O₂!)', { fill: PALETTE.arterial, size: 9.5 })}
-        </g>
-
-        <!-- Pulmonary Artery (Deoxygenated BLUE!) -->
-        <g ${partAttrs('pulm_artery')}>
-          <path d="M 206 168 L 206 78 C 206 58 190 52 152 52 L 152 78 C 176 78 180 82 180 96 L 180 168 Z" fill="#BFDBFE" stroke="${PALETTE.venous}" stroke-width="2.2"/>
-          <path d="M 206 56 L 260 56 L 260 76 L 206 76 Z" fill="#BFDBFE" stroke="${PALETTE.venous}" stroke-width="2"/>
-          ${svgLabel(198, 45, 'ĐM Phổi (Nghèo O₂)', { fill: PALETTE.venous, size: 10 })}
-        </g>
-
-        <!-- Aortic Arch (Oxygenated RED) -->
-        <g ${partAttrs('aorta')}>
-          <path d="M 272 170 L 272 92 C 272 44 366 40 382 92 L 352 100 C 344 74 304 76 304 102 L 304 170 Z" fill="#FECDD3" stroke="${PALETTE.arterial}" stroke-width="2.5"/>
-          <path d="M 304 54 L 304 34 M 328 50 L 328 32 M 352 56 L 352 38" stroke="${PALETTE.arterial}" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
-          ${svgLabel(366, 36, 'ĐM Chủ (Aorta)', { fill: PALETTE.arterial, size: 10.5 })}
-        </g>
-
-        <!-- Right Atrium (RA) -->
-        <g ${partAttrs('ra')}>
-          <path d="M 94 128 C 88 106 154 102 194 124 L 194 202 L 106 202 C 94 184 94 152 94 128 Z"
-                fill="${atriaActive ? '#93C5FD' : '#DBEAFE'}" stroke="${PALETTE.venous}" stroke-width="${atriaActive ? 3 : 2.2}"/>
-          ${svgLabel(146, 156, 'Nhĩ Phải (RA)', { fill: '#1E3A8A', size: 11.5 })}
-        </g>
-
-        <!-- Left Atrium (LA) -->
-        <g ${partAttrs('la')}>
-          <path d="M 332 124 C 372 102 428 110 428 148 C 428 176 418 192 406 202 L 332 202 Z"
-                fill="${atriaActive ? '#FDA4AF' : '#FFE4E6'}" stroke="${PALETTE.arterial}" stroke-width="${atriaActive ? 3 : 2.2}"/>
-          ${svgLabel(380, 156, 'Nhĩ Trái (LA)', { fill: '#881337', size: 11.5 })}
-        </g>
-
-        <!-- Right Ventricle (RV) -->
-        <g ${partAttrs('rv')}>
-          <path d="M 110 212 L 252 212 L 252 312 C 186 310 124 272 110 212 Z"
-                fill="${ventActive ? '#60A5FA' : '#BFDBFE'}" stroke="${PALETTE.venous}" stroke-width="${ventActive ? 3.5 : 2.5}"/>
-          ${svgLabel(190, 266, 'Thất Phải (RV)', { fill: '#1E3A8A', size: 12 })}
-          ${svgLabel(190, 281, '~25 mmHg', { fill: '#1E40AF', size: 9.5, weight: 600 })}
-        </g>
-
-        <!-- Interventricular Septum -->
-        <rect x="253" y="206" width="16" height="106" rx="7" fill="#FCA5A5" stroke="#BE123C" stroke-width="1.5" opacity="0.65"/>
-
-        <!-- Left Ventricle (LV - visibly thick myocardial wall) -->
-        <g ${partAttrs('lv')}>
-          <path d="M 270 212 L 408 212 C 398 282 344 316 270 314 Z"
-                fill="${ventActive ? '#FB7185' : '#FECDD3'}" stroke="${PALETTE.arterial}" stroke-width="${ventActive ? 7.5 : 6}"/>
-          ${svgLabel(334, 266, 'Thất Trái (LV)', { fill: '#881337', size: 12 })}
-          ${svgLabel(334, 281, '~120 mmHg · Thành dày', { fill: '#9F1239', size: 9.5, weight: 600 })}
-        </g>
-
-        <!-- Valves: Tricuspid & Mitral (Animated open vs closed flaps) -->
-        <g ${partAttrs('tricuspid')}>
-          <rect x="132" y="196" width="58" height="16" rx="6" fill="var(--bg-card)" stroke="${avOpen ? PALETTE.emerald : PALETTE.venous}" stroke-width="2"/>
-          ${avOpen
-            ? `<path d="M 142 200 L 154 214 M 180 200 L 168 214" stroke="${PALETTE.emerald}" stroke-width="3" stroke-linecap="round"/>`
-            : `<line x1="138" y1="204" x2="184" y2="204" stroke="${PALETTE.arterial}" stroke-width="3.5" stroke-linecap="round"/>`}
-          ${svgLabel(161, 192, avOpen ? 'Van 3 lá (MỞ)' : 'Van 3 lá (ĐÓNG)', { fill: avOpen ? PALETTE.emerald : PALETTE.arterial, size: 9 })}
-        </g>
-
-        <g ${partAttrs('mitral')}>
-          <rect x="336" y="196" width="58" height="16" rx="6" fill="var(--bg-card)" stroke="${avOpen ? PALETTE.emerald : PALETTE.arterial}" stroke-width="2"/>
-          ${avOpen
-            ? `<path d="M 346 200 L 358 214 M 384 200 L 372 214" stroke="${PALETTE.emerald}" stroke-width="3" stroke-linecap="round"/>`
-            : `<line x1="342" y1="204" x2="388" y2="204" stroke="${PALETTE.arterial}" stroke-width="3.5" stroke-linecap="round"/>`}
-          ${svgLabel(365, 192, avOpen ? 'Van 2 lá (MỞ)' : 'Van 2 lá (ĐÓNG)', { fill: avOpen ? PALETTE.emerald : PALETTE.arterial, size: 9 })}
-        </g>
-
-        <!-- Semilunar Valves (Pulmonary & Aortic) -->
-        <g ${partAttrs('pulm_valve')}>
-          <circle cx="222" cy="154" r="13" fill="var(--bg-card)" stroke="${semiOpen ? PALETTE.emerald : PALETTE.venous}" stroke-width="2.2"/>
-          <path d="${semiOpen ? 'M 216 158 L 222 146 L 228 158' : 'M 213 154 L 231 154'}" fill="none" stroke="${semiOpen ? PALETTE.emerald : PALETTE.venous}" stroke-width="2.6" stroke-linecap="round"/>
-          ${svgLabel(222, 136, semiOpen ? 'Van ĐMP (MỞ)' : 'Van ĐMP', { fill: PALETTE.venous, size: 8.5 })}
-        </g>
-
-        <g ${partAttrs('aorta')}>
-          <circle cx="294" cy="154" r="13" fill="var(--bg-card)" stroke="${semiOpen ? PALETTE.emerald : PALETTE.arterial}" stroke-width="2.2"/>
-          <path d="${semiOpen ? 'M 288 158 L 294 146 L 300 158' : 'M 285 154 L 303 154'}" fill="none" stroke="${semiOpen ? PALETTE.emerald : PALETTE.arterial}" stroke-width="2.6" stroke-linecap="round"/>
-          ${svgLabel(294, 136, semiOpen ? 'Van ĐMC (MỞ)' : 'Van ĐMC', { fill: PALETTE.arterial, size: 8.5 })}
-        </g>
-
-        <!-- Conduction System (SA Node → AV Node → Purkinje) -->
-        <g ${partAttrs('sa_node')}>
-          <path d="M 116 126 Q 178 148 258 192 L 261 292 M 261 292 Q 190 296 146 254 M 261 292 Q 332 298 378 250"
-                fill="none" stroke="${PALETTE.nerve}" stroke-width="${avNodeActive ? 3.2 : 2}" stroke-dasharray="${avNodeActive ? '5 4' : '2 4'}" class="${avNodeActive ? 'anat-flow-line' : ''}" opacity="${saActive || avNodeActive ? 1 : 0.55}"/>
-          <circle cx="114" cy="124" r="${saActive ? 11 : 9}" fill="${PALETTE.nerve}" stroke="#854D0E" stroke-width="2"/>
-          ${svgLabel(114, 127.5, 'SA', { fill: '#422006', size: 8.5, weight: 800 })}
-          <circle cx="258" cy="192" r="${avNodeActive ? 10 : 8}" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
-          ${svgLabel(258, 195, 'AV', { fill: '#FFFFFF', size: 8, weight: 800 })}
-        </g>
-
-        <!-- Dynamic Animated Blood Flow Paths per Step -->
-        ${step === 0 ? `
-          <path d="M 103 44 L 103 136" fill="none" stroke="${PALETTE.venous}" stroke-width="3.5" stroke-dasharray="8 6" class="anat-flow-line" marker-end="url(#arr-blue)"/>
-          <path d="M 480 124 L 408 134" fill="none" stroke="${PALETTE.arterial}" stroke-width="3.5" stroke-dasharray="8 6" class="anat-flow-line" marker-end="url(#arr-red)"/>
-        ` : ''}
-        ${step === 1 || step === 2 ? `
-          <path d="M 152 152 L 164 238" fill="none" stroke="${PALETTE.venous}" stroke-width="4" stroke-dasharray="8 6" class="anat-flow-line" marker-end="url(#arr-blue)"/>
-          <path d="M 374 152 L 356 238" fill="none" stroke="${PALETTE.arterial}" stroke-width="4" stroke-dasharray="8 6" class="anat-flow-line" marker-end="url(#arr-red)"/>
-        ` : ''}
-        ${step === 3 || step === 4 ? `
-          <path d="M 210 250 C 218 202 222 156 196 72 L 154 66" fill="none" stroke="${PALETTE.venous}" stroke-width="4" stroke-dasharray="8 6" class="anat-flow-line" marker-end="url(#arr-blue)"/>
-          <path d="M 316 250 C 296 202 292 156 292 92 C 298 62 346 62 364 88" fill="none" stroke="${PALETTE.arterial}" stroke-width="4" stroke-dasharray="8 6" class="anat-flow-line" marker-end="url(#arr-red)"/>
-        ` : ''}
-
-        <!-- Live Synchronized ECG Strip at Bottom -->
-        <g transform="translate(8, 330)">
-          <rect x="0" y="0" width="544" height="62" rx="10" fill="#0F172A" stroke="var(--border-color)" stroke-width="1"/>
-          <text x="14" y="18" font-size="10" font-weight="700" fill="#34D399" font-family="JetBrains Mono, monospace">ECG ĐỒNG BỘ · ${soundLabel}</text>
-          <g transform="translate(180, 6)">
-            <line x1="8" y1="42" x2="346" y2="42" stroke="rgba(52,211,153,0.2)" stroke-dasharray="3 3"/>
-            <path d="M 18 42 L 72 42 Q 94 18 116 42 L 142 42 L 154 52 L 170 8 L 186 58 L 198 42 L 232 42 Q 262 14 292 42 L 340 42" fill="none" stroke="#10B981" stroke-width="2" opacity="0.45"/>
-            <path d="${ecgHi}" fill="none" stroke="${PALETTE.nerve}" stroke-width="3.6" stroke-linecap="round"/>
-            <text x="94" y="14" text-anchor="middle" font-size="9" fill="#CBD5E1" font-family="JetBrains Mono, monospace">P</text>
-            <text x="170" y="54" text-anchor="middle" font-size="9" fill="#CBD5E1" font-family="JetBrains Mono, monospace">QRS</text>
-            <text x="262" y="12" text-anchor="middle" font-size="9" fill="#CBD5E1" font-family="JetBrains Mono, monospace">T</text>
-          </g>
-        </g>
-
-        ${renderQuizPinsOverlay(sys)}
-      </svg>
-    `;
-  }
 
   // --- 4.2 RESPIRATORY SYSTEM (AIRWAYS, DIAPHRAGM & ALVEOLAR GAS EXCHANGE) ---
   function buildRespiratorySVG(sys, step) {
@@ -1886,64 +2103,19 @@
     `;
   }
 
-  function buildSystemSVG(sys, stepIdx) {
-    switch (sys.id) {
-      case 'heart':
-        return buildHeartSVG(sys, stepIdx);
-      case 'respiratory':
-        return buildRespiratorySVG(sys, stepIdx);
-      case 'digestive':
-        return buildDigestiveSVG(sys, stepIdx);
-      case 'neuron':
-        return buildNeuronSVG(sys, stepIdx);
-      case 'nephron':
-        return buildNephronSVG(sys, stepIdx);
-      case 'endocrine':
-        return buildEndocrineSVG(sys, stepIdx);
-      case 'sarcomere':
-        return buildSarcomereSVG(sys, stepIdx);
-      default:
-        return buildHeartSVG(sys, stepIdx);
-    }
-  }
 
-  // ===========================================================================
-  // 5. LIVE HOVER TOOLTIP UPDATER (ZERO RE-RENDER FLICKER)
-  // ===========================================================================
-  function updateTooltipDOM(partId) {
-    const box = document.getElementById('anat-live-tooltip');
-    if (!box) return;
-    const sys = getSystem();
-    const id = partId || simState.selectedPart || sys.defaultPart;
-    const part = sys.parts[id];
-    if (!part) return;
-    box.innerHTML = `
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div class="text-sm font-bold text-[var(--text-primary)]">
-          ${escHtml(part.vi)} <span class="font-semibold text-[var(--accent)]">(${escHtml(part.en)})</span>
-        </div>
-        <div class="font-mono text-xs font-semibold text-[var(--text-secondary)] tabular-nums">${escHtml(part.metrics)}</div>
-      </div>
-      <p class="mt-1 text-xs sm:text-[13px] leading-relaxed text-[var(--text-secondary)]">${escHtml(part.role)}</p>
-    `;
-  }
+    const STAGE_BUILDERS = {
+      respiratory: buildRespiratorySVG,
+      digestive: buildDigestiveSVG,
+      neuron: buildNeuronSVG,
+      nephron: buildNephronSVG,
+      endocrine: buildEndocrineSVG,
+      sarcomere: buildSarcomereSVG
+    };
 
-  // ===========================================================================
-  // 6. MAIN RENDERER (EXPLORE MODE + LABELING QUIZ MODE)
-  // ===========================================================================
-  function renderInto(container) {
-    if (!container) return;
-    const sys = getSystem();
-    const step = sys.steps[simState.stepIdx] || sys.steps[0];
-    const activePart = sys.parts[simState.selectedPart] || sys.parts[sys.defaultPart] || Object.values(sys.parts)[0];
-    const masteryStats = getMasteryStats();
-    const isQuiz = simState.mode === 'quiz';
-
-    // Build interactive physiology controls strip when on Nephron or Neuron in Explore Mode
-    let extraControlsHTML = '';
-    if (!isQuiz && sys.hasNephronSliders) {
+    function nephronControls() {
       const lvlNames = ['Thấp', 'Bình thường', 'Cao'];
-      extraControlsHTML = `
+      return `
         <div class="anat-subpanel grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-subtle)]">
           <div class="space-y-1">
             <div class="flex justify-between text-xs font-semibold">
@@ -1952,7 +2124,7 @@
             </div>
             <input id="anat-slider-adh" type="range" min="0" max="2" step="1" value="${simState.adhLevel}"
                    oninput="IMAT_ANATOMY_SIM.setParam('adhLevel', Number(this.value))"
-                   class="w-full accent-[#2A6F68] cursor-pointer" />
+                   class="w-full accent-[#0F766E] cursor-pointer" />
             <div class="flex justify-between text-[11px] text-[var(--text-secondary)]"><span>Thấp (Loãng)</span><span>Chuẩn</span><span>Cao (Cô đặc)</span></div>
           </div>
           <div class="space-y-1">
@@ -1962,14 +2134,16 @@
             </div>
             <input id="anat-slider-aldo" type="range" min="0" max="2" step="1" value="${simState.aldoLevel}"
                    oninput="IMAT_ANATOMY_SIM.setParam('aldoLevel', Number(this.value))"
-                   class="w-full accent-[#2A6F68] cursor-pointer" />
+                   class="w-full accent-[#0F766E] cursor-pointer" />
             <div class="flex justify-between text-[11px] text-[var(--text-secondary)]"><span>Mất Na⁺</span><span>Cân bằng</span><span>Giữ Na⁺ tối đa</span></div>
           </div>
         </div>
       `;
-    } else if (!isQuiz && sys.hasNeuronSlider) {
+    }
+
+    function neuronControls() {
       const fired = simState.stimMv >= -55;
-      extraControlsHTML = `
+      return `
         <div class="anat-subpanel p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-subtle)] space-y-1.5">
           <div class="flex flex-wrap justify-between gap-2 text-xs font-semibold">
             <label for="anat-slider-stim" class="text-[var(--text-primary)]">Thử nghiệm Định luật Tất cả hoặc Không (Cường độ kích thích)</label>
@@ -1979,325 +2153,417 @@
           </div>
           <input id="anat-slider-stim" type="range" min="-70" max="-35" step="1" value="${simState.stimMv}"
                  oninput="IMAT_ANATOMY_SIM.setParam('stimMv', Number(this.value))"
-                 class="w-full accent-[#2A6F68] cursor-pointer" />
+                 class="w-full accent-[#0F766E] cursor-pointer" />
           <div class="flex justify-between text-[11px] text-[var(--text-secondary)] font-mono"><span>−70 mV (Nghỉ)</span><span>−55 mV (Ngưỡng)</span><span>−35 mV (Mạnh)</span></div>
         </div>
       `;
     }
 
-    // Build Right Panel: either Mechanism Explanation Panel (Explore) OR Labeling Challenge Panel (Quiz)
-    let rightPanelHTML = '';
-    if (!isQuiz) {
-      rightPanelHTML = `
-        <div class="anat-panel-card flex flex-col justify-between gap-4">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-color)]">
-              <div class="text-xs font-mono font-semibold text-[var(--accent)]">
-                Bước ${simState.stepIdx + 1}/${sys.steps.length} · ${escHtml(step.tag)}
-              </div>
-              <span class="text-xs text-[var(--text-secondary)]">${escHtml(sys.code)}</span>
-            </div>
+    LEGACY_SYSTEMS.forEach((sys) => {
+      const builder = STAGE_BUILDERS[sys.id];
+      if (!builder) return;
+      sys.stage = (ctx) => builder(ctx.module, ctx.stepIdx);
+      if (sys.hasNephronSliders) sys.controls = nephronControls;
+      else if (sys.hasNeuronSlider) sys.controls = neuronControls;
+      ANATOMY_DATA.register(sys);
+    });
+  })();
 
-            <h3 class="text-base sm:text-lg font-bold leading-snug text-[var(--text-primary)]">
-              ${escHtml(step.title)}
-            </h3>
+  // ===========================================================================
+  // 6. ANATOMYPLAYER — BỘ ĐIỀU KHIỂN GIAO DIỆN DÙNG CHUNG
+  // ===========================================================================
+  const injectedStyles = {};
+  function ensureModuleStyles(mod) {
+    if (!mod || !mod.styles || injectedStyles[mod.id]) return;
+    try {
+      const el = document.createElement('style');
+      el.id = `anat-module-style-${mod.id}`;
+      el.textContent = mod.styles;
+      document.head.appendChild(el);
+      injectedStyles[mod.id] = true;
+    } catch (_) {}
+  }
 
-            <!-- 1. Diễn giải cơ chế -->
-            <div class="anat-explain-block">
-              <div class="anat-explain-heading">📝 Diễn giải cơ chế</div>
-              <p class="anat-explain-body">${step.mechanism}</p>
-            </div>
+  function stopTimers() {
+    if (simState.timerId) {
+      clearInterval(simState.timerId);
+      simState.timerId = null;
+    }
+    simState.playing = false;
+    if (window.state && window.state.anatInterval) {
+      clearInterval(window.state.anatInterval);
+      window.state.anatInterval = null;
+      window.state.anatHeartPlaying = false;
+      window.state.anatNeuronPlaying = false;
+    }
+  }
 
-            <!-- 2. Ứng dụng y khoa / IMAT Clinical Note -->
-            <div class="anat-explain-block anat-explain-clinical">
-              <div class="anat-explain-heading">🩺 Ứng dụng y khoa / IMAT Clinical Note</div>
-              <p class="anat-explain-body">${step.clinical}</p>
-            </div>
+  function getMasteryStats() {
+    const mods = ANATOMY_DATA.modules;
+    let completed = 0;
+    mods.forEach((s) => {
+      if (simState.mastery[s.id] && simState.mastery[s.id].completed) completed++;
+    });
+    return {
+      completed,
+      total: mods.length,
+      pct: mods.length ? Math.round((completed / mods.length) * 100) : 0
+    };
+  }
 
-            <!-- 3. Bẫy IMAT thường gặp -->
-            <div class="anat-explain-block anat-explain-trap">
-              <div class="anat-explain-heading">🪤 Bẫy IMAT thường gặp</div>
-              <p class="anat-explain-body">${step.trap}</p>
-            </div>
+  function rerender() {
+    const host = document.getElementById('anat-sim-root');
+    if (host && host.parentElement) {
+      renderInto(host.parentElement);
+    } else if (typeof window.renderActiveTab === 'function') {
+      window.renderActiveTab();
+    }
+  }
+
+  function updateTooltipDOM(partId) {
+    const box = document.getElementById('anat-live-tooltip');
+    if (!box) return;
+    const sys = getSystem();
+    const id = partId || simState.selectedPart || sys.defaultPart;
+    const part = sys.parts[id];
+    if (!part) return;
+    box.innerHTML = partDetailHTML(part);
+  }
+
+  function partDetailHTML(part) {
+    return `
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div class="text-sm font-semibold text-[var(--text-primary)]">
+          ${escHtml(part.vi)} <b class="text-[var(--accent)]">(${escHtml(part.en)})</b>
+        </div>
+        <div class="font-mono text-xs font-medium text-[var(--text-secondary)] tabular-nums">${escHtml(part.metrics)}</div>
+      </div>
+      <p class="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">${escHtml(part.role)}</p>
+    `;
+  }
+
+  // Thanh điều khiển của các module có thanh trượt sinh lý
+  function legacyControlsHTML(sys) {
+    if (simState.mode === 'quiz') return '';
+    if (typeof sys.controls === 'function') return sys.controls(buildCtx(sys)) || '';
+    return '';
+  }
+
+  function buildCtx(sys) {
+    const stepIdx = simState.stepIdx;
+    const sameSystem = simState.lastRenderedSystem === sys.id;
+    const prevStepIdx = sameSystem && simState.lastRenderedStep != null ? simState.lastRenderedStep : stepIdx;
+    return {
+      module: sys,
+      step: sys.steps[stepIdx] || sys.steps[0],
+      stepIdx,
+      prevStepIdx,
+      isQuiz: simState.mode === 'quiz',
+      kit: AnatomyKit,
+      state: simState
+    };
+  }
+
+  function quizPanelHTML(sys) {
+    const totalPins = sys.quizPins.length;
+    const answeredCount = Object.keys(simState.quizAnswers).length;
+    const correctCount = Object.values(simState.quizAnswers).filter((a) => a.correct).length;
+    const allDone = answeredCount >= totalPins;
+    const activePinIdx = simState.quizActivePinIdx;
+    const usedCorrectIds = new Set(
+      Object.values(simState.quizAnswers)
+        .filter((a) => a.correct)
+        .map((a) => a.chosenId)
+    );
+    // Trộn cố định theo từng hệ để nhãn không xếp đúng thứ tự số
+    const choiceIds = [...sys.quizPins].sort((a, b) => {
+      const ha = a.split('').reduce((acc, c) => acc + c.charCodeAt(0) * 17, 0);
+      const hb = b.split('').reduce((acc, c) => acc + c.charCodeAt(0) * 17, 0);
+      return ha - hb;
+    });
+
+    return `
+      <div class="anat-panel-card space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-color)]">
+          <div>
+            <div class="text-xs font-semibold text-[var(--accent)]">Chế độ tự kiểm tra dán nhãn</div>
+            <h3 class="text-base font-bold text-[var(--text-primary)] mt-0.5">${escHtml(sys.shortTitle)} · ${totalPins} vị trí</h3>
           </div>
-
-          <!-- Quick Structure Chip Picker for Touch Devices -->
-          <div class="pt-3 border-t border-[var(--border-color)] space-y-2">
-            <div class="text-xs font-semibold text-[var(--text-secondary)]">Chạm bộ phận trên sơ đồ hoặc chọn nhanh nhãn giải phẫu:</div>
-            <div class="flex flex-wrap gap-1.5">
-              ${Object.entries(sys.parts)
-                .map(
-                  ([pid, p]) => `
-                <button type="button" onclick="IMAT_ANATOMY_SIM.selectPart('${pid}')"
-                        class="anat-chip-btn ${simState.selectedPart === pid ? 'is-active' : ''}">
-                  ${escHtml(p.vi)}
-                </button>
-              `
-                )
-                .join('')}
-            </div>
+          <div class="text-right font-mono tabular-nums">
+            <div class="text-sm font-semibold text-[var(--text-primary)]">${correctCount}/${totalPins} đúng</div>
+            <div class="text-[11px] text-[var(--text-secondary)]">Đã làm ${answeredCount}/${totalPins}</div>
           </div>
         </div>
-      `;
-    } else {
-      // LABELING QUIZ PANEL
-      const totalPins = sys.quizPins.length;
-      const answeredCount = Object.keys(simState.quizAnswers).length;
-      const correctCount = Object.values(simState.quizAnswers).filter((a) => a.correct).length;
-      const allDone = answeredCount >= totalPins;
-      const activePinIdx = simState.quizActivePinIdx;
-      const usedCorrectIds = new Set(
-        Object.values(simState.quizAnswers)
-          .filter((a) => a.correct)
-          .map((a) => a.chosenId)
-      );
 
-      // Deterministic shuffle per system so choices aren't in pin order 1..6
-      const choiceIds = [...sys.quizPins].sort((a, b) => {
-        const ha = a.split('').reduce((acc, c) => acc + c.charCodeAt(0) * 17, 0);
-        const hb = b.split('').reduce((acc, c) => acc + c.charCodeAt(0) * 17, 0);
-        return ha - hb;
-      });
-
-      rightPanelHTML = `
-        <div class="anat-panel-card space-y-4">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-color)]">
-            <div>
-              <div class="text-xs font-semibold text-[var(--accent)]">Thử thách dán nhãn giải phẫu</div>
-              <h3 class="text-base font-bold text-[var(--text-primary)] mt-0.5">${escHtml(sys.shortTitle)} (${totalPins} vị trí)</h3>
-            </div>
-            <div class="text-right font-mono tabular-nums">
-              <div class="text-sm font-bold text-[var(--text-primary)]">${correctCount}/${totalPins} đúng</div>
-              <div class="text-[11px] text-[var(--text-secondary)]">Đã làm ${answeredCount}/${totalPins}</div>
-            </div>
+        <div class="space-y-1.5">
+          <div class="text-xs text-[var(--text-secondary)]">
+            Tên bộ phận đang được ẩn. Chọn số trên sơ đồ rồi bấm nhãn đúng bên dưới, hoặc <b>kéo thả</b> nhãn vào số trên sơ đồ.
           </div>
+          <div class="anat-pin-grid">
+            ${sys.quizPins
+              .map((_, idx) => {
+                const ans = simState.quizAnswers[idx];
+                const isAct = activePinIdx === idx;
+                let cls = 'anat-pin-btn';
+                if (ans) cls += ans.correct ? ' is-correct' : ' is-wrong';
+                else if (isAct) cls += ' is-active';
+                return `<button type="button" onclick="IMAT_ANATOMY_SIM.selectQuizPin(${idx})" class="${cls}">#${idx + 1}</button>`;
+              })
+              .join('')}
+          </div>
+        </div>
 
-          <!-- Pin selector row -->
-          <div class="space-y-1.5">
-            <div class="text-xs text-[var(--text-secondary)]">
-              Chọn số trên sơ đồ rồi bấm nhãn bên dưới (hoặc <b>kéo thả</b> nhãn trực tiếp vào số trên sơ đồ):
+        ${simState.quizFeedback ? `
+          <div class="anat-quiz-feedback ${simState.quizFeedback.correct ? 'is-correct' : 'is-wrong'}">
+            <div class="font-semibold mb-1">${simState.quizFeedback.correct ? '✓ Chính xác' : '✕ Chưa đúng. Giải thích:'}</div>
+            <div>${simState.quizFeedback.message}</div>
+          </div>
+        ` : ''}
+
+        ${!allDone ? `
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--text-primary)]">
+              Vị trí <span class="font-mono text-[var(--accent)]">#${activePinIdx + 1}</span> là cấu trúc nào?
             </div>
-            <div class="grid grid-cols-6 gap-1.5">
-              ${sys.quizPins
-                .map((_, idx) => {
-                  const ans = simState.quizAnswers[idx];
-                  const isAct = activePinIdx === idx;
-                  let cls = 'anat-pin-btn';
-                  if (ans) cls += ans.correct ? ' is-correct' : ' is-wrong';
-                  else if (isAct) cls += ' is-active';
-                  return `<button type="button" onclick="IMAT_ANATOMY_SIM.selectQuizPin(${idx})" class="${cls}">#${idx + 1}</button>`;
+            <div class="anat-quiz-choices">
+              ${choiceIds
+                .map((cid) => {
+                  const p = sys.parts[cid];
+                  const alreadyMatched = usedCorrectIds.has(cid);
+                  return `
+                    <button type="button"
+                            draggable="${alreadyMatched ? 'false' : 'true'}"
+                            ondragstart="IMAT_ANATOMY_SIM.handleDragStart(event, '${cid}')"
+                            onclick="IMAT_ANATOMY_SIM.answerQuiz('${cid}')"
+                            ${alreadyMatched ? 'disabled' : ''}
+                            class="anat-quiz-option ${alreadyMatched ? 'is-matched' : ''}">
+                      <span class="font-semibold text-[var(--text-primary)]">${escHtml(p.vi)}</span>
+                      <span class="text-xs text-[var(--text-secondary)]">${escHtml(p.en)}</span>
+                    </button>
+                  `;
                 })
                 .join('')}
             </div>
           </div>
-
-          <!-- Feedback box -->
-          ${simState.quizFeedback ? `
-            <div class="p-3.5 rounded-lg border text-xs sm:text-[13px] leading-relaxed ${
-              simState.quizFeedback.correct
-                ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100'
-                : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-100'
-            }">
-              <div class="font-bold mb-1">${simState.quizFeedback.correct ? '✓ Chính xác!' : '✕ Chưa đúng — Giải thích sinh lý học:'}</div>
-              <div>${simState.quizFeedback.message}</div>
+        ` : `
+          <div class="p-4 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-color)] space-y-3 text-center">
+            <div class="text-base font-bold text-[var(--text-primary)]">
+              Hoàn thành: ${correctCount}/${totalPins} vị trí đúng (${Math.round((correctCount / totalPins) * 100)}%)
             </div>
-          ` : ''}
-
-          <!-- Draggable / Clickable Label Options -->
-          ${!allDone ? `
-            <div class="space-y-2">
-              <div class="text-xs font-semibold text-[var(--text-primary)]">
-                Vị trí <span class="font-mono text-[var(--accent)]">#${activePinIdx + 1}</span> là cấu trúc nào?
-              </div>
-              <div class="grid grid-cols-1 gap-2">
-                ${choiceIds
-                  .map((cid) => {
-                    const p = sys.parts[cid];
-                    const alreadyMatched = usedCorrectIds.has(cid);
-                    return `
-                      <button type="button"
-                              draggable="${alreadyMatched ? 'false' : 'true'}"
-                              ondragstart="IMAT_ANATOMY_SIM.handleDragStart(event, '${cid}')"
-                              onclick="IMAT_ANATOMY_SIM.answerQuiz('${cid}')"
-                              ${alreadyMatched ? 'disabled' : ''}
-                              class="anat-quiz-option ${alreadyMatched ? 'is-matched' : ''}">
-                        <span class="font-semibold text-[var(--text-primary)]">${escHtml(p.vi)}</span>
-                        <span class="text-xs text-[var(--text-secondary)]">${escHtml(p.en)}</span>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>
+            <p class="text-xs text-[var(--text-secondary)]">
+              ${correctCount === totalPins
+                ? 'Bạn đã nắm vững toàn bộ mốc giải phẫu trọng tâm IMAT của hệ này.'
+                : 'Xem lại các vị trí đánh dấu đỏ rồi làm lại để đạt 100%.'}
+            </p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="IMAT_ANATOMY_SIM.restartQuiz()" class="anat-ctrl-btn is-primary">↺ Làm lại</button>
+              <button type="button" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(false)" class="anat-ctrl-btn">Hiện lại tên bộ phận</button>
             </div>
-          ` : `
-            <div class="p-4 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-color)] space-y-3 text-center">
-              <div class="text-base font-bold text-[var(--text-primary)]">
-                Hoàn thành thử thách: ${correctCount}/${totalPins} câu đúng (${Math.round((correctCount / totalPins) * 100)}%)
-              </div>
-              <p class="text-xs text-[var(--text-secondary)]">
-                ${correctCount === totalPins
-                  ? 'Xuất sắc! Bạn đã nắm vững toàn bộ mốc giải phẫu trọng tâm IMAT của hệ này.'
-                  : 'Xem lại các vị trí bị đánh dấu đỏ rồi làm lại để đạt 100% nhé.'}
-              </p>
-              <div class="flex flex-wrap justify-center gap-2">
-                <button type="button" onclick="IMAT_ANATOMY_SIM.restartQuiz()" class="anat-ctrl-btn is-primary">↺ Làm lại thử thách</button>
-                <button type="button" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(false)" class="anat-ctrl-btn">← Quay lại Chế độ Khám phá</button>
-              </div>
-            </div>
-          `}
+          </div>
+        `}
 
-          <div class="pt-2 border-t border-[var(--border-color)] flex items-center justify-between gap-2 text-xs">
-            <button type="button" onclick="IMAT_ANATOMY_SIM.restartQuiz()" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium">↺ Làm mới câu hỏi</button>
-            <button type="button" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(false)" class="text-[var(--accent)] hover:underline font-semibold">Hiện lại nhãn sơ đồ</button>
+        <div class="pt-2 border-t border-[var(--border-color)] flex items-center justify-between gap-2 text-xs">
+          <button type="button" onclick="IMAT_ANATOMY_SIM.restartQuiz()" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium">↺ Làm mới</button>
+          <button type="button" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(false)" class="text-[var(--accent)] hover:underline font-semibold">Thoát tự kiểm tra</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function processPanelHTML(sys, step) {
+    const n = sys.steps.length;
+    const valveCls = (k) => (k === 'open' ? 'is-open' : k === 'closed' ? 'is-closed' : '');
+    return `
+      <div class="anat-panel-card anat-process space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-[var(--text-secondary)]">Quy trình hoạt động · ${n} bước</div>
+            <span class="font-mono text-xs text-[var(--text-secondary)]">${escHtml(sys.code)}</span>
+          </div>
+          <ol class="anat-step-list" aria-label="Các bước của quy trình">
+            ${sys.steps.map((st, i) => `
+              <li>
+                <button type="button" onclick="IMAT_ANATOMY_SIM.goStep(${i})" aria-current="${simState.stepIdx === i ? 'step' : 'false'}"
+                        class="anat-step-row ${simState.stepIdx === i ? 'is-active' : i < simState.stepIdx ? 'is-passed' : ''}">
+                  <span class="anat-step-num">${i + 1}</span>
+                  <span class="anat-step-label">${escHtml(st.short)}</span>
+                </button>
+              </li>
+            `).join('')}
+          </ol>
+          <div class="anat-player-controls">
+            <button type="button" onclick="IMAT_ANATOMY_SIM.prevStep()" class="anat-ctrl-btn" title="Bước trước">◀ Trước</button>
+            <button type="button" onclick="IMAT_ANATOMY_SIM.togglePlay()" class="anat-ctrl-btn is-primary" aria-pressed="${simState.playing}">
+              ${simState.playing ? '❚❚ Tạm dừng' : '▶ Chạy tự động'}
+            </button>
+            <button type="button" onclick="IMAT_ANATOMY_SIM.nextStep()" class="anat-ctrl-btn" title="Bước tiếp theo">Tiếp theo ▶</button>
+            <button type="button" onclick="IMAT_ANATOMY_SIM.resetStep()" class="anat-ctrl-btn anat-ctrl-icon" title="Về bước 1" aria-label="Về bước 1">↺</button>
           </div>
         </div>
-      `;
+
+        <div class="anat-step-body space-y-3.5">
+          <div>
+            <div class="text-xs font-mono font-medium text-[var(--accent)]">Bước ${simState.stepIdx + 1}/${n} · ${escHtml(step.tag || '')}</div>
+            <h3 class="mt-1 text-base sm:text-[17px] font-bold leading-snug text-[var(--text-primary)]">${escHtml(step.title)}</h3>
+          </div>
+
+          <section class="anat-explain-block">
+            <div class="anat-explain-heading">Cơ chế hoạt động</div>
+            <p class="anat-explain-body">${step.mechanism}</p>
+          </section>
+
+          ${Array.isArray(step.physiology) && step.physiology.length ? `
+            <section class="anat-explain-block anat-physio">
+              <div class="anat-explain-heading">Chức năng &amp; thông số sinh lý</div>
+              <dl class="anat-physio-grid">
+                ${step.physiology.map((row) => `
+                  <dt>${escHtml(row[0])}</dt>
+                  <dd class="${valveCls(row[2])}">${escHtml(row[1])}</dd>
+                `).join('')}
+              </dl>
+            </section>
+          ` : ''}
+
+          ${step.clinical ? `
+            <section class="anat-explain-block anat-explain-clinical">
+              <div class="anat-explain-heading">Ghi chú lâm sàng</div>
+              <p class="anat-explain-body">${step.clinical}</p>
+            </section>
+          ` : ''}
+
+          ${step.trap ? `
+            <section class="anat-explain-block anat-explain-trap">
+              <div class="anat-explain-heading">Bẫy đề thi IMAT</div>
+              <p class="anat-explain-body">${step.trap}</p>
+            </section>
+          ` : ''}
+
+          <button type="button" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(true)" class="anat-selftest-btn">
+            🧠 Chế độ tự kiểm tra dán nhãn (Ẩn tên bộ phận)
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function partButtonsHTML(sys) {
+    const isQuiz = simState.mode === 'quiz';
+    const ids = Object.keys(sys.parts);
+    return `
+      <div class="anat-parts-card">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="text-xs font-semibold text-[var(--text-secondary)]">${isQuiz ? 'Tên bộ phận đang ẩn' : `Bộ phận có thể bấm · ${ids.length}`}</div>
+          ${isQuiz ? '' : '<div class="text-[11px] text-[var(--text-tertiary)]">Chạm trên sơ đồ hoặc chọn ở đây</div>'}
+        </div>
+        <div class="anat-parts-grid">
+          ${ids.map((pid, i) => {
+            const p = sys.parts[pid];
+            if (isQuiz) {
+              return `<span class="anat-part-btn is-hidden" aria-hidden="true"><span class="anat-part-dot"></span>???</span>`;
+            }
+            return `
+              <button type="button" onclick="IMAT_ANATOMY_SIM.selectPart('${pid}')"
+                      onmouseenter="IMAT_ANATOMY_SIM.hoverPart('${pid}')" onmouseleave="IMAT_ANATOMY_SIM.leavePart()"
+                      aria-pressed="${simState.selectedPart === pid}"
+                      class="anat-part-btn ${simState.selectedPart === pid ? 'is-active' : ''}">
+                <span class="anat-part-dot" style="--dot:${p.dot || 'var(--accent)'}"></span>${escHtml(p.vi)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderInto(container) {
+    if (!container) return;
+    const sys = getSystem();
+    if (!sys) {
+      container.innerHTML = '<div class="anat-panel-card text-sm text-[var(--text-secondary)]">Chưa có module giải phẫu nào trong ANATOMY_DATA.</div>';
+      return;
     }
+    ensureModuleStyles(sys);
+    if (!sys.parts[simState.selectedPart]) simState.selectedPart = sys.defaultPart;
+    const ctx = buildCtx(sys);
+    const step = ctx.step;
+    const activePart = sys.parts[simState.selectedPart] || sys.parts[sys.defaultPart] || Object.values(sys.parts)[0];
+    const masteryStats = getMasteryStats();
+    const isQuiz = ctx.isQuiz;
+    const stageSVG = sys.stage(ctx);
+    const chartHTML = typeof sys.chart === 'function' ? sys.chart(ctx) : '';
 
     container.innerHTML = `
-      <div id="anat-sim-root" class="space-y-4">
-        <!-- Header & Mode Toggle -->
+      <div id="anat-sim-root" class="anat-player space-y-4" data-module="${escHtml(sys.id)}">
         <div class="anat-shell-header">
           <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
+            <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
                 <button type="button" onclick="switchTab('hub')" class="text-[var(--accent)] font-semibold hover:underline">← Bảng Module</button>
                 <span aria-hidden="true">·</span>
-                <span>IMAT Biology 4.1–4.5 &amp; Hệ bổ trợ</span>
-                <span aria-hidden="true">·</span>
                 <span class="font-mono tabular-nums">Đã chinh phục ${masteryStats.completed}/${masteryStats.total} hệ</span>
               </div>
-              <h2 class="text-lg sm:text-xl font-bold text-[var(--text-primary)] mt-1">
-                Anatomy Simulator — Phòng Mô phỏng Giải phẫu &amp; Sinh lý
-              </h2>
+              <h2 class="text-lg sm:text-xl font-bold text-[var(--text-primary)] mt-1">${escHtml(sys.code)} — ${escHtml(sys.title)}</h2>
+              <p class="text-[13px] text-[var(--text-secondary)] mt-0.5">${escHtml(sys.subtitle || '')}</p>
             </div>
-
-            <!-- Mode Segmented Switch -->
             <div class="anat-mode-switch" role="tablist" aria-label="Chế độ học giải phẫu">
-              <button type="button" role="tab" aria-selected="${!isQuiz}"
-                      onclick="IMAT_ANATOMY_SIM.toggleQuizMode(false)"
-                      class="anat-mode-btn ${!isQuiz ? 'is-active' : ''}">
-                🔬 Khám phá cơ chế
-              </button>
-              <button type="button" role="tab" aria-selected="${isQuiz}"
-                      onclick="IMAT_ANATOMY_SIM.toggleQuizMode(true)"
-                      class="anat-mode-btn ${isQuiz ? 'is-active' : ''}">
-                🧠 Thử thách dán nhãn giải phẫu
-              </button>
+              <button type="button" role="tab" aria-selected="${!isQuiz}" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(false)" class="anat-mode-btn ${!isQuiz ? 'is-active' : ''}">Khám phá cơ chế</button>
+              <button type="button" role="tab" aria-selected="${isQuiz}" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(true)" class="anat-mode-btn ${isQuiz ? 'is-active' : ''}">Tự kiểm tra dán nhãn</button>
             </div>
           </div>
-
-          <!-- 7 Organ Systems Horizontal Selector -->
           <div class="anat-system-tabs mt-3" role="tablist" aria-label="Chọn hệ cơ quan">
-            ${SYSTEMS.map((s) => {
+            ${ANATOMY_DATA.modules.map((s) => {
               const active = s.id === sys.id;
               const done = simState.mastery[s.id] && simState.mastery[s.id].completed;
               return `
-                <button type="button" role="tab" aria-selected="${active}"
-                        onclick="IMAT_ANATOMY_SIM.selectSystem('${s.id}')"
-                        class="anat-sys-tab ${active ? 'is-active' : ''}">
+                <button type="button" role="tab" aria-selected="${active}" onclick="IMAT_ANATOMY_SIM.selectSystem('${s.id}')" class="anat-sys-tab ${active ? 'is-active' : ''}">
                   <span class="font-mono text-[11px] opacity-75">${escHtml(s.code)}</span>
                   <span>${escHtml(s.shortTitle)}</span>
-                  ${done ? '<span class="text-emerald-600 dark:text-emerald-400 font-bold" title="Đã hoàn thành dán nhãn">✓</span>' : ''}
+                  ${done ? '<span class="anat-done-mark" title="Đã hoàn thành tự kiểm tra">✓</span>' : ''}
                 </button>
               `;
             }).join('')}
           </div>
         </div>
 
-        <!-- Step-by-Step Mechanism Player Bar (Explore Mode) -->
-        ${!isQuiz ? `
-          <div class="anat-steps-bar">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-color)]">
-              <div class="min-w-0">
-                <div class="text-sm font-bold text-[var(--text-primary)] truncate">${escHtml(sys.title)}</div>
-                <div class="text-xs text-[var(--text-secondary)] truncate">${escHtml(sys.subtitle)}</div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="IMAT_ANATOMY_SIM.prevStep()" class="anat-ctrl-btn" title="Bước trước">⏮️ Trước</button>
-                <button type="button" onclick="IMAT_ANATOMY_SIM.togglePlay()" class="anat-ctrl-btn is-primary">
-                  ${simState.playing ? '⏸ Tạm dừng' : '▶️ Chạy cơ chế'}
-                </button>
-                <button type="button" onclick="IMAT_ANATOMY_SIM.nextStep()" class="anat-ctrl-btn" title="Bước tiếp theo">⏭️ Tiếp</button>
-                <button type="button" onclick="IMAT_ANATOMY_SIM.resetStep()" class="anat-ctrl-btn" title="Về bước 1">↺</button>
-              </div>
-            </div>
-
-            <div class="anat-step-pills pt-2.5">
-              ${sys.steps
-                .map(
-                  (st, i) => `
-                <button type="button" onclick="IMAT_ANATOMY_SIM.goStep(${i})"
-                        class="anat-step-btn ${simState.stepIdx === i ? 'is-active' : i < simState.stepIdx ? 'is-passed' : ''}">
-                  <span class="anat-step-num">${i + 1}</span>
-                  <span class="truncate">${escHtml(st.short)}</span>
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-        ` : ''}
-
-        <!-- Two-Column Responsive Workspace (Desktop & iPad split; iPhone smooth vertical stack) -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-          <!-- LEFT COLUMN: Interactive SVG Stage + Tooltip Inspector -->
-          <div class="md:col-span-7 space-y-3">
+        <div class="anat-workspace">
+          <section class="anat-stage-col" aria-label="Sân khấu sơ đồ">
             <div class="anat-stage-card">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--border-color)] text-xs">
-                <span class="font-semibold text-[var(--text-primary)]">
-                  ${isQuiz ? 'Bấm số trên sơ đồ hoặc kéo thả nhãn từ bảng bên phải' : 'Di chuột hoặc chạm vào từng bộ phận để xem chú thích sinh lý'}
+              <div class="anat-stage-head">
+                <span class="text-xs font-semibold text-[var(--text-primary)]">
+                  ${isQuiz ? 'Bấm số trên sơ đồ, rồi chọn nhãn ở bảng bên phải' : 'Bấm vào từng bộ phận để xem chức năng'}
                 </span>
-                <div class="flex flex-wrap items-center gap-3 text-[11px] text-[var(--text-secondary)]">
-                  ${sys.legend
-                    .map(
-                      (l) => `
-                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-                      <span class="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style="background:${l.color}"></span>
-                      <span>${escHtml(l.label)}</span>
-                    </span>
-                  `
-                    )
-                    .join('')}
-                </div>
+                <span class="anat-legend">
+                  ${(sys.legend || []).map((l) => `<span><i style="background:${l.color}"></i>${escHtml(l.label)}</span>`).join('')}
+                </span>
               </div>
-
-              <div class="anat-svg-frame">
-                ${buildSystemSVG(sys, simState.stepIdx)}
-              </div>
-
-              <!-- Anchored Live Hover/Tap Tooltip Bar -->
-              ${!isQuiz ? `
-                <div id="anat-live-tooltip" class="anat-tooltip-bar mt-3">
-                  <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <div class="text-sm font-bold text-[var(--text-primary)]">
-                      ${escHtml(activePart.vi)} <span class="font-semibold text-[var(--accent)]">(${escHtml(activePart.en)})</span>
-                    </div>
-                    <div class="font-mono text-xs font-semibold text-[var(--text-secondary)] tabular-nums">${escHtml(activePart.metrics)}</div>
-                  </div>
-                  <p class="mt-1 text-xs sm:text-[13px] leading-relaxed text-[var(--text-secondary)]">${escHtml(activePart.role)}</p>
-                </div>
-              ` : ''}
+              <div class="anat-svg-frame">${stageSVG}</div>
+              ${!isQuiz ? `<div id="anat-live-tooltip" class="anat-tooltip-bar mt-3" aria-live="polite">${partDetailHTML(activePart)}</div>` : ''}
             </div>
+            ${partButtonsHTML(sys)}
+            ${chartHTML ? `<div class="anat-chart-card">${chartHTML}</div>` : ''}
+            ${legacyControlsHTML(sys)}
+          </section>
 
-            ${extraControlsHTML}
-          </div>
-
-          <!-- RIGHT COLUMN: Mechanism Explanation Panel OR Labeling Quiz -->
-          <div class="md:col-span-5">
-            ${rightPanelHTML}
-          </div>
+          <aside class="anat-panel-col" aria-label="Bảng điều khiển quy trình">
+            ${isQuiz ? quizPanelHTML(sys) : processPanelHTML(sys, step)}
+          </aside>
         </div>
       </div>
     `;
+    simState.lastRenderedStep = simState.stepIdx;
+    simState.lastRenderedSystem = sys.id;
   }
 
   // ===========================================================================
-  // 7. PUBLIC INTERACTIVE HANDLERS
+  // 7. API CÔNG KHAI (AnatomyPlayer === IMAT_ANATOMY_SIM)
   // ===========================================================================
   const API = {
     render(container) {
       renderInto(container);
+    },
+
+    refresh() {
+      if (document.getElementById('anat-sim-root')) rerender();
     },
 
     selectSystem(id) {
@@ -2305,6 +2571,7 @@
       const sys = getSystem(id);
       simState.systemId = sys.id;
       simState.stepIdx = 0;
+      simState.lastRenderedStep = null;
       simState.selectedPart = sys.defaultPart;
       simState.hoveredPart = null;
       simState.quizActivePinIdx = 0;
@@ -2350,14 +2617,14 @@
       stopTimers();
       simState.playing = true;
       simState.timerId = setInterval(() => {
-        if (window.state && window.state.activeTab !== 'anatomy') {
+        if ((window.state && window.state.activeTab !== 'anatomy') || !document.getElementById('anat-sim-root')) {
           stopTimers();
           return;
         }
         const sys = getSystem();
         simState.stepIdx = (simState.stepIdx + 1) % sys.steps.length;
         rerender();
-      }, 2400);
+      }, 2800);
       rerender();
     },
 
@@ -2435,21 +2702,19 @@
       if (correct) {
         simState.quizFeedback = {
           correct: true,
-          message: `<b>#${pinIdx + 1}: ${escHtml(expectedPart.vi)} (${escHtml(expectedPart.en)})</b> — ${escHtml(expectedPart.role)} <span class="font-mono">[${escHtml(expectedPart.metrics)}]</span>`
+          message: `<b>#${pinIdx + 1}: ${escHtml(expectedPart.vi)} (${escHtml(expectedPart.en)})</b>. ${escHtml(expectedPart.role)} <span class="font-mono">[${escHtml(expectedPart.metrics)}]</span>`
         };
       } else {
         simState.quizFeedback = {
           correct: false,
-          message: `Bạn chọn <b>${escHtml(chosenPart ? chosenPart.vi : chosenPartId)}</b>, nhưng vị trí <b>#${pinIdx + 1}</b> đúng là <b>${escHtml(expectedPart.vi)} (${escHtml(expectedPart.en)})</b>. ${escHtml(expectedPart.role)}`
+          message: `Bạn chọn <b>${escHtml(chosenPart ? chosenPart.vi : chosenPartId)}</b>, nhưng vị trí <b>#${pinIdx + 1}</b> là <b>${escHtml(expectedPart.vi)} (${escHtml(expectedPart.en)})</b>. ${escHtml(expectedPart.role)}`
         };
       }
 
-      // Advance to next unanswered pin automatically
       const nextUnanswered = sys.quizPins.findIndex((_, i) => !simState.quizAnswers[i]);
       if (nextUnanswered !== -1) {
         simState.quizActivePinIdx = nextUnanswered;
       } else {
-        // Save mastery progress
         const total = sys.quizPins.length;
         const score = Object.values(simState.quizAnswers).filter((a) => a.correct).length;
         const prev = simState.mastery[sys.id] || { bestScore: 0, total, completed: false };
@@ -2473,8 +2738,13 @@
 
     stopTimers,
     getMasteryStats,
-    SYSTEMS
+    get SYSTEMS() {
+      return ANATOMY_DATA.modules;
+    },
+    ANATOMY_DATA,
+    kit: AnatomyKit
   };
 
+  window.AnatomyPlayer = API;
   window.IMAT_ANATOMY_SIM = API;
 })();

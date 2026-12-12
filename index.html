@@ -2582,14 +2582,96 @@
     .book-docs-toolbar { position: sticky; top: var(--sticky-top); z-index: 5; }
     @media (min-width: 1024px) { .book-docs-toolbar { position: static; } }
 
-    /* Anatomy Simulator — pin the SVG stage while the explanation scrolls */
+    /* ===================================================================== */
+    /* ANATOMY PLAYER — stage 55% (left, pinned) · process panel 45% (right) */
+    /* ===================================================================== */
+    .anat-player { --anat-stage-bg: #FAF9F6; }
+    html.dark .anat-player { --anat-stage-bg: #13161C; }
+    .anat-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+    .anat-stage-col, .anat-panel-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     @media (min-width: 768px) {
-      .md\:col-span-7:has(> .anat-stage-card) {
+      .anat-workspace { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 18px; }
+      .anat-stage-col {
         position: sticky;
         top: var(--sticky-top);
-        align-self: start;
+        max-height: calc(100vh - var(--sticky-top) - 12px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        padding-bottom: 2px;
       }
-      .anat-svg-canvas { max-height: min(430px, calc(100vh - var(--sticky-top) - 220px)); }
+      .anat-player .anat-svg-canvas { max-height: calc(100vh - var(--sticky-top) - 210px); min-height: 280px; }
+    }
+    .anat-player .anat-svg-frame { background-color: var(--anat-stage-bg); padding: 6px; }
+    .anat-player .anat-svg-canvas { width: 100%; }
+    .anat-stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); }
+    .anat-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--text-secondary); }
+    .anat-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .anat-parts-card, .anat-chart-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 12px 14px; }
+    .anat-parts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+    .anat-part-btn {
+      display: flex; align-items: center; gap: 8px;
+      min-height: 38px; padding: 7px 10px;
+      border: 1px solid var(--border-color); border-radius: var(--radius-control);
+      background-color: var(--bg-subtle); color: var(--text-primary);
+      font-size: 12.5px; font-weight: 500; text-align: left; line-height: 1.3;
+    }
+    .anat-part-btn:hover { border-color: var(--accent-border); background-color: var(--bg-card); }
+    .anat-part-btn.is-active { border-color: var(--accent); background-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .anat-part-btn.is-hidden { color: var(--text-tertiary); font-family: var(--font-mono); letter-spacing: 0.1em; cursor: default; }
+    .anat-part-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background-color: var(--dot, var(--text-tertiary)); }
+    .anat-part-btn.is-hidden .anat-part-dot { background-color: var(--border-strong); }
+
+    .anat-step-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; list-style: none; margin: 0; padding: 0; }
+    .anat-step-row {
+      width: 100%; display: flex; align-items: center; gap: 9px;
+      min-height: 44px; padding: 8px 10px;
+      border: 1px solid var(--border-color); border-radius: 8px;
+      background-color: var(--bg-subtle); color: var(--text-secondary);
+      font-size: 12.5px; font-weight: 600; text-align: left; line-height: 1.3;
+    }
+    .anat-step-row:hover { color: var(--text-primary); background-color: var(--bg-card); }
+    .anat-step-row.is-passed { color: var(--text-primary); background-color: var(--bg-card); }
+    .anat-step-row.is-active { border-color: var(--accent); background-color: var(--accent-soft); color: var(--accent); }
+    .anat-step-row .anat-step-num { width: 22px; height: 22px; }
+    .anat-step-row.is-active .anat-step-num { background-color: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+    .anat-player-controls { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; gap: 6px; }
+    .anat-player-controls .anat-ctrl-btn { min-height: 40px; }
+    .anat-ctrl-icon { padding-left: 12px; padding-right: 12px; }
+    .anat-step-body { padding-top: 14px; border-top: 1px solid var(--border-color); }
+    .anat-explain-heading { font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
+    .anat-explain-body { font-size: 14px; line-height: 1.68; }
+    .anat-explain-body b { font-weight: 600; color: var(--text-primary); }
+    .anat-physio-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); margin: 2px 0 0; font-size: 13px; }
+    .anat-physio-grid dt, .anat-physio-grid dd { margin: 0; padding: 6px 0; border-top: 1px solid var(--border-color); }
+    .anat-physio-grid dt:first-of-type, .anat-physio-grid dt:first-of-type + dd { border-top: 0; }
+    .anat-physio-grid dt { color: var(--text-secondary); padding-right: 10px; }
+    .anat-physio-grid dd { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .anat-physio-grid dd.is-open { color: var(--sem-done-ink); font-weight: 600; }
+    .anat-physio-grid dd.is-closed { color: var(--sem-trap-ink); font-weight: 600; }
+    .anat-selftest-btn {
+      width: 100%; min-height: 44px; padding: 10px 14px;
+      border: 1px dashed var(--accent-border); border-radius: 8px;
+      background-color: var(--bg-card); color: var(--accent);
+      font-size: 13px; font-weight: 600;
+    }
+    .anat-selftest-btn:hover { background-color: var(--accent-soft); border-style: solid; }
+    .anat-pin-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .anat-quiz-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .anat-quiz-feedback { padding: 12px 14px; border-radius: 8px; border: 1px solid; font-size: 13px; line-height: 1.6; }
+    .anat-quiz-feedback.is-correct { background-color: var(--sem-done-soft); border-color: var(--sem-done-border); color: var(--text-primary); }
+    .anat-quiz-feedback.is-wrong { background-color: var(--sem-trap-soft); border-color: var(--sem-trap-border); color: var(--text-primary); }
+    .anat-done-mark { color: var(--sem-done-ink); font-weight: 700; }
+    .anat-mode-btn { font-weight: 600; }
+    @media (max-width: 639px) {
+      .anat-step-list { grid-template-columns: minmax(0, 1fr); }
+      .anat-player-controls { grid-template-columns: 1fr 1fr; }
+      .anat-player-controls .anat-ctrl-btn.is-primary { grid-column: 1 / -1; order: -1; }
+      .anat-player-controls .anat-ctrl-icon { display: none; }
+      .anat-parts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .anat-quiz-choices { grid-template-columns: minmax(0, 1fr); }
+      .anat-mode-switch { width: 100%; }
+      .anat-mode-btn { flex: 1; }
     }
 
     /* ===================================================================== */
