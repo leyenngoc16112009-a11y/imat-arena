@@ -2600,9 +2600,27 @@
         scrollbar-width: thin;
         padding-bottom: 2px;
       }
-      .anat-player .anat-svg-canvas { max-height: calc(100vh - var(--sticky-top) - 210px); min-height: 280px; }
+      .anat-player .anat-svg-canvas { max-height: calc(100vh - var(--sticky-top) - 150px); min-height: 320px; }
     }
-    .anat-player .anat-svg-frame { background-color: var(--anat-stage-bg); padding: 6px; }
+    .anat-player .anat-svg-frame { background-color: var(--anat-stage-bg); padding: 4px; }
+    .anat-zoom-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 34px; padding: 6px 12px;
+      border: 1px solid var(--border-color); border-radius: var(--radius-control);
+      background-color: var(--bg-card); color: var(--text-primary);
+      font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    }
+    .anat-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .anat-player.is-zoomed .anat-stage-card {
+      position: fixed; inset: 0; z-index: 70;
+      display: flex; flex-direction: column;
+      border-radius: 0 !important; border: 0 !important;
+      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) !important;
+      overflow: auto; background-color: var(--bg-card);
+    }
+    .anat-player.is-zoomed .anat-svg-frame { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    .anat-player.is-zoomed .anat-svg-canvas { max-height: calc(100vh - 150px) !important; min-height: 0; width: auto; max-width: 100%; height: 100%; }
+    .anat-player.is-zoomed .anat-tooltip-bar { flex-shrink: 0; }
     .anat-player .anat-svg-canvas { width: 100%; }
     .anat-stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); }
     .anat-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--text-secondary); }
@@ -2669,6 +2687,10 @@
       .anat-player-controls .anat-ctrl-btn.is-primary { grid-column: 1 / -1; order: -1; }
       .anat-player-controls .anat-ctrl-icon { display: none; }
       .anat-parts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .anat-player .anat-svg-frame { padding: 2px; margin-left: -6px; margin-right: -6px; }
+      .anat-player .hv-heart .hv-lbl { font-size: 21px; }
+      .anat-player .hv-heart .hv-lbl-in { font-size: 21px; }
+      .anat-player.is-zoomed .anat-svg-canvas { width: 100%; height: auto; }
       .anat-quiz-choices { grid-template-columns: minmax(0, 1fr); }
       .anat-mode-switch { width: 100%; }
       .anat-mode-btn { flex: 1; }
