@@ -101,6 +101,7 @@
     adhLevel: 1,
     aldoLevel: 1,
     stimMv: -48,
+    stageZoom: false,
     mastery: safeLoad(STORAGE_KEY, {}) // { [systemId]: { bestScore, total, completed } }
   };
 
@@ -222,14 +223,16 @@
       .hv-heart .hv-cond-line.is-live { opacity: 1; stroke-width: 2.8; animation: hvFlow 0.6s linear infinite; }
       .hv-heart .hv-node-ring { transform-box: fill-box; transform-origin: 50% 50%; animation: hvRing 1s ease-out infinite; }
       @keyframes hvRing { from { transform: scale(0.8); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
-      .hv-heart .hv-lbl { font: 600 11.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); paint-order: stroke; stroke: var(--anat-stage-bg); stroke-width: 4px; stroke-linejoin: round; }
-      .hv-heart .hv-lbl-in { font: 700 13px 'Be Vietnam Pro', sans-serif; fill: #FFFFFF; paint-order: stroke; stroke: rgba(15, 23, 42, 0.28); stroke-width: 3px; stroke-linejoin: round; }
-      .hv-heart .hv-lbl-sm { font: 600 10.5px 'Be Vietnam Pro', sans-serif; fill: #1E293B; paint-order: stroke; stroke: rgba(255, 255, 255, 0.92); stroke-width: 3.5px; stroke-linejoin: round; }
-      .hv-heart .hv-lbl-nerve { font: 600 9.5px 'JetBrains Mono', monospace; fill: #713F12; paint-order: stroke; stroke: #FEF9C3; stroke-width: 3px; stroke-linejoin: round; }
-      .hv-heart .hv-sound-box { fill: var(--bg-card); stroke: var(--sem-trap, #E11D48); stroke-width: 1.5; animation: hvPulse 0.9s ease-out 1; }
-      .hv-heart .hv-sound-big { font: 600 14px 'JetBrains Mono', monospace; fill: var(--text-primary); }
-      .hv-heart .hv-sound-sub { font: 500 10px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
-      @keyframes hvPulse { 0% { stroke-width: 6; } 100% { stroke-width: 1.5; } }
+      .hv-heart .hv-lbl { font: 700 17px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); paint-order: stroke; stroke: var(--anat-stage-bg); stroke-width: 5px; stroke-linejoin: round; }
+      .hv-heart .hv-lbl-in { font: 700 18px 'Be Vietnam Pro', sans-serif; fill: #FFFFFF; paint-order: stroke; stroke: rgba(15, 23, 42, 0.45); stroke-width: 4px; stroke-linejoin: round; }
+      .hv-heart .hv-lbl-sm { font: 700 14px 'Be Vietnam Pro', sans-serif; fill: #0F172A; }
+      .hv-heart .hv-lbl-sm-bg { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1; }
+      .hv-heart .hv-lbl-nerve { font: 700 12.5px 'JetBrains Mono', monospace; fill: #713F12; }
+      .hv-heart .hv-lbl-nerve-bg { fill: #FEF9C3; stroke: #CA8A04; stroke-width: 1; }
+      .hv-heart .hv-sound-box { fill: var(--bg-card); stroke: var(--sem-trap, #E11D48); stroke-width: 2; animation: hvPulse 0.9s ease-out 1; }
+      .hv-heart .hv-sound-big { font: 600 17px 'JetBrains Mono', monospace; fill: var(--text-primary); }
+      .hv-heart .hv-sound-sub { font: 500 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
+      @keyframes hvPulse { 0% { stroke-width: 7; } 100% { stroke-width: 2; } }
       .hv-heart .anat-part.is-selected > path:not([stroke="transparent"]),
       .hv-heart .anat-part.is-selected .hv-leaflet path { stroke: var(--accent) !important; stroke-width: 3.2px; }
       .hv-heart .anat-part.is-selected.hv-valve .hv-leaflet path { stroke-width: 5px; }
@@ -245,16 +248,16 @@
       .hv-wiggers .hv-band { fill: transparent; cursor: pointer; }
       .hv-wiggers .hv-band:hover { fill: var(--bg-subtle); }
       .hv-wiggers .hv-band.is-active { fill: var(--accent-soft); }
-      .hv-wiggers .hv-band-num { font: 600 10px 'JetBrains Mono', monospace; fill: var(--text-tertiary, #94A3B8); pointer-events: none; }
+      .hv-wiggers .hv-band-num { font: 600 12px 'JetBrains Mono', monospace; fill: var(--text-tertiary, #94A3B8); pointer-events: none; }
       .hv-wiggers .hv-band-num.is-active { fill: var(--accent); }
       .hv-wiggers .hv-grid { stroke: var(--border-color); stroke-width: 1; }
-      .hv-wiggers .hv-axis { font: 500 9.5px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
+      .hv-wiggers .hv-axis { font: 500 11px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
       .hv-wiggers .hv-curve { fill: none; stroke-width: 2.2; stroke-linejoin: round; pointer-events: none; }
       .hv-wiggers .hv-curve-lv { stroke-width: 2.6; }
       .hv-wiggers .hv-curve-ao { stroke: var(--text-secondary); stroke-dasharray: 5 4; }
       .hv-wiggers .hv-sound-line { stroke: var(--text-tertiary, #94A3B8); stroke-width: 1; stroke-dasharray: 2 3; }
       .hv-wiggers .hv-sound-line.is-active { stroke: var(--sem-trap, #E11D48); stroke-width: 1.6; stroke-dasharray: none; }
-      .hv-wiggers .hv-sound-tag { font: 600 10px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
+      .hv-wiggers .hv-sound-tag { font: 600 12px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
       .hv-wiggers .hv-sound-tag.is-active { fill: var(--sem-trap, #E11D48); }
       .hv-wiggers .hv-sweep { stroke: var(--accent); stroke-width: 1.5; opacity: 0.8; pointer-events: none; }
       @media (prefers-reduced-motion: reduce) {
@@ -325,11 +328,22 @@
       const condSA = st.conduction === 'sa';
       const condHis = st.conduction === 'his';
 
-      const L = (x, y, t, cls, anchor) => quiz ? '' :
-        `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" class="${cls}" pointer-events="none">${t}</text>`;
+      // Nhãn chú thích: chữ lớn; nhãn van & nút dẫn truyền có nền dạng thẻ để dễ đọc trên nền màu
+      const L = (x, y, t, cls, anchor) => {
+        if (quiz) return '';
+        const a = anchor || 'middle';
+        const pill = cls === 'hv-lbl-sm' || cls === 'hv-lbl-nerve';
+        if (!pill) return `<text x="${x}" y="${y}" text-anchor="${a}" class="${cls}" pointer-events="none">${t}</text>`;
+        const fs = cls === 'hv-lbl-sm' ? 14 : 12.5;
+        const w = Math.round(t.length * fs * 0.6 + 14);
+        const h = Math.round(fs + 10);
+        const x0 = a === 'end' ? x - w : a === 'start' ? x : x - w / 2;
+        const tx = x0 + w / 2;
+        return `<g pointer-events="none" class="${cls}-wrap"><rect x="${x0}" y="${y - fs - 2}" width="${w}" height="${h}" rx="${h / 2}" class="${cls}-bg"/><text x="${tx}" y="${y + 1}" text-anchor="middle" class="${cls}">${t}</text></g>`;
+      };
 
       return `
-      <svg viewBox="0 0 600 560" class="anat-svg-canvas hv-heart w-full h-auto select-none" role="img" aria-label="Sơ đồ giải phẫu tim bốn ngăn và chu trình tim, bước ${stepIdx + 1}">
+      <svg viewBox="116 2 478 558" class="anat-svg-canvas hv-heart w-full h-auto select-none" role="img" aria-label="Sơ đồ giải phẫu tim bốn ngăn và chu trình tim, bước ${stepIdx + 1}">
         <defs>
           <linearGradient id="hv-oxy" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#FB7185"/>
@@ -440,25 +454,25 @@
         </g>
 
         <!-- NHÃN (ẩn trong chế độ tự kiểm tra) -->
-        ${L(186, 28, 'TM chủ trên', 'hv-lbl')}
-        ${L(167, 556, 'TM chủ dưới', 'hv-lbl')}
-        ${L(466, 92, 'ĐM chủ', 'hv-lbl', 'start')}
-        ${L(506, 128, 'ĐM phổi', 'hv-lbl', 'start')}
-        ${L(552, 242, 'TM phổi', 'hv-lbl', 'end')}
-        ${L(204, 248, 'Nhĩ phải', 'hv-lbl-in')}
-        ${L(248, 384, 'Thất phải', 'hv-lbl-in')}
-        ${L(420, 242, 'Nhĩ trái', 'hv-lbl-in')}
-        ${L(394, 392, 'Thất trái', 'hv-lbl-in')}
-        ${L(222, 342, 'Van ba lá', 'hv-lbl-sm')}
-        ${L(410, 332, 'Van hai lá', 'hv-lbl-sm')}
-        ${L(272, 186, 'Van ĐMP', 'hv-lbl-sm', 'end')}
-        ${L(364, 252, 'Van ĐMC', 'hv-lbl-sm', 'start')}
-        ${L(198, 222, 'Nút SA', 'hv-lbl-nerve', 'end')}
-        ${L(254, 320, 'Nút AV', 'hv-lbl-nerve', 'end')}
+        ${L(186, 26, 'TM chủ trên', 'hv-lbl')}
+        ${L(124, 556, 'TM chủ dưới', 'hv-lbl', 'start')}
+        ${L(466, 96, 'ĐM chủ', 'hv-lbl', 'start')}
+        ${L(504, 156, 'ĐM phổi', 'hv-lbl', 'start')}
+        ${L(588, 246, 'TM phổi', 'hv-lbl', 'end')}
+        ${L(204, 252, 'Nhĩ phải', 'hv-lbl-in')}
+        ${L(250, 392, 'Thất phải', 'hv-lbl-in')}
+        ${L(446, 262, 'Nhĩ trái', 'hv-lbl-in')}
+        ${L(394, 396, 'Thất trái', 'hv-lbl-in')}
+        ${L(212, 352, 'Van ba lá', 'hv-lbl-sm')}
+        ${L(412, 340, 'Van hai lá', 'hv-lbl-sm')}
+        ${L(272, 190, 'Van ĐMP', 'hv-lbl-sm', 'end')}
+        ${L(352, 224, 'Van ĐMC', 'hv-lbl-sm', 'start')}
+        ${L(196, 226, 'Nút SA', 'hv-lbl-nerve', 'end')}
+        ${L(296, 296, 'Nút AV', 'hv-lbl-nerve', 'start')}
         ${st.sound ? `<g class="hv-sound" pointer-events="none">
-            <rect x="24" y="470" width="112" height="44" rx="8" class="hv-sound-box"/>
-            <text x="80" y="489" text-anchor="middle" class="hv-sound-big">${st.sound === 'S1' ? 'S1 · "Lubb"' : 'S2 · "Dupp"'}</text>
-            <text x="80" y="505" text-anchor="middle" class="hv-sound-sub">${st.sound === 'S1' ? 'van nhĩ thất đóng' : 'van bán nguyệt đóng'}</text>
+            <rect x="456" y="480" width="132" height="52" rx="9" class="hv-sound-box"/>
+            <text x="522" y="502" text-anchor="middle" class="hv-sound-big">${st.sound === 'S1' ? 'S1 · "Lubb"' : 'S2 · "Dupp"'}</text>
+            <text x="522" y="521" text-anchor="middle" class="hv-sound-sub">${st.sound === 'S1' ? 'van nhĩ thất đóng' : 'van bán nguyệt đóng'}</text>
           </g>` : ''}
 
         ${renderQuizPinsOverlay(sys)}
@@ -505,7 +519,7 @@
               <span><i style="background:${DEOXY}"></i>Nhĩ trái (<b>left atrium</b>)</span>
             </span>
           </div>
-          <svg viewBox="0 0 560 190" class="w-full h-auto" role="img" aria-label="Biểu đồ Wiggers: áp suất thất trái, động mạch chủ, nhĩ trái và thời điểm tiếng tim S1, S2">
+          <svg viewBox="0 0 560 196" class="w-full h-auto" role="img" aria-label="Biểu đồ Wiggers: áp suất thất trái, động mạch chủ, nhĩ trái và thời điểm tiếng tim S1, S2">
             ${BANDS.map((b, i) => `<rect x="${tx(b[0]).toFixed(1)}" y="${YT - 8}" width="${(tx(b[1]) - tx(b[0])).toFixed(1)}" height="${Y0 - YT + 8}" class="${i === ctx.stepIdx ? 'hv-band is-active' : 'hv-band'}" onclick="IMAT_ANATOMY_SIM.goStep(${i})"/>
               <text x="${((tx(b[0]) + tx(b[1])) / 2).toFixed(1)}" y="${YT - 0}" text-anchor="middle" class="hv-band-num ${i === ctx.stepIdx ? 'is-active' : ''}">${names[i]}</text>`).join('')}
             ${[0, 40, 80, 120].map((p) => `<line x1="${X0}" x2="${X1}" y1="${py(p).toFixed(1)}" y2="${py(p).toFixed(1)}" class="hv-grid"/><text x="${X0 - 6}" y="${(py(p) + 3.5).toFixed(1)}" text-anchor="end" class="hv-axis">${p}</text>`).join('')}
@@ -515,14 +529,14 @@
             <path d="${smoothPath(map(LV))}" class="hv-curve hv-curve-lv" stroke="${OXY}"/>
             <line x1="${s1.toFixed(1)}" x2="${s1.toFixed(1)}" y1="${YT - 8}" y2="${Y0 + 6}" class="hv-sound-line ${ctx.stepIdx === 2 ? 'is-active' : ''}"/>
             <line x1="${s2.toFixed(1)}" x2="${s2.toFixed(1)}" y1="${YT - 8}" y2="${Y0 + 6}" class="hv-sound-line ${ctx.stepIdx === 3 ? 'is-active' : ''}"/>
-            <text x="${s1.toFixed(1)}" y="${Y0 + 20}" text-anchor="middle" class="hv-sound-tag ${ctx.stepIdx === 2 ? 'is-active' : ''}">S1 Lubb</text>
-            <text x="${s2.toFixed(1)}" y="${Y0 + 20}" text-anchor="middle" class="hv-sound-tag ${ctx.stepIdx === 3 ? 'is-active' : ''}">S2 Dupp</text>
+            <text x="${s1.toFixed(1)}" y="${Y0 + 22}" text-anchor="middle" class="hv-sound-tag ${ctx.stepIdx === 2 ? 'is-active' : ''}">S1 Lubb</text>
+            <text x="${s2.toFixed(1)}" y="${Y0 + 22}" text-anchor="middle" class="hv-sound-tag ${ctx.stepIdx === 3 ? 'is-active' : ''}">S2 Dupp</text>
             <line x1="${bx0.toFixed(1)}" x2="${bx0.toFixed(1)}" y1="${YT - 8}" y2="${Y0}" class="hv-sweep">
               <animate attributeName="x1" from="${bx0.toFixed(1)}" to="${bx1.toFixed(1)}" dur="2.6s" repeatCount="indefinite"/>
               <animate attributeName="x2" from="${bx0.toFixed(1)}" to="${bx1.toFixed(1)}" dur="2.6s" repeatCount="indefinite"/>
             </line>
-            <text x="${X0}" y="186" class="hv-axis">0 s</text>
-            <text x="${X1}" y="186" text-anchor="end" class="hv-axis">0,83 s · 1 chu kỳ ≈ 72 nhịp/phút</text>
+            <text x="${X0}" y="192" class="hv-axis">0 s</text>
+            <text x="${X1}" y="192" text-anchor="end" class="hv-axis">0,83 s · 1 chu kỳ ≈ 72 nhịp/phút</text>
           </svg>
         </div>`;
     }
@@ -2493,7 +2507,7 @@
     const chartHTML = typeof sys.chart === 'function' ? sys.chart(ctx) : '';
 
     container.innerHTML = `
-      <div id="anat-sim-root" class="anat-player space-y-4" data-module="${escHtml(sys.id)}">
+      <div id="anat-sim-root" class="anat-player space-y-4 ${simState.stageZoom ? 'is-zoomed' : ''}" data-module="${escHtml(sys.id)}">
         <div class="anat-shell-header">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
@@ -2535,6 +2549,9 @@
                 <span class="anat-legend">
                   ${(sys.legend || []).map((l) => `<span><i style="background:${l.color}"></i>${escHtml(l.label)}</span>`).join('')}
                 </span>
+                <button type="button" onclick="IMAT_ANATOMY_SIM.toggleStageZoom()" class="anat-zoom-btn" aria-pressed="${simState.stageZoom ? 'true' : 'false'}">
+                  ${simState.stageZoom ? '✕ Thu nhỏ' : '⤢ Phóng to sơ đồ'}
+                </button>
               </div>
               <div class="anat-svg-frame">${stageSVG}</div>
               ${!isQuiz ? `<div id="anat-live-tooltip" class="anat-tooltip-bar mt-3" aria-live="polite">${partDetailHTML(activePart)}</div>` : ''}
@@ -2574,6 +2591,7 @@
       simState.lastRenderedStep = null;
       simState.selectedPart = sys.defaultPart;
       simState.hoveredPart = null;
+      simState.stageZoom = false;
       simState.quizActivePinIdx = 0;
       simState.quizAnswers = {};
       simState.quizFeedback = null;
@@ -2729,6 +2747,11 @@
       rerender();
     },
 
+    toggleStageZoom(force) {
+      simState.stageZoom = typeof force === 'boolean' ? force : !simState.stageZoom;
+      rerender();
+    },
+
     restartQuiz() {
       simState.quizActivePinIdx = 0;
       simState.quizAnswers = {};
@@ -2744,6 +2767,13 @@
     ANATOMY_DATA,
     kit: AnatomyKit
   };
+
+  // Esc để thoát chế độ phóng to sơ đồ
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && simState.stageZoom && document.getElementById('anat-sim-root')) {
+      API.toggleStageZoom(false);
+    }
+  });
 
   window.AnatomyPlayer = API;
   window.IMAT_ANATOMY_SIM = API;
