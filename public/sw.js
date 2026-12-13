@@ -1,4 +1,4 @@
-const CACHE_NAME = 'imat-arena-shell-v6';
+const CACHE_NAME = 'imat-arena-shell-v7';
 const SHELL_ASSETS = [
   './',
   './index.html',
