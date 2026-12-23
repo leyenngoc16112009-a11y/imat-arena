@@ -409,7 +409,7 @@
   const LUT = {};
   function attach() {
     const root = document.querySelector('.ha-heart'); if (!root || root === live.root) return;
-    live.root = root; const host = document.getElementById('anat-sim-root') || document, all = (q) => Array.from(host.querySelectorAll(q));
+    live.root = root; const boxes = ['diagram-zoom-overlay', 'anat-sim-root'].map((id) => document.getElementById(id)).filter(Boolean), all = (q) => (boxes.length ? boxes : [document]).flatMap((n) => Array.from(n.querySelectorAll(q))); // hình có thể đang ở lớp phủ phóng to
     const out = {}; all('[data-ha-out]').forEach((el) => { out[el.dataset.haOut] = el; });
     const spots = {}; all('[data-spots]').forEach((el) => { spots[el.dataset.spots] = Array.from(el.children); });
     const streams = STREAMS.map((s) => {
@@ -417,7 +417,7 @@
       return { f: s.f, lut: LUT[s.id], spread: /pv/.test(s.id) ? 1.6 : 4.6, cells: Array.from(root.querySelector(`[data-stream="${s.id}"]`).children) };
     });
     const node = {}; all('[data-node]').forEach((el) => { node[el.dataset.node] = el; });
-    live.els = { root, k: all('.ha-heart [data-k]'), spots, streams, nerve: all('[data-n]'), node, out, sound: root.querySelector('.ha-sound'), big: root.querySelector('.ha-sound-big'), sub: root.querySelector('.ha-sound-sub'), cursor: host.querySelector('.ha-cursor'), scrub: host.querySelector('.ha-scrub') };
+    live.els = { root, k: all('.ha-heart [data-k]'), spots, streams, nerve: all('[data-n]'), node, out, sound: root.querySelector('.ha-sound'), big: root.querySelector('.ha-sound-big'), sub: root.querySelector('.ha-sound-sub'), cursor: all('.ha-cursor')[0], scrub: all('.ha-scrub')[0] };
     if (live.watch) live.watch.disconnect(); live.seen = true;
     live.watch = new IntersectionObserver((l) => { live.seen = l[l.length - 1].isIntersecting; if (live.seen) kick(); }, { rootMargin: '120px 0px' });
     live.watch.observe(root); draw(); kick();

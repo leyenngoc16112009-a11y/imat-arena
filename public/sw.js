@@ -1,9 +1,11 @@
-const CACHE_NAME = 'imat-arena-shell-v11';
+const CACHE_NAME = 'imat-arena-shell-v12';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './questions-bank.js',
   './anatomy-simulator.js',
+  './diagram-zoom.js',
+  './galvanic-cell.js',
   './heart-anatomy.js',
   './anatomy-live.js',
   './lungs-anatomy.js',

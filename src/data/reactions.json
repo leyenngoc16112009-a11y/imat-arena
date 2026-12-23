@@ -1,0 +1,2678 @@
+{
+ "version": 1,
+ "groups": [
+  {
+   "id": "metal",
+   "family": "inorganic",
+   "vi": "Kim loại",
+   "en": "Metals"
+  },
+  {
+   "id": "oxide",
+   "family": "inorganic",
+   "vi": "Oxit",
+   "en": "Oxides"
+  },
+  {
+   "id": "acid",
+   "family": "inorganic",
+   "vi": "Axit",
+   "en": "Acids"
+  },
+  {
+   "id": "base",
+   "family": "inorganic",
+   "vi": "Bazơ",
+   "en": "Bases"
+  },
+  {
+   "id": "salt",
+   "family": "inorganic",
+   "vi": "Muối",
+   "en": "Salts"
+  },
+  {
+   "id": "halogen",
+   "family": "inorganic",
+   "vi": "Halogen",
+   "en": "Halogens"
+  },
+  {
+   "id": "test",
+   "family": "inorganic",
+   "vi": "Nước, thuốc thử",
+   "en": "Water, test reagents"
+  },
+  {
+   "id": "alkene",
+   "family": "organic",
+   "vi": "Anken",
+   "en": "Alkenes"
+  },
+  {
+   "id": "alkyne",
+   "family": "organic",
+   "vi": "Ankin",
+   "en": "Alkynes"
+  },
+  {
+   "id": "alcohol",
+   "family": "organic",
+   "vi": "Ancol",
+   "en": "Alcohols"
+  },
+  {
+   "id": "aldehyde",
+   "family": "organic",
+   "vi": "Andehit",
+   "en": "Aldehydes"
+  },
+  {
+   "id": "acidorg",
+   "family": "organic",
+   "vi": "Axit cacboxylic",
+   "en": "Carboxylic acids"
+  },
+  {
+   "id": "ester",
+   "family": "organic",
+   "vi": "Este",
+   "en": "Esters"
+  },
+  {
+   "id": "amine",
+   "family": "organic",
+   "vi": "Amin",
+   "en": "Amines"
+  },
+  {
+   "id": "amino",
+   "family": "organic",
+   "vi": "Amino axit",
+   "en": "Amino acids"
+  }
+ ],
+ "reagents": [
+  {
+   "id": "Na",
+   "group": "metal",
+   "formula": "Na",
+   "vi": "Natri",
+   "en": "Sodium",
+   "state": "s",
+   "color": "#C9CDD3",
+   "form": "lump"
+  },
+  {
+   "id": "Mg",
+   "group": "metal",
+   "formula": "Mg",
+   "vi": "Magie",
+   "en": "Magnesium",
+   "state": "s",
+   "color": "#D3D6DA",
+   "form": "strip"
+  },
+  {
+   "id": "Al",
+   "group": "metal",
+   "formula": "Al",
+   "vi": "Nhôm",
+   "en": "Aluminium",
+   "state": "s",
+   "color": "#D9DCE1",
+   "form": "strip"
+  },
+  {
+   "id": "Zn",
+   "group": "metal",
+   "formula": "Zn",
+   "vi": "Kẽm",
+   "en": "Zinc",
+   "state": "s",
+   "color": "#A9B1BC",
+   "form": "strip"
+  },
+  {
+   "id": "Fe",
+   "group": "metal",
+   "formula": "Fe",
+   "vi": "Sắt",
+   "en": "Iron",
+   "state": "s",
+   "color": "#6B7280",
+   "form": "strip"
+  },
+  {
+   "id": "Cu",
+   "group": "metal",
+   "formula": "Cu",
+   "vi": "Đồng",
+   "en": "Copper",
+   "state": "s",
+   "color": "#C2703D",
+   "form": "strip"
+  },
+  {
+   "id": "CaO",
+   "group": "oxide",
+   "formula": "CaO",
+   "vi": "Canxi oxit",
+   "en": "Calcium oxide",
+   "state": "s",
+   "color": "#F4F4F1",
+   "form": "powder"
+  },
+  {
+   "id": "CuO",
+   "group": "oxide",
+   "formula": "CuO",
+   "vi": "Đồng(II) oxit",
+   "en": "Copper(II) oxide",
+   "state": "s",
+   "color": "#1F1F22",
+   "form": "powder"
+  },
+  {
+   "id": "Fe2O3",
+   "group": "oxide",
+   "formula": "Fe2O3",
+   "vi": "Sắt(III) oxit",
+   "en": "Iron(III) oxide",
+   "state": "s",
+   "color": "#9A3B22",
+   "form": "powder"
+  },
+  {
+   "id": "Al2O3",
+   "group": "oxide",
+   "formula": "Al2O3",
+   "vi": "Nhôm oxit",
+   "en": "Aluminium oxide",
+   "state": "s",
+   "color": "#EFEFEF",
+   "form": "powder"
+  },
+  {
+   "id": "MnO2",
+   "group": "oxide",
+   "formula": "MnO2",
+   "vi": "Mangan đioxit",
+   "en": "Manganese(IV) oxide",
+   "state": "s",
+   "color": "#2B2320",
+   "form": "powder"
+  },
+  {
+   "id": "CO2",
+   "group": "oxide",
+   "formula": "CO2",
+   "vi": "Cacbon đioxit",
+   "en": "Carbon dioxide",
+   "state": "g",
+   "color": "#E5E7EB"
+  },
+  {
+   "id": "HCl",
+   "group": "acid",
+   "formula": "HCl",
+   "vi": "Axit clohiđric loãng",
+   "en": "Dilute hydrochloric acid",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "HClc",
+   "group": "acid",
+   "formula": "HCl",
+   "vi": "Axit clohiđric đặc",
+   "en": "Conc. hydrochloric acid",
+   "state": "aq",
+   "color": "#E9F0D8",
+   "note": "đặc"
+  },
+  {
+   "id": "H2SO4",
+   "group": "acid",
+   "formula": "H2SO4",
+   "vi": "Axit sunfuric loãng",
+   "en": "Dilute sulfuric acid",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "H2SO4c",
+   "group": "acid",
+   "formula": "H2SO4",
+   "vi": "Axit sunfuric đặc",
+   "en": "Conc. sulfuric acid",
+   "state": "l",
+   "color": "#EDEFE6",
+   "note": "đặc"
+  },
+  {
+   "id": "HNO3",
+   "group": "acid",
+   "formula": "HNO3",
+   "vi": "Axit nitric loãng",
+   "en": "Dilute nitric acid",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "HNO3c",
+   "group": "acid",
+   "formula": "HNO3",
+   "vi": "Axit nitric đặc",
+   "en": "Conc. nitric acid",
+   "state": "aq",
+   "color": "#F3EFCB",
+   "note": "đặc"
+  },
+  {
+   "id": "NaOH",
+   "group": "base",
+   "formula": "NaOH",
+   "vi": "Natri hiđroxit",
+   "en": "Sodium hydroxide",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "Ca(OH)2",
+   "group": "base",
+   "formula": "Ca(OH)2",
+   "vi": "Nước vôi trong",
+   "en": "Limewater",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "NH3",
+   "group": "base",
+   "formula": "NH3",
+   "vi": "Dung dịch amoniac",
+   "en": "Aqueous ammonia",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "Cu(OH)2",
+   "group": "base",
+   "formula": "Cu(OH)2",
+   "vi": "Đồng(II) hiđroxit",
+   "en": "Copper(II) hydroxide",
+   "state": "s",
+   "color": "#5BB8EE",
+   "form": "powder"
+  },
+  {
+   "id": "AgNO3",
+   "group": "salt",
+   "formula": "AgNO3",
+   "vi": "Bạc nitrat",
+   "en": "Silver nitrate",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "BaCl2",
+   "group": "salt",
+   "formula": "BaCl2",
+   "vi": "Bari clorua",
+   "en": "Barium chloride",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "CuSO4",
+   "group": "salt",
+   "formula": "CuSO4",
+   "vi": "Đồng(II) sunfat",
+   "en": "Copper(II) sulfate",
+   "state": "aq",
+   "color": "#2F8FE0"
+  },
+  {
+   "id": "FeCl3",
+   "group": "salt",
+   "formula": "FeCl3",
+   "vi": "Sắt(III) clorua",
+   "en": "Iron(III) chloride",
+   "state": "aq",
+   "color": "#C98A2B"
+  },
+  {
+   "id": "FeSO4",
+   "group": "salt",
+   "formula": "FeSO4",
+   "vi": "Sắt(II) sunfat",
+   "en": "Iron(II) sulfate",
+   "state": "aq",
+   "color": "#BFE3C0"
+  },
+  {
+   "id": "AlCl3",
+   "group": "salt",
+   "formula": "AlCl3",
+   "vi": "Nhôm clorua",
+   "en": "Aluminium chloride",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "Na2CO3",
+   "group": "salt",
+   "formula": "Na2CO3",
+   "vi": "Natri cacbonat",
+   "en": "Sodium carbonate",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "NaHCO3",
+   "group": "salt",
+   "formula": "NaHCO3",
+   "vi": "Natri hiđrocacbonat",
+   "en": "Sodium hydrogencarbonate",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "NaBr",
+   "group": "salt",
+   "formula": "NaBr",
+   "vi": "Natri bromua",
+   "en": "Sodium bromide",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "KI",
+   "group": "salt",
+   "formula": "KI",
+   "vi": "Kali iotua",
+   "en": "Potassium iodide",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "KMnO4",
+   "group": "salt",
+   "formula": "KMnO4",
+   "vi": "Kali pemanganat",
+   "en": "Potassium permanganate",
+   "state": "aq",
+   "color": "#7A1E8C"
+  },
+  {
+   "id": "K2Cr2O7",
+   "group": "salt",
+   "formula": "K2Cr2O7",
+   "vi": "Kali đicromat",
+   "en": "Potassium dichromate",
+   "state": "aq",
+   "color": "#F07C1E"
+  },
+  {
+   "id": "Cl2",
+   "group": "halogen",
+   "formula": "Cl2",
+   "vi": "Clo",
+   "en": "Chlorine",
+   "state": "g",
+   "color": "#C9DC5A"
+  },
+  {
+   "id": "Br2",
+   "group": "halogen",
+   "formula": "Br2",
+   "vi": "Nước brom",
+   "en": "Bromine water",
+   "state": "aq",
+   "color": "#D9731F"
+  },
+  {
+   "id": "I2",
+   "group": "halogen",
+   "formula": "I2",
+   "vi": "Dung dịch iot",
+   "en": "Iodine solution",
+   "state": "aq",
+   "color": "#9A5B1E"
+  },
+  {
+   "id": "H2O",
+   "group": "test",
+   "formula": "H2O",
+   "vi": "Nước",
+   "en": "Water",
+   "state": "l",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "Tollens",
+   "group": "test",
+   "formula": "[Ag(NH3)2]OH",
+   "vi": "Thuốc thử Tollens",
+   "en": "Tollens' reagent",
+   "state": "aq",
+   "color": "#DCEFF8"
+  },
+  {
+   "id": "Starch",
+   "group": "test",
+   "formula": "(C6H10O5)n",
+   "vi": "Hồ tinh bột",
+   "en": "Starch solution",
+   "state": "aq",
+   "color": "#F1F3EE"
+  },
+  {
+   "id": "ethene",
+   "group": "alkene",
+   "formula": "CH2=CH2",
+   "vi": "Etilen (eten)",
+   "en": "Ethene",
+   "state": "g",
+   "color": "#E5E7EB",
+   "smiles": "C=C"
+  },
+  {
+   "id": "propene",
+   "group": "alkene",
+   "formula": "CH2=CH-CH3",
+   "vi": "Propen",
+   "en": "Propene",
+   "state": "g",
+   "color": "#E5E7EB",
+   "smiles": "CC=C"
+  },
+  {
+   "id": "ethyne",
+   "group": "alkyne",
+   "formula": "CH≡CH",
+   "vi": "Axetilen (etin)",
+   "en": "Ethyne",
+   "state": "g",
+   "color": "#E5E7EB",
+   "smiles": "C#C"
+  },
+  {
+   "id": "propyne",
+   "group": "alkyne",
+   "formula": "CH≡C-CH3",
+   "vi": "Propin",
+   "en": "Propyne",
+   "state": "g",
+   "color": "#E5E7EB",
+   "smiles": "CC#C"
+  },
+  {
+   "id": "methanol",
+   "group": "alcohol",
+   "formula": "CH3OH",
+   "vi": "Metanol",
+   "en": "Methanol",
+   "state": "l",
+   "color": "#DCEFF8",
+   "smiles": "CO"
+  },
+  {
+   "id": "ethanol",
+   "group": "alcohol",
+   "formula": "C2H5OH",
+   "vi": "Etanol",
+   "en": "Ethanol",
+   "state": "l",
+   "color": "#DCEFF8",
+   "smiles": "CCO"
+  },
+  {
+   "id": "glycerol",
+   "group": "alcohol",
+   "formula": "C3H5(OH)3",
+   "vi": "Glixerol",
+   "en": "Glycerol",
+   "state": "l",
+   "color": "#E8F1F2",
+   "smiles": "OCC(O)CO"
+  },
+  {
+   "id": "methanal",
+   "group": "aldehyde",
+   "formula": "HCHO",
+   "vi": "Fomanđehit (metanal)",
+   "en": "Methanal",
+   "state": "aq",
+   "color": "#DCEFF8",
+   "smiles": "C=O"
+  },
+  {
+   "id": "ethanal",
+   "group": "aldehyde",
+   "formula": "CH3CHO",
+   "vi": "Axetanđehit (etanal)",
+   "en": "Ethanal",
+   "state": "aq",
+   "color": "#DCEFF8",
+   "smiles": "CC=O"
+  },
+  {
+   "id": "methanoic",
+   "group": "acidorg",
+   "formula": "HCOOH",
+   "vi": "Axit fomic",
+   "en": "Methanoic acid",
+   "state": "aq",
+   "color": "#DCEFF8",
+   "smiles": "OC=O"
+  },
+  {
+   "id": "ethanoic",
+   "group": "acidorg",
+   "formula": "CH3COOH",
+   "vi": "Axit axetic",
+   "en": "Ethanoic acid",
+   "state": "aq",
+   "color": "#DCEFF8",
+   "smiles": "CC(=O)O"
+  },
+  {
+   "id": "methylformate",
+   "group": "ester",
+   "formula": "HCOOCH3",
+   "vi": "Metyl fomat",
+   "en": "Methyl methanoate",
+   "state": "l",
+   "color": "#DCEFF8",
+   "smiles": "COC=O"
+  },
+  {
+   "id": "ethylacetate",
+   "group": "ester",
+   "formula": "CH3COOC2H5",
+   "vi": "Etyl axetat",
+   "en": "Ethyl ethanoate",
+   "state": "l",
+   "color": "#F2F0D9",
+   "smiles": "CC(=O)OCC"
+  },
+  {
+   "id": "methylamine",
+   "group": "amine",
+   "formula": "CH3NH2",
+   "vi": "Metylamin",
+   "en": "Methylamine",
+   "state": "aq",
+   "color": "#DCEFF8",
+   "smiles": "CN"
+  },
+  {
+   "id": "aniline",
+   "group": "amine",
+   "formula": "C6H5NH2",
+   "vi": "Anilin",
+   "en": "Phenylamine (aniline)",
+   "state": "l",
+   "color": "#E9D9A8",
+   "smiles": "Nc1ccccc1"
+  },
+  {
+   "id": "glycine",
+   "group": "amino",
+   "formula": "H2N-CH2-COOH",
+   "vi": "Glyxin",
+   "en": "Glycine",
+   "state": "aq",
+   "color": "#DCEFF8",
+   "smiles": "NCC(=O)O"
+  },
+  {
+   "id": "alanine",
+   "group": "amino",
+   "formula": "CH3-CH(NH2)-COOH",
+   "vi": "Alanin",
+   "en": "Alanine",
+   "state": "aq",
+   "color": "#DCEFF8",
+   "smiles": "CC(N)C(=O)O"
+  }
+ ],
+ "reactions": [
+  {
+   "id": "na-h2o",
+   "a": "Na",
+   "b": "H2O",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "2Na(s) + 2H2O(l) -> 2NaOH(aq) + H2(g)",
+   "ionic": "2Na(s) + 2H2O(l) -> 2Na^+(aq) + 2OH^-(aq) + H2(g)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": {
+     "formula": "H2",
+     "color": null,
+     "rate": "vigorous",
+     "vi": "Khí không màu, cháy được",
+     "en": "Colourless, flammable gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Natri nóng chảy thành giọt tròn, chạy trên mặt nước và tan dần.",
+    "en": "Sodium melts into a ball, darts over the water and dissolves."
+   },
+   "mechanism": {
+    "vi": "Na nhường 1 electron cho nước; H⁺ của nước bị khử thành H₂, còn lại OH⁻ nên dung dịch có tính bazơ.",
+    "en": "Na gives one electron to water; the H in water is reduced to H₂, leaving OH⁻, so the solution is alkaline."
+   },
+   "trap": {
+    "vi": "Cho Na vào dung dịch CuSO₄ KHÔNG thu được Cu: Na phản ứng với nước trước, rồi NaOH tạo kết tủa Cu(OH)₂.",
+    "en": "Na in CuSO₄(aq) does NOT give Cu: it reacts with water first, then NaOH precipitates Cu(OH)₂."
+   },
+   "organics": []
+  },
+  {
+   "id": "zn-hcl",
+   "a": "Zn",
+   "b": "HCl",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "Zn(s) + 2HCl(aq) -> ZnCl2(aq) + H2(g)",
+   "ionic": "Zn(s) + 2H^+(aq) -> Zn^2+(aq) + H2(g)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": {
+     "formula": "H2",
+     "color": null,
+     "rate": "medium",
+     "vi": "Khí không màu",
+     "en": "Colourless gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Lá kẽm tan dần, sủi bọt khí không màu.",
+    "en": "The zinc strip slowly dissolves with steady effervescence."
+   },
+   "mechanism": {
+    "vi": "Zn đứng trước H trong dãy điện hóa (E° = −0,76 V) nên khử được H⁺.",
+    "en": "Zn lies above H in the reactivity series (E° = −0.76 V), so it reduces H⁺."
+   },
+   "trap": {
+    "vi": "Nhỏ thêm vài giọt CuSO₄ thì khí thoát ra NHANH hơn: Cu bám lên Zn tạo pin, gây ăn mòn điện hóa.",
+    "en": "A few drops of CuSO₄ make it FASTER: Cu deposits on Zn and sets up tiny galvanic cells."
+   },
+   "organics": []
+  },
+  {
+   "id": "fe-hcl",
+   "a": "Fe",
+   "b": "HCl",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "Fe(s) + 2HCl(aq) -> FeCl2(aq) + H2(g)",
+   "ionic": "Fe(s) + 2H^+(aq) -> Fe^2+(aq) + H2(g)",
+   "effect": {
+    "solution": "#BFE3C0",
+    "precipitate": null,
+    "gas": {
+     "formula": "H2",
+     "color": null,
+     "rate": "gentle",
+     "vi": "Khí không màu",
+     "en": "Colourless gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Sắt tan chậm, sủi bọt nhẹ, dung dịch chuyển lục nhạt.",
+    "en": "Iron dissolves slowly with gentle bubbles; the solution turns pale green."
+   },
+   "mechanism": {
+    "vi": "H⁺ chỉ đủ mạnh để oxi hóa Fe lên Fe²⁺.",
+    "en": "H⁺ is only strong enough to oxidise Fe to Fe²⁺."
+   },
+   "trap": {
+    "vi": "Sản phẩm là FeCl₂, KHÔNG phải FeCl₃. Muốn có FeCl₃ phải dùng Cl₂.",
+    "en": "The product is FeCl₂, NOT FeCl₃. You need Cl₂ to get FeCl₃."
+   },
+   "organics": []
+  },
+  {
+   "id": "al-naoh",
+   "a": "Al",
+   "b": "NaOH",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "2Al(s) + 2NaOH(aq) + 6H2O(l) -> 2Na[Al(OH)4](aq) + 3H2(g)",
+   "ionic": "2Al(s) + 2OH^-(aq) + 6H2O(l) -> 2[Al(OH)4]^-(aq) + 3H2(g)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": {
+     "formula": "H2",
+     "color": null,
+     "rate": "vigorous",
+     "vi": "Khí không màu",
+     "en": "Colourless gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Nhôm tan dần, sủi bọt mạnh, dung dịch không màu.",
+    "en": "Aluminium dissolves with brisk bubbling to a colourless solution."
+   },
+   "mechanism": {
+    "vi": "OH⁻ hòa tan lớp Al₂O₃ bảo vệ, rồi Al khử nước tạo H₂; Al(OH)₃ sinh ra tan tiếp trong kiềm.",
+    "en": "OH⁻ strips the protective Al₂O₃, then Al reduces water to H₂; the Al(OH)₃ formed dissolves in the alkali."
+   },
+   "trap": {
+    "vi": "Chất oxi hóa là H₂O, không phải NaOH. Không dùng nồi nhôm đựng nước vôi hay xút.",
+    "en": "The oxidising agent is H₂O, not NaOH."
+   },
+   "organics": []
+  },
+  {
+   "id": "zn-cuso4",
+   "a": "Zn",
+   "b": "CuSO4",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Thế kim loại",
+    "en": "Single displacement"
+   },
+   "equation": "Zn(s) + CuSO4(aq) -> ZnSO4(aq) + Cu(s)",
+   "ionic": "Zn(s) + Cu^2+(aq) -> Zn^2+(aq) + Cu(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "Cu",
+     "color": "#B4532A",
+     "vi": "Đồng đỏ bám lên lá kẽm",
+     "en": "Red-brown copper deposits on the zinc",
+     "texture": "metal"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Màu xanh nhạt dần rồi mất, lớp đồng đỏ bám lên lá kẽm.",
+    "en": "The blue colour fades and red-brown copper coats the zinc."
+   },
+   "mechanism": {
+    "vi": "Zn khử mạnh hơn Cu nên nhường electron trực tiếp cho Cu²⁺. Đây chính là phản ứng của pin Zn–Cu.",
+    "en": "Zn is the stronger reducing agent and passes electrons straight to Cu²⁺. This is the Daniell cell reaction."
+   },
+   "trap": {
+    "vi": "Khối lượng lá kẽm GIẢM (mất 65 g/mol, chỉ bám 64 g/mol). Với Fe + CuSO₄ thì khối lượng thanh kim loại TĂNG.",
+    "en": "The strip LOSES mass (65 g/mol out, 64 g/mol in). With Fe + CuSO₄ the strip GAINS mass."
+   },
+   "organics": []
+  },
+  {
+   "id": "cu-agno3",
+   "a": "Cu",
+   "b": "AgNO3",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Thế kim loại",
+    "en": "Single displacement"
+   },
+   "equation": "Cu(s) + 2AgNO3(aq) -> Cu(NO3)2(aq) + 2Ag(s)",
+   "ionic": "Cu(s) + 2Ag^+(aq) -> Cu^2+(aq) + 2Ag(s)",
+   "effect": {
+    "solution": "#6FB6EA",
+    "precipitate": {
+     "formula": "Ag",
+     "color": "#C7CCD4",
+     "vi": "Tinh thể bạc xám sáng bám lên đồng",
+     "en": "Shiny grey silver crystals grow on the copper",
+     "texture": "metal"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Bạc xám sáng bám lên lá đồng, dung dịch chuyển dần sang xanh lam.",
+    "en": "Silver crystals grow on the copper and the solution turns blue."
+   },
+   "mechanism": {
+    "vi": "E°(Ag⁺/Ag) = +0,80 V lớn hơn E°(Cu²⁺/Cu) = +0,34 V nên Ag⁺ oxi hóa được Cu.",
+    "en": "E°(Ag⁺/Ag) = +0.80 V exceeds E°(Cu²⁺/Cu) = +0.34 V, so Ag⁺ oxidises Cu."
+   },
+   "trap": {
+    "vi": "Tỉ lệ Cu : Ag là 1 : 2, thường bị quên khi tính độ tăng khối lượng.",
+    "en": "The Cu : Ag ratio is 1 : 2, often forgotten in mass-change questions."
+   },
+   "organics": []
+  },
+  {
+   "id": "cu-hno3",
+   "a": "Cu",
+   "b": "HNO3",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "3Cu(s) + 8HNO3(aq) -> 3Cu(NO3)2(aq) + 2NO(g) + 4H2O(l)",
+   "ionic": "3Cu(s) + 8H^+(aq) + 2NO3^-(aq) -> 3Cu^2+(aq) + 2NO(g) + 4H2O(l)",
+   "effect": {
+    "solution": "#2F8FE0",
+    "precipitate": null,
+    "gas": {
+     "formula": "NO",
+     "color": null,
+     "rate": "gentle",
+     "vi": "Khí không màu, hóa nâu đỏ khi gặp không khí",
+     "en": "Colourless gas that turns brown in air",
+     "later": "#A6501E"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Đồng tan, dung dịch xanh lam; khí không màu hóa nâu ở miệng cốc.",
+    "en": "Copper dissolves to a blue solution; colourless gas browns at the mouth of the beaker."
+   },
+   "mechanism": {
+    "vi": "Chất oxi hóa là NO₃⁻ trong môi trường axit, không phải H⁺. HNO₃ loãng bị khử tới NO.",
+    "en": "The oxidant is NO₃⁻ in acid, not H⁺. Dilute HNO₃ is reduced to NO."
+   },
+   "trap": {
+    "vi": "Khí thoát ra là NO, KHÔNG phải H₂. Màu nâu là do 2NO + O₂ → 2NO₂ ngoài không khí.",
+    "en": "The gas is NO, NOT H₂. The brown colour comes from 2NO + O₂ → 2NO₂ in air."
+   },
+   "organics": []
+  },
+  {
+   "id": "cu-hno3c",
+   "a": "Cu",
+   "b": "HNO3c",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "Cu(s) + 4HNO3(aq) -> Cu(NO3)2(aq) + 2NO2(g) + 2H2O(l)",
+   "ionic": "Cu(s) + 4H^+(aq) + 2NO3^-(aq) -> Cu^2+(aq) + 2NO2(g) + 2H2O(l)",
+   "effect": {
+    "solution": "#2F9E8F",
+    "precipitate": null,
+    "gas": {
+     "formula": "NO2",
+     "color": "#A6501E",
+     "rate": "vigorous",
+     "vi": "Khí nâu đỏ, độc",
+     "en": "Toxic red-brown gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Đồng tan nhanh, khí nâu đỏ thoát ra mạnh, dung dịch xanh.",
+    "en": "Copper dissolves fast, dense red-brown fumes, blue-green solution."
+   },
+   "mechanism": {
+    "vi": "HNO₃ đặc bị khử tới NO₂ (N từ +5 xuống +4).",
+    "en": "Concentrated HNO₃ is reduced only to NO₂ (N goes from +5 to +4)."
+   },
+   "trap": {
+    "vi": "Axit đặc cho NO₂, axit loãng cho NO. Chỉ một nửa HNO₃ đóng vai trò chất oxi hóa, phần còn lại tạo muối.",
+    "en": "Conc. acid gives NO₂, dilute gives NO. Only half of the HNO₃ acts as oxidant; the rest forms the salt."
+   },
+   "organics": []
+  },
+  {
+   "id": "cu-h2so4c",
+   "a": "Cu",
+   "b": "H2SO4c",
+   "needs": {
+    "heat": true,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "Cu(s) + 2H2SO4(l) -> CuSO4(aq) + SO2(g) + 2H2O(l)",
+   "ionic": "Cu(s) + 4H^+(aq) + SO4^2-(aq) -> Cu^2+(aq) + SO2(g) + 2H2O(l)",
+   "effect": {
+    "solution": "#2F8FE0",
+    "precipitate": null,
+    "gas": {
+     "formula": "SO2",
+     "color": null,
+     "rate": "medium",
+     "vi": "Khí không màu, mùi hắc, làm mất màu nước brom",
+     "en": "Colourless, choking gas that decolourises bromine water"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Đồng tan khi đun, khí mùi hắc thoát ra, dung dịch xanh lam.",
+    "en": "On heating copper dissolves, a choking gas evolves and the solution turns blue."
+   },
+   "mechanism": {
+    "vi": "S⁺⁶ trong H₂SO₄ đặc, nóng là chất oxi hóa mạnh và bị khử xuống S⁺⁴ (SO₂).",
+    "en": "S(+6) in hot conc. H₂SO₄ is a strong oxidant and is reduced to S(+4) in SO₂."
+   },
+   "trap": {
+    "vi": "H₂SO₄ LOÃNG không phản ứng với Cu. Khí ở đây là SO₂, không phải H₂.",
+    "en": "DILUTE H₂SO₄ does not react with Cu. The gas is SO₂, not H₂."
+   },
+   "organics": []
+  },
+  {
+   "id": "fe-hno3",
+   "a": "Fe",
+   "b": "HNO3",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "Fe(s) + 4HNO3(aq) -> Fe(NO3)3(aq) + NO(g) + 2H2O(l)",
+   "ionic": "Fe(s) + 4H^+(aq) + NO3^-(aq) -> Fe^3+(aq) + NO(g) + 2H2O(l)",
+   "effect": {
+    "solution": "#C98A2B",
+    "precipitate": null,
+    "gas": {
+     "formula": "NO",
+     "color": null,
+     "rate": "medium",
+     "vi": "Khí không màu, hóa nâu đỏ khi gặp không khí",
+     "en": "Colourless gas that turns brown in air",
+     "later": "#A6501E"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Sắt tan, dung dịch vàng nâu, khí hóa nâu ngoài không khí.",
+    "en": "Iron dissolves to a yellow-brown solution; the gas browns in air."
+   },
+   "mechanism": {
+    "vi": "Axit dư: NO₃⁻/H⁺ oxi hóa Fe lên tới Fe³⁺.",
+    "en": "With excess acid, NO₃⁻/H⁺ oxidises Fe all the way to Fe³⁺."
+   },
+   "trap": {
+    "vi": "Sắt DƯ thì muối cuối cùng là Fe(NO₃)₂, vì Fe + 2Fe³⁺ → 3Fe²⁺. Thử bật \"Dư Fe\".",
+    "en": "With EXCESS iron the final salt is Fe(NO₃)₂, because Fe + 2Fe³⁺ → 3Fe²⁺. Try \"Excess Fe\"."
+   },
+   "organics": [],
+   "variants": [
+    {
+     "excess": "Fe",
+     "equation": "3Fe(s) + 8HNO3(aq) -> 3Fe(NO3)2(aq) + 2NO(g) + 4H2O(l)",
+     "ionic": "3Fe(s) + 8H^+(aq) + 2NO3^-(aq) -> 3Fe^2+(aq) + 2NO(g) + 4H2O(l)",
+     "effect": {
+      "solution": "#BFE3C0"
+     },
+     "observe": {
+      "vi": "Sắt còn dư, dung dịch cuối cùng màu lục nhạt.",
+      "en": "Some iron is left over; the final solution is pale green."
+     },
+     "mechanism": {
+      "vi": "Fe³⁺ vừa tạo ra bị Fe dư khử về Fe²⁺.",
+      "en": "The Fe³⁺ formed is reduced back to Fe²⁺ by the excess iron."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cuo-h2so4",
+   "a": "CuO",
+   "b": "H2SO4",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trung hòa",
+    "en": "Neutralisation"
+   },
+   "equation": "CuO(s) + H2SO4(aq) -> CuSO4(aq) + H2O(l)",
+   "ionic": "CuO(s) + 2H^+(aq) -> Cu^2+(aq) + H2O(l)",
+   "effect": {
+    "solution": "#2F8FE0",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Bột đen tan dần, dung dịch chuyển xanh lam, không có khí.",
+    "en": "The black powder dissolves to a blue solution; no gas is formed."
+   },
+   "mechanism": {
+    "vi": "Oxit bazơ nhận H⁺ tạo nước. Số oxi hóa của Cu không đổi.",
+    "en": "A basic oxide accepts H⁺ to form water. The oxidation state of Cu does not change."
+   },
+   "trap": {
+    "vi": "Đây KHÔNG phải phản ứng oxi hóa – khử. Cu không tan trong H₂SO₄ loãng nhưng CuO thì tan.",
+    "en": "This is NOT a redox reaction. Cu does not dissolve in dilute H₂SO₄, but CuO does."
+   },
+   "organics": []
+  },
+  {
+   "id": "co2-caoh2",
+   "a": "CO2",
+   "b": "Ca(OH)2",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "CO2(g) + Ca(OH)2(aq) -> CaCO3(s) + H2O(l)",
+   "ionic": "CO2(g) + Ca^2+(aq) + 2OH^-(aq) -> CaCO3(s) + H2O(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "CaCO3",
+     "color": "#FFFFFF",
+     "vi": "Kết tủa trắng",
+     "en": "White precipitate",
+     "texture": "powder"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Nước vôi trong vẩn đục trắng.",
+    "en": "Limewater turns milky white."
+   },
+   "mechanism": {
+    "vi": "CO₂ là oxit axit, phản ứng với OH⁻ tạo CO₃²⁻, rồi CO₃²⁻ kết tủa với Ca²⁺.",
+    "en": "CO₂ is an acidic oxide; OH⁻ converts it to CO₃²⁻, which precipitates with Ca²⁺."
+   },
+   "trap": {
+    "vi": "Sục CO₂ DƯ thì kết tủa TAN thành Ca(HCO₃)₂. Một lượng kết tủa có thể ứng với hai giá trị CO₂.",
+    "en": "EXCESS CO₂ redissolves the precipitate as Ca(HCO₃)₂, so one mass of precipitate can match two amounts of CO₂."
+   },
+   "organics": [],
+   "variants": [
+    {
+     "excess": "CO2",
+     "equation": "2CO2(g) + Ca(OH)2(aq) -> Ca(HCO3)2(aq)",
+     "ionic": "CO2(g) + OH^-(aq) -> HCO3^-(aq)",
+     "effect": {
+      "precipitate": {
+       "formula": "CaCO3",
+       "color": "#FFFFFF",
+       "vi": "Kết tủa trắng rồi tan hết",
+       "en": "White precipitate that redissolves",
+       "texture": "powder",
+       "redissolves": true
+      }
+     },
+     "observe": {
+      "vi": "Vẩn đục trắng rồi trong trở lại.",
+      "en": "Turns milky, then clears again."
+     },
+     "mechanism": {
+      "vi": "CaCO₃ + CO₂ + H₂O → Ca(HCO₃)₂ tan trong nước.",
+      "en": "CaCO₃ + CO₂ + H₂O → Ca(HCO₃)₂, which is soluble."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mno2-hclc",
+   "a": "MnO2",
+   "b": "HClc",
+   "needs": {
+    "heat": true,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "MnO2(s) + 4HCl(aq) -> MnCl2(aq) + Cl2(g) + 2H2O(l)",
+   "ionic": "MnO2(s) + 4H^+(aq) + 2Cl^-(aq) -> Mn^2+(aq) + Cl2(g) + 2H2O(l)",
+   "effect": {
+    "solution": "#F0E9E6",
+    "precipitate": null,
+    "gas": {
+     "formula": "Cl2",
+     "color": "#B9CF3A",
+     "rate": "medium",
+     "vi": "Khí vàng lục, độc",
+     "en": "Toxic yellow-green gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Bột đen tan dần khi đun, khí vàng lục thoát ra.",
+    "en": "On heating the black powder dissolves and a yellow-green gas evolves."
+   },
+   "mechanism": {
+    "vi": "Mn⁺⁴ oxi hóa Cl⁻ thành Cl₂. Đây là cách điều chế clo trong phòng thí nghiệm.",
+    "en": "Mn(+4) oxidises Cl⁻ to Cl₂; this is the laboratory preparation of chlorine."
+   },
+   "trap": {
+    "vi": "Chỉ 2 trong 4 HCl bị oxi hóa, 2 HCl còn lại tạo muối. Cần HCl ĐẶC và đun nóng.",
+    "en": "Only 2 of the 4 HCl are oxidised; the other 2 form the salt. CONCENTRATED HCl and heat are needed."
+   },
+   "organics": []
+  },
+  {
+   "id": "hcl-naoh",
+   "a": "HCl",
+   "b": "NaOH",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trung hòa",
+    "en": "Neutralisation"
+   },
+   "equation": "HCl(aq) + NaOH(aq) -> NaCl(aq) + H2O(l)",
+   "ionic": "H^+(aq) + OH^-(aq) -> H2O(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Dung dịch trong suốt, cốc ấm lên.",
+    "en": "The solution stays colourless and warms up."
+   },
+   "mechanism": {
+    "vi": "H⁺ kết hợp OH⁻ tạo nước, ΔH ≈ −57 kJ/mol.",
+    "en": "H⁺ combines with OH⁻ to form water, ΔH ≈ −57 kJ/mol."
+   },
+   "trap": {
+    "vi": "Axit mạnh + bazơ mạnh: pH = 7 tại điểm tương đương. Axit yếu + bazơ mạnh thì pH > 7.",
+    "en": "Strong acid + strong base: pH = 7 at equivalence. Weak acid + strong base gives pH > 7."
+   },
+   "organics": []
+  },
+  {
+   "id": "hcl-na2co3",
+   "a": "HCl",
+   "b": "Na2CO3",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Axit + muối cacbonat",
+    "en": "Acid + carbonate"
+   },
+   "equation": "2HCl(aq) + Na2CO3(aq) -> 2NaCl(aq) + CO2(g) + H2O(l)",
+   "ionic": "2H^+(aq) + CO3^2-(aq) -> CO2(g) + H2O(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": {
+     "formula": "CO2",
+     "color": null,
+     "rate": "vigorous",
+     "vi": "Khí không màu, làm đục nước vôi trong",
+     "en": "Colourless gas that turns limewater milky"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Sủi bọt mạnh, khí không màu.",
+    "en": "Vigorous effervescence of a colourless gas."
+   },
+   "mechanism": {
+    "vi": "CO₃²⁻ nhận H⁺ thành H₂CO₃ không bền, phân hủy thành CO₂ và H₂O.",
+    "en": "CO₃²⁻ is protonated to unstable H₂CO₃, which breaks into CO₂ and H₂O."
+   },
+   "trap": {
+    "vi": "Nhỏ từ từ HCl vào Na₂CO₃: lúc đầu CHƯA có khí vì tạo HCO₃⁻ trước.",
+    "en": "Adding HCl dropwise to Na₂CO₃ gives NO gas at first, because HCO₃⁻ forms before CO₂."
+   },
+   "organics": []
+  },
+  {
+   "id": "agno3-hcl",
+   "a": "AgNO3",
+   "b": "HCl",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "AgNO3(aq) + HCl(aq) -> AgCl(s) + HNO3(aq)",
+   "ionic": "Ag^+(aq) + Cl^-(aq) -> AgCl(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "AgCl",
+     "color": "#FFFFFF",
+     "vi": "Kết tủa trắng, vón cục",
+     "en": "Curdy white precipitate",
+     "texture": "curd"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa trắng, vón cục xuất hiện ngay.",
+    "en": "Curdy white precipitate forms at once."
+   },
+   "mechanism": {
+    "vi": "AgCl có tích số tan rất nhỏ (Ksp ≈ 1,8·10⁻¹⁰).",
+    "en": "AgCl has a very small Ksp (≈ 1.8·10⁻¹⁰)."
+   },
+   "trap": {
+    "vi": "AgCl tan trong NH₃ dư tạo [Ag(NH₃)₂]⁺; AgI thì không. AgF tan tốt trong nước.",
+    "en": "AgCl dissolves in excess NH₃ as [Ag(NH₃)₂]⁺; AgI does not. AgF is soluble in water."
+   },
+   "organics": []
+  },
+  {
+   "id": "agno3-nabr",
+   "a": "AgNO3",
+   "b": "NaBr",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "AgNO3(aq) + NaBr(aq) -> AgBr(s) + NaNO3(aq)",
+   "ionic": "Ag^+(aq) + Br^-(aq) -> AgBr(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "AgBr",
+     "color": "#F3E9A6",
+     "vi": "Kết tủa vàng nhạt",
+     "en": "Pale yellow precipitate",
+     "texture": "curd"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa vàng nhạt xuất hiện ngay.",
+    "en": "Pale yellow precipitate forms at once."
+   },
+   "mechanism": {
+    "vi": "AgBr ít tan hơn AgCl (Ksp ≈ 5·10⁻¹³).",
+    "en": "AgBr is less soluble than AgCl (Ksp ≈ 5·10⁻¹³)."
+   },
+   "trap": {
+    "vi": "AgBr chỉ tan trong NH₃ ĐẶC và dễ bị ánh sáng phân hủy, từng dùng làm phim ảnh.",
+    "en": "AgBr dissolves only in CONCENTRATED NH₃ and is decomposed by light (photographic film)."
+   },
+   "organics": []
+  },
+  {
+   "id": "agno3-ki",
+   "a": "AgNO3",
+   "b": "KI",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "AgNO3(aq) + KI(aq) -> AgI(s) + KNO3(aq)",
+   "ionic": "Ag^+(aq) + I^-(aq) -> AgI(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "AgI",
+     "color": "#F2C81E",
+     "vi": "Kết tủa vàng đậm",
+     "en": "Deep yellow precipitate",
+     "texture": "curd"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa vàng đậm xuất hiện ngay.",
+    "en": "Deep yellow precipitate forms at once."
+   },
+   "mechanism": {
+    "vi": "AgI ít tan nhất trong ba muối (Ksp ≈ 8·10⁻¹⁷).",
+    "en": "AgI is the least soluble of the three (Ksp ≈ 8·10⁻¹⁷)."
+   },
+   "trap": {
+    "vi": "AgI KHÔNG tan trong NH₃, kể cả NH₃ đặc. Màu đậm dần: AgCl trắng, AgBr vàng nhạt, AgI vàng đậm.",
+    "en": "AgI does NOT dissolve in NH₃, even concentrated. Colour deepens: AgCl white, AgBr pale yellow, AgI deep yellow."
+   },
+   "organics": []
+  },
+  {
+   "id": "bacl2-h2so4",
+   "a": "BaCl2",
+   "b": "H2SO4",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "BaCl2(aq) + H2SO4(aq) -> BaSO4(s) + 2HCl(aq)",
+   "ionic": "Ba^2+(aq) + SO4^2-(aq) -> BaSO4(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "BaSO4",
+     "color": "#FFFFFF",
+     "vi": "Kết tủa trắng, mịn",
+     "en": "Fine white precipitate",
+     "texture": "powder"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa trắng mịn, không tan trong axit.",
+    "en": "A fine white precipitate, insoluble in acid."
+   },
+   "mechanism": {
+    "vi": "Ba²⁺ và SO₄²⁻ tạo mạng tinh thể rất bền. Phản ứng dùng để nhận biết SO₄²⁻.",
+    "en": "Ba²⁺ and SO₄²⁻ form a very stable lattice. This is the test for SO₄²⁻."
+   },
+   "trap": {
+    "vi": "BaSO₄ không tan trong HCl, còn BaCO₃ thì tan và sủi CO₂. Vì vậy phải axit hóa trước khi thử SO₄²⁻.",
+    "en": "BaSO₄ is insoluble in HCl, but BaCO₃ dissolves with CO₂. That is why the sulfate test is acidified."
+   },
+   "organics": []
+  },
+  {
+   "id": "cuso4-naoh",
+   "a": "CuSO4",
+   "b": "NaOH",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "CuSO4(aq) + 2NaOH(aq) -> Cu(OH)2(s) + Na2SO4(aq)",
+   "ionic": "Cu^2+(aq) + 2OH^-(aq) -> Cu(OH)2(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "Cu(OH)2",
+     "color": "#5BB8EE",
+     "vi": "Kết tủa xanh lam",
+     "en": "Sky-blue precipitate",
+     "texture": "gel"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa xanh lam, dung dịch nhạt màu dần.",
+    "en": "A sky-blue precipitate forms and the solution loses its colour."
+   },
+   "mechanism": {
+    "vi": "Cu²⁺ kết hợp OH⁻ tạo hiđroxit không tan.",
+    "en": "Cu²⁺ combines with OH⁻ to give an insoluble hydroxide."
+   },
+   "trap": {
+    "vi": "Đun nóng thì Cu(OH)₂ hóa ĐEN do tạo CuO. Cu(OH)₂ tan trong NH₃ dư nhưng không tan trong NaOH loãng dư.",
+    "en": "On heating Cu(OH)₂ turns BLACK (CuO). It dissolves in excess NH₃ but not in excess dilute NaOH."
+   },
+   "organics": []
+  },
+  {
+   "id": "cuso4-nh3",
+   "a": "CuSO4",
+   "b": "NH3",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Kết tủa, tạo phức",
+    "en": "Precipitation, complexation"
+   },
+   "equation": "CuSO4(aq) + 2NH3(aq) + 2H2O(l) -> Cu(OH)2(s) + (NH4)2SO4(aq)",
+   "ionic": "Cu^2+(aq) + 2NH3(aq) + 2H2O(l) -> Cu(OH)2(s) + 2NH4^+(aq)",
+   "effect": {
+    "solution": "#A9D3F2",
+    "precipitate": {
+     "formula": "Cu(OH)2",
+     "color": "#5BB8EE",
+     "vi": "Kết tủa xanh lam",
+     "en": "Sky-blue precipitate",
+     "texture": "gel"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa xanh lam khi NH₃ còn thiếu.",
+    "en": "A sky-blue precipitate while NH₃ is limited."
+   },
+   "mechanism": {
+    "vi": "NH₃ là bazơ yếu, tạo OH⁻ trong nước nên kết tủa Cu(OH)₂.",
+    "en": "NH₃ is a weak base; the OH⁻ it makes in water precipitates Cu(OH)₂."
+   },
+   "trap": {
+    "vi": "NH₃ DƯ hòa tan kết tủa thành phức [Cu(NH₃)₄]²⁺ xanh thẫm. Al(OH)₃ thì KHÔNG tan trong NH₃ dư.",
+    "en": "EXCESS NH₃ dissolves it as deep-blue [Cu(NH₃)₄]²⁺. Al(OH)₃ does NOT dissolve in excess NH₃."
+   },
+   "organics": [],
+   "variants": [
+    {
+     "excess": "NH3",
+     "equation": "CuSO4(aq) + 4NH3(aq) -> [Cu(NH3)4]SO4(aq)",
+     "ionic": "Cu^2+(aq) + 4NH3(aq) -> [Cu(NH3)4]^2+(aq)",
+     "effect": {
+      "solution": "#1B3FAE",
+      "precipitate": {
+       "formula": "Cu(OH)2",
+       "color": "#5BB8EE",
+       "vi": "Kết tủa xanh lam rồi tan hết",
+       "en": "Blue precipitate that redissolves",
+       "texture": "gel",
+       "redissolves": true
+      }
+     },
+     "observe": {
+      "vi": "Kết tủa tan, dung dịch xanh thẫm.",
+      "en": "The precipitate dissolves to a deep-blue solution."
+     },
+     "mechanism": {
+      "vi": "NH₃ dùng cặp electron tự do tạo liên kết cho – nhận với Cu²⁺.",
+      "en": "NH₃ donates its lone pair to Cu²⁺ in dative bonds."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fecl3-naoh",
+   "a": "FeCl3",
+   "b": "NaOH",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "FeCl3(aq) + 3NaOH(aq) -> Fe(OH)3(s) + 3NaCl(aq)",
+   "ionic": "Fe^3+(aq) + 3OH^-(aq) -> Fe(OH)3(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "Fe(OH)3",
+     "color": "#9A4419",
+     "vi": "Kết tủa nâu đỏ",
+     "en": "Red-brown precipitate",
+     "texture": "gel"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa nâu đỏ, dung dịch mất màu vàng nâu.",
+    "en": "A red-brown precipitate forms and the yellow-brown colour disappears."
+   },
+   "mechanism": {
+    "vi": "Fe³⁺ tạo hiđroxit không tan. Phản ứng dùng để nhận biết Fe³⁺.",
+    "en": "Fe³⁺ forms an insoluble hydroxide; this is a test for Fe³⁺."
+   },
+   "trap": {
+    "vi": "Fe(OH)₃ KHÔNG lưỡng tính nên không tan trong NaOH dư, khác với Al(OH)₃.",
+    "en": "Fe(OH)₃ is NOT amphoteric, so it stays in excess NaOH, unlike Al(OH)₃."
+   },
+   "organics": []
+  },
+  {
+   "id": "feso4-naoh",
+   "a": "FeSO4",
+   "b": "NaOH",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "FeSO4(aq) + 2NaOH(aq) -> Fe(OH)2(s) + Na2SO4(aq)",
+   "ionic": "Fe^2+(aq) + 2OH^-(aq) -> Fe(OH)2(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "Fe(OH)2",
+     "color": "#D5E8D2",
+     "vi": "Kết tủa trắng xanh, hóa nâu đỏ trong không khí",
+     "en": "White-green precipitate that turns red-brown in air",
+     "texture": "gel",
+     "later": "#9A4419"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa trắng xanh, để lâu hóa nâu đỏ từ trên xuống.",
+    "en": "A white-green precipitate slowly turns red-brown from the top."
+   },
+   "mechanism": {
+    "vi": "Fe(OH)₂ bị O₂ của không khí oxi hóa: 4Fe(OH)₂ + O₂ + 2H₂O → 4Fe(OH)₃.",
+    "en": "Air oxidises Fe(OH)₂: 4Fe(OH)₂ + O₂ + 2H₂O → 4Fe(OH)₃."
+   },
+   "trap": {
+    "vi": "Nung Fe(OH)₂ trong KHÔNG KHÍ được Fe₂O₃, không phải FeO.",
+    "en": "Heating Fe(OH)₂ IN AIR gives Fe₂O₃, not FeO."
+   },
+   "organics": []
+  },
+  {
+   "id": "alcl3-naoh",
+   "a": "AlCl3",
+   "b": "NaOH",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trao đổi ion tạo kết tủa",
+    "en": "Precipitation"
+   },
+   "equation": "AlCl3(aq) + 3NaOH(aq) -> Al(OH)3(s) + 3NaCl(aq)",
+   "ionic": "Al^3+(aq) + 3OH^-(aq) -> Al(OH)3(s)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "Al(OH)3",
+     "color": "#F6F8FA",
+     "vi": "Kết tủa keo trắng",
+     "en": "White gelatinous precipitate",
+     "texture": "gel"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa keo trắng.",
+    "en": "A white, jelly-like precipitate."
+   },
+   "mechanism": {
+    "vi": "Al³⁺ kết hợp 3 OH⁻ tạo hiđroxit lưỡng tính.",
+    "en": "Al³⁺ takes three OH⁻ to give an amphoteric hydroxide."
+   },
+   "trap": {
+    "vi": "NaOH DƯ hòa tan kết tủa thành [Al(OH)₄]⁻. Muốn thu hết Al(OH)₃ thì dùng NH₃ dư.",
+    "en": "EXCESS NaOH dissolves it as [Al(OH)₄]⁻. Use excess NH₃ to collect all the Al(OH)₃."
+   },
+   "organics": [],
+   "variants": [
+    {
+     "excess": "NaOH",
+     "equation": "AlCl3(aq) + 4NaOH(aq) -> Na[Al(OH)4](aq) + 3NaCl(aq)",
+     "ionic": "Al^3+(aq) + 4OH^-(aq) -> [Al(OH)4]^-(aq)",
+     "effect": {
+      "precipitate": {
+       "formula": "Al(OH)3",
+       "color": "#F6F8FA",
+       "vi": "Kết tủa keo trắng rồi tan hết",
+       "en": "White gel that redissolves",
+       "texture": "gel",
+       "redissolves": true
+      }
+     },
+     "observe": {
+      "vi": "Kết tủa keo trắng xuất hiện rồi tan hết, dung dịch trong.",
+      "en": "A white gel forms, then dissolves to a clear solution."
+     },
+     "mechanism": {
+      "vi": "Al(OH)₃ lưỡng tính nên nhận thêm OH⁻: Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻.",
+      "en": "Amphoteric Al(OH)₃ accepts another OH⁻: Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻."
+     }
+    }
+   ]
+  },
+  {
+   "id": "feso4-kmno4",
+   "a": "FeSO4",
+   "b": "KMnO4",
+   "needs": {
+    "heat": false,
+    "catalyst": "H2SO4 loãng (môi trường axit)"
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "10FeSO4(aq) + 2KMnO4(aq) + 8H2SO4(aq) -> 5Fe2(SO4)3(aq) + 2MnSO4(aq) + K2SO4(aq) + 8H2O(l)",
+   "ionic": "5Fe^2+(aq) + MnO4^-(aq) + 8H^+(aq) -> 5Fe^3+(aq) + Mn^2+(aq) + 4H2O(l)",
+   "effect": {
+    "solution": "#E3C07A",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Màu tím mất ngay, dung dịch chuyển vàng nhạt.",
+    "en": "The purple colour vanishes at once, leaving a pale yellow solution."
+   },
+   "mechanism": {
+    "vi": "Mn từ +7 xuống +2 nhận 5e; mỗi Fe²⁺ nhường 1e, nên tỉ lệ là 5 : 1.",
+    "en": "Mn goes from +7 to +2 (gains 5e⁻); each Fe²⁺ loses 1e⁻, hence 5 : 1."
+   },
+   "trap": {
+    "vi": "Môi trường quyết định sản phẩm: axit cho Mn²⁺ (gần như không màu), trung tính cho MnO₂ (nâu đen), kiềm mạnh cho MnO₄²⁻ (lục).",
+    "en": "Medium decides the product: acid gives Mn²⁺ (almost colourless), neutral MnO₂ (brown), strong alkali MnO₄²⁻ (green)."
+   },
+   "organics": []
+  },
+  {
+   "id": "cl2-nabr",
+   "a": "Cl2",
+   "b": "NaBr",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Thế halogen",
+    "en": "Halogen displacement"
+   },
+   "equation": "Cl2(g) + 2NaBr(aq) -> 2NaCl(aq) + Br2(aq)",
+   "ionic": "Cl2(g) + 2Br^-(aq) -> 2Cl^-(aq) + Br2(aq)",
+   "effect": {
+    "solution": "#D9731F",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Dung dịch không màu chuyển sang da cam nâu.",
+    "en": "The colourless solution turns orange-brown."
+   },
+   "mechanism": {
+    "vi": "Tính oxi hóa giảm từ F₂ đến I₂, nên Cl₂ oxi hóa được Br⁻ và I⁻.",
+    "en": "Oxidising power falls from F₂ to I₂, so Cl₂ oxidises Br⁻ and I⁻."
+   },
+   "trap": {
+    "vi": "Chiều ngược lại không xảy ra: Br₂ không đẩy được Cl⁻. F₂ không đẩy halogen trong DUNG DỊCH vì phản ứng với nước.",
+    "en": "The reverse fails: Br₂ cannot displace Cl⁻. F₂ is not used in SOLUTION because it reacts with water."
+   },
+   "organics": []
+  },
+  {
+   "id": "ethene-br2",
+   "a": "ethene",
+   "b": "Br2",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Cộng electrophin",
+    "en": "Electrophilic addition"
+   },
+   "equation": "CH2=CH2(g) + Br2(aq) -> CH2Br-CH2Br(l)",
+   "ionic": "CH2=CH2(g) + Br2(aq) -> CH2Br-CH2Br(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Nước brom da cam mất màu.",
+    "en": "Orange bromine water is decolourised."
+   },
+   "mechanism": {
+    "vi": "Liên kết π giàu electron tấn công Br₂, tạo ion bromoni vòng, rồi Br⁻ cộng vào phía đối diện.",
+    "en": "The electron-rich π bond attacks Br₂ to form a cyclic bromonium ion; Br⁻ then adds from the opposite side."
+   },
+   "trap": {
+    "vi": "Phản ứng CỘNG, không phải thế. Ankan không làm mất màu nước brom trong bóng tối.",
+    "en": "This is ADDITION, not substitution. Alkanes do not decolourise bromine water in the dark."
+   },
+   "organics": [
+    {
+     "smiles": "C=C",
+     "formula": "CH2=CH2",
+     "vi": "Etilen",
+     "en": "Ethene",
+     "role": "reactant"
+    },
+    {
+     "smiles": "BrCCBr",
+     "formula": "CH2Br-CH2Br",
+     "vi": "1,2-đibrometan",
+     "en": "1,2-dibromoethane",
+     "role": "product"
+    }
+   ]
+  },
+  {
+   "id": "ethene-h2o",
+   "a": "ethene",
+   "b": "H2O",
+   "needs": {
+    "heat": true,
+    "catalyst": "H2SO4 hoặc H3PO4"
+   },
+   "type": {
+    "vi": "Cộng nước (hiđrat hóa)",
+    "en": "Hydration"
+   },
+   "equation": "CH2=CH2(g) + H2O(l) -> C2H5OH(aq)",
+   "ionic": "CH2=CH2(g) + H2O(l) -> C2H5OH(aq)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Khí etilen bị hấp thụ, dung dịch không màu.",
+    "en": "Ethene is absorbed; the solution stays colourless."
+   },
+   "mechanism": {
+    "vi": "H⁺ cộng vào C=C tạo cacbocation, nước tấn công rồi nhả H⁺, nên axit chỉ là xúc tác.",
+    "en": "H⁺ adds to C=C to give a carbocation; water attacks and H⁺ is released, so the acid is only a catalyst."
+   },
+   "trap": {
+    "vi": "Chiều ngược lại (tách nước) dùng H₂SO₄ đặc ở 170 °C. Ở 140 °C tạo ete.",
+    "en": "The reverse (dehydration) uses conc. H₂SO₄ at 170 °C; at 140 °C an ether forms."
+   },
+   "organics": [
+    {
+     "smiles": "C=C",
+     "formula": "CH2=CH2",
+     "vi": "Etilen",
+     "en": "Ethene",
+     "role": "reactant"
+    },
+    {
+     "smiles": "CCO",
+     "formula": "C2H5OH",
+     "vi": "Etanol",
+     "en": "Ethanol",
+     "role": "product"
+    }
+   ]
+  },
+  {
+   "id": "propene-hcl",
+   "a": "propene",
+   "b": "HCl",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Cộng electrophin",
+    "en": "Electrophilic addition"
+   },
+   "equation": "CH2=CH-CH3(g) + HCl(aq) -> CH3-CHCl-CH3(l)",
+   "ionic": "CH2=CH-CH3(g) + HCl(aq) -> CH3-CHCl-CH3(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": {
+     "color": "#F3F0DC",
+     "vi": "Lớp hữu cơ không tan trong nước",
+     "en": "Organic layer, immiscible with water",
+     "position": "top"
+    },
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Khí bị hấp thụ, có lớp chất lỏng không tan trong nước.",
+    "en": "The gas is absorbed and an immiscible liquid layer appears."
+   },
+   "mechanism": {
+    "vi": "H⁺ cộng vào CH₂ để tạo cacbocation bậc 2 bền hơn, rồi Cl⁻ gắn vào C giữa.",
+    "en": "H⁺ adds to CH₂ to give the more stable secondary carbocation; Cl⁻ then bonds to the middle carbon."
+   },
+   "trap": {
+    "vi": "Quy tắc Markovnikov: H vào C có NHIỀU H hơn. Sản phẩm chính là 2-clopropan, không phải 1-clopropan.",
+    "en": "Markovnikov's rule: H goes to the carbon with MORE H. The major product is 2-chloropropane, not 1-chloropropane."
+   },
+   "organics": [
+    {
+     "smiles": "CC=C",
+     "formula": "CH2=CH-CH3",
+     "vi": "Propen",
+     "en": "Propene",
+     "role": "reactant"
+    },
+    {
+     "smiles": "CC(Cl)C",
+     "formula": "CH3-CHCl-CH3",
+     "vi": "2-clopropan (chính)",
+     "en": "2-chloropropane (major)",
+     "role": "product"
+    }
+   ]
+  },
+  {
+   "id": "ethene-kmno4",
+   "a": "ethene",
+   "b": "KMnO4",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "3CH2=CH2(g) + 2KMnO4(aq) + 4H2O(l) -> 3HO-CH2-CH2-OH(aq) + 2MnO2(s) + 2KOH(aq)",
+   "ionic": "3CH2=CH2(g) + 2MnO4^-(aq) + 4H2O(l) -> 3HO-CH2-CH2-OH(aq) + 2MnO2(s) + 2OH^-(aq)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "MnO2",
+     "color": "#3A2A22",
+     "vi": "Kết tủa nâu đen",
+     "en": "Brown-black precipitate",
+     "texture": "powder"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Màu tím mất dần, xuất hiện kết tủa nâu đen.",
+    "en": "The purple fades and a brown-black precipitate appears."
+   },
+   "mechanism": {
+    "vi": "KMnO₄ loãng, nguội oxi hóa C=C thành điol; Mn từ +7 xuống +4.",
+    "en": "Cold dilute KMnO₄ oxidises C=C to a diol; Mn goes from +7 to +4."
+   },
+   "trap": {
+    "vi": "KMnO₄ ĐẶC, NÓNG cắt đứt mạch C=C. Benzen không làm mất màu KMnO₄.",
+    "en": "HOT CONCENTRATED KMnO₄ cleaves the C=C bond. Benzene does not decolourise KMnO₄."
+   },
+   "organics": [
+    {
+     "smiles": "C=C",
+     "formula": "CH2=CH2",
+     "vi": "Etilen",
+     "en": "Ethene",
+     "role": "reactant"
+    },
+    {
+     "smiles": "OCCO",
+     "formula": "HO-CH2-CH2-OH",
+     "vi": "Etilen glicol",
+     "en": "Ethane-1,2-diol",
+     "role": "product"
+    }
+   ]
+  },
+  {
+   "id": "ethyne-tollens",
+   "a": "ethyne",
+   "b": "Tollens",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Thế H linh động của ank-1-in",
+    "en": "Terminal alkyne substitution"
+   },
+   "equation": "CH≡CH(g) + 2[Ag(NH3)2]OH(aq) -> AgC≡CAg(s) + 4NH3(aq) + 2H2O(l)",
+   "ionic": "CH≡CH(g) + 2[Ag(NH3)2]^+(aq) + 2OH^-(aq) -> AgC≡CAg(s) + 4NH3(aq) + 2H2O(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "Ag2C2",
+     "color": "#EFE3A0",
+     "vi": "Kết tủa vàng nhạt",
+     "en": "Pale yellow precipitate",
+     "texture": "curd"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa vàng nhạt, không có lớp gương.",
+    "en": "A pale yellow precipitate, no silver mirror."
+   },
+   "mechanism": {
+    "vi": "H gắn vào C lai hóa sp có tính axit yếu nên bị Ag⁺ thay thế.",
+    "en": "H on an sp carbon is weakly acidic, so Ag⁺ replaces it."
+   },
+   "trap": {
+    "vi": "Đây là phản ứng THẾ, không phải tráng bạc. But-2-in không phản ứng vì không có H ở nối ba.",
+    "en": "This is SUBSTITUTION, not a silver mirror. But-2-yne does not react: it has no H on the triple bond."
+   },
+   "organics": [
+    {
+     "smiles": "C#C",
+     "formula": "CH≡CH",
+     "vi": "Axetilen",
+     "en": "Ethyne",
+     "role": "reactant"
+    }
+   ]
+  },
+  {
+   "id": "ethanol-na",
+   "a": "ethanol",
+   "b": "Na",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "2C2H5OH(l) + 2Na(s) -> 2C2H5ONa(aq) + H2(g)",
+   "ionic": "2C2H5OH(l) + 2Na(s) -> 2C2H5O^-(aq) + 2Na^+(aq) + H2(g)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": {
+     "formula": "H2",
+     "color": null,
+     "rate": "gentle",
+     "vi": "Khí không màu",
+     "en": "Colourless gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Natri chìm và tan từ từ, sủi bọt êm hơn nhiều so với trong nước.",
+    "en": "Sodium sinks and dissolves slowly, far more gently than in water."
+   },
+   "mechanism": {
+    "vi": "H của nhóm OH bị Na khử. Ancol có tính axit yếu hơn nước.",
+    "en": "The OH hydrogen is reduced by Na. Alcohols are weaker acids than water."
+   },
+   "trap": {
+    "vi": "Etanol phản ứng với Na nhưng KHÔNG phản ứng với NaOH. Phenol và axit cacboxylic thì có.",
+    "en": "Ethanol reacts with Na but NOT with NaOH; phenol and carboxylic acids react with both."
+   },
+   "organics": [
+    {
+     "smiles": "CCO",
+     "formula": "C2H5OH",
+     "vi": "Etanol",
+     "en": "Ethanol",
+     "role": "reactant"
+    }
+   ]
+  },
+  {
+   "id": "ethanol-k2cr2o7",
+   "a": "ethanol",
+   "b": "K2Cr2O7",
+   "needs": {
+    "heat": true,
+    "catalyst": "H2SO4 loãng (môi trường axit)"
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "3C2H5OH(aq) + K2Cr2O7(aq) + 4H2SO4(aq) -> 3CH3CHO(aq) + Cr2(SO4)3(aq) + K2SO4(aq) + 7H2O(l)",
+   "ionic": "3C2H5OH(aq) + Cr2O7^2-(aq) + 8H^+(aq) -> 3CH3CHO(aq) + 2Cr^3+(aq) + 7H2O(l)",
+   "effect": {
+    "solution": "#2F8F5B",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Dung dịch chuyển từ da cam sang lục.",
+    "en": "The solution changes from orange to green."
+   },
+   "mechanism": {
+    "vi": "Ancol bậc 1 bị oxi hóa thành anđehit; Cr từ +6 xuống +3.",
+    "en": "A primary alcohol is oxidised to an aldehyde; Cr goes from +6 to +3."
+   },
+   "trap": {
+    "vi": "Chất oxi hóa DƯ, đun hồi lưu thì tạo CH₃COOH. Ancol bậc 3 không bị oxi hóa nên màu cam giữ nguyên.",
+    "en": "With EXCESS oxidant under reflux you get CH₃COOH. Tertiary alcohols are not oxidised, so the orange stays."
+   },
+   "organics": [
+    {
+     "smiles": "CCO",
+     "formula": "C2H5OH",
+     "vi": "Etanol",
+     "en": "Ethanol",
+     "role": "reactant"
+    },
+    {
+     "smiles": "CC=O",
+     "formula": "CH3CHO",
+     "vi": "Axetanđehit",
+     "en": "Ethanal",
+     "role": "product"
+    }
+   ]
+  },
+  {
+   "id": "ethanol-ethanoic",
+   "a": "ethanol",
+   "b": "ethanoic",
+   "needs": {
+    "heat": true,
+    "catalyst": "H2SO4 đặc"
+   },
+   "type": {
+    "vi": "Este hóa (thuận nghịch)",
+    "en": "Esterification (reversible)"
+   },
+   "equation": "CH3COOH(l) + C2H5OH(l) <=> CH3COOC2H5(l) + H2O(l)",
+   "ionic": "CH3COOH(l) + C2H5OH(l) <=> CH3COOC2H5(l) + H2O(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": {
+     "color": "#F2E9B8",
+     "vi": "Lớp este thơm nổi lên trên",
+     "en": "Fragrant ester layer floats on top",
+     "position": "top"
+    },
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Hỗn hợp tách lớp, lớp este mùi thơm nổi lên trên.",
+    "en": "Two layers form; the sweet-smelling ester floats on top."
+   },
+   "mechanism": {
+    "vi": "Axit cho nhóm OH, ancol cho H để tạo nước. H₂SO₄ đặc vừa xúc tác vừa hút nước.",
+    "en": "The acid loses OH and the alcohol loses H to make water. Conc. H₂SO₄ is catalyst and dehydrating agent."
+   },
+   "trap": {
+    "vi": "O của nước tách ra đến từ AXIT, không phải từ ancol (thí nghiệm đánh dấu ¹⁸O). Hiệu suất luôn dưới 100%.",
+    "en": "The oxygen in the water comes from the ACID, not the alcohol (¹⁸O labelling). Yield is always below 100%."
+   },
+   "organics": [
+    {
+     "smiles": "CC(=O)O",
+     "formula": "CH3COOH",
+     "vi": "Axit axetic",
+     "en": "Ethanoic acid",
+     "role": "reactant"
+    },
+    {
+     "smiles": "CCO",
+     "formula": "C2H5OH",
+     "vi": "Etanol",
+     "en": "Ethanol",
+     "role": "reactant"
+    },
+    {
+     "smiles": "CC(=O)OCC",
+     "formula": "CH3COOC2H5",
+     "vi": "Etyl axetat",
+     "en": "Ethyl ethanoate",
+     "role": "product"
+    }
+   ]
+  },
+  {
+   "id": "glycerol-cuoh2",
+   "a": "glycerol",
+   "b": "Cu(OH)2",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Tạo phức với poliol",
+    "en": "Polyol complexation"
+   },
+   "equation": "2C3H5(OH)3(aq) + Cu(OH)2(s) -> [C3H5(OH)2O]2Cu(aq) + 2H2O(l)",
+   "ionic": "2C3H5(OH)3(aq) + Cu(OH)2(s) -> [C3H5(OH)2O]2Cu(aq) + 2H2O(l)",
+   "effect": {
+    "solution": "#1D3FA8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Kết tủa xanh tan, dung dịch xanh lam thẫm trong suốt.",
+    "en": "The blue solid dissolves to a clear deep-blue solution."
+   },
+   "mechanism": {
+    "vi": "Hai nhóm OH kề nhau giữ Cu²⁺ trong phức vòng tan được.",
+    "en": "Two adjacent OH groups hold Cu²⁺ in a soluble chelate."
+   },
+   "trap": {
+    "vi": "Chỉ ancol có ít nhất 2 nhóm OH KỀ NHAU mới phản ứng. Etanol và propan-1,3-điol thì không.",
+    "en": "Only alcohols with at least two ADJACENT OH groups react. Ethanol and propane-1,3-diol do not."
+   },
+   "organics": [
+    {
+     "smiles": "OCC(O)CO",
+     "formula": "C3H5(OH)3",
+     "vi": "Glixerol",
+     "en": "Glycerol",
+     "role": "reactant"
+    }
+   ]
+  },
+  {
+   "id": "ethanal-tollens",
+   "a": "ethanal",
+   "b": "Tollens",
+   "needs": {
+    "heat": true,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Tráng bạc",
+    "en": "Silver mirror test"
+   },
+   "equation": "CH3CHO(aq) + 2[Ag(NH3)2]OH(aq) -> CH3COONH4(aq) + 2Ag(s) + 3NH3(aq) + H2O(l)",
+   "ionic": "CH3CHO(aq) + 2[Ag(NH3)2]^+(aq) + 2OH^-(aq) -> CH3COO^-(aq) + NH4^+(aq) + 2Ag(s) + 3NH3(aq) + H2O(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": true,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Thành cốc phủ lớp bạc sáng như gương.",
+    "en": "The inside of the glass is coated with a shiny silver mirror."
+   },
+   "mechanism": {
+    "vi": "CHO bị oxi hóa thành COO⁻; Ag⁺ nhận electron thành Ag kim loại.",
+    "en": "CHO is oxidised to COO⁻ while Ag⁺ is reduced to metallic Ag."
+   },
+   "trap": {
+    "vi": "1 mol RCHO cho 2 mol Ag, riêng HCHO cho 4 mol Ag. Xeton không tráng bạc.",
+    "en": "1 mol RCHO gives 2 mol Ag, but HCHO gives 4 mol. Ketones do not give a mirror."
+   },
+   "organics": [
+    {
+     "smiles": "CC=O",
+     "formula": "CH3CHO",
+     "vi": "Axetanđehit",
+     "en": "Ethanal",
+     "role": "reactant"
+    }
+   ]
+  },
+  {
+   "id": "ethanoic-na2co3",
+   "a": "ethanoic",
+   "b": "Na2CO3",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Axit + muối cacbonat",
+    "en": "Acid + carbonate"
+   },
+   "equation": "2CH3COOH(aq) + Na2CO3(aq) -> 2CH3COONa(aq) + CO2(g) + H2O(l)",
+   "ionic": "2CH3COOH(aq) + CO3^2-(aq) -> 2CH3COO^-(aq) + CO2(g) + H2O(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": {
+     "formula": "CO2",
+     "color": null,
+     "rate": "medium",
+     "vi": "Khí không màu",
+     "en": "Colourless gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Sủi bọt khí không màu.",
+    "en": "Steady effervescence of a colourless gas."
+   },
+   "mechanism": {
+    "vi": "CH₃COOH (pKa ≈ 4,76) mạnh hơn H₂CO₃ (pKa ≈ 6,4) nên đẩy được CO₂.",
+    "en": "CH₃COOH (pKa ≈ 4.76) is stronger than H₂CO₃ (pKa ≈ 6.4), so it releases CO₂."
+   },
+   "trap": {
+    "vi": "Phenol KHÔNG đẩy được CO₂ từ Na₂CO₃. CH₃COOH là axit yếu nên giữ nguyên phân tử trong phương trình ion.",
+    "en": "Phenol does NOT release CO₂. CH₃COOH is weak, so keep it molecular in the ionic equation."
+   },
+   "organics": [
+    {
+     "smiles": "CC(=O)O",
+     "formula": "CH3COOH",
+     "vi": "Axit axetic",
+     "en": "Ethanoic acid",
+     "role": "reactant"
+    }
+   ]
+  },
+  {
+   "id": "ester-naoh",
+   "a": "ethylacetate",
+   "b": "NaOH",
+   "needs": {
+    "heat": true,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Xà phòng hóa",
+    "en": "Saponification"
+   },
+   "equation": "CH3COOC2H5(l) + NaOH(aq) -> CH3COONa(aq) + C2H5OH(aq)",
+   "ionic": "CH3COOC2H5(l) + OH^-(aq) -> CH3COO^-(aq) + C2H5OH(aq)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Lớp este tan dần khi đun, hỗn hợp thành đồng nhất.",
+    "en": "The ester layer disappears on heating to give one phase."
+   },
+   "mechanism": {
+    "vi": "OH⁻ tấn công C của nhóm C=O, rồi nhóm OC₂H₅ tách ra.",
+    "en": "OH⁻ attacks the C=O carbon and the OC₂H₅ group leaves."
+   },
+   "trap": {
+    "vi": "Thủy phân trong KIỀM là một chiều; trong AXIT là thuận nghịch.",
+    "en": "ALKALINE hydrolysis is irreversible; ACID hydrolysis is reversible."
+   },
+   "organics": [
+    {
+     "smiles": "CC(=O)OCC",
+     "formula": "CH3COOC2H5",
+     "vi": "Etyl axetat",
+     "en": "Ethyl ethanoate",
+     "role": "reactant"
+    },
+    {
+     "smiles": "CCO",
+     "formula": "C2H5OH",
+     "vi": "Etanol",
+     "en": "Ethanol",
+     "role": "product"
+    }
+   ]
+  },
+  {
+   "id": "aniline-br2",
+   "a": "aniline",
+   "b": "Br2",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Thế electrophin vào vòng thơm",
+    "en": "Electrophilic aromatic substitution"
+   },
+   "equation": "C6H5NH2(l) + 3Br2(aq) -> C6H2Br3NH2(s) + 3HBr(aq)",
+   "ionic": "C6H5NH2(l) + 3Br2(aq) -> C6H2Br3NH2(s) + 3H^+(aq) + 3Br^-(aq)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": {
+     "formula": "C6H2Br3NH2",
+     "color": "#FFFFFF",
+     "vi": "Kết tủa trắng",
+     "en": "White precipitate",
+     "texture": "curd"
+    },
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Nước brom mất màu, có kết tủa trắng.",
+    "en": "Bromine water is decolourised and a white precipitate forms."
+   },
+   "mechanism": {
+    "vi": "Nhóm NH₂ đẩy electron vào vòng, hoạt hóa vị trí ortho và para.",
+    "en": "NH₂ donates electrons into the ring and activates the ortho and para positions."
+   },
+   "trap": {
+    "vi": "Thế vào vị trí 2, 4, 6. Phenol cũng cho kết tủa trắng; benzen thì cần xúc tác FeBr₃.",
+    "en": "Substitution is at positions 2, 4 and 6. Phenol behaves the same; benzene needs FeBr₃."
+   },
+   "organics": [
+    {
+     "smiles": "Nc1ccccc1",
+     "formula": "C6H5NH2",
+     "vi": "Anilin",
+     "en": "Aniline",
+     "role": "reactant"
+    },
+    {
+     "smiles": "Nc1c(Br)cc(Br)cc1Br",
+     "formula": "C6H2Br3NH2",
+     "vi": "2,4,6-tribromanilin",
+     "en": "2,4,6-tribromoaniline",
+     "role": "product"
+    }
+   ]
+  },
+  {
+   "id": "glycine-hcl",
+   "a": "glycine",
+   "b": "HCl",
+   "needs": {
+    "heat": false,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Trung hòa",
+    "en": "Neutralisation"
+   },
+   "equation": "H2N-CH2-COOH(aq) + HCl(aq) -> ClH3N-CH2-COOH(aq)",
+   "ionic": "H3N^+-CH2-COO^-(aq) + H^+(aq) -> H3N^+-CH2-COOH(aq)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": null,
+    "mirror": false,
+    "layer": null,
+    "exothermic": false
+   },
+   "observe": {
+    "vi": "Không đổi màu, pH giảm chậm hơn so với nước.",
+    "en": "No colour change; the pH falls less than in pure water."
+   },
+   "mechanism": {
+    "vi": "Glyxin tồn tại ở dạng ion lưỡng cực; nhóm COO⁻ nhận H⁺.",
+    "en": "Glycine exists as a zwitterion; its COO⁻ group accepts H⁺."
+   },
+   "trap": {
+    "vi": "Amino axit LƯỠNG TÍNH: phản ứng cả với HCl lẫn NaOH. Ở pH thấp nó mang điện dương.",
+    "en": "Amino acids are AMPHOTERIC: they react with both HCl and NaOH. At low pH they are cations."
+   },
+   "organics": [
+    {
+     "smiles": "NCC(=O)O",
+     "formula": "H2N-CH2-COOH",
+     "vi": "Glyxin",
+     "en": "Glycine",
+     "role": "reactant"
+    }
+   ]
+  }
+ ],
+ "noReaction": [
+  {
+   "a": "Cu",
+   "b": "HCl",
+   "reason": {
+    "vi": "Cu đứng sau H trong dãy điện hóa (E° = +0,34 V) nên không khử được H⁺.",
+    "en": "Cu lies below H in the reactivity series (E° = +0.34 V), so it cannot reduce H⁺."
+   },
+   "trap": {
+    "vi": "Cu tan trong HNO₃ hoặc H₂SO₄ đặc, nóng, nhưng không tan trong HCl.",
+    "en": "Cu dissolves in HNO₃ or hot conc. H₂SO₄, but not in HCl."
+   }
+  },
+  {
+   "a": "Cu",
+   "b": "H2SO4",
+   "reason": {
+    "vi": "H₂SO₄ loãng chỉ oxi hóa bằng H⁺, không đủ mạnh với Cu.",
+    "en": "Dilute H₂SO₄ oxidises only through H⁺, which is too weak for Cu."
+   },
+   "trap": {
+    "vi": "Có thêm O₂ thì Cu tan chậm trong H₂SO₄ loãng.",
+    "en": "With O₂ present, Cu slowly dissolves in dilute H₂SO₄."
+   }
+  },
+  {
+   "a": "Al",
+   "b": "HNO3c",
+   "reason": {
+    "vi": "Al bị THỤ ĐỘNG hóa trong HNO₃ đặc, nguội: lớp oxit bền che kín bề mặt.",
+    "en": "Al is PASSIVATED by cold conc. HNO₃: a tough oxide film seals the surface."
+   },
+   "trap": {
+    "vi": "Đun nóng thì có phản ứng. Fe, Cr cũng bị thụ động.",
+    "en": "It reacts when heated. Fe and Cr are passivated too."
+   },
+   "onlyCold": true
+  },
+  {
+   "a": "Fe",
+   "b": "HNO3c",
+   "reason": {
+    "vi": "Fe bị THỤ ĐỘNG hóa trong HNO₃ đặc, nguội.",
+    "en": "Fe is PASSIVATED by cold conc. HNO₃."
+   },
+   "trap": {
+    "vi": "Vì vậy có thể chở HNO₃ đặc, nguội trong thùng thép.",
+    "en": "So cold conc. HNO₃ can be carried in steel tanks."
+   },
+   "onlyCold": true
+  },
+  {
+   "a": "Fe",
+   "b": "H2SO4c",
+   "reason": {
+    "vi": "Fe bị THỤ ĐỘNG hóa trong H₂SO₄ đặc, nguội.",
+    "en": "Fe is PASSIVATED by cold conc. H₂SO₄."
+   },
+   "trap": {
+    "vi": "Đun nóng tạo Fe₂(SO₄)₃ và SO₂, không tạo FeSO₄ và H₂.",
+    "en": "When hot it gives Fe₂(SO₄)₃ and SO₂, not FeSO₄ and H₂."
+   },
+   "onlyCold": true
+  },
+  {
+   "a": "Al",
+   "b": "H2SO4c",
+   "reason": {
+    "vi": "Al bị THỤ ĐỘNG hóa trong H₂SO₄ đặc, nguội.",
+    "en": "Al is PASSIVATED by cold conc. H₂SO₄."
+   },
+   "trap": {
+    "vi": "Ba kim loại hay gặp: Al, Fe, Cr.",
+    "en": "The three usual metals: Al, Fe, Cr."
+   },
+   "onlyCold": true
+  },
+  {
+   "a": "Cu",
+   "b": "FeSO4",
+   "reason": {
+    "vi": "Cu khử yếu hơn Fe nên không đẩy được Fe ra khỏi muối.",
+    "en": "Cu is a weaker reducing agent than Fe, so it cannot displace it."
+   },
+   "trap": {
+    "vi": "Nhưng Cu tan trong dung dịch Fe³⁺: Cu + 2Fe³⁺ → Cu²⁺ + 2Fe²⁺.",
+    "en": "But Cu dissolves in Fe³⁺: Cu + 2Fe³⁺ → Cu²⁺ + 2Fe²⁺."
+   }
+  },
+  {
+   "a": "I2",
+   "b": "NaBr",
+   "reason": {
+    "vi": "I₂ oxi hóa yếu hơn Br₂ nên không đẩy được Br⁻.",
+    "en": "I₂ is a weaker oxidant than Br₂, so it cannot displace Br⁻."
+   },
+   "trap": {
+    "vi": "Chiều đúng: Cl₂ đẩy Br⁻ và I⁻, Br₂ đẩy I⁻.",
+    "en": "Correct direction: Cl₂ displaces Br⁻ and I⁻; Br₂ displaces I⁻."
+   }
+  },
+  {
+   "a": "ethanol",
+   "b": "NaOH",
+   "reason": {
+    "vi": "Etanol có tính axit rất yếu (pKa ≈ 16), không phản ứng với NaOH.",
+    "en": "Ethanol is a very weak acid (pKa ≈ 16) and does not react with NaOH."
+   },
+   "trap": {
+    "vi": "Phenol và axit cacboxylic thì phản ứng.",
+    "en": "Phenol and carboxylic acids do react."
+   }
+  },
+  {
+   "a": "ethanol",
+   "b": "Cu(OH)2",
+   "reason": {
+    "vi": "Etanol chỉ có 1 nhóm OH nên không tạo phức vòng với Cu²⁺.",
+    "en": "Ethanol has only one OH group and cannot chelate Cu²⁺."
+   },
+   "trap": {
+    "vi": "Glixerol và etilen glicol thì hòa tan được Cu(OH)₂.",
+    "en": "Glycerol and ethane-1,2-diol do dissolve Cu(OH)₂."
+   }
+  },
+  {
+   "a": "BaCl2",
+   "b": "HCl",
+   "reason": {
+    "vi": "Mọi tổ hợp ion đều tan, không có kết tủa, khí hay chất điện li yếu.",
+    "en": "Every ion combination is soluble: no precipitate, gas or weak electrolyte forms."
+   },
+   "trap": {
+    "vi": "Nước lọc của phép thử SO₄²⁻ được axit hóa bằng HCl chính vì lý do này.",
+    "en": "That is why HCl is safe for acidifying the sulfate test."
+   }
+  },
+  {
+   "a": "Cu",
+   "b": "ethanoic",
+   "reason": {
+    "vi": "Cu đứng sau H nên không phản ứng với axit yếu CH₃COOH.",
+    "en": "Cu lies below H, so it does not react with CH₃COOH."
+   },
+   "trap": {
+    "vi": "CuO và Cu(OH)₂ thì tan trong CH₃COOH.",
+    "en": "CuO and Cu(OH)₂ do dissolve in CH₃COOH."
+   }
+  }
+ ]
+}

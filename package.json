@@ -16,7 +16,9 @@
   "dependencies": {
     "@google/genai": "^3.9.0",
     "@types/express": "^5.0.6",
+    "3dmol": "^3.0.0",
     "express": "^5.3.0",
+    "smiles-drawer": "^2.4.2",
     "tsx": "^4.23.15"
   }
 }

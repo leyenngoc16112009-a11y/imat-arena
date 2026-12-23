@@ -2428,7 +2428,7 @@
 
           ${Array.isArray(step.physiology) && step.physiology.length ? `
             <section class="anat-explain-block anat-physio">
-              <div class="anat-explain-heading">Chức năng &amp; thông số sinh lý</div>
+              <div class="anat-explain-heading">${sys.subject === 'chemlab' ? 'Số liệu chính' : 'Chức năng &amp; thông số sinh lý'}</div>
               <dl class="anat-physio-grid">
                 ${step.physiology.map((row) => `
                   <dt>${escHtml(row[0])}</dt>
@@ -2440,7 +2440,7 @@
 
           ${step.clinical ? `
             <section class="anat-explain-block anat-explain-clinical">
-              <div class="anat-explain-heading">Ghi chú lâm sàng</div>
+              <div class="anat-explain-heading">${sys.subject === 'chemlab' ? 'Ứng dụng thực tế' : 'Ghi chú lâm sàng'}</div>
               <p class="anat-explain-body">${step.clinical}</p>
             </section>
           ` : ''}
@@ -2519,7 +2519,7 @@
               <h2 class="text-lg sm:text-xl font-bold text-[var(--text-primary)] mt-1">${escHtml(sys.code)} — ${escHtml(sys.title)}</h2>
               <p class="text-[13px] text-[var(--text-secondary)] mt-0.5">${escHtml(sys.subtitle || '')}</p>
             </div>
-            <div class="anat-mode-switch" role="tablist" aria-label="Chế độ học giải phẫu">
+            <div class="anat-mode-switch" ${sys.workspace ? 'hidden style="display:none"' : ''} role="tablist" aria-label="Chế độ học giải phẫu">
               <button type="button" role="tab" aria-selected="${!isQuiz}" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(false)" class="anat-mode-btn ${!isQuiz ? 'is-active' : ''}">Khám phá cơ chế</button>
               <button type="button" role="tab" aria-selected="${isQuiz}" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(true)" class="anat-mode-btn ${isQuiz ? 'is-active' : ''}">Tự kiểm tra dán nhãn</button>
             </div>
@@ -2539,7 +2539,7 @@
           </div>
         </div>
 
-        <div class="anat-workspace">
+        ${typeof sys.workspace === 'function' ? sys.workspace(ctx) : `<div class="anat-workspace">
           <section class="anat-stage-col" aria-label="Sân khấu sơ đồ">
             <div class="anat-stage-card">
               <div class="anat-stage-head">
@@ -2564,7 +2564,7 @@
           <aside class="anat-panel-col" aria-label="Bảng điều khiển quy trình">
             ${isQuiz ? quizPanelHTML(sys) : processPanelHTML(sys, step)}
           </aside>
-        </div>
+        </div>`}
       </div>
     `;
     simState.lastRenderedStep = simState.stepIdx;
@@ -2748,6 +2748,12 @@
     },
 
     toggleStageZoom(force) {
+      // Lớp phủ riêng gắn vào <body> (diagram-zoom.js); cách cũ chỉ là dự phòng
+      if (window.IMAT_ZOOM) {
+        const open = typeof force === 'boolean' ? force : !window.IMAT_ZOOM.isOpen;
+        if (open) window.IMAT_ZOOM.openStage(); else window.IMAT_ZOOM.close();
+        return;
+      }
       simState.stageZoom = typeof force === 'boolean' ? force : !simState.stageZoom;
       rerender();
     },

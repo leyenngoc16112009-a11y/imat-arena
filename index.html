@@ -5102,6 +5102,8 @@ function jsonOut(obj) {
   </div>
 
   <!-- KHO ĐỀ DỰNG SẴN: trích từ Alpha Test 1300 Quiz & The Ultimate IMAT Collection (để cùng thư mục) -->
+  <script src="diagram-zoom.js"></script>
+  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_ZOOM) document.write('<script src="public/diagram-zoom.js"><\/script>');</script>
   <script src="questions-bank.js"></script>
   <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (typeof window.IMAT_BUILTIN_BANK === 'undefined') document.write('<script src="public/questions-bank.js"><\/script>');</script>
   <!-- PHÒNG MÔ PHỎNG GIẢI PHẪU & SINH LÝ TƯƠNG TÁC (7 hệ cơ quan SVG + Quiz dán nhãn) -->
@@ -7460,6 +7462,7 @@ function jsonOut(obj) {
   const SUBJECTS = [
     { id: 'bio', label: 'Sinh học' },
     { id: 'chem', label: 'Hóa học' },
+    { id: 'chemlab', label: 'Hóa · Phòng Thí Nghiệm' },
     { id: 'phys', label: 'Vật lí' },
     { id: 'math', label: 'Toán học' }
   ];
@@ -24777,6 +24780,11 @@ function resetCustomDiagram(caseId) {
     }
 
     function openDiagramLightboxUrl(imgUrl, caption) {
+      if (window.IMAT_ZOOM) {
+        const src = escapeHTML(normalizeDiagramUrl(imgUrl));
+        window.IMAT_ZOOM.openContent({ title: caption || 'Sơ đồ khoa học', html: `<img src="${src}" data-orig-src="${src}" referrerpolicy="no-referrer" alt="${escapeHTML(caption || '')}" onerror="handleDiagramImgError(this)">` });
+        return;
+      }
       const modal = document.getElementById('diagram-lightbox');
       const cap = document.getElementById('lightbox-caption');
       const content = document.getElementById('lightbox-content');
@@ -24790,6 +24798,7 @@ function resetCustomDiagram(caseId) {
     }
 
     function closeDiagramLightbox() {
+      if (window.IMAT_ZOOM && window.IMAT_ZOOM.isOpen) window.IMAT_ZOOM.close();
       const modal = document.getElementById('diagram-lightbox');
       if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
     }
@@ -24879,6 +24888,10 @@ function resetCustomDiagram(caseId) {
       </div>`;
     }
     function openSourcePages(urls, caption) {
+      if (window.IMAT_ZOOM) {
+        window.IMAT_ZOOM.openContent({ title: caption || 'Trang sách gốc', pages: true, html: urls.map(u => `<img src="${escapeHTML(u)}" alt="Trang sách gốc" onerror="this.outerHTML='<p style=&quot;padding:24px;text-align:center;color:#334155&quot;>Không tải được ảnh trang sách này.</p>'">`).join('') });
+        return;
+      }
       const modal = document.getElementById('diagram-lightbox');
       const cap = document.getElementById('lightbox-caption');
       const content = document.getElementById('lightbox-content');
@@ -33933,5 +33946,9 @@ Trả về DUY NHẤT JSON hợp lệ:
   if (state.activeTab === 'giang' && typeof renderActiveTab === 'function') renderActiveTab();
 })();
 </script>
+<!-- Hóa · Phòng Thí Nghiệm: pin Galvani (public/) và Trộn chất A + B (src/chem-lab, Vite đóng gói) -->
+<script src="galvanic-cell.js"></script>
+<script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_GALVANIC) document.write('<script src="public/galvanic-cell.js"><\/script>');</script>
+<script type="module" src="./src/chem-lab/main.js"></script>
 </body>
 </html>

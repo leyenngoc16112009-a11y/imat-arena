@@ -92,7 +92,8 @@
       pause() { S.paused = true; sync(); kick(); },
       attach() {
         const root = document.querySelector(o.selector); if (!root || root === S.root) return;
-        S.root = root; const host = document.getElementById('anat-sim-root') || document;
+        S.root = root; const sim = document.getElementById('anat-sim-root'), box = document.getElementById('diagram-zoom-overlay'), all = (q) => [box, sim].flatMap((n) => (n ? [...n.querySelectorAll(q)] : []));
+        const host = !sim ? document : box ? { querySelectorAll: all, querySelector: (q) => all(q)[0] || null } : sim; // hình có thể đang nằm trong lớp phủ phóng to
         const out = {}; host.querySelectorAll('[data-al-out]').forEach((el) => { (out[el.dataset.alOut] = out[el.dataset.alOut] || []).push(el); });
         o.bind(root, host, (key, text) => (out[key] || []).forEach((el) => { if (el.textContent !== text) el.textContent = text; }));
         if (S.watch) S.watch.disconnect(); S.seen = true;
