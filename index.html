@@ -5103,10 +5103,13 @@ function jsonOut(obj) {
 
   <!-- KHO ĐỀ DỰNG SẴN: trích từ Alpha Test 1300 Quiz & The Ultimate IMAT Collection (để cùng thư mục) -->
   <script src="questions-bank.js"></script>
+  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (typeof window.IMAT_BUILTIN_BANK === 'undefined') document.write('<script src="public/questions-bank.js"><\/script>');</script>
   <!-- PHÒNG MÔ PHỎNG GIẢI PHẪU & SINH LÝ TƯƠNG TÁC (7 hệ cơ quan SVG + Quiz dán nhãn) -->
   <script src="anatomy-simulator.js"></script>
+  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.ANATOMY_DATA || !window.IMAT_ANATOMY_SIM) document.write('<script src="public/anatomy-simulator.js"><\/script>');</script>
   <!-- Bio 4.1 · Tim người: giải phẫu & chu trình tim -->
   <script src="heart-anatomy.js"></script>
+  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_HEART_ANATOMY) document.write('<script src="public/heart-anatomy.js"><\/script>');</script>
     <!-- BỔ SUNG MODULE GIẢI PHẪU: Bio 4.2 Phế nang & Bio 4.4 Synapse (dán ngay sau thẻ script nạp anatomy-simulator.js) -->
     <script>
 // =============================================================================
@@ -7324,8 +7327,11 @@ function jsonOut(obj) {
     </script>
   <!-- Bio 4.2 Hô hấp & Bio 4.5 Bài tiết: giải phẫu thật, thay module cùng id ở trên -->
   <script src="anatomy-live.js"></script>
+  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.AnatLive) document.write('<script src="public/anatomy-live.js"><\/script>');</script>
   <script src="lungs-anatomy.js"></script>
+  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_LUNGS) document.write('<script src="public/lungs-anatomy.js"><\/script>');</script>
   <script src="nephron-anatomy.js"></script>
+  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_NEPHRON) document.write('<script src="public/nephron-anatomy.js"><\/script>');</script>
   <!-- Phòng Mô Phỏng Khoa Học: bộ lọc môn + Chem 1 Điện hóa, Chem 2 Chuẩn độ, Chem 3 Le Chatelier. Dán ngay sau khối script của Batch 2 (Bio 4.3/4.5/4.6) trong index.html -->
   <script>
 // =============================================================================
