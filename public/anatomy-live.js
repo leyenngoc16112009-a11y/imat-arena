@@ -1,7 +1,7 @@
 // =============================================================================
 // IMAT ARENA — anatomy-live.js: phần dùng chung cho các mô phỏng giải phẫu "sống"
 // (đường cong hữu cơ, vòng lặp chuyển động, nhãn song ngữ, nút/thanh trượt).
-// Nạp sau anatomy-simulator.js, trước lungs-anatomy.js và nephron-anatomy.js.
+// Nạp sau anatomy-simulator.js, trước lungs-, nephron-, digestive- và neuron-anatomy.js.
 // =============================================================================
 (function () {
   'use strict';

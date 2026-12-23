@@ -1,4 +1,4 @@
-const CACHE_NAME = 'imat-arena-shell-v10';
+const CACHE_NAME = 'imat-arena-shell-v11';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const SHELL_ASSETS = [
   './anatomy-live.js',
   './lungs-anatomy.js',
   './nephron-anatomy.js',
+  './digestive-anatomy.js',
+  './neuron-anatomy.js',
   './manifest.json',
   './icon.svg',
   './apple-touch-icon.png',
