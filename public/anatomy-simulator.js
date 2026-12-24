@@ -2447,7 +2447,7 @@
 
           ${step.trap ? `
             <section class="anat-explain-block anat-explain-trap">
-              <div class="anat-explain-heading">${sys.subject === 'physlab' ? 'IMAT Exam Trap · ' : ''}Bẫy đề thi IMAT</div>
+              <div class="anat-explain-heading">${/^(phys|math)lab$/.test(sys.subject) ? 'IMAT Exam Trap · ' : ''}Bẫy đề thi IMAT</div>
               <p class="anat-explain-body">${step.trap}</p>
             </section>
           ` : ''}

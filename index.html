@@ -7465,7 +7465,8 @@ function jsonOut(obj) {
     { id: 'chemlab', label: 'Hóa · Phòng Thí Nghiệm' },
     { id: 'phys', label: 'Vật lí' },
     { id: 'physlab', label: 'Lý · Phòng Lab' },
-    { id: 'math', label: 'Toán học' }
+    { id: 'math', label: 'Toán học' },
+    { id: 'mathlab', label: 'Toán · Phòng Lab' }
   ];
 
   const LAB = window.IMAT_SCIENCE_LAB || (window.IMAT_SCIENCE_LAB = { subject: 'bio' });
@@ -33953,6 +33954,9 @@ Trả về DUY NHẤT JSON hợp lệ:
 <!-- Lý · Phòng Lab: P–V, mạch điện + Lenz, cơ học -->
 <script src="physics-lab.js"></script>
 <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_PHYSLAB) document.write('<script src="public/physics-lab.js"><\/script>');</script>
+<!-- Toán · Phòng Lab: giải tích, lượng giác + conic, xác suất + tổ hợp (dùng chung công cụ của physics-lab.js) -->
+<script src="math-lab.js"></script>
+<script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_MATHLAB) document.write('<script src="public/math-lab.js"><\/script>');</script>
 <script type="module" src="./src/chem-lab/main.js"></script>
 </body>
 </html>

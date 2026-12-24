@@ -77,6 +77,7 @@
   const low = (t) => t.replace(/([Pv])_y/g, '$1<sub>y</sub>'), flat = (t) => t.replace(/([Pv])_y/g, '$1y').replace(/C_([PV])/g, 'C$1');
   const S = (short, title, tag, mechanism, physiology, clinical, trap) => ({ short, title, tag: flat(tag), mechanism: low(mechanism).replace(/C_([PV])/g, 'C<sub>$1</sub>'), physiology, clinical, trap: low(trap) });
   const P = (view, x, y, dot, vi, enName, role, metrics) => ({ view, vi: flat(vi), en: enName, role: flat(role), metrics: flat(metrics), dot, pin: { x, y } });
+  A.lab = { tex, formulas, hud, btn, two, en, text2, arrow, put, say, redraw, go, wake, sync, grab, follow, S, P, CSS }; // dùng lại trong math-lab.js
 
   // ===========================================================================
   // LAB 1 — NHIỆT ĐỘNG LỰC HỌC. 1 mol khí lí tưởng đơn nguyên tử; kPa·L = J

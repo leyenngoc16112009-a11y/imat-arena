@@ -1,4 +1,4 @@
-const CACHE_NAME = 'imat-arena-shell-v13';
+const CACHE_NAME = 'imat-arena-shell-v14';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const SHELL_ASSETS = [
   './diagram-zoom.js',
   './galvanic-cell.js',
   './physics-lab.js',
+  './math-lab.js',
   './heart-anatomy.js',
   './anatomy-live.js',
   './lungs-anatomy.js',
