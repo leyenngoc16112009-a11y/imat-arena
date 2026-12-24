@@ -1,0 +1,28 @@
+// Tim 3D — nội dung song ngữ. metrics là số điển hình ở người lớn lúc nghỉ, cùng nguồn với mô phỏng tim 2D.
+const P = (en, vi, role, metrics, trap) => ({ en, vi, role, metrics, trap });
+export const PARTS = {
+  ra: P('Right atrium', 'Nhĩ phải', 'Nhận máu nghèo O₂ từ tĩnh mạch chủ trên, tĩnh mạch chủ dưới và xoang vành, rồi đưa qua van ba lá xuống thất phải.', 'Áp suất ~2–6 mmHg', 'Nút SA nằm ở thành nhĩ PHẢI. Xoang vành cũng đổ về nhĩ phải, không đổ về nhĩ trái.'),
+  rv: P('Right ventricle', 'Thất phải', 'Bơm máu nghèo O₂ lên phổi qua van động mạch phổi. Nằm ở mặt trước nhất của tim, ngay sau xương ức.', 'Đỉnh ~25 mmHg · thành ~3–5 mm', 'Thất phải bơm CÙNG thể tích với thất trái mỗi nhịp (~70 mL). Chỉ khác áp suất và độ dày thành.'),
+  la: P('Left atrium', 'Nhĩ trái', 'Nhận máu giàu O₂ từ bốn tĩnh mạch phổi, đưa qua van hai lá xuống thất trái. Nằm ở phía SAU: xoay mô hình ra sau để thấy.', 'Áp suất ~5–12 mmHg', 'Tĩnh mạch phổi mang máu GIÀU O₂. Gọi là tĩnh mạch vì đưa máu VỀ tim.'),
+  lv: P('Left ventricle', 'Thất trái', 'Bơm máu giàu O₂ vào động mạch chủ để nuôi toàn thân. Tạo nên mỏm tim.', 'Đỉnh ~120 mmHg · EDV 120, ESV 50 mL', 'Thành dày vì phải tạo áp suất cao, không phải vì chứa nhiều máu hơn thất phải.'),
+  lv_wall: P('Left ventricular myocardium', 'Cơ thất trái', 'Lớp cơ dày nhất của tim. Khi co, thành dày lên và buồng thất hẹp lại.', 'LV ~10–15 mm · RV ~3–5 mm', 'Cơ thất trái nhận máu động mạch vành chủ yếu trong TÂM TRƯƠNG, vì lúc co cơ ép xẹp mạch.'),
+  septum: P('Interventricular septum', 'Vách liên thất', 'Vách cơ ngăn hai tâm thất. Bó His và hai nhánh chạy trong vách này.', 'Dày ~6–11 mm', 'Thông liên thất làm máu đi từ TRÁI sang PHẢI, vì áp suất thất trái cao hơn.'),
+  tricuspid: P('Tricuspid valve', 'Van ba lá', 'Van nhĩ–thất bên phải, giữa nhĩ phải và thất phải. Ba lá, có dây chằng.', 'Mở khi áp suất nhĩ phải > thất phải', 'Ba lá ở bên PHẢI, hai lá ở bên TRÁI. Trái/phải là của người bệnh, không phải của màn hình.'),
+  mitral: P('Mitral (bicuspid) valve', 'Van hai lá', 'Van nhĩ–thất bên trái, giữa nhĩ trái và thất trái. Hai lá, có dây chằng.', 'Mở khi áp suất nhĩ trái > thất trái', 'Van đóng thụ động do chênh lệch áp suất, không phải do cơ nhú kéo đóng. Van hai lá đóng góp vào tiếng S1.'),
+  aortic_valve: P('Aortic valve', 'Van động mạch chủ', 'Van bán nguyệt giữa thất trái và động mạch chủ. Ba túi van, không có dây chằng.', 'Mở khi thất trái vượt ~80 mmHg', 'Đóng van bán nguyệt tạo tiếng S2. Lỗ động mạch vành nằm ngay TRÊN van này.'),
+  pulm_valve: P('Pulmonary valve', 'Van động mạch phổi', 'Van bán nguyệt giữa thất phải và động mạch phổi. Ba túi van, không có dây chằng.', 'Mở khi thất phải vượt ~10 mmHg', 'Van bán nguyệt KHÔNG có dây chằng và cơ nhú. Chỉ van nhĩ–thất mới có.'),
+  papillary: P('Papillary muscles & chordae tendineae', 'Cơ nhú và dây chằng', 'Cơ nhú co cùng tâm thất, giữ căng dây chằng để lá van không lật ngược lên nhĩ.', 'Chỉ có ở van nhĩ–thất', 'Cơ nhú KHÔNG kéo van mở. Chúng chống lật van (prolapse) khi thất co.'),
+  aorta: P('Aorta', 'Động mạch chủ', 'Đưa máu giàu O₂ từ thất trái đi khắp cơ thể. Cung động mạch chủ vòng ra sau rồi đi xuống.', '~120/80 mmHg', 'Áp suất động mạch chủ không về 0 trong tâm trương: thành đàn hồi giữ ở ~80 mmHg.'),
+  pulm_artery: P('Pulmonary artery', 'Động mạch phổi', 'Đưa máu nghèo O₂ từ thất phải lên hai phổi.', '~25/10 mmHg', 'Là động mạch nhưng mang máu NGHÈO O₂. Động mạch là mạch đi RA khỏi tim.'),
+  pulm_veins: P('Pulmonary veins', 'Tĩnh mạch phổi', 'Đưa máu giàu O₂ từ phổi về nhĩ trái.', 'Thường có 4 tĩnh mạch', 'Là tĩnh mạch nhưng mang máu GIÀU O₂.'),
+  vena_cava: P('Superior & inferior vena cava', 'Tĩnh mạch chủ trên và dưới', 'Đưa máu nghèo O₂ từ toàn thân về nhĩ phải.', 'Áp suất ~2–6 mmHg', 'Tĩnh mạch chủ đổ vào NHĨ phải, không đổ thẳng vào thất phải.'),
+  coronary: P('Coronary arteries', 'Động mạch vành', 'Động mạch vành phải và trái tách từ gốc động mạch chủ, nuôi cơ tim. Nhánh gian thất trước (LAD) nằm ở mặt trước.', 'Tưới máu chủ yếu trong tâm trương', 'Cơ tim không lấy O₂ từ máu trong buồng tim mà từ động mạch vành. Tim đập nhanh làm tâm trương ngắn, tưới máu giảm.'),
+  cardiac_veins: P('Coronary sinus & cardiac veins', 'Xoang vành và tĩnh mạch tim', 'Gom máu nghèo O₂ của cơ tim, đổ vào nhĩ phải qua xoang vành.', 'Nằm ở rãnh nhĩ–thất phía sau', 'Xoang vành là TĨNH MẠCH và đổ thẳng về nhĩ phải, không qua tĩnh mạch chủ.')
+};
+export const PHASE_INFO = {
+  fill: { why: 'Áp suất nhĩ > áp suất thất: van nhĩ–thất mở, máu chảy xuống thất.', why_en: 'Atrial pressure exceeds ventricular pressure, so the AV valves open.', trap: 'Khoảng 70% máu xuống thất một cách THỤ ĐỘNG ở pha này, không nhờ nhĩ co.' },
+  atrial: { why: 'Nhĩ co (sau sóng P), đẩy nốt máu xuống thất tới EDV 120 mL.', why_en: 'Atrial contraction tops the ventricles up to end-diastolic volume.', trap: 'Nhĩ co chỉ thêm ~30%. Rung nhĩ làm mất phần này nhưng tim vẫn bơm được.' },
+  isoc: { why: 'Áp suất thất vượt nhĩ nhưng chưa vượt động mạch: cả bốn van đóng.', why_en: 'Ventricular pressure is above atrial but below arterial: all four valves are shut.', trap: 'Thể tích KHÔNG đổi ở pha này. S1 là tiếng van nhĩ–thất ĐÓNG, không phải tiếng van mở.' },
+  eject: { why: 'Áp suất thất vượt động mạch: van bán nguyệt mở, thất tống ~70 mL.', why_en: 'Ventricular pressure exceeds arterial pressure, so the semilunar valves open.', trap: 'Hai thất tống CÙNG thể tích, dù áp suất thất trái cao gấp ~5 lần thất phải.' },
+  isor: { why: 'Áp suất thất tụt dưới động mạch nhưng còn cao hơn nhĩ: cả bốn van đóng.', why_en: 'Ventricular pressure is below arterial but still above atrial: all four valves are shut.', trap: 'S2 là tiếng van bán nguyệt ĐÓNG. ESV không bằng 0: thất trái còn ~50 mL.' }
+};

@@ -4,6 +4,7 @@
 // thanh bên, thanh trên và các nút nổi, kể cả khi hình gốc nằm trong cột sticky.
 //   IMAT_ZOOM.openStage()                       hình đang mở trong Phòng Mô Phỏng
 //   IMAT_ZOOM.openNode({ node, title })         một khối HTML bất kỳ, đóng thì trả về chỗ cũ
+//     own: { zoomBy, reset, percent, hint }    khối tự lo phóng/xoay (3D): nút +− gọi vào đây, không phóng bằng CSS
 //   IMAT_ZOOM.openContent({ html, title, pages }) ảnh sơ đồ, trang sách
 // Chụm 2 ngón / cuộn chuột / nút +− để phóng; kéo để di chuyển; Esc hoặc ✕ để đóng.
 // =============================================================================
@@ -11,7 +12,7 @@
   'use strict';
   if (window.IMAT_ZOOM) return;
   const MAX = 8, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  const Z = { mode: '', el: null, view: null, target: null, k: 1, x: 0, y: 0, pages: false, back: null, focus: null, watch: null, resize: null, inert: [], onClose: null };
+  const Z = { mode: '', el: null, view: null, target: null, k: 1, x: 0, y: 0, pages: false, back: null, focus: null, watch: null, resize: null, inert: [], onClose: null, own: null };
 
   const CSS = `
   .dz { position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; height:100vh; height:100dvh; background:var(--bg-primary, var(--bg-card)); background-color:var(--bg-card); color:var(--text-primary); overscroll-behavior:contain; -webkit-user-select:none; user-select:none; }
@@ -21,6 +22,7 @@
   .dz-pct { min-width:62px; font:700 13px 'JetBrains Mono',monospace; } .dz-close { border-color:#DC2626; background:#DC2626; color:#fff; font-size:15px; white-space:nowrap; }
   .dz-body { flex:1; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:10px; padding:10px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); }
   .dz-view { position:relative; overflow:hidden; border:1px solid var(--border-color); border-radius:12px; background:var(--anat-stage-bg, var(--bg-card)); touch-action:none; cursor:grab; height:100%; min-height:0; } .dz-view.is-drag { cursor:grabbing; }
+  .dz-view.dz-own { touch-action:auto; cursor:default; }
   .dz-split { grid-auto-rows:max-content; }
   .dz-solo { align-content:stretch; grid-template-rows:minmax(0,1fr); overflow:hidden; }
   .dz .dz-target { display:block; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important; min-height:0 !important; margin:0 !important; transform-origin:0 0; } .dz-smooth .dz-target { transition:transform .2s ease-out; }
@@ -50,8 +52,9 @@
   function zoomAt(k, px, py, smooth) { // giữ nguyên điểm dưới ngón tay / con trỏ
     const n = clamp(k, 1, MAX), r = n / Z.k; Z.x = px - (px - Z.x) * r; Z.y = py - (py - Z.y) * r; Z.k = n; apply(smooth);
   }
-  const zoomBy = (f) => zoomAt(Z.k * f, Z.view.clientWidth / 2, Z.view.clientHeight / 2, true);
-  const reset = (smooth) => { Z.k = 1; Z.x = 0; Z.y = 0; apply(smooth); };
+  const showOwn = () => { const p = Z.own && Z.el && Z.el.querySelector('.dz-pct'), t = p && `${Math.round(Z.own.percent() * 100)}%`; if (p && p.textContent !== t) p.textContent = t; };
+  const zoomBy = (f) => { if (Z.own) Z.own.zoomBy(f); else zoomAt(Z.k * f, Z.view.clientWidth / 2, Z.view.clientHeight / 2, true); };
+  const reset = (smooth) => { if (Z.own) { Z.own.reset(); return; } Z.k = 1; Z.x = 0; Z.y = 0; apply(smooth); };
 
   function gestures(view) {
     const pts = new Map(); let moved = false, from = null, pinch = null;
@@ -84,7 +87,9 @@
     if (Z.view && Z.view.dzOff) Z.view.dzOff(); if (Z.resize) Z.resize.disconnect();
     const view = document.createElement('div'); view.className = 'dz-view';
     if (wrapInto) wrapInto.appendChild(view); else target.replaceWith(view);
-    view.appendChild(target); target.classList.add('dz-target'); Z.view = view; Z.target = target; gestures(view);
+    view.appendChild(target); target.classList.add('dz-target'); Z.view = view; Z.target = target;
+    if (Z.own) { view.classList.add('dz-own'); Z.resize = null; showOwn(); return; }
+    gestures(view);
     Z.resize = new ResizeObserver(() => apply()); Z.resize.observe(view); apply();
   }
 
@@ -117,7 +122,7 @@
     const { el, mode, back, onClose } = Z; if (Z.watch) Z.watch.disconnect(); if (Z.resize) Z.resize.disconnect(); if (Z.view && Z.view.dzOff) Z.view.dzOff();
     window.removeEventListener('keydown', keys, true); document.documentElement.classList.remove('dz-open'); Z.inert.forEach((n) => { n.inert = false; });
     if (mode === 'node' && back) { const { node, mark } = back; node.classList.remove('dz-target'); node.style.transform = ''; if (mark.isConnected) mark.replaceWith(node); node.dispatchEvent(new CustomEvent('dz-scale', { detail: { scale: 1 } })); }
-    const focus = Z.focus; Object.assign(Z, { mode: '', el: null, view: null, target: null, back: null, watch: null, resize: null, inert: [], onClose: null, focus: null });
+    const focus = Z.focus; Object.assign(Z, { mode: '', el: null, view: null, target: null, back: null, watch: null, resize: null, inert: [], onClose: null, own: null, focus: null });
     el.remove();
     if (mode === 'stage' && window.IMAT_ANATOMY_SIM) window.IMAT_ANATOMY_SIM.refresh(); // dựng lại hình ở chỗ cũ
     if (onClose) onClose();
@@ -139,14 +144,14 @@
       const h = root.querySelector('h2'); shell(h ? h.textContent : 'Sơ đồ', true); Z.mode = 'stage'; adopt();
       if (Z.el) { Z.watch = new MutationObserver(() => { if (Z.mode === 'stage') adopt(); }); Z.watch.observe(document.body, { childList: true, subtree: true }); }
     },
-    openNode({ node, title, onClose }) {
+    openNode({ node, title, onClose, own }) {
       const mark = document.createComment('dz'), host = shell(title || 'Sơ đồ', false);
-      node.replaceWith(mark); Z.mode = 'node'; Z.back = { node, mark }; Z.onClose = onClose || null; setTarget(node, host);
+      node.replaceWith(mark); Z.mode = 'node'; Z.back = { node, mark }; Z.onClose = onClose || null; Z.own = own || null; if (own && own.hint) Z.el.querySelector('.dz-hint').textContent = own.hint; setTarget(node, host);
     },
     openContent({ html, title, pages, onClose }) {
       const host = shell(title || 'Sơ đồ khoa học', false); Z.mode = 'content'; Z.pages = !!pages; Z.onClose = onClose || null;
       const box = document.createElement('div'); box.className = pages ? '' : 'dz-fit'; box.innerHTML = html; setTarget(box, host); Z.view.classList.add('dz-paper'); if (pages) Z.view.classList.add('dz-pages');
     },
-    close, zoomBy, reset
+    close, zoomBy, reset, sync: showOwn
   };
 })();

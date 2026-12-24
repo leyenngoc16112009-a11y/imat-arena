@@ -2213,7 +2213,7 @@
   }
 
   function getMasteryStats() {
-    const mods = ANATOMY_DATA.modules;
+    const mods = ANATOMY_DATA.modules.filter((m) => !m.workspace); // khung không có tự kiểm tra thì không tính
     let completed = 0;
     mods.forEach((s) => {
       if (simState.mastery[s.id] && simState.mastery[s.id].completed) completed++;

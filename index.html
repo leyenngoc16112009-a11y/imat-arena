@@ -5424,6 +5424,9 @@ function jsonOut(obj) {
   <!-- Bio 4.1 · Tim người: giải phẫu & chu trình tim -->
   <script src="heart-anatomy.js"></script>
   <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_HEART_ANATOMY) document.write('<script src="public/heart-anatomy.js"><\/script>');</script>
+  <!-- Bio 4.1 · 3D: Trái tim sống (khung module; cảnh 3D ở src/heart-lab, Vite đóng gói) -->
+  <script src="heart-3d.js"></script>
+  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_HEART3D_MODULE) document.write('<script src="public/heart-3d.js"><\/script>');</script>
     <!-- BỔ SUNG MODULE GIẢI PHẪU: Bio 4.2 Phế nang & Bio 4.4 Synapse (dán ngay sau thẻ script nạp anatomy-simulator.js) -->
     <script>
 // =============================================================================
@@ -7820,7 +7823,7 @@ function jsonOut(obj) {
     if (player && typeof player.getMasteryStats === 'function') {
       player.getMasteryStats = function getMasteryStatsBio() {
         const mastery = (KIT.state && KIT.state.mastery) || {};
-        const mods = DATA.allModules.filter((m) => (m.subject || 'bio') === 'bio');
+        const mods = DATA.allModules.filter((m) => (m.subject || 'bio') === 'bio' && !m.workspace); // khung không có tự kiểm tra thì không tính
         let completed = 0;
         mods.forEach((s) => { if (mastery[s.id] && mastery[s.id].completed) completed++; });
         return { completed, total: mods.length, pct: mods.length ? Math.round((completed / mods.length) * 100) : 0 };
@@ -34318,5 +34321,6 @@ Trả về DUY NHẤT JSON hợp lệ:
 <script src="math-lab.js"></script>
 <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_MATHLAB) document.write('<script src="public/math-lab.js"><\/script>');</script>
 <script type="module" src="./src/chem-lab/main.js"></script>
+<script type="module" src="./src/heart-lab/main.js"></script>
 </body>
 </html>
