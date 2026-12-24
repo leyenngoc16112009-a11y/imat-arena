@@ -1,0 +1,34 @@
+// =============================================================================
+// IMAT ARENA — khung module cho các mô hình 3D Sinh học: phổi, tiêu hóa, thần kinh, thận, sarcomere.
+// Giao diện và cảnh 3D nằm ở src/bio3d/ (Vite đóng gói; mỗi cảnh chỉ tải khi mở đúng tab).
+// Nạp sau mọi module 2D; chỉ gọi ANATOMY_DATA.register.
+// =============================================================================
+(function () {
+  'use strict';
+  const DATA = window.ANATOMY_DATA; if (!DATA || typeof DATA.register !== 'function') return;
+  const LIST = [ // [id module, cảnh, đứng sau, mã, tên ngắn, tiêu đề, phụ đề]
+    ['lungs_3d', 'lungs', 'respiratory', 'Bio 4.2 · 3D', 'Phổi 3D · Lungs & Alveolus', 'Phổi và phế nang 3D (Lungs & Alveolus)', 'Cắt mở phổi, cơ hoành co giãn theo nhịp thở, khuếch tán O₂/CO₂ ở phế nang'],
+    ['gut_3d', 'gut', 'digestive', 'Bio 4.3 · 3D', 'Tiêu hóa 3D · GI Tract & Villus', 'Ống tiêu hóa và vi nhung mao 3D (GI Tract & Villus)', 'Cắt mở các tạng, pH và enzyme từng đoạn, đường hấp thu vào máu và bạch huyết'],
+    ['neuro_3d', 'neuro', 'neuron', 'Bio 4.4 · 3D', 'Não & Nơ-ron 3D · Brain & Neuron', 'Não, nơ-ron và synapse 3D (Brain, Neuron & Synapse)', 'Các thùy và cấu trúc sâu của não, dẫn truyền nhảy cóc, synapse hóa học'],
+    ['kidney_3d', 'kidney', 'nephron', 'Bio 4.5 · 3D', 'Thận 3D · Kidney & Nephron', 'Thận và nephron 3D (Kidney & Nephron)', 'Cắt mở quả thận, nephron với thanh kéo ADH và GFR'],
+    ['sarcomere_3d', 'sarcomere', 'sarcomere', 'Bio 4.6 · 3D', 'Sarcomere 3D · Sliding filaments', 'Bên trong sarcomere 3D (Inside a Sarcomere)', 'Sợi trượt actin và myosin, thanh kéo mức co, công tắc Ca²⁺ và ATP']
+  ];
+  function mount(scene, tries) {
+    const slot = document.getElementById('bio3d-' + scene); if (!slot) return;
+    if (window.IMAT_BIO3D) { window.IMAT_BIO3D.mount(scene); return; }
+    if (tries > 0) setTimeout(() => mount(scene, tries - 1), 150); else slot.textContent = 'Không tải được mô hình 3D. Kiểm tra mạng rồi tải lại trang.';
+  }
+  LIST.forEach(([id, scene, after, code, shortTitle, title, subtitle]) => {
+    DATA.register({
+      id, subject: 'bio', code, shortTitle, title, subtitle,
+      parts: { main: { vi: title, en: '', role: '', metrics: '', pin: null } }, quizPins: ['main'], defaultPart: 'main',
+      steps: [{ short: '', title: '', tag: '', mechanism: '', physiology: [], clinical: '', trap: '' }], stage: () => '',
+      workspace() { Promise.resolve().then(() => mount(scene, 60)); return `<div id="bio3d-${scene}" style="min-height:420px">Đang tải mô hình 3D…</div>`; }
+    });
+    [DATA.modules, DATA.allModules].forEach((list) => { // đứng ngay sau bản 2D
+      if (!Array.isArray(list)) return; const from = list.findIndex((m) => m.id === id); if (from < 0 || !list.some((m) => m.id === after)) return;
+      const [m] = list.splice(from, 1); list.splice(list.findIndex((x) => x.id === after) + 1, 0, m);
+    });
+  });
+  window.IMAT_BIO3D_MODULE = true;
+})();

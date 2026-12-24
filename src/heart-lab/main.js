@@ -1,33 +1,9 @@
 // Bio 4.1 · 3D → "Trái tim sống". Khung module nằm ở public/heart-3d.js. three.js chỉ được tải khi mở tab.
 import { PHASES, phaseAt } from './pose.js';
 import { PARTS, PHASE_INFO } from './content.js';
+import { useStyle } from '../bio3d/style.js';
+import { shown, watchShown } from '../bio3d/dispose.js';
 
-const CSS = `
-.h3 { container-type:inline-size; color:var(--text-primary); height:100%; } .h3-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; }
-.h3-card { min-width:0; border:1px solid var(--border-color); border-radius:var(--radius-card,16px); background:var(--bg-card); } .h3-side { display:grid; gap:12px; min-width:0; } .h3-side > .h3-card { padding:14px; }
-@container (min-width:900px) { .h3-grid { grid-template-columns:minmax(0,1fr) 330px; } }
-:where(.h3) button { font:inherit; color:inherit; } .h3 button:focus-visible,.h3 input:focus-visible,.h3-stage canvas:focus-visible { outline:3px solid var(--accent); outline-offset:1px; }
-.h3-stage { position:relative; height:min(62vh,600px); min-height:380px; overflow:hidden; border-radius:var(--radius-card,16px) var(--radius-card,16px) 0 0; background:var(--anat-stage-bg,var(--bg-card)); -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-.h3-stage canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; outline:none; } .h3-stage canvas:active { cursor:grabbing; }
-.h3-lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; } .h3-lines line { stroke:var(--text-secondary); stroke-width:1.2; } .h3-lines circle { fill:var(--text-primary); stroke:var(--anat-stage-bg); stroke-width:1.5; }
-.h3-lbl { position:absolute; top:0; left:0; max-width:168px; padding:3px 8px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-card); font-size:13px; font-weight:700; line-height:1.25; text-align:left; } .h3-lbl small { display:block; font-size:12px; font-weight:500; color:var(--text-secondary); } .h3 .h3-lbl[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
-.h3-lbl[hidden] { display:none; } .h3-credit { position:absolute; right:8px; bottom:6px; max-width:calc(100% - 16px); padding:2px 8px; border-radius:6px; background:var(--anat-stage-bg); text-align:right; font-size:12px; line-height:1.35; color:var(--text-secondary); pointer-events:none; } .h3-credit a { color:inherit; text-decoration:underline; pointer-events:auto; }
-.h3-wait { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; padding:20px; text-align:center; font-size:14px; color:var(--text-secondary); background:var(--anat-stage-bg,var(--bg-card)); } .h3-wait[hidden] { display:none; }
-.h3-ctl { display:grid; gap:12px; padding:12px 14px 14px; border-top:1px solid var(--border-color); } .h3-row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; } .h3-lab { flex:none; min-width:52px; font-size:13px; font-weight:600; color:var(--text-secondary); }
-.h3-seg { display:flex; flex-wrap:wrap; gap:3px; padding:3px; border:1px solid var(--border-color); border-radius:12px; background:var(--bg-subtle); } .h3-seg button { min-height:44px; padding:4px 12px; border-radius:9px; font-size:13px; font-weight:600; line-height:1.2; } .h3-seg small { display:block; font-size:12px; font-weight:500; color:var(--text-secondary); } .h3-seg button[aria-pressed="true"] { background:#FDE46B; color:#1B2430; } .h3-seg button[aria-pressed="true"] small { color:#4B5866; }
-.h3-btn { min-height:44px; padding:0 14px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-card); font-size:13.5px; font-weight:700; } .h3-btn[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); } .h3 .h3-play { min-width:122px; border-color:var(--accent); background:var(--accent); color:var(--accent-contrast); }
-.h3-time { flex:1 1 260px; min-width:0; } .h3 input[type=range] { display:block; width:100%; min-height:44px; margin:0; accent-color:var(--accent); cursor:pointer; touch-action:pan-y; } .h3-marks { display:flex; gap:2px; } .h3-marks button { min-width:0; height:44px; border-radius:6px; background:var(--bg-subtle); font:600 13px 'JetBrains Mono',monospace; color:var(--text-secondary); } .h3-marks button[aria-current="true"] { background:var(--accent-soft); color:var(--text-primary); box-shadow:inset 0 -3px 0 var(--accent); }
-.h3-depth { flex:1 1 200px; display:flex; align-items:center; gap:10px; font-size:13px; } .h3-depth span { white-space:nowrap; } .h3-depth[hidden] { display:none; }
-.h3 h3 { margin:0; font-size:16px; font-weight:700; line-height:1.35; letter-spacing:0; } .h3 h3 small { display:block; font-size:13px; font-weight:500; color:var(--text-secondary); } .h3-side p { margin:8px 0 0; font-size:14px; line-height:1.6; } .h3-side p[lang=en] { margin-top:4px; font-size:13px; color:var(--text-secondary); }
-.h3-valves { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; margin:10px 0 0; font-size:13px; } .h3-valves div { display:flex; justify-content:space-between; gap:6px; } .h3-valves dd { margin:0; font-weight:700; } .h3-valves dd[data-open="true"] { color:#15803D; } .h3-valves dd[data-open="false"] { color:#BE123C; } html.dark .h3-valves dd[data-open="true"] { color:#4ADE80; } html.dark .h3-valves dd[data-open="false"] { color:#FB7185; }
-.h3-num { font:700 14px 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; } .h3-metrics { display:block; margin-top:8px; font:600 13px/1.5 'JetBrains Mono',monospace; color:var(--accent); }
-.h3-trap { margin-top:12px; padding:8px 12px; border-left:3px solid var(--sem-trap); background:var(--bg-subtle); font-size:13.5px; line-height:1.6; } .h3-trap b { display:block; color:var(--sem-trap); }
-.h3-parts { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } .h3-parts button { min-height:44px; padding:4px 11px; border:1px solid var(--border-color); border-radius:10px; font-size:13px; font-weight:600; } .h3-parts button[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); } .h3-src { font-size:13px; line-height:1.6; color:var(--text-secondary); } .h3-src summary { min-height:32px; font-weight:600; cursor:pointer; } .h3-src a { color:var(--accent); text-decoration:underline; }
-.h3-key { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; color:var(--text-secondary); } .h3-key i { display:inline-block; width:12px; height:12px; margin-right:6px; border-radius:3px; vertical-align:-1px; }
-.dz .h3 { padding:12px; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; cursor:default; } .dz .h3 [data-act=zoom] { display:none; } .dz .h3-stage { height:calc(100dvh - 330px); }
-@container (min-width:900px) { .dz .h3-grid { grid-template-columns:minmax(0,1fr) 340px; } .dz .h3-main { position:sticky; top:0; } }
-@container (max-width:560px) { .h3-lbl { max-width:112px; padding:2px 6px; font-size:12px; } .h3-seg { flex:1 1 100%; } .h3-seg button { flex:1 1 auto; padding:4px 8px; } }
-`;
 const CUTS = [['none', 'Intact', 'Nguyên vẹn'], ['four', 'Four-chamber', 'Bốn buồng'], ['front', 'Frontal', 'Mặt cắt trán'], ['lax', 'Long axis', 'Trục dọc trái']];
 const LAYERS = [['all', 'Whole heart', 'Toàn tim'], ['chambers', 'Chambers', 'Buồng tim'], ['valves', 'Valves', 'Van & cơ nhú'], ['coronary', 'Coronaries', 'Mạch vành']];
 const RATES = [[0.12, '×⅛'], [0.25, '×¼'], [1, '72/phút']];
@@ -43,11 +19,11 @@ const toBar = (m) => { const p = phaseAt(m), i = PHASES.indexOf(p); return Math.
 const fromBar = (v) => { const x = Math.min(0.9999, v / 1000); let i = PHASES.length - 1; while (i && x < START[i]) i--; const p = PHASES[i]; return p.from + ((x - START[i]) / (WIDE[i] / FULL)) * (p.to - p.from); };
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const ui = { part: 'lv', labels: true, resume: false, box: {}, phase: '' };
-let root = null, heart = null, loading = null, stageEl = null;
+let root = null, heart = null, loading = null, stageEl = null, job = 0, keep = null;
 const $ = (s) => root.querySelector(s), $$ = (s) => root.querySelectorAll(s);
 
 function build() {
-  document.head.appendChild(Object.assign(document.createElement('style'), { id: 'h3-style', textContent: CSS }));
+  useStyle();
   root = document.createElement('div'); root.className = 'h3';
   root.innerHTML = `<div class="h3-grid"><section class="h3-card h3-main" aria-label="Mô hình tim 3D">
     <div class="h3-stage"><canvas tabindex="0" role="img" aria-label="Trái tim người 3D. Kéo để xoay, chụm hai ngón để phóng, bấm vào từng phần để xem tên. Phím mũi tên để xoay."></canvas><svg class="h3-lines" aria-hidden="true"></svg><div class="h3-tags"></div>
@@ -78,16 +54,16 @@ function build() {
     if (k === 'time') { heart.play(false); heart.seek(fromBar(Number(e.target.value))); sync(); }
     if (k === 'depth') { const r = heart.cuts[heart.state.cut].range; if (r) heart.setDepth(r[1] + (r[0] - r[1]) * (Number(e.target.value) / 100)); }
   });
-  const cv = $('canvas'); let armed = false;
+  let armed = false;
   // Cuộn chuột chỉ phóng khi đã bấm vào mô hình (hoặc đang phóng to), để không chặn cuộn trang
   document.addEventListener('pointerdown', (e) => { armed = stageEl.contains(e.target); });
   stageEl.addEventListener('wheel', (e) => { if (!armed && !e.ctrlKey && !root.closest('.dz')) e.stopPropagation(); }, { capture: true, passive: true });
-  cv.addEventListener('keydown', (e) => {
-    if (!heart) return; const t = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!t) return; e.preventDefault(); e.stopPropagation();
+  stageEl.addEventListener('keydown', (e) => {
+    if (!heart || e.target.tagName !== 'CANVAS') return; const t = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!t) return; e.preventDefault(); e.stopPropagation();
     const o = heart.camera.position.clone().sub(heart.controls.target), l = o.length(), az = Math.atan2(o.x, o.z) + t[0] * 0.14, po = Math.min(3, Math.max(0.12, Math.acos(o.y / l) + t[1] * 0.14)); o.set(l * Math.sin(po) * Math.sin(az), l * Math.cos(po), l * Math.sin(po) * Math.cos(az)); heart.camera.position.copy(heart.controls.target).add(o); heart.invalidate();
   });
   ['gesturestart', 'gesturechange'].forEach((t) => stageEl.addEventListener(t, (e) => e.preventDefault()));
-  part(); phase(PHASES[0], 84); sync();
+  part(); phase(PHASES[0], 84); sync(); watchShown(root, close, load);
 }
 function choose(id) { ui.part = id; if (heart) heart.select(id); part(); sync(); }
 function part() { const p = PARTS[ui.part]; $('.h3-part').innerHTML = `<h3>${p.vi}<small lang="en">${p.en}</small></h3><p>${p.role}</p><span class="h3-metrics">${p.metrics}</span><div class="h3-trap"><b>⚠️ Bẫy đề thi IMAT</b>${p.trap}</div>`; }
@@ -121,23 +97,31 @@ function labels() {
   $('.h3-lines').innerHTML = lines.join('');
 }
 function zoom() {
-  if (!window.IMAT_ZOOM || !heart) return; const keep = heart.state.playing;
-  window.IMAT_ZOOM.openNode({ node: root, title: 'Trái tim sống 3D · The Living Heart', own: { zoomBy: (f) => heart.zoomBy(f), reset: () => heart.resetView(), percent: () => heart.zoom, hint: 'Kéo để xoay · chụm hoặc cuộn để phóng · bấm để chọn' }, onClose: back });
-  back(); function back() { requestAnimationFrame(() => { heart.resume(); heart.play(keep || heart.state.playing); sync(); }); }
+  if (!window.IMAT_ZOOM || !heart) return; const was = heart.state.playing;
+  window.IMAT_ZOOM.openNode({ node: root, title: 'Trái tim sống 3D · The Living Heart', own: { zoomBy: (f) => heart && heart.zoomBy(f), reset: () => heart && heart.resetView(), percent: () => (heart ? heart.zoom : 1), hint: 'Kéo để xoay · chụm hoặc cuộn để phóng · bấm để chọn' }, onClose: back });
+  back(); function back() { requestAnimationFrame(() => { if (!heart) return; heart.resume(); heart.play(was || heart.state.playing); sync(); }); }
 }
-async function load() {
-  if (heart || loading) return loading; const w = $('.h3-wait'); w.hidden = false; w.textContent = 'Đang tải trái tim 3D…';
+// Rời tab: trả hết bộ nhớ GPU, giữ lại lựa chọn của người học. Canvas cũ đã mất ngữ cảnh nên thay canvas mới.
+function close() {
+  job++; loading = null; if (!heart) return; const s = heart.state; keep = { cut: s.cut, depth: s.depth, layer: s.layer, rate: s.rate, m: s.m }; heart.dispose(); heart = null; const c = $('canvas'); c.replaceWith(c.cloneNode(false)); $('.h3-lines').replaceChildren();
+}
+function load() {
+  if (heart || loading || !shown(root)) return loading; const my = ++job, w = $('.h3-wait'); w.hidden = false; w.textContent = 'Đang tải trái tim 3D…';
   loading = (async () => {
     try {
       const { createHeart } = await import('./scene.js');
-      heart = await createHeart({ stage: stageEl, canvas: $('canvas'), url: new URL('models/heart/heart.glb', document.baseURI).href, onPick: choose, onProgress: (k) => { w.textContent = `Đang tải trái tim 3D… ${Math.round(k * 100)}%`; },
+      if (my !== job) return; const canvas = $('canvas'); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (my !== job || !heart) return; close(); fail('Trình duyệt vừa thu hồi bộ nhớ đồ họa của mô hình.'); });
+      const h = await createHeart({ stage: stageEl, canvas, url: new URL('models/heart/heart.glb', document.baseURI).href, onPick: choose, onProgress: (k) => { if (my === job) w.textContent = `Đang tải trái tim 3D… ${Math.round(k * 100)}%`; },
         onFrame: (c) => { if (!heart) return; labels(); phase(phaseAt(c.m), c.volume); const r = $('[data-in=time]'); if (document.activeElement !== r || heart.state.playing) r.value = toBar(c.m); if (window.IMAT_ZOOM && window.IMAT_ZOOM.sync) window.IMAT_ZOOM.sync(); } });
-      w.hidden = true; ui.resume = !calm.matches; heart.play(ui.resume); heart.select(ui.part); heart.resume(); sync();
-    } catch (e) { console.error('[heart-3d]', e); w.innerHTML = 'Không mở được mô hình 3D. Kiểm tra mạng, hoặc trình duyệt đang tắt WebGL.<button type="button" class="h3-btn" data-act="retry">Thử lại</button>'; }
-    finally { loading = null; }
+      if (my !== job) { h.dispose(); canvas.replaceWith(canvas.cloneNode(false)); return; } heart = h;
+      if (keep) { h.setRate(keep.rate); h.setLayer(keep.layer); h.setCut(keep.cut); h.setDepth(keep.depth); h.seek(keep.m); } else ui.resume = !calm.matches;
+      w.hidden = true; heart.play(ui.resume); heart.select(ui.part); heart.resume(); sync();
+    } catch (e) { if (my !== job) return; console.error('[heart-3d]', e); fail('Không mở được mô hình 3D. Kiểm tra mạng, hoặc trình duyệt đang tắt WebGL.'); }
+    finally { if (my === job) loading = null; }
   })();
   return loading;
 }
+function fail(t) { const w = $('.h3-wait'); w.hidden = false; w.innerHTML = `${t}<button type="button" class="h3-btn" data-act="retry">Thử lại</button>`; }
 function mount() {
   const slot = document.getElementById('heart3d-mount'); if (!slot || (root && slot.contains(root))) return; if (!root) build();
   slot.replaceChildren(root); if (heart) { heart.resume(); heart.play(ui.resume); sync(); } else load();

@@ -1,4 +1,5 @@
 // Tim 3D — cảnh three.js. Hệ trục (cm): +X bên trái người bệnh, +Y lên trên, +Z ra trước.
+import { disposeScene } from '../bio3d/dispose.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -39,7 +40,7 @@ export async function createHeart({ stage, canvas, url, onFrame, onPick, onProgr
   try { gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url, (e) => onProgress && e.total && onProgress(e.loaded / e.total)); }
   catch (e) { renderer.dispose(); throw e; }
   const meta = gltf.scene.userData, scene = new THREE.Scene(), heart = new THREE.Group(); scene.add(heart);
-  const pm = new THREE.PMREMGenerator(renderer), env = new RoomEnvironment(); scene.environment = pm.fromScene(env, 0.04).texture; scene.environmentIntensity = 0.42; env.dispose(); pm.dispose();
+  const pm = new THREE.PMREMGenerator(renderer), env = new RoomEnvironment(); const envRT = pm.fromScene(env, 0.04); scene.environment = envRT.texture; scene.environmentIntensity = 0.42; env.dispose(); pm.dispose();
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 120); scene.add(camera);
   // Đèn gắn vào máy quay để mặt cắt luôn đủ sáng ở mọi góc
   [['#FFF1E2', 2.5, -6, 9, 5], ['#BFD4FF', 0.7, 9, -2, 4]].forEach(([c, i, x, y, z]) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); l.target.position.set(0, 0, -20); camera.add(l, l.target); });
@@ -228,10 +229,9 @@ export async function createHeart({ stage, canvas, url, onFrame, onPick, onProgr
     const moving = controls.update(); if (dirty) { dirty = false; draw(); }
     if (st.playing || tween || moving || dirty) kick(); else last = 0;
   }
-  const kick = () => { if (!frame) frame = requestAnimationFrame(tick); };
+  let dead = false; const kick = () => { if (!frame && !dead) frame = requestAnimationFrame(tick); };
   const invalidate = (sync) => { dirty = true; if (sync === true) { dirty = false; draw(); } kick(); };
-  new ResizeObserver(resize).observe(stage);
-  new IntersectionObserver((l) => { st.visible = l[l.length - 1].isIntersecting; if (st.visible) invalidate(); }).observe(stage);
+  const ro = new ResizeObserver(resize), io = new IntersectionObserver((l) => { st.visible = l[l.length - 1].isIntersecting; if (st.visible) invalidate(); }); ro.observe(stage); io.observe(stage);
 
   applyCut(); resize(); look('none', true);
   return {
@@ -241,6 +241,7 @@ export async function createHeart({ stage, canvas, url, onFrame, onPick, onProgr
     setLayer(l) { st.layer = l; styleLayers(); }, select(id) { st.selected = id; styleLayers(); },
     zoomBy(f) { tween = null; const o = camera.position.clone().sub(controls.target); o.setLength(clamp(o.length() / f, controls.minDistance, controls.maxDistance)); camera.position.copy(controls.target).add(o); invalidate(); },
     get zoom() { return fit() / camera.position.distanceTo(controls.target); },
-    resetView() { look(st.cut); }, resume: () => { last = 0; resize(); invalidate(); }
+    resetView() { look(st.cut); }, resume: () => { last = 0; resize(); invalidate(); },
+    dispose() { if (dead) return; dead = true; cancelAnimationFrame(frame); ro.disconnect(); io.disconnect(); controls.dispose(); disposeScene(scene); Object.values(src).forEach((g) => g.dispose()); envRT.dispose(); renderer.renderLists.dispose(); renderer.dispose(); renderer.forceContextLoss(); }
   };
 }
