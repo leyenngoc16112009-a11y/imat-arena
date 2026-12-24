@@ -2428,7 +2428,7 @@
 
           ${Array.isArray(step.physiology) && step.physiology.length ? `
             <section class="anat-explain-block anat-physio">
-              <div class="anat-explain-heading">${sys.subject === 'chemlab' ? 'Số liệu chính' : 'Chức năng &amp; thông số sinh lý'}</div>
+              <div class="anat-explain-heading">${/lab$/.test(sys.subject) ? 'Số liệu chính' : 'Chức năng &amp; thông số sinh lý'}</div>
               <dl class="anat-physio-grid">
                 ${step.physiology.map((row) => `
                   <dt>${escHtml(row[0])}</dt>
@@ -2440,14 +2440,14 @@
 
           ${step.clinical ? `
             <section class="anat-explain-block anat-explain-clinical">
-              <div class="anat-explain-heading">${sys.subject === 'chemlab' ? 'Ứng dụng thực tế' : 'Ghi chú lâm sàng'}</div>
+              <div class="anat-explain-heading">${/lab$/.test(sys.subject) ? 'Ứng dụng thực tế' : 'Ghi chú lâm sàng'}</div>
               <p class="anat-explain-body">${step.clinical}</p>
             </section>
           ` : ''}
 
           ${step.trap ? `
             <section class="anat-explain-block anat-explain-trap">
-              <div class="anat-explain-heading">Bẫy đề thi IMAT</div>
+              <div class="anat-explain-heading">${sys.subject === 'physlab' ? 'IMAT Exam Trap · ' : ''}Bẫy đề thi IMAT</div>
               <p class="anat-explain-body">${step.trap}</p>
             </section>
           ` : ''}

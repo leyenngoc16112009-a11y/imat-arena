@@ -7464,6 +7464,7 @@ function jsonOut(obj) {
     { id: 'chem', label: 'Hóa học' },
     { id: 'chemlab', label: 'Hóa · Phòng Thí Nghiệm' },
     { id: 'phys', label: 'Vật lí' },
+    { id: 'physlab', label: 'Lý · Phòng Lab' },
     { id: 'math', label: 'Toán học' }
   ];
 
@@ -33949,6 +33950,9 @@ Trả về DUY NHẤT JSON hợp lệ:
 <!-- Hóa · Phòng Thí Nghiệm: pin Galvani (public/) và Trộn chất A + B (src/chem-lab, Vite đóng gói) -->
 <script src="galvanic-cell.js"></script>
 <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_GALVANIC) document.write('<script src="public/galvanic-cell.js"><\/script>');</script>
+<!-- Lý · Phòng Lab: P–V, mạch điện + Lenz, cơ học -->
+<script src="physics-lab.js"></script>
+<script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_PHYSLAB) document.write('<script src="public/physics-lab.js"><\/script>');</script>
 <script type="module" src="./src/chem-lab/main.js"></script>
 </body>
 </html>
