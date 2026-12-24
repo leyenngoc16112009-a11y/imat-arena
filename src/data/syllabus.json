@@ -1,11 +1,27 @@
 {
- "version": 1,
+ "version": 2,
+ "note": "Số câu mỗi chủ đề là ước tính; đề IMAT chỉ cố định số câu theo môn.",
  "exam": {
-  "totalQuestions": 60
+  "totalQuestions": 60,
+  "pointsPerQuestion": 1.5
  },
  "tags": {
   "shared": "Trùng THPTQG",
   "imat": "Riêng IMAT"
+ },
+ "priorities": {
+  "high": [
+   "🔥",
+   "Trọng tâm"
+  ],
+  "medium": [
+   "⭐",
+   "Quan trọng"
+  ],
+  "low": [
+   "🔹",
+   "Bổ trợ"
+  ]
  },
  "subjects": [
   {
@@ -15,107 +31,211 @@
    "questions": 23,
    "topics": [
     {
-     "id": "bio-biochem-enzymes",
-     "tag": "shared",
-     "vi": "Hóa học tế bào & Enzyme",
-     "en": "Chemistry of Life & Enzymes"
-    },
-    {
-     "id": "bio-cell-transport",
-     "tag": "shared",
-     "vi": "Tế bào & Vận chuyển màng",
-     "en": "Cell Structure & Membrane Transport"
-    },
-    {
-     "id": "bio-cell-cycle",
-     "tag": "shared",
-     "vi": "Chu kỳ tế bào (Nguyên phân/Giảm phân)",
-     "en": "Cell Cycle (Mitosis/Meiosis)"
-    },
-    {
-     "id": "bio-molecular-genetics",
-     "tag": "shared",
-     "vi": "Di truyền phân tử & Công nghệ DNA",
-     "en": "Molecular Genetics & DNA Technology"
-    },
-    {
-     "id": "bio-mendel-pedigree",
-     "tag": "shared",
-     "vi": "Di truyền Mendel & Phả hệ",
-     "en": "Mendelian Genetics & Pedigrees"
-    },
-    {
-     "id": "bio-bioenergetics",
-     "tag": "shared",
-     "vi": "Chuyển hóa năng lượng (ATP/Quang hợp/Hô hấp)",
-     "en": "Bioenergetics (ATP/Photosynthesis/Respiration)"
-    },
-    {
-     "id": "bio-tissue-musculoskeletal",
+     "id": "bio-nervous",
+     "vi": "Hệ Thần kinh & Synapse",
+     "en": "Nervous System & Synapses",
      "tag": "imat",
-     "vi": "Mô & Xương – Cơ (Sarcomere)",
-     "en": "Tissues & Musculoskeletal System (Sarcomere)",
-     "lab": "sarcomere"
+     "priority": "high",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "bio-4-4"
+     ],
+     "lab": "neuron"
     },
     {
      "id": "bio-circulatory",
-     "tag": "imat",
      "vi": "Hệ Tuần hoàn",
      "en": "Circulatory System",
+     "tag": "imat",
+     "priority": "high",
+     "questions": 1.5,
+     "weightPct": 2.5,
+     "typical": "1–2 câu",
+     "lessons": [
+      "bio-4-2"
+     ],
      "lab": "heart_anatomy"
     },
     {
-     "id": "bio-respiratory",
+     "id": "bio-excretory-homeostasis",
+     "vi": "Hệ Bài tiết (Nephron) & Điều hòa nội môi",
+     "en": "Excretory System (Nephron) & Homeostasis",
      "tag": "imat",
+     "priority": "high",
+     "questions": 1.5,
+     "weightPct": 2.5,
+     "typical": "1–2 câu",
+     "lessons": [
+      "bio-4-3",
+      "bio-4-1"
+     ],
+     "lab": "nephron",
+     "from": [
+      "bio-excretory",
+      "bio-homeostasis"
+     ]
+    },
+    {
+     "id": "bio-respiratory",
      "vi": "Hệ Hô hấp",
      "en": "Respiratory System",
+     "tag": "imat",
+     "priority": "high",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "bio-4-2"
+     ],
      "lab": "respiratory"
     },
     {
      "id": "bio-digestive",
-     "tag": "imat",
      "vi": "Hệ Tiêu hóa",
      "en": "Digestive System",
+     "tag": "imat",
+     "priority": "high",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "bio-4-3"
+     ],
      "lab": "digestive"
     },
     {
-     "id": "bio-excretory",
-     "tag": "imat",
-     "vi": "Hệ Bài tiết (Nephron)",
-     "en": "Excretory System (Nephron)",
-     "lab": "nephron"
-    },
-    {
-     "id": "bio-nervous",
-     "tag": "imat",
-     "vi": "Hệ Thần kinh & Synapse",
-     "en": "Nervous System & Synapses",
-     "lab": "neuron"
-    },
-    {
      "id": "bio-endocrine",
-     "tag": "imat",
      "vi": "Hệ Nội tiết",
      "en": "Endocrine System",
+     "tag": "imat",
+     "priority": "high",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "bio-4-4"
+     ],
      "lab": "endocrine"
     },
     {
      "id": "bio-immune",
-     "tag": "imat",
      "vi": "Hệ Miễn dịch",
-     "en": "Immune System"
+     "en": "Immune System",
+     "tag": "imat",
+     "priority": "high",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "bio-4-5"
+     ]
+    },
+    {
+     "id": "bio-tissue-musculoskeletal",
+     "vi": "Mô & Xương – Cơ (Sarcomere)",
+     "en": "Tissues & Musculoskeletal System (Sarcomere)",
+     "tag": "imat",
+     "priority": "high",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "bio-4-5",
+      "bio-4-1"
+     ],
+     "lab": "sarcomere"
     },
     {
      "id": "bio-reproduction",
-     "tag": "imat",
      "vi": "Sinh sản & Phôi thai học",
-     "en": "Reproduction & Embryology"
+     "en": "Reproduction & Embryology",
+     "tag": "imat",
+     "priority": "high",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "bio-4-5"
+     ]
     },
     {
-     "id": "bio-homeostasis",
-     "tag": "imat",
-     "vi": "Điều hòa nội môi",
-     "en": "Homeostasis"
+     "id": "bio-cell-transport",
+     "vi": "Tế bào & Vận chuyển màng",
+     "en": "Cell Structure & Membrane Transport",
+     "tag": "shared",
+     "priority": "high",
+     "questions": 3,
+     "weightPct": 5,
+     "typical": "3 câu",
+     "lessons": [
+      "bio-2-2",
+      "bio-2-1",
+      "bio-2-3"
+     ]
+    },
+    {
+     "id": "bio-molecular-genetics",
+     "vi": "Di truyền phân tử & Công nghệ DNA",
+     "en": "Molecular Genetics & DNA Technology",
+     "tag": "shared",
+     "priority": "high",
+     "questions": 3,
+     "weightPct": 5,
+     "typical": "3 câu",
+     "lessons": [
+      "bio-3-1",
+      "bio-3-2",
+      "bio-3-4"
+     ]
+    },
+    {
+     "id": "bio-cell-cycle",
+     "vi": "Chu kỳ tế bào (Nguyên phân/Giảm phân)",
+     "en": "Cell Cycle (Mitosis/Meiosis)",
+     "tag": "shared",
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "bio-2-4"
+     ]
+    },
+    {
+     "id": "bio-mendel-pedigree",
+     "vi": "Di truyền Mendel & Phả hệ",
+     "en": "Mendelian Genetics & Pedigrees",
+     "tag": "shared",
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "bio-3-3"
+     ]
+    },
+    {
+     "id": "bio-biochem-bioenergetics",
+     "vi": "Hóa học tế bào/Enzyme & Chuyển hóa năng lượng",
+     "en": "Chemistry of Life, Enzymes & Bioenergetics (ATP/Photosynthesis/Respiration)",
+     "tag": "shared",
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "bio-1-3",
+      "bio-1-5",
+      "bio-1-1",
+      "bio-1-2",
+      "bio-1-4"
+     ],
+     "from": [
+      "bio-biochem-enzymes",
+      "bio-bioenergetics"
+     ]
     }
    ]
   },
@@ -126,69 +246,105 @@
    "questions": 15,
    "topics": [
     {
-     "id": "chem-atom-periodic",
+     "id": "chem-organic",
+     "vi": "Đại cương Hữu cơ, Hydrocarbon & Nhóm chức",
+     "en": "Organic Basics, Hydrocarbons & Functional Groups",
      "tag": "shared",
-     "vi": "Nguyên tử & Bảng tuần hoàn",
-     "en": "Atomic Structure & Periodic Table"
-    },
-    {
-     "id": "chem-bonding-imf",
-     "tag": "shared",
-     "vi": "Liên kết & Lực liên phân tử",
-     "en": "Chemical Bonding & Intermolecular Forces"
+     "priority": "high",
+     "questions": 4,
+     "weightPct": 6.7,
+     "typical": "4 câu",
+     "lessons": [
+      "chem-4-1",
+      "chem-4-2"
+     ]
     },
     {
      "id": "chem-mole-equilibrium",
-     "tag": "shared",
      "vi": "Mol, Dung dịch & Cân bằng hóa học",
      "en": "Moles, Solutions & Chemical Equilibrium",
+     "tag": "shared",
+     "priority": "high",
+     "questions": 3,
+     "weightPct": 5,
+     "typical": "3 câu",
+     "lessons": [
+      "chem-2-3",
+      "chem-3-1"
+     ],
      "lab": "chem_equilibrium"
     },
     {
-     "id": "chem-redox",
+     "id": "chem-acid-base-buffer",
+     "vi": "Axit – Bazơ – pH & Dung dịch đệm",
+     "en": "Acids, Bases, pH & Buffer Solutions",
      "tag": "shared",
+     "priority": "high",
+     "questions": 3,
+     "weightPct": 5,
+     "typical": "3 câu",
+     "lessons": [
+      "chem-3-2"
+     ],
+     "lab": "chem_titration",
+     "from": [
+      "chem-acid-base",
+      "chem-buffer"
+     ]
+    },
+    {
+     "id": "chem-atom-bonding",
+     "vi": "Cấu tạo nguyên tử, Bảng tuần hoàn & Liên kết",
+     "en": "Atomic Structure, Periodic Table & Bonding",
+     "tag": "shared",
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "chem-1-2",
+      "chem-1-3",
+      "chem-2-1"
+     ],
+     "from": [
+      "chem-atom-periodic",
+      "chem-bonding-imf"
+     ]
+    },
+    {
+     "id": "chem-redox",
      "vi": "Oxi hóa – Khử",
      "en": "Oxidation–Reduction (Redox)",
+     "tag": "shared",
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "chem-3-3"
+     ],
      "lab": "chemlab_galvanic"
     },
     {
-     "id": "chem-acid-base",
-     "tag": "shared",
-     "vi": "Axit – Bazơ & pH",
-     "en": "Acids, Bases & pH",
-     "lab": "chem_titration"
-    },
-    {
-     "id": "chem-organic",
-     "tag": "shared",
-     "vi": "Đại cương Hữu cơ, Hydrocarbon & Nhóm chức",
-     "en": "Organic Basics, Hydrocarbons & Functional Groups"
-    },
-    {
-     "id": "chem-ideal-gas",
+     "id": "chem-gas-iupac-ethers",
+     "vi": "Khí lý tưởng (PV = nRT), Danh pháp IUPAC vô cơ & Ete",
+     "en": "Ideal Gas Law, Inorganic IUPAC Nomenclature & Ethers",
      "tag": "imat",
-     "vi": "Định luật khí lý tưởng (PV = nRT)",
-     "en": "Ideal Gas Law (PV = nRT)",
-     "lab": "physlab_gas"
-    },
-    {
-     "id": "chem-buffer",
-     "tag": "imat",
-     "vi": "Dung dịch đệm",
-     "en": "Buffer Solutions",
-     "lab": "chem_titration"
-    },
-    {
-     "id": "chem-iupac-inorganic",
-     "tag": "imat",
-     "vi": "Danh pháp vô cơ IUPAC tiếng Anh",
-     "en": "IUPAC Inorganic Nomenclature in English"
-    },
-    {
-     "id": "chem-ethers",
-     "tag": "imat",
-     "vi": "Ete",
-     "en": "Ethers"
+     "priority": "low",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "chem-1-1",
+      "chem-2-2",
+      "chem-4-2"
+     ],
+     "lab": "physlab_gas",
+     "from": [
+      "chem-ideal-gas",
+      "chem-iupac-inorganic",
+      "chem-ethers"
+     ]
     }
    ]
   },
@@ -199,52 +355,86 @@
    "questions": 7,
    "topics": [
     {
-     "id": "phys-si-vectors",
+     "id": "phys-electromagnetism",
+     "vi": "Điện học, Mạch DC & Từ trường",
+     "en": "Electricity, DC Circuits & Magnetism",
      "tag": "imat",
-     "vi": "Đơn vị SI & Vector",
-     "en": "SI Units & Vectors"
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "phys-3-2",
+      "phys-3-3"
+     ],
+     "lab": "physlab_em",
+     "from": [
+      "phys-electrostatics-dc",
+      "phys-magnetism-induction"
+     ]
     },
     {
-     "id": "phys-kinematics",
+     "id": "phys-motion-energy",
+     "vi": "Động học, Động lực học & Năng lượng",
+     "en": "Kinematics, Dynamics & Energy",
      "tag": "imat",
-     "vi": "Động học",
-     "en": "Kinematics",
-     "lab": "physlab_mech"
-    },
-    {
-     "id": "phys-dynamics-energy",
-     "tag": "imat",
-     "vi": "Động lực học & Năng lượng",
-     "en": "Dynamics & Energy",
-     "lab": "physlab_mech"
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "phys-1-2",
+      "phys-2-1",
+      "phys-2-2",
+      "phys-1-3",
+      "phys-3-4"
+     ],
+     "lab": "physlab_mech",
+     "from": [
+      "phys-kinematics",
+      "phys-dynamics-energy"
+     ]
     },
     {
      "id": "phys-fluids",
-     "tag": "imat",
      "vi": "Cơ học chất lưu (Pascal/Archimedes/Bernoulli)",
      "en": "Fluid Mechanics (Pascal/Archimedes/Bernoulli)",
+     "tag": "imat",
+     "priority": "low",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "phys-2-3"
+     ],
      "lab": "phys_venturi"
     },
     {
      "id": "phys-thermo-gas",
-     "tag": "imat",
      "vi": "Nhiệt động lực học & Khí lý tưởng",
      "en": "Thermodynamics & Ideal Gases",
+     "tag": "imat",
+     "priority": "low",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "phys-3-1"
+     ],
      "lab": "physlab_gas"
     },
     {
-     "id": "phys-electrostatics-dc",
+     "id": "phys-si-vectors",
+     "vi": "Đơn vị SI & Vector",
+     "en": "SI Units & Vectors",
      "tag": "imat",
-     "vi": "Tĩnh điện & Mạch điện DC",
-     "en": "Electrostatics & DC Circuits",
-     "lab": "physlab_em"
-    },
-    {
-     "id": "phys-magnetism-induction",
-     "tag": "imat",
-     "vi": "Từ trường & Cảm ứng điện từ",
-     "en": "Magnetism & Electromagnetic Induction",
-     "lab": "phys_induction"
+     "priority": "low",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "phys-1-1"
+     ]
     }
    ]
   },
@@ -255,68 +445,92 @@
    "questions": 6,
    "topics": [
     {
-     "id": "math-algebra",
+     "id": "math-algebra-explog",
+     "vi": "Đại số & Mũ/Logarit",
+     "en": "Algebra, Exponents & Logarithms",
      "tag": "shared",
-     "vi": "Đại số & Phương trình/Bất phương trình",
-     "en": "Algebra, Equations & Inequalities"
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "math-1-1",
+      "math-1-2"
+     ],
+     "from": [
+      "math-algebra",
+      "math-exp-log"
+     ]
     },
     {
-     "id": "math-exp-log",
+     "id": "math-functions-trig",
+     "vi": "Hàm số & Lượng giác",
+     "en": "Functions & Trigonometry",
      "tag": "shared",
-     "vi": "Mũ & Logarit",
-     "en": "Exponents & Logarithms"
-    },
-    {
-     "id": "math-functions-graphs",
-     "tag": "shared",
-     "vi": "Hàm số & Đồ thị",
-     "en": "Functions & Graphs",
-     "lab": "mathlab_fn"
-    },
-    {
-     "id": "math-trigonometry",
-     "tag": "shared",
-     "vi": "Lượng giác",
-     "en": "Trigonometry",
-     "lab": "mathlab_circle"
-    },
-    {
-     "id": "math-coordinate-geometry",
-     "tag": "shared",
-     "vi": "Tọa độ phẳng Oxy",
-     "en": "Coordinate Geometry (Oxy Plane)"
+     "priority": "low",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "math-2-1",
+      "math-2-2"
+     ],
+     "lab": "mathlab_fn",
+     "from": [
+      "math-functions-graphs",
+      "math-trigonometry"
+     ]
     },
     {
      "id": "math-probability-statistics",
-     "tag": "shared",
      "vi": "Xác suất & Thống kê",
      "en": "Probability & Statistics",
+     "tag": "shared",
+     "priority": "low",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "math-3-3"
+     ],
      "lab": "mathlab_prob"
     },
     {
-     "id": "math-conics",
+     "id": "math-conics-coordinates",
+     "vi": "Đường Conic & Tọa độ Oxy",
+     "en": "Conic Sections & Coordinate Geometry",
      "tag": "imat",
-     "vi": "Đường Conic (Parabol/Elip/Hypebol)",
-     "en": "Conic Sections (Parabola/Ellipse/Hyperbola)",
-     "lab": "mathlab_circle"
+     "priority": "low",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "math-3-2"
+     ],
+     "lab": "mathlab_circle",
+     "from": [
+      "math-conics",
+      "math-coordinate-geometry"
+     ]
     },
     {
-     "id": "math-euclidean-geometry",
+     "id": "math-geometry-inverse-mental",
+     "vi": "Hình học Euclid phẳng, Hàm ngược & Tính nhẩm",
+     "en": "Euclidean Geometry, Inverse Functions & Mental Arithmetic",
      "tag": "imat",
-     "vi": "Hình học Euclid phẳng",
-     "en": "Euclidean Plane Geometry"
-    },
-    {
-     "id": "math-composite-inverse",
-     "tag": "imat",
-     "vi": "Hàm hợp & Hàm ngược",
-     "en": "Composite & Inverse Functions"
-    },
-    {
-     "id": "math-mental-math",
-     "tag": "imat",
-     "vi": "Tính nhẩm không máy tính",
-     "en": "Mental Arithmetic without a Calculator"
+     "priority": "low",
+     "questions": 1,
+     "weightPct": 1.7,
+     "typical": "1 câu",
+     "lessons": [
+      "math-3-1",
+      "math-2-1"
+     ],
+     "from": [
+      "math-euclidean-geometry",
+      "math-composite-inverse",
+      "math-mental-math"
+     ]
     }
    ]
   },
@@ -327,28 +541,47 @@
    "questions": 9,
    "topics": [
     {
-     "id": "logic-syllogism",
+     "id": "logic-reading-gk",
+     "vi": "Đọc hiểu học thuật & Kiến thức chung",
+     "en": "Academic Reading & General Knowledge",
      "tag": "imat",
-     "vi": "Tam đoạn luận & Suy luận logic",
-     "en": "Syllogisms & Logical Deduction"
+     "priority": "high",
+     "questions": 4,
+     "weightPct": 6.7,
+     "typical": "4 câu",
+     "lessons": [
+      "logic-1-2"
+     ]
     },
     {
-     "id": "logic-critical-thinking",
+     "id": "logic-reasoning",
+     "vi": "Suy luận Logic, Tam đoạn luận & Giả định/Ngụy biện",
+     "en": "Logical Reasoning, Syllogisms, Assumptions & Fallacies",
      "tag": "imat",
-     "vi": "Tìm giả định/Kết luận/Ngụy biện",
-     "en": "Assumptions, Conclusions & Fallacies"
+     "priority": "high",
+     "questions": 3,
+     "weightPct": 5,
+     "typical": "3 câu",
+     "lessons": [
+      "logic-1-1"
+     ],
+     "from": [
+      "logic-syllogism",
+      "logic-critical-thinking"
+     ]
     },
     {
      "id": "logic-problem-solving",
+     "vi": "Toán tư duy (Problem Solving)",
+     "en": "Problem Solving",
      "tag": "imat",
-     "vi": "Toán tư duy",
-     "en": "Problem Solving"
-    },
-    {
-     "id": "logic-reading-gk",
-     "tag": "imat",
-     "vi": "Đọc hiểu học thuật & Kiến thức chung",
-     "en": "Academic Reading & General Knowledge"
+     "priority": "medium",
+     "questions": 2,
+     "weightPct": 3.3,
+     "typical": "2 câu",
+     "lessons": [
+      "logic-1-1"
+     ]
     }
    ]
   }
