@@ -1,66 +1,46 @@
 ---
 name: arena-master-rules
-description: Quy chuẩn thiết kế giao diện (Playful Neo-Brutalist Study Notebook) và quy tắc bảo vệ logic cho ứng dụng IMAT Arena.
+description: Quy chuẩn thiết kế giao diện (Calm Study Notebook) và quy tắc bảo vệ logic cho ứng dụng IMAT Arena.
 ---
 
 # IMAT Arena — Master Rules
 
-## 1. HỆ THỐNG THIẾT KẾ — Playful Neo-Brutalist Study Notebook
+## 1. HỆ THỐNG THIẾT KẾ — Calm Study Notebook
 
-Phong cách chủ đạo của **IMAT Arena** là **Playful Neo-Brutalist Study Notebook** — cảm giác như một cuốn sổ tay ôn thi minh họa ấm áp, rõ nét, giúp giảm áp lực học tập nhưng vẫn giữ độ chính xác y khoa khi đọc đề dài và công thức.
+Phong cách chủ đạo: **sổ tay ôn thi ấm áp nhưng yên tĩnh**, dễ quét mắt, thoải mái khi học nhiều giờ trên Desktop và iPad Safari. Giữ nền giấy ngà, bút dạ quang vàng và linh vật tế bào; **không** dùng lại viền mực dày hay bóng sticker.
 
-### 1.1 Bảng màu, Viền & Bóng đổ Sticker (Zero Blur)
-- **Tuyệt đối KHÔNG dùng bóng mờ (`blur shadow`), KHÔNG dùng gradient tím/neon, KHÔNG dùng glassmorphism.**
-- **Light Mode (Mặc định — Warm Ivory Paper):**
-  - Nền trang (`--bg-main`): `#FCF9F2`
-  - Nền thẻ chính (`--bg-card`): `#FFFFFF`
-  - Nền phụ / vùng đệm (`--bg-subtle`): `#F3EEE2`
-  - Mực chính (`--ink` — viền, chữ chính, đường kẻ): `#1B2430`
-  - Chữ phụ (`--text-secondary`): `#4F5D6B`
-  - Nút hành động chính (Primary CTA): Xanh bảng phấn trầm `#427092` (chữ trắng đậm, viền mực dày `2.5px solid #1B2430`, hiệu ứng nhấn lún `translate(2px, 2px)` khi `:active`)
-  - Bút dạ quang vàng (`--mark-yellow`): `#FDE46B` (chỉ dùng cho nét gạch nửa chữ `.mark-yellow`, huy hiệu bước `1` và nhãn tab đang chọn)
-- **Màu bóng đổ Sticker & Pastel theo môn học (`--card-shadow`):**
-  - **Biology:** Xanh bạc hà `#B8F0A8` (nhãn phụ xanh rêu `#4D7052`)
-  - **Chemistry:** Vàng bơ / đào nhạt `#FDE47C` hoặc `#FFD5B8` (nhãn phụ `#8A5A00`)
-  - **Physics:** Xanh da trời nhạt `#BDDDFB` (nhãn phụ `#1D5480`)
-  - **Math & Logic:** Tím hoa cà nhạt `#E2CCF7` (nhãn phụ `#5B3A82`)
-- **Viền & Hình học thẻ:**
-  - Thẻ chính: `border: 2.5px solid var(--ink); border-radius: 22px; box-shadow: 6px 6px 0 0 var(--card-shadow);`
-  - Thẻ Học vi mô (tối ưu diện tích iPad): `border: 2px solid var(--ink); border-radius: 18px; box-shadow: 3px 3px 0 0 var(--card-shadow);`
-  - Thẻ câu hỏi (Đấu trường / Ca bệnh / Anki): `border: 2.5px solid var(--ink); border-radius: 20px; box-shadow: 5px 5px 0 0 var(--card-shadow);`
-  - Nút & Huy hiệu: `border: 2.5px solid var(--ink); border-radius: 14px;` với độ lún vật lý khi nhấn.
-  - Phản hồi đáp án: Đúng dùng nền xanh mint `#DCFCE7` + viền `#16A34A`; Sai dùng nền hồng nhạt `#FFE4E6` + viền `#E11D48`.
-- **Dark Mode (Night Notebook — dịu mắt, không neon):**
-  - Nền trang: `#171B22`
-  - Nền thẻ: `#212731`
-  - Nền phụ: `#2A313D`
-  - Viền mực chính: `#0E1116` (đường kẻ phụ `#3E4A5E`)
-  - Chữ chính: `#F1EFE9`, chữ phụ `#A9B4C2`
-  - Dạ quang vàng dịu: `#E5C54A` (luôn đi kèm chữ tối `#1B2430`)
-  - Bóng sticker dịu theo môn: Bio `#35593B`, Chem `#6B5828`, Phys `#2E4E6E`, Math `#4B3966`.
+Nguồn sự thật của giao diện là khối `<style id="calm-study-layer">` trong `index.html` (nạp sau cùng, ghi đè CSS cũ phía trên). Chỉnh giao diện thì sửa token / luật trong khối này, không thêm lớp ghi đè mới.
 
-### 1.2 Typography (Hỗ trợ đầy đủ tiếng Việt có dấu)
-- **Tiêu đề & Nút bấm:** `'Be Vietnam Pro'`, trọng số `700–800`, `letter-spacing: -0.02em`.
-- **Nội dung song ngữ & Đọc hiểu:** `'Be Vietnam Pro'`, cỡ `15.5px`, `line-height: 1.65`.
-- **Nhãn phụ (Eyebrow):** IN HOA `11.5px–12px`, `letter-spacing: 0.08em`, trọng số `700` (vd: `BIOLOGY • ~6 PHÚT • IMAT 2.2`).
-- **Công thức & Thông số sinh lý / Hóa / Lý:** `'JetBrains Mono'` kết hợp KaTeX.
+### 1.1 Màu, viền & bóng
+- Không gradient tím/neon, không glassmorphism. Bóng mờ mềm chỉ dành cho lớp phủ (hộp thoại, menu, drawer) qua `--overlay-shadow`; thẻ và nút không có bóng.
+- Luôn dùng token, không viết mã màu cứng.
+  - **Light:** `--bg-main #FCF9F2`, `--bg-card #FFFFFF`, `--bg-subtle #F3EEE2`, chữ `#1B2430` / `#4B5866`, `--accent #3A6788`, viền `#E6E0D3`.
+  - **Dark:** `--bg-main #161A20`, `--bg-card #1D222A`, `--bg-subtle #262C36`, chữ `#E4E1DA` / `#ADB6C2`, `--accent #8DBBD9`, viền `#323A46`.
+- Chữ trên nền `--accent` phải dùng `--accent-contrast` (trắng ở Light, mực tối ở Dark), không dùng trắng cố định.
+- Thẻ: `1px solid var(--border-color)`, bo `16px`. Nút: bo `10px`. Tránh viền lồng viền.
+- Dạ quang vàng `#FDE46B` chỉ dùng để nhấn: `.mark-yellow`, bước `1`, mục điều hướng đang chọn.
+- Đáp án: đúng nền xanh mint + viền xanh lá, sai nền hồng + viền đỏ thẫm; bản Dark dùng nền trong suốt nhẹ.
+- Tương phản chữ tối thiểu 4.5:1 ở cả hai chế độ.
 
-### 1.3 Vùng Đọc Dài (Long-Reading Comfort Rule)
-- Bên trong các vùng đọc dài (**Note 5 tầng**, đoạn văn tiếng Anh IMAT, lời giải chi tiết, Bảng tra công thức): giữ nền giấy sạch, chữ rõ, độ tương phản cao, cột đọc gọn `max-width: 740px`, hạn chế viền lồng nhau gây rối mắt.
+### 1.2 Typography (đầy đủ dấu tiếng Việt)
+- `'Be Vietnam Pro'`: nội dung `16px / 1.7`, đề bài `17.5px / 1.7`, đáp án `16px`. Không có chữ giao diện dưới `12px` (ngoại lệ: nhãn thanh đáy điện thoại `11px`).
+- Công thức và thông số: KaTeX `1.12em` và `'JetBrains Mono'`.
+- Vùng đọc dài: cột tối đa `740px`.
 
-### 1.4 Cấu trúc Điều hướng & Màn hình Hôm nay
-- **Header (`54px`):** Nền `#FCF9F2`, viền đáy `2px solid var(--ink)`. Bên trái là nút đóng/mở Sidebar (trên iPad/PC) + chữ **`IMAT`** kèm linh vật tế bào xanh xám 2 mắt trắng. Bên phải nổi bật 2 nút vuông bo góc viền mực vẽ tay: **`📐` Tra công thức** và **`⚙️` Cài đặt & Hồ sơ**, đi kèm các pill gọn cho Focus & Đồng bộ Cloud.
-- **Bottom Tab Bar (5 mục cố định ở đáy trên mobile/tablet nhỏ):** `Hôm nay` (mặt trời vàng), `Học` (quyển sách mint), `Đấu trường` (bảng kiểm xanh xám), `Phá án` (kính lúp tím nhạt), `Tiến độ` (ngọn núi cắm cờ). Tab đang chọn có vệt dạ quang vàng `#FDE46B` phía sau nhãn chữ.
-- **Left Sidebar (iPad/PC `>= 768px`):** Thu gọn được về `64px` hoặc mở rộng `210px`, đồng bộ hoàn toàn viền mực và vệt dạ quang vàng cho mục đang chọn.
-- **Màn hình "Hôm nay" (Luồng dọc 3 bước):**
-  1. Tiêu đề chào lớn: `Bài học hôm nay đã sẵn sàng.` (gạch nửa chữ vàng dưới `sẵn sàng.`).
-  2. **Bước 1** (huy hiệu `1` nền vàng chồng góc trái trên + linh vật tế bào ló đầu góc phải trên): Thẻ bài học Syllabus ưu tiên tiếp theo, minh họa SVG phẳng theo môn học, nút CTA toàn chiều rộng `Tiếp tục bài học →`.
-  3. Đường chấm cong (`• • •`) nối xuống **Bước 2** (huy hiệu `2` trắng): Kế hoạch & Error Log cần ôn hôm nay dựa trên dữ liệu thật (tuyệt đối không tự bịa lịch học giả), kèm link gạch chân vẽ tay.
-  4. Đường chấm cong nối xuống **Bước 3** (huy hiệu `3` trắng): `⚡ Khởi động não` chọn nhanh môn học (`Biology`, `Chemistry`, `Physics`, `Math & Logic`) và tạo 3 câu nhanh / Khởi động 15s.
-  5. Phía dưới giữ Kệ mô-đun học tập (8 công cụ) gọn gàng kiểu thẻ sổ tay để không mất bất kỳ tính năng nào.
+### 1.3 Bố cục & điều hướng
+- **Không có nút nổi che nội dung.** "Ôn nhanh 3p" và "Bãi đỗ ý nghĩ" (`#floating-dock`) nằm trong header, trên điện thoại nằm trong menu ⋯. Gợi ý phím tắt nằm trong menu ⋯; báo offline là dải mỏng trong luồng trang.
+- **Header** `56px` + safe area, nút không viền. Khoảng dính dùng `--sticky-top`.
+- **Sidebar (`>= 768px`):** `252px` hoặc `64px`. Tự thu gọn trong `FOCUS_WORKSPACE_TABS`; nơi khác theo lựa chọn đã lưu (`imat_sidebar_collapsed`).
+- **Bottom Tab Bar (`< 768px`):** 5 mục cố định: `Hôm nay`, `Học`, `Đấu trường`, `Phá án`, `Tiến độ`.
+- **Thanh tab dài** cuộn ngang một hàng, mờ mép khi còn tab, tab đang mở luôn trong tầm nhìn (`initScrollableTabBars`).
+- **iPad dọc:** mô phỏng một cột, hình trên, giải thích dưới.
+- Vùng chạm trên thiết bị cảm ứng `44px` (`--tap`); ô nhập `16px` để Safari không tự phóng to.
 
-### 1.5 Drawer Công thức & Hộp thoại Cài đặt
-- Nền giấy sổ tay `#FCF9F2` (Dark: `#171B22`), viền mực dày, tên công thức chính được tô dạ quang vàng `.mark-yellow`, khung **`⚠️ Bẫy đề thi`** viền nét đứt màu đỏ thẫm (`2px dashed #BE123C`).
+### 1.4 Màn hình "Hôm nay"
+Giữ luồng dọc 3 bước: (1) bài Syllabus ưu tiên với một nút chính `Tiếp tục bài học →`; (2) kế hoạch & Error Log từ dữ liệu thật, tuyệt đối không bịa lịch; (3) khởi động não theo môn. Bên dưới là kệ mô-đun, không bỏ tính năng nào.
+
+### 1.5 Drawer công thức & hộp thoại
+Viền mảnh, `--overlay-shadow`; tên công thức chính dùng `.mark-yellow`; khung **`⚠️ Bẫy đề thi`** có vạch trái đỏ `3px` (`--sem-trap`), không viền nét đứt.
 
 ---
 

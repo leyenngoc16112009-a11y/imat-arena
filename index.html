@@ -3800,6 +3800,310 @@
       backdrop-filter: none !important;
     }
   </style>
+  <!-- ===================================================================== -->
+  <!-- CALM STUDY LAYER — lớp giao diện dịu mắt, nạp sau cùng để ghi đè phần  -->
+  <!-- viền đậm / bóng sticker. Chỉ chứa CSS: gỡ khối này là về giao diện cũ. -->
+  <!-- ===================================================================== -->
+  <style id="calm-study-layer">
+    /* ---------- 1. TOKENS ---------- */
+    :root {
+      --nb-border: #E0D9CA;
+      --border-color: #E6E0D3;
+      --border-strong: #BDB5A3;
+      --text-secondary: #4B5866;
+      --text-tertiary: #66717E;
+      --accent: #3A6788;
+      --accent-hover: #2F5673;
+      --sem-done: #15803D;
+      --sem-done-ink: #166534;
+      --sem-trap: #C81E45;
+      --radius-card: 16px;
+      --radius-control: 10px;
+      --fs-body: 16px;
+      --lh-body: 1.7;
+      --hdr-h: 56px;
+      --hdr-total: calc(var(--hdr-h) + env(safe-area-inset-top, 0px));
+      --sticky-top: calc(var(--hdr-total) + 16px);
+      --overlay-shadow: 0 12px 32px rgba(27, 36, 48, 0.14);
+      --card-shadow: transparent;
+      --tap: 36px;
+    }
+    @media (any-pointer: coarse) { :root { --tap: 44px; } }
+    html.dark {
+      --bg-main: #161A20;
+      --bg-card: #1D222A;
+      --bg-subtle: #262C36;
+      --bg-hover: #2F3742;
+      --nb-border: #323A46;
+      --border-color: #323A46;
+      --border-strong: #566274;
+      --text-primary: #E4E1DA;
+      --text-secondary: #ADB6C2;
+      --text-tertiary: #98A3B1;
+      --accent: #8DBBD9;
+      --accent-hover: #A6CBE3;
+      --accent-soft: rgba(141, 187, 217, 0.13);
+      --accent-border: rgba(141, 187, 217, 0.38);
+      --accent-contrast: #10161D;
+      --sem-done: #15803D;
+      --sem-done-border: rgba(74, 222, 128, 0.45);
+      --sem-trap-border: rgba(251, 113, 133, 0.45);
+      --overlay-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ---------- 2. CHỮ & CÔNG THỨC ---------- */
+    body { font-size: 16px; line-height: 1.6; }
+    .text-\[9px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\] { font-size: 12px !important; line-height: 1.5; }
+    #app-main .text-xs:not([class*="sm:text-"]) { font-size: 13px; line-height: 1.55; }
+    #app-main .text-sm:not([class*="sm:text-"]) { font-size: 14.5px; line-height: 1.6; }
+    #app-main h1, #app-main h2, #app-main h3 { text-wrap: balance; }
+    .nb-eyebrow { font-size: 12px; letter-spacing: 0.05em; }
+    .arena-question-stem { font-size: 17.5px; line-height: 1.7; letter-spacing: 0; }
+    .arena-explain-card, .anat-explain-body { font-size: 15px; line-height: 1.7; }
+    .anat-explain-heading, .anat-physio-grid { font-size: 14px; }
+    .anat-physio-grid dd { font-size: 13.5px; }
+    .anat-legend { font-size: 12.5px; }
+    .mark-yellow { font-weight: 700; }
+    .katex { font-size: 1.12em; text-rendering: geometricPrecision; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; -webkit-overflow-scrolling: touch; }
+
+    /* ---------- 3. KHUNG ỨNG DỤNG ---------- */
+    #main-header {
+      height: var(--hdr-total) !important;
+      min-height: var(--hdr-total) !important;
+      padding-top: env(safe-area-inset-top, 0px);
+      background-color: var(--bg-main) !important;
+      border-bottom: 1px solid var(--border-color) !important;
+    }
+    #main-header .top-header-bar {
+      height: var(--hdr-h) !important;
+      max-width: 100% !important;
+      padding-left: max(10px, env(safe-area-inset-left)) !important;
+      padding-right: max(12px, env(safe-area-inset-right)) !important;
+    }
+    .header-pill-btn, .nb-header-icon-btn {
+      height: var(--tap) !important;
+      min-width: var(--tap);
+      border: 1px solid transparent !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      background-color: transparent !important;
+      font-size: 13px;
+      font-weight: 600 !important;
+      justify-content: center;
+    }
+    .header-pill-icon-only, .nb-header-icon-btn { width: var(--tap) !important; }
+    .header-pill-btn:hover, .nb-header-icon-btn:hover { background-color: var(--bg-subtle) !important; border-color: transparent !important; }
+    .header-pill-btn:active, .nb-header-icon-btn:active { transform: none; background-color: var(--bg-hover) !important; box-shadow: none !important; }
+    .header-pill-btn.is-running { background-color: var(--mark-yellow) !important; color: #1B2430 !important; }
+    #header-tools-dropdown {
+      background-color: var(--bg-card) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 16px !important;
+      box-shadow: var(--overlay-shadow) !important;
+      max-height: calc(100vh - var(--hdr-total) - 16px);
+      max-height: calc(100dvh - var(--hdr-total) - 16px);
+      overflow-y: auto;
+    }
+    #header-tools-dropdown button { min-height: var(--tap); }
+    #toast-container { top: calc(var(--hdr-total) + 8px) !important; }
+
+    /* Ôn nhanh 3p + Bãi đỗ ý nghĩ: nằm trong header, không còn nổi trên nội dung */
+    #floating-dock { position: static !important; display: flex; align-items: center; gap: 2px !important; }
+    #floating-dock > button, #floating-dock > button:first-child, #floating-dock > button:last-child {
+      padding: 0 10px !important;
+      border: 1px solid transparent !important;
+      box-shadow: none !important;
+      background-color: transparent !important;
+      color: var(--text-primary) !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      border-radius: 10px !important;
+    }
+    #floating-dock > button:hover { background-color: var(--bg-subtle) !important; }
+    #floating-dock > button:active { transform: none !important; box-shadow: none !important; background-color: var(--bg-hover) !important; }
+    #parking-badge[data-empty="true"] { display: none; }
+    @media (max-width: 767px) { #floating-dock, #header-cloud-sync-badge { display: none !important; } }
+    @media (min-width: 768px) { .phone-only-tool { display: none !important; } }
+
+    #desktop-shortcuts-hud {
+      position: static !important;
+      flex-wrap: wrap;
+      padding: 8px 2px 0 !important;
+      border: 0 !important;
+      border-top: 1px solid var(--border-color) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      font-size: 12px !important;
+      opacity: 1;
+    }
+    /* Báo offline: dải mỏng trong luồng trang thay vì viên thuốc nổi */
+    #offline-banner-pill {
+      position: static !important;
+      justify-content: center;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      font-size: 13px;
+    }
+
+    /* Thanh điều hướng trái */
+    #imat-app-shell { min-height: calc(100vh - var(--hdr-total)) !important; min-height: calc(100dvh - var(--hdr-total)) !important; }
+    #imat-left-sidebar {
+      width: 252px;
+      top: var(--hdr-total) !important;
+      height: calc(100vh - var(--hdr-total)) !important;
+      height: calc(100dvh - var(--hdr-total)) !important;
+      border-right: 1px solid var(--border-color) !important;
+      padding-left: env(safe-area-inset-left, 0px);
+      overscroll-behavior: contain;
+      transition: none;
+    }
+    #imat-left-sidebar.is-collapsed { width: calc(64px + env(safe-area-inset-left, 0px)); }
+    .sidebar-section-mark { display: none; }
+    .sidebar-section-label { font-size: 12px; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none; padding: 14px 16px 4px; color: var(--text-tertiary) !important; }
+    .sidebar-section-text { margin-left: 0 !important; }
+    #imat-left-sidebar.is-collapsed .sidebar-section-label { height: 1px; padding: 0; margin: 8px 16px; background: var(--border-color); }
+    #imat-left-sidebar-nav > div:first-child .sidebar-section-label { display: none; }
+    .sidebar-nav-item, .sidebar-nav-item.is-active {
+      min-height: var(--tap);
+      border: 0 !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      font-size: 13.5px;
+      font-weight: 500 !important;
+      width: calc(100% - 16px) !important;
+      margin: 1px 8px;
+    }
+    .sidebar-nav-item.is-active { font-weight: 700 !important; }
+    html.dark .sidebar-nav-item.is-active { background-color: rgba(229, 197, 74, 0.16) !important; color: #F0DA8C !important; }
+    .sidebar-nav-item:focus-visible { outline-offset: -2px; }
+    #mobile-bottom-nav { border-top: 1px solid var(--border-color) !important; }
+    #mobile-bottom-nav .mobile-bnav-btn { font-size: 11px !important; min-height: 48px; }
+    #mobile-bottom-nav .bnav-label { padding: 1px 4px; white-space: nowrap; }
+    #mobile-bottom-nav .mobile-bnav-btn.is-active::before { display: none; }
+
+    #app-main { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important; }
+    @media (min-width: 1024px) { #app-main { padding-left: 28px; padding-right: 28px; } }
+    @media (max-width: 767px) { #app-main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; } }
+
+    /* ---------- 4. THẺ, NÚT: MỘT VIỀN MẢNH, KHÔNG BÓNG ---------- */
+    .nb-card, html.dark .nb-card, .nb-card-flat, .arena-focus-card, .micro-video-card, .micro-study-block,
+    .micro-editorial-sheet, .hub-module-card, .formula-card {
+      border: 1px solid var(--border-color) !important;
+      border-radius: var(--radius-card) !important;
+      box-shadow: none !important;
+    }
+    #app-main .border-2, #app-main .border-t-2 { border-width: 1px; }
+    #app-main .border-t-2 { border-width: 1px 0 0; }
+    .hub-module-card:hover, .hub-module-card:active:not(:disabled) { transform: none !important; box-shadow: none !important; background-color: var(--bg-subtle) !important; }
+    .hub-icon-box { border: 0 !important; }
+    .nb-step-badge { width: 32px; height: 32px; border-width: 1px; border-radius: 10px; font-size: 15px; box-shadow: none; }
+
+    .nb-btn-primary, .micro-btn-primary, .nb-btn-secondary, .nb-btn-yellow, .micro-btn-secondary, .header-action-btn, .nb-subject-chip {
+      min-height: var(--tap);
+      border: 1px solid var(--border-strong) !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      font-weight: 600 !important;
+    }
+    .nb-btn-primary, .micro-btn-primary { background-color: var(--accent) !important; border-color: var(--accent) !important; color: var(--accent-contrast) !important; }
+    .nb-btn-primary:hover:not(:disabled), .micro-btn-primary:hover:not(:disabled) { background-color: var(--accent-hover) !important; transform: none; box-shadow: none !important; }
+    .nb-btn-yellow { border-color: transparent !important; }
+    .micro-btn-secondary, .header-action-btn, .nb-btn-secondary, .nb-subject-chip { border-color: var(--border-color) !important; }
+    .micro-btn-secondary:hover, .header-action-btn:hover, .nb-subject-chip:not(.is-active):hover { background-color: var(--bg-subtle) !important; }
+    .nb-btn-primary:active:not(:disabled), .micro-btn-primary:active:not(:disabled), .nb-btn-secondary:active:not(:disabled),
+    .nb-btn-yellow:active:not(:disabled), .micro-btn-secondary:active:not(:disabled), .header-action-btn:active:not(:disabled), .nb-subject-chip:active {
+      transform: scale(0.985) !important; box-shadow: none !important;
+    }
+    .nb-underline-link { font-weight: 600; text-decoration-thickness: 1.5px; text-decoration-color: var(--border-strong); min-height: var(--tap); }
+    .hub-progress-fill { background-color: var(--accent) !important; }
+    .bg-emerald-500, .bg-emerald-600, html.dark .bg-emerald-500, html.dark .bg-emerald-600 { background-color: #15803D !important; }
+
+    /* Khung video luôn nền tối ở cả hai chế độ: chữ phụ phải sáng */
+    .micro-video-thumb .text-slate-300, .micro-video-thumb .text-slate-400 { color: #C3CBD6 !important; }
+    .micro-playlist-check.is-active { color: var(--accent-hover); }
+    /* Nhãn môn trên Bộ Sưu Tập Thẻ có màu nền inline: đổi sang chữ thường để đủ tương phản */
+    #app-main span.rounded-full.text-white[style*="background"] { background: var(--bg-hover) !important; color: var(--text-primary) !important; }
+    html.dark .nb-header-icon-btn svg [stroke="#1B2430"] { stroke: var(--text-primary); }
+    html.dark .nb-header-icon-btn svg [fill^="#"] { fill: transparent; }
+    /* Thông báo: nền thẻ yên tĩnh thay cho khối màu sáng; lỗi / thành công vẫn giữ màu riêng */
+    #toast-container > .bg-\[\#4A3441\], html.dark #toast-container > .bg-\[\#4A3441\] {
+      background-color: var(--bg-card) !important; color: var(--text-primary) !important; border-color: var(--border-strong) !important;
+    }
+
+    /* Hộp thoại & ngăn công thức */
+    #settings-modal > div, #sync-modal > div, #parking-modal > div, #calendar-modal > div {
+      border: 1px solid var(--border-color) !important; border-radius: 20px !important; box-shadow: var(--overlay-shadow) !important;
+    }
+    .formula-drawer-panel { border-width: 1px !important; border-color: var(--border-color) !important; box-shadow: var(--overlay-shadow) !important; }
+    .nb-trap-box { border: 0 !important; border-left: 3px solid var(--sem-trap) !important; border-radius: 8px !important; }
+
+    /* ---------- 5. CÂU HỎI ---------- */
+    .arena-option-row, .micro-quiz-opt {
+      border: 1px solid var(--border-strong) !important; border-radius: 12px !important; box-shadow: none !important;
+      min-height: 52px; font-size: 16px; line-height: 1.55;
+    }
+    html.dark .arena-option-row, html.dark .micro-quiz-opt { border-color: var(--border-color) !important; }
+    .arena-option-row:hover:not(:disabled), .micro-quiz-opt:hover:not(:disabled) { border-color: var(--accent) !important; }
+    .arena-option-row:active:not(:disabled), .micro-quiz-opt:active:not(:disabled) { transform: none !important; box-shadow: none !important; }
+    .arena-option-row.is-selected { background-color: #FEF6CF !important; border-color: #B08A00 !important; color: #1B2430 !important; }
+    html.dark .arena-option-row.is-selected { background-color: rgba(229, 197, 74, 0.13) !important; border-color: #E5C54A !important; color: var(--text-primary) !important; }
+    .arena-option-row.is-correct, .micro-quiz-opt.is-correct { border-color: #15803D !important; box-shadow: none !important; }
+    .arena-option-row.is-wrong, .micro-quiz-opt.is-wrong { border-color: #C81E45 !important; box-shadow: none !important; }
+    html.dark .arena-option-row.is-correct, html.dark .micro-quiz-opt.is-correct { background-color: rgba(22, 163, 74, 0.16) !important; border-color: #4ADE80 !important; box-shadow: none !important; }
+    html.dark .arena-option-row.is-wrong, html.dark .micro-quiz-opt.is-wrong { background-color: rgba(225, 29, 72, 0.16) !important; border-color: #FB7185 !important; box-shadow: none !important; }
+
+    /* ---------- 6. PHÒNG MÔ PHỎNG ---------- */
+    .anat-shell-header { background: transparent; border: 0; padding: 0 0 4px; }
+    .lab-subject-bar { flex-wrap: nowrap !important; min-width: 0; }
+    .lab-subject-name { display: none; }
+    .lab-subject-seg, .anat-system-tabs, .calm-scroll-x {
+      display: flex !important; flex-wrap: nowrap !important; min-width: 0; max-width: 100%;
+      overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .lab-subject-seg::-webkit-scrollbar, .anat-system-tabs::-webkit-scrollbar { display: none; }
+    /* Mờ mép phải/trái để báo còn tab phía sau */
+    .has-more-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+    .has-more-start { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+    .has-more-start.has-more-end { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+    #app-main .lab-subject-seg { border: 0; background: transparent; padding: 0; gap: 4px; }
+    #app-main .lab-subject-btn { flex: none; min-height: var(--tap); padding: 6px 14px; border-radius: 10px; font-size: 14px; white-space: nowrap; }
+    #app-main .lab-subject-btn.is-active { background: var(--bg-subtle); color: var(--text-primary); box-shadow: none; }
+    #app-main .lab-subject-btn .lab-count { font-size: 12px; opacity: 1; color: var(--text-secondary); }
+    .anat-system-tabs { gap: 4px; padding-bottom: 0; border-bottom: 1px solid var(--border-color); }
+    .anat-sys-tab { min-height: 44px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; font-size: 14px; }
+    .anat-sys-tab:hover { background: transparent; }
+    .anat-sys-tab.is-active { background: transparent; border-color: var(--accent); color: var(--text-primary); }
+    .anat-sys-tab .opacity-75 { opacity: 1; color: var(--text-tertiary); }
+    .anat-mode-switch { border: 0; }
+    .anat-mode-btn, .anat-player-controls .anat-ctrl-btn, .anat-zoom-btn, .anat-step-row, .anat-part-btn { min-height: var(--tap); font-size: 13.5px; }
+    .anat-player .anat-svg-frame { border-color: transparent; }
+    .anat-parts-card, .anat-chart-card, .anat-panel-card, .anat-stage-card { border-radius: var(--radius-card); }
+    .anat-player-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr) auto; }
+    .anat-ctrl-btn { justify-content: center; }
+    /* iPad dọc: hình trên, giải thích dưới, thay cho hai cột chật */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .anat-workspace { grid-template-columns: minmax(0, 1fr); }
+      .anat-stage-col { position: static; max-height: none; overflow: visible; }
+      .anat-player .anat-svg-canvas { max-height: 62vh; }
+    }
+
+    /* ---------- 7. CẢM ỨNG iPAD ---------- */
+    @media (any-pointer: coarse) {
+      #app-main button[class*="px-"], #app-main .arena-filter-btn, #app-main .book-tool-btn, #app-main .book-seg-tab,
+      #app-main select, #app-main summary, [id$="-modal"] button[class*="px-"] { min-height: 44px; }
+      /* Safari iPad tự phóng to trang khi ô nhập < 16px */
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: 16px !important; }
+      button, [role="button"], a, summary { touch-action: manipulation; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-pop, .animate-pulse { animation: none !important; }
+      button, .hub-module-card { transition: none !important; }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-[#FDE46B] selection:text-[#1B2430]">
   <!-- TOAST NOTIFICATIONS -->
@@ -3825,7 +4129,7 @@
       <!-- Left: Sidebar Toggle ◧ (iPad/PC) + IMAT Brand with Slate-Blue Cell Mascot -->
       <div class="flex items-center gap-2 min-w-0">
         <button id="btn-sidebar-toggle" type="button" onclick="toggleLeftSidebar()" title="Đóng / Mở thanh điều hướng bên trái (iPad / PC)" class="header-pill-btn header-pill-icon-only text-sm font-extrabold shrink-0" aria-label="Đóng mở thanh điều hướng">
-          ◧
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>
         </button>
         <button type="button" onclick="selectNavGroup('hub')" title="Về trang Hôm nay — IMAT Arena" class="flex items-center gap-2 min-w-0 text-left group">
           <span class="font-display font-extrabold text-[19px] sm:text-[21px] tracking-tight leading-none flex items-center gap-1.5" style="color: var(--text-primary);">
@@ -3848,6 +4152,19 @@
 
       <!-- Right: Focus + CloudSync (desktop/tablet) + 2 Thick-Ink Square Hand-Drawn Icon Buttons (📐 Công thức & ⚙️ Cài đặt) + Overflow -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Ôn nhanh 3p + Bãi đỗ ý nghĩ (P): cố định trong header, không che nội dung -->
+        <div id="floating-dock">
+          <button type="button" onclick="openQuick3MinStudyModal()" title="Ôn nhanh 3 phút: Vuốt Flashcard & lướt dọc Instagram Reels" aria-label="Ôn nhanh 3 phút" class="header-pill-btn">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span class="hidden lg:inline">Ôn nhanh 3p</span>
+          </button>
+          <button type="button" onclick="openParkingModal()" title="Bãi đỗ ý nghĩ xao nhãng (Phím P)" aria-label="Bãi đỗ ý nghĩ" class="header-pill-btn">
+            <i data-lucide="parking-square" class="w-4 h-4"></i>
+            <span class="hidden lg:inline">Bãi đỗ ý nghĩ</span>
+            <span id="parking-badge" data-empty="true" class="px-1.5 rounded-full text-[10px]">0</span>
+          </button>
+        </div>
+
         <!-- Focus 45:00 Timer Pill (compact on mobile, full on sm+) -->
         <button id="header-focus-pill" type="button" onclick="toggleTimer()" title="Bấm để Chạy / Tạm dừng đồng hồ Focus 45:00" class="header-pill-btn px-2 sm:px-2.5">
           <span>⏱️</span>
@@ -3970,7 +4287,27 @@
                 <span>☁️</span>
                 <span class="truncate">Đồng bộ ngay</span>
               </button>
+
+              <button onclick="openQuick3MinStudyModal()" title="Ôn nhanh 3 phút" class="header-action-btn justify-start phone-only-tool">
+                <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="truncate">Ôn nhanh 3p</span>
+              </button>
+
+              <button onclick="openParkingModal()" title="Bãi đỗ ý nghĩ xao nhãng" class="header-action-btn justify-start phone-only-tool">
+                <i data-lucide="parking-square" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="truncate">Bãi đỗ ý nghĩ</span>
+              </button>
             </div>
+  <!-- Gợi ý phím tắt (nằm trong menu, không nổi trên nội dung) -->
+  <div id="desktop-shortcuts-hud" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1C1625]/92 backdrop-blur-md border border-[#FDE7F0] dark:border-white/10 shadow-sm text-[10.5px] text-slate-600 dark:text-slate-300">
+    <span class="font-bold text-[#9D174D] dark:text-pink-300">⌨️</span>
+    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">A–E</kbd> chọn</span>
+    <span>·</span>
+    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">Enter</kbd> tiếp</span>
+    <span>·</span>
+    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">P</kbd> bãi đỗ</span>
+    <button type="button" onclick="dismissDesktopShortcutsHud()" title="Ẩn thanh gợi ý phím tắt" aria-label="Ẩn gợi ý phím tắt" class="ml-auto px-2 rounded hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 font-bold">×</button>
+  </div>
           </div>
         </details>
       </div>
@@ -3989,6 +4326,12 @@
       </div>
     </div>
   </header>
+
+  <!-- OFFLINE CONNECTIVITY INDICATOR -->
+  <div id="offline-banner-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+    <span>Chế độ Offline — Đang dùng dữ liệu &amp; Note đã lưu đệm</span>
+  </div>
 
   <!-- APP SHELL: COLLAPSIBLE LEFT SIDEBAR (iPad / PC >= 768px) + MAIN WORKSPACE -->
   <div id="imat-app-shell">
@@ -4074,37 +4417,6 @@
       </div>
     </div>
     <div id="mini-player-body" class="bg-black"></div>
-  </div>
-
-  <!-- DESKTOP KEYBOARD SHORTCUTS HINT BAR (Compact pill, never overlaps bottom lines) -->
-  <div id="desktop-shortcuts-hud" class="hidden xl:flex fixed bottom-2.5 left-[74px] z-30 items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1C1625]/92 backdrop-blur-md border border-[#FDE7F0] dark:border-white/10 shadow-sm text-[10.5px] text-slate-600 dark:text-slate-300">
-    <span class="font-bold text-[#9D174D] dark:text-pink-300">⌨️</span>
-    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">A–E</kbd> chọn</span>
-    <span>·</span>
-    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">Enter</kbd> tiếp</span>
-    <span>·</span>
-    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">P</kbd> bãi đỗ</span>
-    <button type="button" onclick="dismissDesktopShortcutsHud()" title="Ẩn thanh gợi ý phím tắt" class="ml-0.5 px-1 rounded hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 font-bold">×</button>
-  </div>
-
-  <!-- OFFLINE CONNECTIVITY INDICATOR -->
-  <div id="offline-banner-pill" class="hidden fixed bottom-20 sm:bottom-12 left-3 sm:left-[74px] z-50 items-center gap-2 px-3 py-1.5 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg">
-    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-    <span>Chế độ Offline — Đang dùng dữ liệu &amp; Note đã lưu đệm</span>
-  </div>
-
-  <!-- COMPACT FLOATING DOCK (Ôn nhanh 3p + Bãi đỗ ý nghĩ (P), anti-overlap) -->
-  <div id="floating-dock" class="fixed bottom-16 md:bottom-2.5 right-3 z-40 flex items-center gap-1.5">
-    <button onclick="openQuick3MinStudyModal()" title="Ôn nhanh 3 phút: Vuốt Flashcard & lướt dọc Instagram Reels" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-[#D6337C] to-[#7C3AED] hover:opacity-95 text-white font-bold text-[11px] shadow-md border border-white/15 transition">
-      <span>⚡</span>
-      <span class="hidden sm:inline">Ôn nhanh 3p</span>
-      <span class="sm:hidden">3p</span>
-    </button>
-    <button onclick="openParkingModal()" title="Bãi đỗ ý nghĩ xao nhãng (Phím P)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#4A3441] hover:bg-[#E06C9F] text-white font-bold text-[11px] shadow-md border border-white/10 transition">
-      <i data-lucide="parking-square" class="w-3.5 h-3.5 text-[#F5A3C7]"></i>
-      <span class="hidden sm:inline">Bãi đỗ ý nghĩ (P)</span>
-      <span id="parking-badge" class="px-1.5 py-0.2 rounded-full bg-[#E06C9F] text-white text-[10px] font-extrabold">0</span>
-    </button>
   </div>
 
   <!-- MODAL: ⚡ ÔN NHANH 3 PHÚT (MOBILE SWIPE FLASHCARDS + VERTICAL REELS FEED) -->
@@ -14130,7 +14442,7 @@ function jsonOut(obj) {
         ultimate: ''
       }),
       rssChannels: safeLoadJSON('imat_rss_channels_v1', []),
-      drivePanelOpen: true,
+      drivePanelOpen: false,
       driveFilesByFolder: {},
       driveFolderMeta: {},
       driveLoadingFolder: '',
@@ -14239,7 +14551,7 @@ function jsonOut(obj) {
       timerInterval: null,
       tabSwitches: 0,
       sidebarCollapsed: localStorage.getItem('imat_sidebar_collapsed') === 'true',
-      sidebarManualOverride: false,
+      sidebarFocusOpen: false,
       hocClozeMaskMode: false,
 
       // Ambient Audio
@@ -15069,7 +15381,10 @@ function jsonOut(obj) {
       const pkEl = document.getElementById('parking-badge');
       if (xpEl) xpEl.textContent = state.xp;
       if (stEl) stEl.textContent = state.streak;
-      if (pkEl) pkEl.textContent = state.parkingList.length;
+      if (pkEl) {
+        pkEl.textContent = state.parkingList.length;
+        pkEl.dataset.empty = String(state.parkingList.length === 0);
+      }
       updateCountdownAndGoalUI();
       persistAll();
     }
@@ -16941,28 +17256,39 @@ function jsonOut(obj) {
     }
 
     const EXAM_AUTO_COLLAPSE_TABS = ['dautrum', 'minimock', 'cabenh', 'trathu', 'khoidong', 'cuuchuoii'];
+    // Không gian làm việc cần bề ngang tối đa: tự thu gọn thanh bên, mở lại bằng nút ở header
+    const FOCUS_WORKSPACE_TABS = [...EXAM_AUTO_COLLAPSE_TABS, 'anatomy', 'hoc', 'books'];
+
+    // Trong workspace: chỉ mở khi người học tự mở ở phiên này. Ngoài workspace: theo lựa chọn đã lưu,
+    // chưa chọn lần nào thì thu gọn trên màn hình hẹp (iPad dọc).
+    function resolveSidebarCollapsed() {
+      if (FOCUS_WORKSPACE_TABS.includes(state.activeTab)) return !state.sidebarFocusOpen;
+      let saved = null;
+      try { saved = localStorage.getItem('imat_sidebar_collapsed'); } catch (_) {}
+      return saved === null ? window.innerWidth < 1024 : saved === 'true';
+    }
 
     function applyLeftSidebarState() {
       const sb = document.getElementById('imat-left-sidebar');
       const toggleBtn = document.getElementById('btn-sidebar-toggle');
-      const hud = document.getElementById('desktop-shortcuts-hud');
-      const collapsed = Boolean(state.sidebarCollapsed);
+      state.sidebarCollapsed = resolveSidebarCollapsed();
+      const collapsed = state.sidebarCollapsed;
       if (sb) {
         sb.classList.toggle('is-collapsed', collapsed);
       }
       if (toggleBtn) {
         toggleBtn.setAttribute('aria-expanded', String(!collapsed));
-        toggleBtn.title = collapsed ? 'Mở rộng thanh điều hướng (210px)' : 'Thu gọn thanh điều hướng (64px)';
-      }
-      if (hud) {
-        hud.style.left = collapsed ? '74px' : '220px';
+        toggleBtn.title = collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng';
       }
     }
 
     function toggleLeftSidebar(forceCollapsed) {
-      state.sidebarCollapsed = typeof forceCollapsed === 'boolean' ? forceCollapsed : !state.sidebarCollapsed;
-      state.sidebarManualOverride = true;
-      try { localStorage.setItem('imat_sidebar_collapsed', String(state.sidebarCollapsed)); } catch (_) {}
+      const next = typeof forceCollapsed === 'boolean' ? forceCollapsed : !state.sidebarCollapsed;
+      if (FOCUS_WORKSPACE_TABS.includes(state.activeTab)) {
+        state.sidebarFocusOpen = !next;
+      } else {
+        try { localStorage.setItem('imat_sidebar_collapsed', String(next)); } catch (_) {}
+      }
       applyLeftSidebarState();
     }
 
@@ -16978,11 +17304,6 @@ function jsonOut(obj) {
 
       state.activeTab = tabId;
       state.activeGroup = findGroupForTab(tabId);
-
-      // Tự động thu gọn Left Sidebar về 64px khi vào chế độ làm đề / luyện tập trên iPad & PC
-      if (EXAM_AUTO_COLLAPSE_TABS.includes(tabId)) {
-        state.sidebarCollapsed = true;
-      }
 
       if (tabId === 'dautrum') {
         state.arenaQStartTime = Date.now();
@@ -17060,7 +17381,7 @@ function jsonOut(obj) {
             key: 'luyenphaan',
             shortMark: '2',
             title: '2. Luyện & Phá án',
-            items: NAV_CLUSTERS.luyenphaan.tabs.map(t => ({ ...t, displayLabel: t.label }))
+            items: NAV_CLUSTERS.luyenphaan.tabs.map(t => ({ ...t, displayLabel: t.id === 'formulas' ? 'Công thức' : t.label }))
           },
           {
             key: 'khosolo',
@@ -17086,6 +17407,7 @@ function jsonOut(obj) {
                   type="button"
                   onclick="switchTab('${item.id}')"
                   title="${escapeHTML(item.displayLabel)}"
+                  ${active ? 'aria-current="page"' : ''}
                   class="sidebar-nav-item ${active ? 'is-active' : ''}"
                 >
                   <span class="sidebar-item-icon"><i data-lucide="${item.icon}" class="w-4 h-4"></i></span>
@@ -27379,6 +27701,42 @@ function resetCustomDiagram(caseId) {
       `;
     }
 
+    // ---- THANH TAB CUỘN NGANG: giữ vị trí khi vẽ lại, đưa tab đang mở vào tầm nhìn, mờ mép khi còn tab ----
+    function initScrollableTabBars() {
+      const main = document.getElementById('app-main');
+      if (!main) return;
+      const SELECTORS = ['.lab-subject-seg', '.anat-system-tabs'];
+      const lastScroll = {};
+      const seen = new WeakSet();
+      const updateFade = (el) => {
+        const max = el.scrollWidth - el.clientWidth;
+        el.classList.toggle('has-more-start', el.scrollLeft > 4);
+        el.classList.toggle('has-more-end', el.scrollLeft < max - 4);
+      };
+      const setup = () => SELECTORS.forEach((sel) => main.querySelectorAll(sel).forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        el.scrollLeft = lastScroll[sel] || 0;
+        const active = el.querySelector('.is-active');
+        if (active) {
+          const box = el.getBoundingClientRect(), r = active.getBoundingClientRect(), pad = 40;
+          if (r.left < box.left + pad) el.scrollLeft -= box.left + pad - r.left;
+          else if (r.right > box.right - pad) el.scrollLeft += r.right - box.right + pad;
+        }
+        el.addEventListener('scroll', () => { lastScroll[sel] = el.scrollLeft; updateFade(el); }, { passive: true });
+        updateFade(el);
+      }));
+      let queued = false;
+      const queue = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; setup(); });
+      };
+      new MutationObserver(queue).observe(main, { childList: true, subtree: true });
+      window.addEventListener('resize', () => SELECTORS.forEach((sel) => main.querySelectorAll(sel).forEach(updateFade)));
+      setup();
+    }
+
     // ---- DESKTOP KEYBOARD SHORTCUTS HUD ----
     function initDesktopShortcutsHud() {
       const hud = document.getElementById('desktop-shortcuts-hud');
@@ -33281,6 +33639,8 @@ Trả về DUY NHẤT JSON hợp lệ:
       initTheme();
       initLiteMode();
       initDesktopShortcutsHud();
+      initScrollableTabBars();
+      window.addEventListener('resize', applyLeftSidebarState);
       setupPWA();
       ensureDailyKhoiDongFresh(false);
       updateHeaderStats();
