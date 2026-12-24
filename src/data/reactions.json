@@ -2523,6 +2523,174 @@
      "role": "reactant"
     }
    ]
+  },
+  {
+   "id": "fe-hno3c-hot",
+   "a": "Fe",
+   "b": "HNO3c",
+   "needs": {
+    "heat": true,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "Fe(s) + 6HNO3(aq) -> Fe(NO3)3(aq) + 3NO2(g) + 3H2O(l)",
+   "ionic": "Fe(s) + 6H^+(aq) + 3NO3^-(aq) -> Fe^3+(aq) + 3NO2(g) + 3H2O(l)",
+   "effect": {
+    "solution": "#C98A2B",
+    "precipitate": null,
+    "gas": {
+     "formula": "NO2",
+     "color": "#A6501E",
+     "rate": "vigorous",
+     "vi": "Khí nâu đỏ, độc",
+     "en": "Toxic red-brown gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Sắt tan khi đun nóng, khí nâu đỏ thoát ra.",
+    "en": "Iron dissolves on heating and red-brown gas escapes."
+   },
+   "mechanism": {
+    "vi": "Đun nóng phá lớp oxit thụ động; axit đặc oxi hóa Fe lên +3, N(+5) bị khử thành NO₂.",
+    "en": "Heating breaks the passive oxide film; the concentrated acid oxidises Fe to +3 while N(+5) is reduced to NO₂."
+   },
+   "trap": {
+    "vi": "NGUỘI thì Fe bị thụ động, NÓNG thì phản ứng. Axit đặc không giải phóng H₂.",
+    "en": "Cold: Fe is passivated. Hot: it reacts. The concentrated acid never gives H₂."
+   },
+   "organics": []
+  },
+  {
+   "id": "fe-h2so4c-hot",
+   "a": "Fe",
+   "b": "H2SO4c",
+   "needs": {
+    "heat": true,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "2Fe(s) + 6H2SO4(l) -> Fe2(SO4)3(aq) + 3SO2(g) + 6H2O(l)",
+   "ionic": "",
+   "effect": {
+    "solution": "#C98A2B",
+    "precipitate": null,
+    "gas": {
+     "formula": "SO2",
+     "color": null,
+     "rate": "medium",
+     "vi": "Khí không màu, mùi hắc",
+     "en": "Colourless, choking gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Sắt tan khi đun nóng, khí mùi hắc thoát ra.",
+    "en": "Iron dissolves on heating and a choking gas escapes."
+   },
+   "mechanism": {
+    "vi": "Đun nóng phá lớp oxit thụ động; axit đặc oxi hóa Fe lên +3, S(+6) bị khử thành SO₂.",
+    "en": "Heating breaks the passive oxide film; the concentrated acid oxidises Fe to +3 while S(+6) is reduced to SO₂."
+   },
+   "trap": {
+    "vi": "NGUỘI thì Fe bị thụ động, NÓNG thì phản ứng. Axit đặc không giải phóng H₂.",
+    "en": "Cold: Fe is passivated. Hot: it reacts. The concentrated acid never gives H₂."
+   },
+   "organics": []
+  },
+  {
+   "id": "al-hno3c-hot",
+   "a": "Al",
+   "b": "HNO3c",
+   "needs": {
+    "heat": true,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "Al(s) + 6HNO3(aq) -> Al(NO3)3(aq) + 3NO2(g) + 3H2O(l)",
+   "ionic": "Al(s) + 6H^+(aq) + 3NO3^-(aq) -> Al^3+(aq) + 3NO2(g) + 3H2O(l)",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": {
+     "formula": "NO2",
+     "color": "#A6501E",
+     "rate": "vigorous",
+     "vi": "Khí nâu đỏ, độc",
+     "en": "Toxic red-brown gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Nhôm tan khi đun nóng, khí nâu đỏ thoát ra.",
+    "en": "Aluminium dissolves on heating and red-brown gas escapes."
+   },
+   "mechanism": {
+    "vi": "Đun nóng phá lớp oxit thụ động; axit đặc oxi hóa Al lên +3, N(+5) bị khử thành NO₂.",
+    "en": "Heating breaks the passive oxide film; the concentrated acid oxidises Al to +3 while N(+5) is reduced to NO₂."
+   },
+   "trap": {
+    "vi": "NGUỘI thì Al bị thụ động, NÓNG thì phản ứng. Axit đặc không giải phóng H₂.",
+    "en": "Cold: Al is passivated. Hot: it reacts. The concentrated acid never gives H₂."
+   },
+   "organics": []
+  },
+  {
+   "id": "al-h2so4c-hot",
+   "a": "Al",
+   "b": "H2SO4c",
+   "needs": {
+    "heat": true,
+    "catalyst": null
+   },
+   "type": {
+    "vi": "Oxi hóa – khử",
+    "en": "Redox"
+   },
+   "equation": "2Al(s) + 6H2SO4(l) -> Al2(SO4)3(aq) + 3SO2(g) + 6H2O(l)",
+   "ionic": "",
+   "effect": {
+    "solution": "#DCEFF8",
+    "precipitate": null,
+    "gas": {
+     "formula": "SO2",
+     "color": null,
+     "rate": "medium",
+     "vi": "Khí không màu, mùi hắc",
+     "en": "Colourless, choking gas"
+    },
+    "mirror": false,
+    "layer": null,
+    "exothermic": true
+   },
+   "observe": {
+    "vi": "Nhôm tan khi đun nóng, khí mùi hắc thoát ra.",
+    "en": "Aluminium dissolves on heating and a choking gas escapes."
+   },
+   "mechanism": {
+    "vi": "Đun nóng phá lớp oxit thụ động; axit đặc oxi hóa Al lên +3, S(+6) bị khử thành SO₂.",
+    "en": "Heating breaks the passive oxide film; the concentrated acid oxidises Al to +3 while S(+6) is reduced to SO₂."
+   },
+   "trap": {
+    "vi": "NGUỘI thì Al bị thụ động, NÓNG thì phản ứng. Axit đặc không giải phóng H₂.",
+    "en": "Cold: Al is passivated. Hot: it reacts. The concentrated acid never gives H₂."
+   },
+   "organics": []
   }
  ],
  "noReaction": [
@@ -2561,7 +2729,8 @@
     "vi": "Đun nóng thì có phản ứng. Fe, Cr cũng bị thụ động.",
     "en": "It reacts when heated. Fe and Cr are passivated too."
    },
-   "onlyCold": true
+   "onlyCold": true,
+   "passivation": true
   },
   {
    "a": "Fe",
@@ -2574,7 +2743,8 @@
     "vi": "Vì vậy có thể chở HNO₃ đặc, nguội trong thùng thép.",
     "en": "So cold conc. HNO₃ can be carried in steel tanks."
    },
-   "onlyCold": true
+   "onlyCold": true,
+   "passivation": true
   },
   {
    "a": "Fe",
@@ -2587,7 +2757,8 @@
     "vi": "Đun nóng tạo Fe₂(SO₄)₃ và SO₂, không tạo FeSO₄ và H₂.",
     "en": "When hot it gives Fe₂(SO₄)₃ and SO₂, not FeSO₄ and H₂."
    },
-   "onlyCold": true
+   "onlyCold": true,
+   "passivation": true
   },
   {
    "a": "Al",
@@ -2600,7 +2771,8 @@
     "vi": "Ba kim loại hay gặp: Al, Fe, Cr.",
     "en": "The three usual metals: Al, Fe, Cr."
    },
-   "onlyCold": true
+   "onlyCold": true,
+   "passivation": true
   },
   {
    "a": "Cu",

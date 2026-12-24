@@ -15,7 +15,7 @@ export function ankiRows(study) {
   const code = study.code.replace(/[ .·]+/g, '_').replace(/^_|_$/g, ''), tag = (...t) => ['IMAT', code, '3D', study.id, ...t].join(' '), seen = new Set(), rows = [];
   for (const v of study.views) for (const id of v.parts) {
     if (seen.has(id)) continue; seen.add(id); const p = study.parts[id]; if (!p) continue;
-    rows.push([`[${study.code}] ${p.en} (${p.vi}): chức năng và đặc điểm?<br><i>Function and key facts?</i>`, `${p.role}<br><b>${p.metrics}</b>${p.lesion ? `<br><b>Tổn thương / Lesion:</b> ${[].concat(p.lesion).join(' | ')}` : ''}<br><b>⚠️ Bẫy IMAT:</b> ${p.trap}`, tag(v.id)]);
+    rows.push([`[${study.code}] ${p.en} (${p.vi}): chức năng và đặc điểm?<br><i>Function and key facts?</i>`, `${p.role}${p.roleEn ? `<br><i>${p.roleEn}</i>` : ''}<br><b>${p.metrics}</b>${p.lesion ? `<br><b>Tổn thương / Lesion:</b> ${[].concat(p.lesion).join(' | ')}` : ''}<br><b>⚠️ Bẫy IMAT:</b> ${p.trap}${p.trapEn ? `<br><i>${p.trapEn}</i>` : ''}`, tag(v.id)]);
     if (p.lesion) rows.push([`[${study.code}] Tổn thương gây: ${[].concat(p.lesion)[0]}<br><i>Which structure?</i>`, `${p.vi} (${p.en})`, tag(v.id, 'lesion')]);
   }
   for (const [vid, f] of Object.entries(study.feynman || {})) rows.push([`[${study.code}] Feynman: ${f.q[0]}<br><i>${f.q[1]}</i>`, `${f.a[0]}<br><i>${f.a[1]}</i>`, tag(vid, 'feynman')]);

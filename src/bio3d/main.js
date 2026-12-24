@@ -16,17 +16,18 @@ function createLab(id) {
       <div class="h3-stage"><svg class="h3-lines" aria-hidden="true"></svg><div class="h3-tags"></div><div class="h3-credit"></div><div class="h3-wait" role="status">Đang tải mô hình 3D…</div></div>
       <div class="h3-ctl" hidden></div></section>
     <aside class="h3-side" hidden><section class="h3-card h3-status" aria-label="Trạng thái đang xem"></section><section class="h3-card h3-part" aria-live="polite" aria-label="Bộ phận đang chọn"></section>
-      <section class="h3-card h3-feyn" hidden></section>
+      <section class="h3-card h3-feyn" hidden></section><section class="h3-card h3-drill" hidden></section>
       <section class="h3-card"><h3>Các bộ phận <small lang="en">Structures</small></h3><div class="h3-parts"></div></section><details class="h3-card h3-src"><summary>Nguồn và giới hạn của mô hình</summary><p class="h3-src h3-note"></p></details></aside></div>`;
   const $ = (s) => root.querySelector(s), $$ = (s) => root.querySelectorAll(s), stageEl = $('.h3-stage'), wait = $('.h3-wait');
   let study = null, view = null, state = null, stage = null, opening = null, job = 0, part = '', withLabels = true, resume = !calm.matches, box = {}, sig = '', armed = false;
-  let lang = 'both', quiz = false, solved = new Set(), missed = new Set(), said = '', feynOn = false, feynT = null, feynLeft = 30, feynShown = false;
+  let lang = 'both', drillN = 0, drillPick = -1, drillScore = [0, 0], quiz = false, solved = new Set(), missed = new Set(), said = '', feynOn = false, feynT = null, feynLeft = 30, feynShown = false;
   const N = (vi, en) => (lang === 'vi' || !en ? vi : lang === 'en' ? en : `${vi}<small lang="en">${en}</small>`), hide = (p) => quiz && !solved.has(p);
 
   // ---- Giao diện dựng từ cấu hình của từng mô hình
   const seg = (key, list, label) => `<div class="h3-seg" role="group" aria-label="${label}">${list.map(([v, vi, en]) => `<button type="button" data-${key}="${v}">${N(vi, en)}</button>`).join('')}</div>`;
   const controls = () => study.controls.filter((c) => [].concat(c.view).includes(view.id));
   function control(c) {
+    if (c.label) c = { ...c, ...c.label(state) }; // nhãn phụ thuộc trạng thái (ví dụ ion của nửa pin đang chọn)
     if (c.type === 'chart') return `<figure class="h3-chart" data-box="${c.id}"><figcaption>${N(c.vi, c.en)}</figcaption><div class="h3-svg"></div></figure>`;
     if (c.type === 'seg') return `<div class="h3-row" data-box="${c.id}"><span class="h3-lab">${N(c.vi, c.en)}</span>${seg(`set="${c.id}" data-value`, c.options, c.vi)}</div>`;
     if (c.type === 'toggle') return `<button type="button" class="h3-btn" data-toggle="${c.id}" data-box="${c.id}">${N(c.vi, c.en)}</button>`;
@@ -47,10 +48,18 @@ function createLab(id) {
     $('.h3-main').setAttribute('aria-label', study.title); $('.h3-note').innerHTML = `${study.note}${study.source.length ? ' Hình khối nguồn: <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science; tệp đã chỉnh dùng cùng giấy phép CC BY-SA 2.1 JP.' : ''}${study.tail ?? ' Dùng để học, không dùng để chẩn đoán.'}`;
     $('.h3-ctl').hidden = false; $('.h3-side').hidden = false;
   }
+  // Đoạn văn theo ngôn ngữ đã chọn; thiếu bản tiếng Anh thì giữ tiếng Việt
+  const both = (vi, en, tag = 'p') => (!en || lang === 'vi' ? `<${tag}>${vi}</${tag}>` : lang === 'en' ? `<${tag} lang="en">${en}</${tag}>` : `<${tag}>${vi}</${tag}>${tag === 'p' ? '' : '<br>'}<${tag} lang="en">${en}</${tag}>`);
+  // Quick Drill: study.drill(n) → { q: [vi, en], options: [[vi, en]], answer, why: [vi, en] }
+  function drill() {
+    const el = $('.h3-drill'); el.hidden = !study.drill; if (el.hidden) return;
+    const d = study.drill(drillN), pick = (x) => (lang === 'vi' ? x[0] : lang === 'en' ? x[1] : x[0] === x[1] ? x[0] : `${x[0]}<small lang="en">${x[1]}</small>`), done = drillPick >= 0;
+    el.innerHTML = `<h3>Quick Drill · ${drillScore[0]}/${drillScore[1]}<small lang="en">No calculator</small></h3><p>${pick(d.q)}</p><div class="h3-guess">${d.options.map((o, i) => `<button type="button" data-drill="${i}" ${done ? 'disabled' : ''}>${done && i === d.answer ? '✓ ' : done && i === drillPick ? '✗ ' : ''}${pick(o)}</button>`).join('')}</div>${done ? `<p class="h3-fb" role="status">${drillPick === d.answer ? '✓ Đúng · Correct' : '✗ Chưa đúng · Not quite'}</p><p>${pick(d.why)}</p><button type="button" class="h3-btn" data-act="drill-next">Câu tiếp <small lang="en">Next</small></button>` : ''}`;
+  }
   function showPart() {
     const p = study.parts[part]; if (hide(part)) { quizCard(); return; }
     const les = p.lesion && [].concat(p.lesion), lt = les && (lang === 'en' && les[1] ? les[1] : les[0]);
-    $('.h3-part').innerHTML = `${said ? `<p class="h3-fb" role="status">${said}</p>` : ''}<h3>${N(p.vi, esc(p.en))}</h3><p>${p.role}</p><span class="h3-metrics">${p.metrics}</span>${les ? `<div class="h3-lesion"><b>Tổn thương · Lesion effect</b>${lt}${lang === 'both' && les[1] ? `<small lang="en">${les[1]}</small>` : ''}</div>` : ''}<div class="h3-trap">${TRAP}${p.trap}</div>`; said = '';
+    $('.h3-part').innerHTML = `${said ? `<p class="h3-fb" role="status">${said}</p>` : ''}<h3>${N(p.vi, esc(p.en))}</h3>${both(p.role, p.roleEn)}<span class="h3-metrics">${p.metrics}</span>${les ? `<div class="h3-lesion"><b>Tổn thương · Lesion effect</b>${lt}${lang === 'both' && les[1] ? `<small lang="en">${les[1]}</small>` : ''}</div>` : ''}<div class="h3-trap">${TRAP}${both(p.trap, p.trapEn, 'span')}</div>`; said = '';
   }
   function quizCard() {
     const list = view.parts, n = list.filter((x) => solved.has(x)).length;
@@ -66,8 +75,8 @@ function createLab(id) {
   const feynStop = () => { clearInterval(feynT); feynT = null; };
   const feynReset = () => { feynStop(); feynLeft = 30; feynShown = false; };
   function status() {
-    const s = study.status(view.id, state), key = [lang, s.vi, s.text, s.trap].join('|'), el = $('.h3-status');
-    if (key !== sig) { sig = key; el.innerHTML = `<h3>${N(s.vi, s.en)}</h3><dl class="h3-facts">${s.rows.map(([k]) => `<div><dt>${k}</dt><dd></dd></div>`).join('')}</dl><p>${s.text}</p><div class="h3-trap">${TRAP}${s.trap}</div>`; }
+    const s = study.status(view.id, state, lang), key = [lang, s.vi, s.text, s.trap, ...s.rows.map((r) => r[0])].join('|'), el = $('.h3-status');
+    if (key !== sig) { sig = key; el.innerHTML = `<h3>${N(s.vi, s.en)}</h3><dl class="h3-facts">${s.rows.map(([k]) => `<div><dt>${k}</dt><dd></dd></div>`).join('')}</dl>${s.textEn ? both(s.text, s.textEn) : `<p>${s.text}</p>`}<div class="h3-trap">${TRAP}${s.trapEn ? both(s.trap, s.trapEn, 'span') : s.trap}</div>`; }
     el.querySelectorAll('dd').forEach((d, i) => { if (d.textContent !== s.rows[i][1]) d.textContent = s.rows[i][1]; });
   }
   function sync() {
@@ -103,7 +112,7 @@ function createLab(id) {
     opening = (async () => {
       try {
         const [mod, engine] = await Promise.all([LOAD[id](), import('./engine.js')]); if (my !== job) return;
-        if (!study) { study = mod.default; state = { ...study.defaults, playing: false }; view = study.views[0]; part = view.part; renderStudy(); renderView(); showPart(); sync(); }
+        if (!study) { study = mod.default; state = { ...study.defaults, playing: false }; view = study.views[0]; part = view.part; renderStudy(); renderView(); showPart(); drill(); sync(); }
         const s = await engine.createStage({ stage: stageEl, baseUrl: document.baseURI, dark: document.documentElement.classList.contains('dark'), onFrame: frame, onPick: choose, onLost: () => { close(); say('Trình duyệt vừa thu hồi bộ nhớ đồ họa của mô hình.', true); } });
         if (my !== job) { s.dispose(); return; } stage = s; s.canvas.setAttribute('role', 'img'); s.canvas.setAttribute('aria-label', `${study.title}. Kéo để xoay, chụm hai ngón để phóng, bấm vào từng phần để xem tên. Phím mũi tên để xoay.`); await fill(my);
       } catch (e) { if (my !== job) return; console.error('[bio-3d]', e); close(); say('Không mở được mô hình 3D. Kiểm tra mạng, hoặc trình duyệt đang tắt WebGL.', true); }
@@ -119,7 +128,12 @@ function createLab(id) {
     opening = fill(my).catch((e) => { if (my !== job) return; console.error('[bio-3d]', e); close(); say('Không mở được cảnh này.', true); });
   }
   function choose(p) { if (!study.parts[p]) return; part = p; if (stage) stage.select(p); showPart(); sync(); }
-  function change(c, v) { state[c.id] = v; if (c.reset) Object.assign(state, typeof c.reset === 'function' ? c.reset(v, state) : c.reset); stage.apply(); if (c.recam) stage.look(); status(); sync(); }
+  function change(c, v) { state[c.id] = v; if (c.reset) Object.assign(state, typeof c.reset === 'function' ? c.reset(v, state) : c.reset); if (c.rebuild) { rebuild(); return; } stage.apply(); if (c.recam) stage.look(); status(); sync(); }
+  // Đổi cấu hình (kim loại, chế độ): dựng lại cảnh để nhãn và phần được chọn đúng với vai mới
+  function rebuild() {
+    const my = ++job; say('Đang dựng cảnh…');
+    opening = fill(my).then(() => { if (my === job) { renderView(); showPart(); sync(); } }).catch((e) => { if (my !== job) return; console.error('[bio-3d]', e); close(); say('Không mở được cảnh này.', true); });
+  }
   function play(on) { state.playing = on; resume = on; stage.invalidate(); sync(); }
   function zoom() {
     if (!window.IMAT_ZOOM || !stage) return; const back = () => requestAnimationFrame(() => { if (stage) stage.resume(); });
@@ -127,7 +141,9 @@ function createLab(id) {
   }
   root.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.act === 'retry') { open(); return; } if (!study) return; if (d.part) { choose(d.part); return; }
-    if (d.lang) { lang = d.lang; renderView(); showPart(); feyn(); relabel(); sync(); return; }
+    if (d.lang) { lang = d.lang; renderView(); showPart(); feyn(); drill(); relabel(); sync(); return; }
+    if (d.drill) { drillPick = Number(d.drill); drillScore[1]++; if (drillPick === study.drill(drillN).answer) drillScore[0]++; drill(); return; }
+    if (d.act === 'drill-next') { drillN++; drillPick = -1; drill(); return; }
     if (d.guess) { if (d.guess === part) { solved.add(part); said = '✓ Chính xác · Correct'; relabel(); renderView(); } else { missed.add(part + ':' + d.guess); said = '✗ Chưa đúng, thử lại · Try again'; } showPart(); sync(); return; }
     if (d.act === 'reveal') { solved.add(part); said = 'Đã hiện đáp án · Revealed'; relabel(); renderView(); showPart(); sync(); return; }
     if (d.act === 'quiz') { quiz = !quiz; solved = new Set(); missed = new Set(); said = ''; relabel(); renderView(); showPart(); sync(); return; }

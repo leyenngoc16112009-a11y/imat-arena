@@ -12,9 +12,9 @@
     ['neuro_3d', 'neuro', 'neuron', 'Bio 4.4 · 3D', 'Não & Nơ-ron 3D · Brain & Neuron', 'Não, nơ-ron và synapse 3D (Brain, Neuron & Synapse)', 'Các thùy và cấu trúc sâu của não, dẫn truyền nhảy cóc, synapse hóa học'],
     ['kidney_3d', 'kidney', 'nephron', 'Bio 4.5 · 3D', 'Thận 3D · Kidney & Nephron', 'Thận và nephron 3D (Kidney & Nephron)', 'Cắt mở quả thận, nephron với thanh kéo ADH và GFR'],
     ['sarcomere_3d', 'sarcomere', 'sarcomere', 'Bio 4.6 · 3D', 'Sarcomere 3D · Sliding filaments', 'Bên trong sarcomere 3D (Inside a Sarcomere)', 'Sợi trượt actin và myosin, băng I/H ngắn lại và băng A giữ nguyên, rigor mortis và thiếu Ca²⁺'],
-    ['chem_vsepr_3d', 'vsepr', '', 'Hóa 3D · 1', 'VSEPR & Lai hóa', 'Hình học phân tử VSEPR & Lai hóa 3D (VSEPR & Hybridization)', 'Chín phân tử hay gặp, cặp electron tự do, góc liên kết, lưỡng cực, liên kết σ và π', 'chem3d'],
-    ['chem_cell_3d', 'cell', '', 'Hóa 3D · 2', 'Pin Zn–Cu 3D · Galvanic Cell', 'Pin Galvani Zn–Cu 3D (Zn–Cu Galvanic Cell)', 'Cắt mở hai cốc: anode mòn, cathode bồi, ion qua cầu muối, electron trên dây, vôn kế', 'chem3d'],
-    ['chem_stereo_3d', 'stereo', '', 'Hóa 3D · 3', 'Đồng phân 3D · Stereoisomers', 'Đồng phân quang học & hình học 3D (Chirality & Cis–Trans)', 'Hai chất đối quang qua gương, thử chồng khít; bật cis/trans và thử xoay quanh C=C', 'chem3d']
+    ['chem_vsepr_3d', 'vsepr', '', 'Hóa 3D · 1', 'VSEPR & Lai hóa', 'Hình học phân tử VSEPR & Lai hóa 3D (VSEPR & Hybridization)', '14 phân tử, cặp electron tự do, góc liên kết, lưỡng cực, đếm σ/π và Quick Drill', 'chem3d'],
+    ['chem_cell_3d', 'cell', '', 'Hóa 3D · 2', 'Pin & Điện phân 3D · Cells', 'Pin Galvani & Điện phân 3D (Galvanic vs Electrolytic)', 'Lắp nửa pin Mg, Zn, Fe, Pb, Cu, Ag: tìm anode/cathode, rút cầu muối, đổi nồng độ, so với điện phân', 'chem3d'],
+    ['chem_stereo_3d', 'stereo', '', 'Hóa 3D · 3', 'Đồng phân 3D · Stereoisomers', 'Đồng phân quang học & hình học 3D (Chirality & Cis–Trans)', 'Cặp đối quang và hợp chất meso, thử chồng khít; cis/trans (E/Z) và thử xoay quanh C=C', 'chem3d']
   ];
   function mount(scene, tries) {
     const slot = document.getElementById('bio3d-' + scene); if (!slot) return;

@@ -3,10 +3,11 @@ import { THREE, V } from '../bio3d/engine.js';
 
 export const EL = { // màu quy ước CPK, bán kính vẽ (Å)
   H: ['#F4F1EA', 0.26, '#1B2430'], C: ['#4A5260', 0.36, '#FFFFFF'], N: ['#3E6FD0', 0.35, '#FFFFFF'], O: ['#D64541', 0.34, '#FFFFFF'],
-  F: ['#8FD6A0', 0.33, '#12351F'], Cl: ['#3C9A4E', 0.42, '#FFFFFF'], Br: ['#8F3B26', 0.45, '#FFFFFF'], B: ['#E8A78F', 0.36, '#3A1B10']
+  F: ['#8FD6A0', 0.33, '#12351F'], Cl: ['#3C9A4E', 0.42, '#FFFFFF'], Br: ['#8F3B26', 0.45, '#FFFFFF'], B: ['#E8A78F', 0.36, '#3A1B10'],
+  Be: ['#B7D66B', 0.34, '#20300A'], P: ['#E8862E', 0.4, '#2A1500'], S: ['#E6C229', 0.42, '#2E2500']
 };
 export const HUE = { lone: '#B25BD0', bond: '#4B6FD6', net: '#D9480F', pi: '#E8A33D', pi2: '#2FA79B', hyb: '#7C8FB0', angle: '#2F8F63' };
-export const P = (en, vi, role, metrics, trap) => ({ en, vi, role, metrics, trap });
+export const P = (en, vi, role, metrics, trap, roleEn, trapEn) => ({ en, vi, role, metrics, trap, roleEn, trapEn });
 export const vn = (x, d = 2) => x.toFixed(d).replace('.', ',').replace('-', '−');
 const UP = new THREE.Vector3(0, 1, 0);
 

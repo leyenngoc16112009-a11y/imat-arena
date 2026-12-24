@@ -259,6 +259,7 @@
      "questions": 4,
      "weightPct": 6.7,
      "typical": "4 câu",
+     "lab3d": "chem_stereo_3d",
      "lessons": [
       "chem-4-1",
       "chem-4-2"
@@ -306,6 +307,7 @@
      "questions": 2,
      "weightPct": 3.3,
      "typical": "2 câu",
+     "lab3d": "chem_vsepr_3d",
      "lessons": [
       "chem-1-2",
       "chem-1-3",
@@ -325,6 +327,7 @@
      "questions": 2,
      "weightPct": 3.3,
      "typical": "2 câu",
+     "lab3d": "chem_cell_3d",
      "lessons": [
       "chem-3-3"
      ],
