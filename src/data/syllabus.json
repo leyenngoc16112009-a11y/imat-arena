@@ -42,7 +42,8 @@
      "lessons": [
       "bio-4-4"
      ],
-     "lab": "neuron"
+     "lab": "neuron",
+     "lab3d": "neuro_3d"
     },
     {
      "id": "bio-circulatory",
@@ -72,6 +73,7 @@
       "bio-4-1"
      ],
      "lab": "nephron",
+     "lab3d": "kidney_3d",
      "from": [
       "bio-excretory",
       "bio-homeostasis"
@@ -89,7 +91,8 @@
      "lessons": [
       "bio-4-2"
      ],
-     "lab": "respiratory"
+     "lab": "respiratory",
+     "lab3d": "lungs_3d"
     },
     {
      "id": "bio-digestive",

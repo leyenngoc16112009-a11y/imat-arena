@@ -1,12 +1,10 @@
 // Bio 4.5 · 3D — Thận (mặt ngoài và mạch: BodyParts3D; cấu trúc bên trong và nephron: dựng minh họa).
 import { THREE, V, clamp, smooth, mix, seeded, curve, tubeGeometry, texture, crevice } from '../engine.js';
+import { renal, nkccOf, PATHS } from './kidney-physio.js';
+import { PARTS, LESION, PATH_INFO, FEYNMAN, ANKI } from '../data/kidney.js';
 const P = (en, vi, role, metrics, trap) => ({ en, vi, role, metrics, trap });
 
-// ---- Mô hình rút gọn. Chất tan phải thải ~600 mOsm/ngày; ADH quyết định nồng độ nước tiểu 60 → 1200
-export function renal(gfr, adh) {
-  const filtrate = gfr * 1.44, load = 600 * Math.min(1, gfr / 100), osm = 60 * 20 ** (adh / 100), urine = Math.min(filtrate * 0.2, load / osm);
-  return { filtrate, osm, urine, reabs: 100 * (1 - urine / filtrate), oliguria: urine < 0.4 };
-}
+const R = (s) => renal(s.gfr, s.adh, s.aldo, nkccOf(s.path));
 
 async function buildKidney(kit, s, { onProgress }) {
   const { geo } = await kit.load('models/kidney/kidney.glb', onProgress);
@@ -56,16 +54,18 @@ const SEG = [
   { id: 'pct', u: 0.4, color: '#E9A15B' }, { id: 'desc', u: 0.55, color: '#7DB9DE' }, { id: 'asc', u: 0.72, color: '#C8CF6A' }, { id: 'dct', u: 0.84, color: '#B48AD0' }, { id: 'cd', u: 1, color: '#58B8A6' }
 ];
 async function buildNephron(kit, s, { onProgress }) {
-  onProgress && onProgress(1); const C = new THREE.Vector3(-3, 3.7, 0), glass = (color) => kit.mat(color, { transparent: true, opacity: 0.6, depthWrite: false, roughness: 0.25, clearcoat: 0.8, side: THREE.DoubleSide });
+  onProgress && onProgress(1); let medM = null; const C = new THREE.Vector3(-3, 3.7, 0), glass = (color) => kit.mat(color, { transparent: true, opacity: 0.6, depthWrite: false, roughness: 0.25, clearcoat: 0.8, side: THREE.DoubleSide });
   // nền: vỏ → tủy, sậm dần theo độ thẩm thấu
   { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), k = g.createLinearGradient(0, 0, 0, 256); k.addColorStop(0, '#D9A08E'); k.addColorStop(0.36, '#D59482'); k.addColorStop(0.4, '#B8685C'); k.addColorStop(1, '#6A2430'); g.fillStyle = k; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const m = kit.add('medulla', new THREE.PlaneGeometry(12.4, 14.4), new THREE.MeshStandardMaterial({ map: t, transparent: true, opacity: 0.5, side: THREE.DoubleSide, roughness: 1 })); m.position.set(0.2, -0.9, -1.9); }
+    const m = medM = kit.add('medulla', new THREE.PlaneGeometry(12.4, 14.4), new THREE.MeshStandardMaterial({ map: t, transparent: true, opacity: 0.5, side: THREE.DoubleSide, roughness: 1 })); m.position.set(0.2, -0.9, -1.9); }
   const pctP = [[-1.95, 3.6, 0], [-1.2, 3.7, 0.2], [-0.5, 4.7, 0.5], [0.3, 5, 0], [0.2, 4.1, -0.6], [-0.7, 3.4, -0.5], [-0.6, 2.6, 0.4], [0.35, 2.9, 0.6], [0.75, 3.6, 0.1], [0.75, 2.6, -0.4], [0.1, 1.9, -0.2], [-0.5, 1.2, 0]];
   const descP = [[-0.6, 0.4, 0], [-0.6, -3, 0], [-0.6, -5.6, 0], [-0.35, -6.6, 0]], ascP = [[0.05, -6.95, 0], [0.45, -6.6, 0], [0.7, -5.6, 0], [0.7, -2.4, 0], [0.75, 0.4, 0], [0.4, 1.5, 0.9], [-1.4, 2.4, 1.1], [-2.7, 5.05, 0.75]];
   const dctP = [[-1.7, 5.6, 0.5], [0.4, 5.8, 0.3], [1.5, 5.2, 0.6], [1.8, 4.2, 0], [2.5, 3.8, -0.4], [2.6, 4.9, 0], [3.2, 5.2, 0.2], [3.9, 4.6, 0]], cdP = [[4, 3, 0], [4, 0, 0], [4, -4, 0], [4, -7.6, 0]];
   const all = curve([...pctP, ...descP, ...ascP, ...dctP, ...cdP]), LEN = 600, S = Array.from({ length: LEN + 1 }, (_, i) => all.getPointAt(i / LEN));
   const uOf = (p) => { let b = 1e9, o = 0; const t = V(p); S.forEach((q, i) => { const d = q.distanceToSquared(t); if (d < b) { b = d; o = i; } }); return o / LEN; }, cuts = [0, uOf(pctP[11]), uOf(ascP[0]), uOf(ascP[7]), uOf(dctP[7]), 1];
   const sub = (a, b, n = 60) => curve(Array.from({ length: n + 1 }, (_, i) => S[Math.round(mix(a, b, i / n) * LEN)])), rad = { pct: () => 0.33, desc: (u) => (u < 0.08 ? mix(0.33, 0.17, u / 0.08) : 0.17), asc: (u) => (u < 0.35 ? 0.17 : mix(0.17, 0.27, clamp((u - 0.35) / 0.1))), dct: () => 0.28, cd: (u) => mix(0.3, 0.44, clamp(u * 3)) };
+  const peri = (() => { const c = sub(cuts[0], cuts[1], 80), fr = c.computeFrenetFrames(160, false); return Array.from({ length: 221 }, (_, i) => { const u = i / 220, p = c.getPointAt(u), k = Math.min(160, Math.floor(u * 160)), t = u * Math.PI * 2 * 9; return p.clone().addScaledVector(fr.normals[k], Math.cos(t) * 0.52).addScaledVector(fr.binormals[k], Math.sin(t) * 0.52); }); })();
+  kit.tube('peritubular', peri, 0.055, kit.mat('#B0384A', { roughness: 0.4 }), { seg: 300, sides: 6 }); // mao mạch quấn quanh ống lượn gần
   SEG.forEach((g, i) => { const m = kit.add(g.id, tubeGeometry(sub(cuts[i], cuts[i + 1], i === 1 ? 40 : 70), rad[g.id], 160, 18), glass(g.color)); m.renderOrder = 20; });
   // tiểu cầu thận trong nang Bowman mở nắp
   const cut = kit.plane([0, 0, 1], [0, 0, 0.35]), B = kit.add('bowman', new THREE.SphereGeometry(1.12, 56, 40).translate(...C.toArray()), kit.mat('#E9C08E', { clippingPlanes: [cut], roughness: 0.4 })); kit.cap(B, cut, new THREE.MeshStandardMaterial({ color: '#B98348' }), { shell: 0.09, size: 8 });
@@ -80,16 +80,30 @@ async function buildNephron(kit, s, { onProgress }) {
   const NA = 44, rnd = seeded(8), aq = kit.instanced('aqp2', new THREE.CylinderGeometry(0.075, 0.075, 0.2, 10), kit.mat('#2BE0C0', { emissive: '#0E8F78', emissiveIntensity: 0.4 }), NA), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), one = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), pa = new THREE.Vector3(), da = new THREE.Vector3(), AQ = Array.from({ length: NA }, (_, i) => ({ a: rnd() * Math.PI * 2, y: mix(2.4, -7, (i + rnd()) / NA) }));
   // dịch lọc: hạt bị hấp thu rời ống ở đúng đoạn của nó
   const ND = 330, dots = kit.dots(null, ND, 0.072, '#FFFFFF'), D = Array.from({ length: ND }, (_, i) => ({ off: i / ND, rank: rnd(), a: rnd() * 6.28, w: rnd(), j: [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5] }));
+  // NKCC2 (nhánh lên dày) và ENaC (ống xa): vị trí trên thành ống, cùng các ion chạy qua
+  const sites = (u0, u1, n, ok = () => true) => { const ix = []; for (let i = Math.round(u0 * LEN); i <= Math.round(u1 * LEN); i++) if (ok(S[i])) ix.push(i); return Array.from({ length: n }, (_, i) => { const p = S[ix[Math.floor(((i + 0.5) / n) * ix.length)]], t = rnd() * 6.283; return { p, d: new THREE.Vector3(Math.cos(t), 0, Math.sin(t)) }; }); };
+  const NK = 28, nkS = sites(cuts[2], cuts[3], NK, (p) => p.y < 0.1 && p.y > -6.2), NE = 18, neS = sites(cuts[3] + 0.015, cuts[4] - 0.01, NE);
+  const nk = kit.instanced('nkcc', new THREE.BoxGeometry(0.17, 0.17, 0.17), kit.mat('#FFFFFF', { roughness: 0.4 }), NK), en = kit.instanced('enac', new THREE.SphereGeometry(0.1, 14, 10), kit.mat('#F59E0B', { roughness: 0.4, emissive: '#B45309', emissiveIntensity: 0.3 }), NE);
+  const ionA = kit.dots(null, 60, 0.055, '#FFFFFF'), ionB = kit.dots(null, 40, 0.055, '#FFFFFF'), teal = new THREE.Color('#37C3B2'), red = new THREE.Color('#E5484D'), gold = new THREE.Color('#FFC93C'), green = new THREE.Color('#4ADE80'), violet = new THREE.Color('#C084FC'); for (let i = 0; i < 60; i++) ionA.color(i, i % 3 ? green : gold); for (let i = 0; i < 40; i++) ionB.color(i, i % 2 ? violet : gold);
   const osmStops = [[60, '#CFEFFF'], [150, '#BFE3F0'], [300, '#F7E38B'], [700, '#EFAA3C'], [1200, '#C2571A']].map(([v, c]) => [v, new THREE.Color(c)]), osmColor = (v) => { for (let i = 1; i < osmStops.length; i++) if (v <= osmStops[i][0]) return q.copy(osmStops[i - 1][1]).lerp(osmStops[i][1], (v - osmStops[i - 1][0]) / (osmStops[i][0] - osmStops[i - 1][0])); return q.copy(osmStops[4][1]); };
   const profile = (u, r) => { // độ thẩm thấu và phần nước còn lại tại vị trí u
     const k = cuts, f = (a, b) => clamp((u - a) / (b - a)), end = clamp(Math.sqrt(r.urine / r.filtrate) * 0.42, 0.015, 0.18);
-    if (u < k[1]) return [300, 1 - 0.65 * f(0, k[1])]; if (u < k[2]) return [mix(300, 1200, f(k[1], k[2])), mix(0.35, 0.2, f(k[1], k[2]))]; if (u < k[3]) return [mix(1200, 100, f(k[2], k[3])), 0.2]; if (u < k[4]) return [mix(100, Math.min(300, Math.max(80, r.osm)), f(k[3], k[4])), mix(0.2, Math.max(end, 0.17), f(k[3], k[4]))]; const g = f(k[4], 1); return [mix(Math.min(300, Math.max(80, r.osm)), r.osm, g), mix(Math.max(end, 0.17), end, g)];
+    if (u < k[1]) return [300, 1 - 0.65 * f(0, k[1])]; if (u < k[2]) return [mix(300, r.peak, f(k[1], k[2])), mix(0.35, 0.2, f(k[1], k[2]))]; if (u < k[3]) return [mix(r.peak, r.ascEnd, f(k[2], k[3])), 0.2]; if (u < k[4]) return [mix(r.ascEnd, Math.min(300, Math.max(80, r.osm)), f(k[3], k[4])), mix(0.2, Math.max(end, 0.17), f(k[3], k[4]))]; const g = f(k[4], 1); return [mix(Math.min(300, Math.max(80, r.osm)), r.osm, g), mix(Math.max(end, 0.17), end, g)];
   };
   return {
     cam: { eye: [0.1, 0.08, 1], at: [0.1, -0.8, 0], r: 7.9, rx: 6.4 },
     update(st, dt) {
-      const r = renal(st.gfr, st.adh); if (dt) st.nflow = (st.nflow + dt * 0.035 * (st.gfr / 125)) % 1;
-      AQ.forEach((a, i) => { const on = (i * 0.618) % 1 < st.adh / 100; da.set(Math.cos(a.a), 0, Math.sin(a.a)); pa.set(4, a.y, 0).addScaledVector(da, 0.43); Q.setFromUnitVectors(up, da); one.setScalar(on ? 1 : 0.0001); aq.setMatrixAt(i, M.compose(pa, Q, one)); }); aq.instanceMatrix.needsUpdate = true;
+      const r = R(st), nkc = nkccOf(st.path); if (dt) st.nflow = (st.nflow + dt * 0.035 * (st.gfr / 125)) % 1;
+      // AQP2 chèn dần vào màng đỉnh theo mức ADH (bay từ túi trong tế bào ra màng)
+      const tg = st.adh / 100; st.aqp = dt ? st.aqp + clamp(tg - st.aqp, -dt * 0.5, dt * 0.5) : tg;
+      AQ.forEach((a, i) => { const k = clamp((st.aqp - ((i * 0.618) % 1)) * 10); da.set(Math.cos(a.a), 0, Math.sin(a.a)); pa.set(4, a.y, 0).addScaledVector(da, 0.43 + (1 - k) * 0.5); Q.setFromUnitVectors(up, da); one.setScalar(Math.max(0.0001, k)); aq.setMatrixAt(i, M.compose(pa, Q, one)); }); aq.instanceMatrix.needsUpdate = true;
+      medM.material.opacity = 0.2 + 0.3 * nkc;
+      // NKCC2 bơm Na⁺, K⁺, 2Cl⁻ ra dịch kẽ; thuốc lợi tiểu quai chặn (đỏ, ion gần như ngừng)
+      const onA = Math.round(60 * mix(0.1, 1, nkc)), onB = Math.round(40 * st.aldo / 100), nEn = Math.round(NE * st.aldo / 100), fl = st.nflow * 14;
+      nkS.forEach((p, i) => { pa.copy(p.p).addScaledVector(p.d, 0.3); one.setScalar(mix(0.65, 1, nkc)); nk.setMatrixAt(i, M.compose(pa, Q.identity(), one)); nk.setColorAt(i, nkc < 0.5 ? red : teal); }); nk.instanceMatrix.needsUpdate = true; nk.instanceColor.needsUpdate = true;
+      neS.forEach((p, i) => { pa.copy(p.p).addScaledVector(p.d, 0.3); one.setScalar(i < nEn ? 1 : 0.0001); en.setMatrixAt(i, M.compose(pa, Q.identity(), one)); }); en.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < 60; i++) { const p = nkS[i % NK], t = (i / 60 + fl) % 1; ionA.set(i, p.p.x + p.d.x * (0.3 + t), p.p.y + (i % 5) * 0.02, p.p.z + p.d.z * (0.3 + t), i < onA ? 1 - t : 0); }
+      for (let i = 0; i < 40; i++) { const p = neS[i % NE], t = (i / 40 + fl * 0.7) % 1, d = i % 2 ? 1.25 - t : 0.3 + t; ionB.set(i, p.p.x + p.d.x * d, p.p.y, p.p.z + p.d.z * d, i < onB ? Math.min(1, t * 5, (1 - t) * 5) : 0); }
       const many = clamp(st.gfr / 125, 0.12, 1.4) / 1.4;
       D.forEach((d, i) => {
         const u = (d.off + st.nflow) % 1; if (d.w > many) { dots.set(i, 0, 0, 0, 0); return; } const [osm, left] = profile(u, r); let k = 1, x = 0, p;
@@ -97,33 +111,37 @@ async function buildNephron(kit, s, { onProgress }) {
         const spread = x ? 0.3 + x * 0.75 : 0; dots.set(i, p.x + d.j[0] * 0.2 + Math.cos(d.a) * spread, p.y + d.j[1] * 0.2 + (x ? Math.sin(d.a) * spread * 0.5 : 0), p.z + d.j[2] * 0.2 + Math.sin(d.a) * spread, k); dots.color(i, x ? q.set('#7CCBFF') : osmColor(osm));
       });
     },
-    anchors: { bowman: [-4.05, 3.4, 0.35], glomerulus: [-3, 3.6, 0.7], afferent: [-5.2, 5.6, 0.2], efferent: [-1.9, 5.5, -0.5], jga: [-3, 5.2, 0.6], pct: [0.3, 5, 0.3], desc: [-0.6, -2.4, 0.2], asc: [0.7, -3.6, 0.2], dct: [2.6, 4.9, 0.3], cd: [4, -1.4, 0.45], aqp2: (st) => (st.adh > 8 ? [4.3, -4.6, 0.3] : null), vasa: [1.6, -5.2, -0.3], medulla: [-4.6, -4.4, -1.8] }
+    anchors: { nkcc: [1.0, -2.6, 0.3], enac: [3.45, 5.1, 0.3], peritubular: [1.2, 3.7, 0.4], osm_cortex: [-5.5, 2.4, -1.8], osm_mid: [-5.5, -2.2, -1.8], osm_tip: [-5.5, -6.3, -1.8], bowman: [-4.05, 3.4, 0.35], glomerulus: [-3, 3.6, 0.7], afferent: [-5.2, 5.6, 0.2], efferent: [-1.9, 5.5, -0.5], jga: [-3, 5.2, 0.6], pct: [0.3, 5, 0.3], desc: [-0.6, -2.4, 0.2], asc: [0.7, -3.6, 0.2], dct: [2.6, 4.9, 0.3], cd: [4, -1.4, 0.45], aqp2: (st) => (st.adh > 8 ? [4.3, -4.6, 0.3] : null), vasa: [1.6, -5.2, -0.3], medulla: [-4.6, -4.4, -1.8] }
   };
 }
 
-export default {
-  id: 'kidney', title: 'Thận & Nephron 3D', en: 'Kidney & Nephron', source: ['kidney'],
-  defaults: { scope: 'one', kcut: 'cut', kdepth: 0, gfr: 125, adh: 50, nflow: 0 },
+const STUDY = {
+  id: 'kidney', code: 'Bio 4.5', feynman: FEYNMAN, anki: ANKI, title: 'Thận & Nephron 3D', en: 'Kidney & Nephron', source: ['kidney'],
+  defaults: { scope: 'one', kcut: 'cut', kdepth: 0, gfr: 125, adh: 50, aldo: 40, path: 'normal', aqp: 0.5, nflow: 0 },
   views: [
     { id: 'kidney', vi: 'Quả thận', en: 'Kidney', build: buildKidney, part: 'pyramid', parts: ['cortex', 'pyramid', 'calyx', 'pelvis', 'sinus', 'capsule', 'artery', 'vein', 'ureter', 'adrenal'], labels: (s) => (s.scope === 'one' ? ['cortex', 'pyramid', 'calyx', 'pelvis', 'artery', 'vein', 'ureter', 'adrenal'] : ['artery', 'vein', 'ureter', 'adrenal']) },
-    { id: 'nephron', vi: 'Nephron', en: 'Nephron', build: buildNephron, part: 'cd', play: ['▶ Cho dịch chảy', '❚❚ Dừng'], parts: ['glomerulus', 'bowman', 'afferent', 'efferent', 'jga', 'pct', 'desc', 'asc', 'dct', 'cd', 'aqp2', 'vasa', 'medulla'], labels: () => ['glomerulus', 'afferent', 'efferent', 'pct', 'desc', 'asc', 'dct', 'cd', 'aqp2', 'medulla'] }
+    { id: 'nephron', vi: 'Nephron', en: 'Nephron', build: buildNephron, part: 'cd', play: ['▶ Cho dịch chảy', '❚❚ Dừng'], parts: ['glomerulus', 'bowman', 'afferent', 'efferent', 'jga', 'pct', 'peritubular', 'desc', 'asc', 'nkcc', 'dct', 'enac', 'cd', 'aqp2', 'vasa', 'medulla', 'osm_cortex', 'osm_mid', 'osm_tip'], labels: () => ['glomerulus', 'pct', 'peritubular', 'desc', 'asc', 'nkcc', 'dct', 'enac', 'cd', 'aqp2', 'osm_cortex', 'osm_tip'] }
   ],
   controls: [
     { view: 'kidney', type: 'seg', id: 'scope', vi: 'Phạm vi', recam: true, options: [['one', 'Thận trái', 'Left kidney'], ['both', 'Hai thận & mạch', 'Both kidneys']] },
     { view: 'kidney', type: 'seg', id: 'kcut', vi: 'Hiển thị', options: [['whole', 'Nguyên vẹn', 'Intact'], ['cut', 'Cắt mở', 'Cutaway']] },
     { view: 'kidney', type: 'range', id: 'kdepth', vi: 'Độ sâu cắt', min: -0.6, max: 0.6, step: 0.05, flip: true, when: (s) => s.kcut === 'cut' },
-    { view: 'nephron', type: 'range', id: 'adh', vi: 'ADH', min: 0, max: 100, step: 1, fmt: (v) => (v < 15 ? 'Rất thấp' : v < 40 ? 'Thấp' : v < 65 ? 'Vừa' : v < 90 ? 'Cao' : 'Tối đa') },
-    { view: 'nephron', type: 'range', id: 'gfr', vi: 'GFR', min: 15, max: 180, step: 1, fmt: (v) => `${v} mL/phút` }
+    { view: 'nephron', type: 'seg', id: 'path', vi: 'Ca bệnh / Thuốc', en: 'Condition / Drug', anim: true, reset: (v) => ({ adh: PATHS[v].adh, gfr: PATHS[v].gfr, aldo: PATHS[v].aldo }), options: Object.entries(PATHS).map(([k, p]) => [k, p.vi, p.en]) },
+    { view: 'nephron', type: 'range', id: 'adh', vi: 'ADH', en: 'ADH (vasopressin)', min: 0, max: 100, step: 1, locked: (s) => s.path === 'di', reset: (v, s) => (s.path === 'loop' ? {} : { path: 'normal' }), fmt: (v) => (v < 15 ? 'Rất thấp' : v < 40 ? 'Thấp' : v < 65 ? 'Vừa' : v < 90 ? 'Cao' : 'Tối đa') },
+    { view: 'nephron', type: 'range', id: 'aldo', vi: 'Aldosterone', en: 'Aldosterone', min: 0, max: 100, step: 1, reset: (v, s) => (s.path === 'loop' ? {} : { path: 'normal' }), fmt: (v) => (v < 25 ? 'Thấp' : v < 60 ? 'Vừa' : 'Cao') },
+    { view: 'nephron', type: 'range', id: 'gfr', vi: 'GFR', en: 'GFR', min: 15, max: 180, step: 1, reset: (v, s) => (s.path === 'loop' ? {} : { path: 'normal' }), fmt: (v) => `${v} mL/phút` }
   ],
-  legend: { nephron: [['#CFEFFF', 'Dịch loãng'], ['#F7E38B', '300 mOsm'], ['#C2571A', 'Dịch đặc'], ['#7CCBFF', 'Được tái hấp thu']] },
-  badges: { desc: () => '300 → 1200 mOsm', asc: () => '1200 → 100 mOsm', cd: (s) => `Nước tiểu ${Math.round(renal(s.gfr, s.adh).osm)} mOsm`, pct: () => 'Tái hấp thu ~65%' },
+  legend: { nephron: [['#CFEFFF', 'Dịch loãng'], ['#F7E38B', '300 mOsm'], ['#C2571A', 'Dịch đặc'], ['#7CCBFF', 'Được tái hấp thu'], ['#37C3B2', 'NKCC2 hoạt động'], ['#E5484D', 'NKCC2 bị chặn'], ['#FFC93C', 'Na⁺'], ['#4ADE80', 'Cl⁻'], ['#C084FC', 'K⁺'], ['#2BE0C0', 'AQP2']] },
+  badges: { desc: (s) => `300 → ${R(s).peak} mOsm`, asc: (s) => `${R(s).peak} → ${Math.round(R(s).ascEnd)} mOsm`, cd: (s) => `Nước tiểu ${Math.round(R(s).osm)} mOsm`, pct: () => 'Tái hấp thu ~65%', osm_cortex: () => '300 mOsm/L', osm_mid: (s) => `~${Math.round((300 + R(s).peak) / 2)} mOsm/L`, osm_tip: (s) => `${R(s).peak} mOsm/L` },
   status(view, s) {
     if (view === 'kidney') return { vi: 'Đường đi của nước tiểu', en: 'Urine pathway', rows: [['Lọc máu', 'Vỏ thận'], ['Cô đặc', 'Tủy thận'], ['Gom', 'Đài → bể thận'], ['Dẫn đi', 'Niệu quản']], text: 'Nước tiểu rời đỉnh tháp thận (nhú thận), nhỏ vào đài thận nhỏ, đài thận lớn, bể thận rồi xuống niệu quản tới bàng quang.', trap: 'Cầu thận chỉ có ở VỎ. Quai Henle và ống góp đi sâu vào TỦY.' };
-    const r = renal(s.gfr, s.adh), hi = s.adh >= 65, lo = s.adh < 40;
-    return { vi: hi ? 'ADH cao: giữ nước' : lo ? 'ADH thấp: thải nước' : 'ADH vừa phải', en: hi ? 'Antidiuresis' : lo ? 'Water diuresis' : 'Normal hydration', rows: [['Dịch lọc', `${r.filtrate.toFixed(0)} L/ngày`], ['Nước tiểu', `${r.urine.toFixed(1)} L/ngày`], ['Độ đặc', `${Math.round(r.osm)} mOsm`], ['Nước thu lại', `${r.reabs.toFixed(1)}%`]],
+    const r = R(s), hi = s.adh >= 65, lo = s.adh < 40, pi = PATH_INFO[s.path], rows = [['Dịch lọc', `${r.filtrate.toFixed(0)} L/ngày`], ['Nước tiểu', `${r.urine.toFixed(1)} L/ngày`], ['Độ đặc', `${Math.round(r.osm)} mOsm`], ['Gradient tủy', `300 → ${r.peak} mOsm`], ['Na⁺ thải (FENa)', `${r.fena.toFixed(1)}%`], ['Nước thu lại', `${r.reabs.toFixed(1)}%`]];
+    if (pi && s.path !== 'normal') return { vi: pi.vi, en: pi.en, rows, text: pi.text, trap: pi.trap };
+    return { vi: hi ? 'ADH cao: giữ nước' : lo ? 'ADH thấp: thải nước' : 'ADH vừa phải', en: hi ? 'Antidiuresis' : lo ? 'Water diuresis' : 'Normal hydration', rows,
       text: (hi ? 'ADH gắn thụ thể V2, đưa kênh AQP2 ra màng đỉnh ống góp. Nước đi theo gradient thẩm thấu vào tủy: nước tiểu ít và đặc.' : lo ? 'Ít kênh AQP2 trên ống góp nên nước ở lại trong lòng ống: nước tiểu nhiều và loãng.' : 'Một phần kênh AQP2 đang mở, nước tiểu có độ đặc trung bình.') + (s.gfr < 60 ? ' GFR thấp: máu được lọc ít hơn, urea và creatinine trong máu tăng.' : ''), trap: s.gfr < 60 ? 'GFR giảm thì creatinine máu TĂNG. Co tiểu động mạch ĐẾN làm giảm GFR; co nhẹ tiểu động mạch ĐI làm tăng áp suất lọc.' : lo ? 'Rượu ức chế ADH nên gây tiểu nhiều. Đái tháo NHẠT là do thiếu hoặc kháng ADH, không liên quan đường huyết.' : 'ADH tăng tái hấp thu NƯỚC; aldosterone tăng tái hấp thu Na⁺. ADH do vùng dưới đồi tổng hợp, thùy sau tuyến yên giải phóng.' };
   },
   parts: {
+    ...PARTS,
     cortex: P('Renal cortex', 'Vỏ thận', 'Lớp ngoài, chứa tiểu cầu thận, ống lượn gần và ống lượn xa. Phần vỏ xen giữa các tháp là cột thận.', '~300 mOsm/L', 'Mọi cầu thận đều nằm ở vỏ.'),
     pyramid: P('Medullary pyramid', 'Tháp tủy thận', 'Khối nón có vân dọc do quai Henle, mạch thẳng và ống góp chạy song song. Đỉnh tháp là nhú thận.', '~8–18 tháp mỗi thận', 'Càng vào sâu trong tủy càng ưu trương, tới ~1200 mOsm/L.'),
     calyx: P('Renal calyces', 'Đài thận', 'Các chén hứng nước tiểu từ nhú thận, dồn về bể thận.', 'Đài nhỏ → đài lớn', 'Từ đây trở đi nước tiểu không đổi thành phần nữa.'),
@@ -150,3 +168,5 @@ export default {
   },
   note: 'Mặt ngoài thận, mạch thận, niệu quản và tuyến thượng thận là hình BodyParts3D. Bể thận và các đài thận có trong lưới niệu quản của nguồn; phần này được thu nhỏ lại để chừa chỗ cho tủy. Nguồn không có vỏ, tháp và xoang thận riêng, nên chúng được dựng theo giải phẫu điển hình, với nhú thận đặt ở đầu các đài. Nephron là hình dựng, không đúng tỉ lệ. Lượng và độ đặc nước tiểu tính bằng mô hình rút gọn (thải ~600 mOsm chất tan mỗi ngày), chỉ để thấy xu hướng.'
 };
+for (const k in LESION) STUDY.parts[k].lesion = LESION[k];
+export default STUDY;

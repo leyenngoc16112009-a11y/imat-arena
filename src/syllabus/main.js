@@ -141,6 +141,7 @@ const topicHTML = (t) => `
       <button type="button" class="syl-btn syl-notebtn" data-act="note" aria-controls="syl-note-${t.id}">Ghi chú</button>
       ${learnBtn(t)}
       ${t.lab ? `<button type="button" class="syl-btn syl-lab" data-act="lab" aria-label="Mở Lab: ${t.vi}">🔬 Mở Lab</button>` : ''}
+      ${t.lab3d ? `<button type="button" class="syl-btn syl-lab" data-act="lab3d" aria-label="Mở Lab 3D: ${t.vi}">🧊 Lab 3D</button>` : ''}
     </div>
     <div class="syl-note" id="syl-note-${t.id}" hidden>
       <textarea aria-label="Ghi chú: ${t.vi}" placeholder="Lỗi hay mắc, tên bộ thẻ Anki..."></textarea><small aria-live="polite"></small>
@@ -297,6 +298,7 @@ function onClick(e) {
       if (openNotes.has(id)) btn.closest('.syl-topic').querySelector('textarea').focus();
       return;
     case 'lab': openLab(byId.get(id).lab); return;
+    case 'lab3d': openLab(byId.get(id).lab3d); return;
     case 'learn': openLesson(byId.get(btn.dataset.topic)); return;
     case 'sort': sort = btn.dataset.sort; placeRows(root); break;
     case 'filter': filter = btn.dataset.filter; touched.clear(); break;
