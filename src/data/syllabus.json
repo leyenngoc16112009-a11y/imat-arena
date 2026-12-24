@@ -106,7 +106,8 @@
      "lessons": [
       "bio-4-3"
      ],
-     "lab": "digestive"
+     "lab": "digestive",
+     "lab3d": "gut_3d"
     },
     {
      "id": "bio-endocrine",
@@ -148,7 +149,8 @@
       "bio-4-5",
       "bio-4-1"
      ],
-     "lab": "sarcomere"
+     "lab": "sarcomere",
+     "lab3d": "sarcomere_3d"
     },
     {
      "id": "bio-reproduction",

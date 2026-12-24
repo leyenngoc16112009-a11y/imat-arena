@@ -1,10 +1,10 @@
 // Bio 4.6 · 3D — Sarcomere. Chiều dài tính bằng µm; sợi không đổi chiều dài, mọi băng suy ra từ khoảng cách hai vạch Z.
-import { THREE, V, clamp, smooth, mix } from '../engine.js';
-const P = (en, vi, role, metrics, trap) => ({ en, vi, role, metrics, trap });
-export const THICK = 1.6, THIN = 1.0, L0 = 2.5, L1 = 2.0, U = 5; // U: đơn vị vẽ trên 1 µm
-export function bands(c) { const L = mix(L0, L1, clamp(c)); return { L, A: THICK, I: L - THICK, H: Math.max(0, L - 2 * THIN), overlap: Math.min(THIN - (L - THICK) / 2, THICK / 2) }; }
-// Trạng thái cầu ngang theo Ca²⁺ và ATP
-export function regime(s) { return s.atp ? (s.ca ? 'contract' : 'relax') : 'rigor'; }
+import { THREE, clamp, smooth, mix } from '../engine.js';
+import { THICK, THIN, L0, bands, regime, pathoOf, PATHO } from './sarcomere-physio.js';
+import { bandChart } from './sarcomere-charts.js';
+import { sarcomereSvg } from './sarcomere-fallback.js';
+import { PARTS, MODE, FEYNMAN, ANKI } from '../data/sarcomere.js';
+const U = 5; // đơn vị vẽ trên 1 µm
 
 async function build(kit, s, { onProgress }) {
   onProgress && onProgress(1); const D = 1.02, thick = [[0, 0]], thin = [], TAU = Math.PI * 2; for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + Math.PI / 6; thick.push([Math.cos(a) * D, Math.sin(a) * D]); }
@@ -30,6 +30,14 @@ async function build(kit, s, { onProgress }) {
   const HD = []; TK.forEach(([y, z]) => { TN.filter((a) => Math.hypot(a[0] - y, a[1] - z) < 0.62).forEach((a, k) => { for (const e of [-1, 1]) for (let i = 0; i < 7; i++) HD.push({ x: e * (0.55 + (i + (k % 3) / 3) * 0.47), e, y, z, dy: a[0] - y, dz: a[1] - z, ph: (i * 0.37 + k * 0.23 + (e > 0 ? 0.5 : 0)) % 1 }); }); });
   const neck = kit.instanced('head', new THREE.CylinderGeometry(0.022, 0.028, 1, 7).translate(0, 0.5, 0), kit.mat('#E08A5A'), HD.length), knob = kit.instanced('head', new THREE.IcosahedronGeometry(0.075, 1), kit.mat('#FFFFFF', { roughness: 0.4 }), HD.length), up = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), qt = new THREE.Quaternion(), M = new THREE.Matrix4(), S = new THREE.Vector3(), c = new THREE.Color();
   const NCa = 60, ca = kit.dots('calcium', NCa, 0.06, '#F5D13B'), CA = Array.from({ length: NCa }, (_, i) => { const h = i % 2, t = TN[i % TN.length], k = 1 + (Math.floor(i / 2) % 7), x = (k / 7.3) * THIN * U, a = (x / (THIN * U)) * NB * 0.48 + 1.1; return { h, x, y: t[0] + Math.cos(a) * 0.27, z: t[1] + Math.sin(a) * 0.27, far: 2.6 + ((i * 0.618) % 1) * 0.7, a: i * 2.4 }; });
+  // vị trí gắn myosin trên actin: nằm đúng dưới tropomyosin lúc nghỉ, lộ ra khi tropomyosin xoay đi
+  const sites = half.map((g, h) => { const dir = h ? -1 : 1, m = kit.instanced('site', new THREE.SphereGeometry(0.052, 10, 8), kit.mat('#FFFFFF', { roughness: 0.4 }), TN.length * 9, g); let k = 0; TN.forEach(([y, z]) => { for (let i = 0; i < 9; i++) { const x = ((i + 0.5) / 9.3) * THIN * U, a = (x / (THIN * U)) * NB * 0.48 + 1.1; O.position.set(x * dir, y + Math.cos(a) * 0.125, z + Math.sin(a) * 0.125); O.updateMatrix(); m.setMatrixAt(k++, O.matrix); } }); return m; });
+  const siteOff = new THREE.Color('#D23B3B'), siteOn = new THREE.Color('#5CF08A'), siteNow = new THREE.Color();
+  // tô băng: cam = NGẮN LẠI (I, H), xanh lá = KHÔNG ĐỔI (A)
+  const sleeve = (color, r, opacity = 0.24) => { const m = kit.add(null, new THREE.CylinderGeometry(r, r, 1, 6, 1, true).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = ROLL + Math.PI / 6; m.renderOrder = 20; return m; };
+  const sA = sleeve('#35D07F', 2.02), sH = sleeve('#FF9F1C', 1.72, 0.34), sI = [sleeve('#FF9F1C', 2.02), sleeve('#FF9F1C', 2.02)];
+  // bóng mờ vị trí vạch Z lúc giãn, để thấy quãng đường đã trượt
+  const ghosts = [-1, 1].map((e) => { const m = kit.add(null, new THREE.TorusGeometry(1.86, 0.018, 6, 6).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#E7DCC2', transparent: true, opacity: 0.45 })); m.position.x = (e * L0 * U) / 2; m.rotation.x = ROLL + Math.PI / 6; return m; });
   // thước đo băng ở phía dưới
   const bar = (part, color, y) => { const m = kit.add(part, new THREE.BoxGeometry(1, 0.13, 0.13), new THREE.MeshStandardMaterial({ color, roughness: 0.5 })); m.position.set(0, y, 0.6); return m; }, bA = bar('aband', '#B8475C', -2.45), bH = bar('hzone', '#9C6BC0', -2.75), bI = [bar('iband', '#4FA9C9', -2.45), bar('iband', '#4FA9C9', -2.45)];
   const okA = new THREE.Color('#F7C23C'), off = new THREE.Color('#C98C6B'), stiff = new THREE.Color('#E8453A');
@@ -43,47 +51,40 @@ async function build(kit, s, { onProgress }) {
       const b = bands(st.c), hz = (b.L * U) / 2; half[0].position.x = -hz; half[1].position.x = hz; const edge = (THICK * U) / 2;
       tit.forEach(([m, e]) => { const len = hz - edge; m.position.x = e < 0 ? -hz : edge; m.scale.x = len; });
       bA.scale.x = b.A * U; bH.scale.x = Math.max(0.0001, b.H * U); bH.visible = b.H > 0.005; bI.forEach((m, i) => { const w = (b.I / 2) * U; m.scale.x = w; m.position.x = (i ? 1 : -1) * (edge + w / 2); });
-      tropo.forEach(({ t, y, z }) => { const a = -0.32 * st.bound; t.rotation.x = a; const cs = Math.cos(a), sn = Math.sin(a); t.position.set(0, y - (y * cs - z * sn), z - (y * sn + z * cs)); });
+      const show = (k) => st.hi === 'both' || st.hi === k;
+      sA.visible = show('same'); sA.scale.x = b.A * U; sH.visible = show('short') && b.H > 0.005; sH.scale.x = Math.max(0.0001, b.H * U); sI.forEach((m, i) => { const w = (b.I / 2) * U; m.visible = show('short'); m.scale.x = w; m.position.x = (i ? 1 : -1) * (edge + w / 2); });
+      ghosts.forEach((m) => { m.visible = st.c > 0.04; });
+      siteNow.copy(siteOff).lerp(siteOn, st.bound); sites.forEach((m) => { for (let i = 0; i < m.count; i++) m.setColorAt(i, siteNow); m.instanceColor.needsUpdate = true; });
+      tropo.forEach(({ t, y, z }) => { const a = -0.95 * st.bound; t.rotation.x = a; const cs = Math.cos(a), sn = Math.sin(a); t.position.set(0, y - (y * cs - z * sn), z - (y * sn + z * cs)); });
       HD.forEach((h, i) => { const inner = hz - THIN * U, over = Math.abs(h.x) >= inner + 0.05, can = over && (mode === 'rigor' || (mode === 'contract' && st.bound > 0.6)); let reach = 0.45, tilt = 0.2, col = off;
         if (can && mode === 'rigor') { reach = 0.8; tilt = -0.24; col = stiff; } else if (can) { const p = (st.cyc + h.ph) % 1; const on = p < 0.55; reach = on ? 0.8 : 0.52; tilt = on ? mix(0.22, -0.24, smooth(0.12, 0.5, p)) : mix(-0.24, 0.22, smooth(0.6, 0.95, p)); col = on ? okA : off; }
         const l = Math.hypot(h.dy, h.dz); A.set(h.x, h.y + (h.dy / l) * 0.12, h.z + (h.dz / l) * 0.12); B.set(h.x + h.e * tilt * 0.9, h.y + h.dy * reach, h.z + h.dz * reach); q.copy(B).sub(A); const len = q.length(); qt.setFromUnitVectors(up, q.normalize()); neck.setMatrixAt(i, M.compose(A, qt, S.set(1, len, 1))); knob.setMatrixAt(i, M.compose(B, qt, S.set(1, 1.25, 1))); knob.setColorAt(i, c.copy(col)); });
       neck.instanceMatrix.needsUpdate = knob.instanceMatrix.needsUpdate = true; knob.instanceColor.needsUpdate = true;
       CA.forEach((k, i) => { const x = (k.h ? 1 : -1) * (hz - k.x), t = st.bound; ca.set(i, x, mix(Math.cos(k.a) * k.far, k.y, t), mix(Math.sin(k.a) * k.far, k.z, t), 1); });
     },
-    anchors: { zdisc: (st) => [-(bands(st.c).L * U) / 2, 1.7, 0], mline: [0, 0.95, 0.4], myosin: [1.1, TK[2][0], TK[2][1] + 0.1], actin: (st) => (st.close ? nearest(thr, -1.4, 0.9, 1.6) : [(bands(st.c).L * U) / 2 - 1.3, 1.15, 0.6]), titin: (st) => [-(bands(st.c).L * U) / 2 + 0.5 * bands(st.c).I * U * 0.5, -0.3, 0.9], aband: [2.6, -2.45, 0.66], iband: (st) => [(THICK * U) / 2 + (bands(st.c).I * U) / 4, -2.45, 0.66], hzone: (st) => (bands(st.c).H > 0.01 ? [0, -2.75, 0.66] : null), head: (st) => nearest(knob, st.close ? -1.6 : -2.2, 0.2, 1.4), tropomyosin: (st) => (st.close ? tropAt(-3) : null), troponin: (st) => (st.close ? nearest(tn[0], -3, 0, 1.6) : null), calcium: (st) => (st.close && st.ca ? nearest(ca.mesh, -1.7, 0.9, 1.4) : null) }
+    anchors: { zdisc: (st) => [-(bands(st.c).L * U) / 2, 1.7, 0], mline: [0, 0.95, 0.4], myosin: [1.1, TK[2][0], TK[2][1] + 0.1], actin: (st) => (st.close ? nearest(thr, -1.4, 0.9, 1.6) : [(bands(st.c).L * U) / 2 - 1.3, 1.15, 0.6]), titin: (st) => [-(bands(st.c).L * U) / 2 + 0.5 * bands(st.c).I * U * 0.5, -0.3, 0.9], aband: [2.6, -2.45, 0.66], iband: (st) => [(THICK * U) / 2 + (bands(st.c).I * U) / 4, -2.45, 0.66], hzone: (st) => (bands(st.c).H > 0.01 ? [0, -2.75, 0.66] : null), head: (st) => nearest(knob, st.close ? -1.6 : -2.2, 0.2, 1.4), tropomyosin: (st) => (st.close ? tropAt(-3) : null), troponin: (st) => (st.close ? nearest(tn[0], -3, 0, 1.6) : null), calcium: (st) => (st.close && st.ca ? nearest(ca.mesh, -1.7, 0.9, 1.4) : null), site: (st) => (st.close ? nearest(sites[0], -2.2, 0.6, 1.6) : null) }
   };
 }
 
-const MODE = {
-  contract: ['Đang co', 'Contraction', 'Ca²⁺ gắn troponin, tropomyosin xê dịch và lộ vị trí gắn trên actin. Đầu myosin gắn, gập, rồi ATP mới tách nó ra để bắt đầu chu kỳ kế tiếp.', 'Sợi actin và myosin KHÔNG ngắn lại, chúng trượt lên nhau. Băng A giữ nguyên; băng I và vùng H hẹp lại.'],
-  relax: ['Đang giãn', 'Relaxation', 'Ca²⁺ được bơm SERCA đưa về lưới nội chất cơ. Tropomyosin che lại vị trí gắn, cầu ngang không hình thành được nên sarcomere dài ra.', 'Giãn cơ cũng TỐN ATP: để tách cầu ngang và để bơm Ca²⁺ về lưới nội chất cơ.'],
-  rigor: ['Cứng cơ (không có ATP)', 'Rigor', 'Không có ATP thì đầu myosin không tách khỏi actin. Cầu ngang bị khóa, sarcomere giữ nguyên chiều dài.', 'ATP cần để TÁCH đầu myosin khỏi actin. Hết ATP sau khi chết gây co cứng tử thi (rigor mortis).']
-};
+const um = (v) => `${v.toFixed(2)} µm`;
 export default {
-  id: 'sarcomere', title: 'Bên trong Sarcomere 3D', en: 'Inside a Sarcomere', source: [],
-  defaults: { c: 0.1, ca: true, atp: true, bound: 1, cyc: 0, close: false },
-  views: [{ id: 'sarcomere', vi: 'Sarcomere', en: 'Sarcomere', build, part: 'aband', play: ['▶ Chạy', '❚❚ Dừng'], parts: ['zdisc', 'mline', 'aband', 'iband', 'hzone', 'myosin', 'head', 'actin', 'tropomyosin', 'troponin', 'calcium', 'titin'], labels: (s) => (s.close ? ['head', 'actin', 'myosin', 'tropomyosin', 'troponin', 'calcium'] : ['zdisc', 'mline', 'myosin', 'actin', 'head', 'aband', 'iband', 'hzone', 'titin']) }],
+  id: 'sarcomere', code: 'Bio 4.6', title: 'Bên trong Sarcomere 3D', en: 'Inside a Sarcomere', source: [], feynman: FEYNMAN, anki: ANKI, fallback: sarcomereSvg,
+  defaults: { c: 0.1, ca: true, atp: true, patho: 'normal', hi: 'both', bound: 1, cyc: 0, close: false },
+  views: [{ id: 'sarcomere', vi: 'Sarcomere', en: 'Sarcomere', build, part: 'aband', play: ['▶ Chạy', '❚❚ Dừng'], parts: ['zdisc', 'mline', 'aband', 'iband', 'hzone', 'myosin', 'head', 'actin', 'site', 'tropomyosin', 'troponin', 'calcium', 'titin'], labels: (s) => (s.close ? ['head', 'actin', 'site', 'myosin', 'tropomyosin', 'troponin', 'calcium'] : ['zdisc', 'mline', 'myosin', 'actin', 'head', 'aband', 'iband', 'hzone', 'titin']) }],
   controls: [
-    { view: 'sarcomere', type: 'range', id: 'c', vi: 'Mức co', min: 0, max: 1, step: 0.005, stops: true, locked: (s) => !s.atp, fmt: (v) => `Z–Z ${bands(v).L.toFixed(2)} µm` },
-    { view: 'sarcomere', type: 'toggle', id: 'ca', vi: 'Ca²⁺' }, { view: 'sarcomere', type: 'toggle', id: 'atp', vi: 'ATP' },
-    { view: 'sarcomere', type: 'toggle', id: 'close', vi: 'Cận cảnh cầu ngang', recam: true, plain: true }
+    { view: 'sarcomere', type: 'range', id: 'c', vi: 'Mức co', en: 'Contraction', min: 0, max: 1, step: 0.005, stops: true, locked: (s) => !s.atp, fmt: (v) => `Z–Z ${um(bands(v).L)}` },
+    { view: 'sarcomere', type: 'seg', id: 'patho', vi: 'Bệnh lý', en: 'Pathology', anim: true, reset: (v) => PATHO[v], options: [['normal', 'Bình thường', 'Normal'], ['rigor', 'Cứng tử thi · ATP = 0', 'Rigor mortis'], ['noca', 'Không có Ca²⁺', 'No Ca²⁺']] },
+    { view: 'sarcomere', type: 'seg', id: 'hi', vi: 'Tô băng', en: 'Highlight bands', options: [['both', 'Cả hai', 'Both'], ['short', 'Ngắn lại: I, H', 'Shorten'], ['same', 'Không đổi: A', 'Constant'], ['off', 'Tắt', 'Off']] },
+    { view: 'sarcomere', type: 'toggle', id: 'ca', vi: 'Ca²⁺', reset: (v, s) => (v || s.atp ? { patho: pathoOf(s) } : { ...PATHO.noca, patho: 'noca' }) }, { view: 'sarcomere', type: 'toggle', id: 'atp', vi: 'ATP', reset: (v, s) => (v ? { patho: pathoOf(s) } : { ...PATHO.rigor, patho: 'rigor' }) },
+    { view: 'sarcomere', type: 'toggle', id: 'close', vi: 'Cận cảnh cầu ngang', recam: true, plain: true },
+    { view: 'sarcomere', type: 'chart', id: 'bandc', vi: 'Chiều dài các băng', en: 'Band lengths', draw: bandChart }
   ],
-  legend: { sarcomere: [['#B8475C', 'Myosin · băng A'], ['#4FA9C9', 'Actin · băng I'], ['#9C6BC0', 'Vạch M · vùng H'], ['#F5D13B', 'Ca²⁺']] },
-  badges: { aband: () => `${THICK.toFixed(2)} µm, không đổi`, iband: (s) => `${bands(s.c).I.toFixed(2)} µm`, hzone: (s) => `${bands(s.c).H.toFixed(2)} µm` },
-  status(view, s) { const b = bands(s.c), m = MODE[regime(s)]; return { vi: m[0], en: m[1], rows: [['Sarcomere (Z–Z)', `${b.L.toFixed(2)} µm`], ['Băng A', `${b.A.toFixed(2)} µm`], ['Băng I', `${b.I.toFixed(2)} µm`], ['Vùng H', `${b.H.toFixed(2)} µm`]], text: m[2], trap: m[3] }; },
-  parts: {
-    zdisc: P('Z disc', 'Vạch Z', 'Ranh giới hai đầu của một sarcomere, nơi các sợi actin gắn vào. Khi co, hai vạch Z tiến lại gần nhau.', 'Z tới Z = một sarcomere', 'Sarcomere là đoạn giữa hai vạch Z liên tiếp, không phải giữa hai vạch M.'),
-    mline: P('M line', 'Vạch M', 'Đường giữa sarcomere, giữ các sợi myosin thẳng hàng.', 'Giữa vùng H', 'Vạch M giữ MYOSIN; vạch Z giữ ACTIN.'),
-    aband: P('A band', 'Băng A', 'Dài bằng đúng sợi myosin, gồm cả phần chồng lấp với actin. Trông sẫm dưới kính hiển vi.', '~1,6 µm', 'Băng A KHÔNG đổi khi co cơ. Đây là câu hỏi lặp lại nhiều nhất của phần này.'),
-    iband: P('I band', 'Băng I', 'Vùng chỉ có actin, nằm hai bên vạch Z và thuộc hai sarcomere liền nhau. Trông sáng.', 'Hẹp lại khi co', 'I và H hẹp lại, A ở yên.'),
-    hzone: P('H zone', 'Vùng H', 'Phần giữa băng A chỉ có myosin, không chồng lấp actin.', 'Có thể biến mất khi co mạnh', 'Vùng H nằm TRONG băng A.'),
-    myosin: P('Thick filament (myosin)', 'Sợi dày (myosin)', 'Bó các phân tử myosin, đuôi quay vào giữa, đầu hướng ra hai phía.', '~15 nm × 1,6 µm', 'Sợi DÀY là myosin, sợi MẢNH là actin.'),
-    head: P('Myosin head (cross-bridge)', 'Đầu myosin (cầu ngang)', 'Vừa gắn actin vừa là enzyme ATPase. Thủy phân ATP "lên cò" đầu myosin; nhả Pi và ADP gây cú gập kéo actin vào giữa.', '~10 nm mỗi cú gập', 'ATP GẮN vào thì đầu myosin TÁCH ra. ATP THỦY PHÂN thì đầu myosin lên cò.'),
-    actin: P('Thin filament (actin)', 'Sợi mảnh (actin)', 'Hai chuỗi hạt actin xoắn vào nhau, mang vị trí gắn myosin và gắn một đầu vào vạch Z.', '~7 nm × 1,0 µm', 'Sợi actin trượt VÀO GIỮA, không co ngắn.'),
-    tropomyosin: P('Tropomyosin', 'Tropomyosin', 'Sợi protein nằm dọc actin, che vị trí gắn myosin lúc cơ nghỉ.', 'Che ~7 đơn vị actin', 'Tropomyosin CHE vị trí gắn; troponin là chỗ Ca²⁺ gắn vào.'),
-    troponin: P('Troponin complex', 'Phức hợp troponin', 'Ba tiểu đơn vị: C gắn Ca²⁺, I ức chế, T gắn tropomyosin.', 'TnC · TnI · TnT', 'Ca²⁺ gắn TROPONIN C ở cơ vân. Ở cơ trơn Ca²⁺ gắn CALMODULIN.'),
-    calcium: P('Calcium ions', 'Ion Ca²⁺', 'Được giải phóng từ lưới nội chất cơ khi điện thế hoạt động chạy xuống ống T.', 'Từ lưới nội chất cơ', 'Nguồn Ca²⁺ của cơ xương là lưới nội chất cơ. Cơ tim cần thêm Ca²⁺ ngoại bào.'),
-    titin: P('Titin', 'Titin', 'Protein đàn hồi khổng lồ nối vạch Z với myosin, giữ myosin ở giữa và giúp cơ hồi lại.', 'Protein lớn nhất của người', 'Lực đàn hồi THỤ ĐỘNG của cơ khi bị kéo dài chủ yếu do titin.')
+  legend: { sarcomere: [['#B8475C', 'Myosin'], ['#4FA9C9', 'Actin'], ['#9C6BC0', 'Vạch M'], ['#F5D13B', 'Ca²⁺'], ['#FF9F1C', 'Vùng tô cam: NGẮN LẠI'], ['#35D07F', 'Vùng tô xanh: KHÔNG ĐỔI'], ['#D23B3B', 'Vị trí gắn bị che'], ['#5CF08A', 'Vị trí gắn đã lộ']] },
+  badges: { aband: () => `= ${um(THICK)} không đổi`, iband: (s) => `▼ ngắn lại · ${um(bands(s.c).I)}`, hzone: (s) => `▼ ngắn lại · ${um(bands(s.c).H)}` },
+  status(view, s) {
+    const b = bands(s.c), r = regime(s), m = MODE[r];
+    return { vi: m[0], en: m[1], rows: [['ATP', s.atp ? 'Có' : '0'], ['Ca²⁺ bào tương', s.ca ? 'Cao' : 'Rất thấp'], ['Vị trí gắn', s.ca ? 'Đã lộ' : 'Bị che'], ['Cầu ngang', { contract: 'Gắn, gập, tách', relax: 'Không hình thành', rigor: 'BỊ KHÓA' }[r]], ['Sarcomere (Z–Z) ▼', um(b.L)], ['Băng A (không đổi)', um(b.A)], ['Băng I ▼', um(b.I)], ['Vùng H ▼', um(b.H)]], text: m[2], trap: m[3] };
   },
+  parts: PARTS,
   note: 'Hình dựng minh họa. Chiều dài theo trục đúng theo tỉ lệ (myosin 1,6 µm, actin 1,0 µm, sarcomere 2,5 → 2,0 µm); bề ngang, số đầu myosin và tốc độ được phóng đại hoặc giản lược để dễ nhìn. Nhịp của từng đầu myosin không phải động học thật.'
 };

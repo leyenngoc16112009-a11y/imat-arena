@@ -37,7 +37,7 @@ function createLab(id) {
     $('.h3-ctl').innerHTML = `${view.play || of('range') ? `<div class="h3-row">${view.play ? '<button type="button" class="h3-btn h3-play" data-act="play"></button>' : ''}${of('range')}</div>` : ''}${of('seg')}
       <div class="h3-row">${of('toggle')}<button type="button" class="h3-btn" data-act="labels">Nhãn</button><button type="button" class="h3-btn" data-act="view">Về góc nhìn</button><button type="button" class="h3-btn anat-zoom-btn" data-act="zoom">⤢ Phóng to</button></div>
       ${of('chart') ? `<div class="h3-charts">${of('chart')}</div>` : ''}${study.feynman ? `<div class="h3-row h3-act"><div class="h3-seg" role="group" aria-label="Ngôn ngữ | Language"><button type="button" data-lang="vi">VI</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="both">Song ngữ</button></div><button type="button" class="h3-btn" data-act="quiz">Chế độ Ẩn nhãn / Tự đoán<small lang="en">Blind Quiz</small></button><button type="button" class="h3-btn" data-act="feyn">Feynman 30s</button><button type="button" class="h3-btn" data-act="anki">⬇ Anki .tsv</button></div>` : ''}
-      ${study.legend[view.id] ? `<div class="h3-key">${study.legend[view.id].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>` : ''}`;
+      ${!quiz && study.legend[view.id] ? `<div class="h3-key">${study.legend[view.id].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>` : ''}`;
     $('.h3-parts').innerHTML = view.parts.map((p, i) => hide(p) ? `<button type="button" data-part="${p}">? ${i + 1}</button>` : `<button type="button" data-part="${p}" title="${esc(study.parts[p].en)}">${lang === 'en' ? study.parts[p].en : study.parts[p].vi}</button>`).join('');
     $('.h3-credit').innerHTML = study.source.includes(view.id) ? 'BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>' : study.credit || 'Hình dựng minh họa, không đúng tỉ lệ';
     $('.h3-tags').replaceChildren(); $('.h3-lines').replaceChildren(); box = {}; sig = '';
@@ -96,7 +96,7 @@ function createLab(id) {
   function frame() { if (!stage || !stage.view || opening) return; labels(); status(); sync(); if (window.IMAT_ZOOM && window.IMAT_ZOOM.sync) window.IMAT_ZOOM.sync(); }
 
   // ---- Vòng đời: mở khi tab hiện, trả hết bộ nhớ GPU khi tab ẩn
-  const say = (t, retry) => { wait.hidden = false; wait.innerHTML = t + (retry ? '<button type="button" class="h3-btn" data-act="retry">Thử lại</button>' : ''); };
+  const say = (t, retry) => { wait.hidden = false; wait.innerHTML = (retry && study && study.fallback ? `<div class="h3-flat">${study.fallback(state, view.id)}</div>` : '') + t + (retry ? '<button type="button" class="h3-btn" data-act="retry">Thử lại</button>' : ''); };
   function close() { job++; opening = null; feynStop(); if (stage) { stage.dispose(); stage = null; } $('.h3-tags').replaceChildren(); $('.h3-lines').replaceChildren(); box = {}; }
   function open() {
     if (stage || opening || !shown(root)) return opening; const my = ++job; say('Đang tải mô hình 3D…');
