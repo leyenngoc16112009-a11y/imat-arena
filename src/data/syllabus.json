@@ -1,0 +1,356 @@
+{
+ "version": 1,
+ "exam": {
+  "totalQuestions": 60
+ },
+ "tags": {
+  "shared": "Trùng THPTQG",
+  "imat": "Riêng IMAT"
+ },
+ "subjects": [
+  {
+   "id": "bio",
+   "vi": "Sinh học",
+   "en": "Biology",
+   "questions": 23,
+   "topics": [
+    {
+     "id": "bio-biochem-enzymes",
+     "tag": "shared",
+     "vi": "Hóa học tế bào & Enzyme",
+     "en": "Chemistry of Life & Enzymes"
+    },
+    {
+     "id": "bio-cell-transport",
+     "tag": "shared",
+     "vi": "Tế bào & Vận chuyển màng",
+     "en": "Cell Structure & Membrane Transport"
+    },
+    {
+     "id": "bio-cell-cycle",
+     "tag": "shared",
+     "vi": "Chu kỳ tế bào (Nguyên phân/Giảm phân)",
+     "en": "Cell Cycle (Mitosis/Meiosis)"
+    },
+    {
+     "id": "bio-molecular-genetics",
+     "tag": "shared",
+     "vi": "Di truyền phân tử & Công nghệ DNA",
+     "en": "Molecular Genetics & DNA Technology"
+    },
+    {
+     "id": "bio-mendel-pedigree",
+     "tag": "shared",
+     "vi": "Di truyền Mendel & Phả hệ",
+     "en": "Mendelian Genetics & Pedigrees"
+    },
+    {
+     "id": "bio-bioenergetics",
+     "tag": "shared",
+     "vi": "Chuyển hóa năng lượng (ATP/Quang hợp/Hô hấp)",
+     "en": "Bioenergetics (ATP/Photosynthesis/Respiration)"
+    },
+    {
+     "id": "bio-tissue-musculoskeletal",
+     "tag": "imat",
+     "vi": "Mô & Xương – Cơ (Sarcomere)",
+     "en": "Tissues & Musculoskeletal System (Sarcomere)",
+     "lab": "sarcomere"
+    },
+    {
+     "id": "bio-circulatory",
+     "tag": "imat",
+     "vi": "Hệ Tuần hoàn",
+     "en": "Circulatory System",
+     "lab": "heart_anatomy"
+    },
+    {
+     "id": "bio-respiratory",
+     "tag": "imat",
+     "vi": "Hệ Hô hấp",
+     "en": "Respiratory System",
+     "lab": "respiratory"
+    },
+    {
+     "id": "bio-digestive",
+     "tag": "imat",
+     "vi": "Hệ Tiêu hóa",
+     "en": "Digestive System",
+     "lab": "digestive"
+    },
+    {
+     "id": "bio-excretory",
+     "tag": "imat",
+     "vi": "Hệ Bài tiết (Nephron)",
+     "en": "Excretory System (Nephron)",
+     "lab": "nephron"
+    },
+    {
+     "id": "bio-nervous",
+     "tag": "imat",
+     "vi": "Hệ Thần kinh & Synapse",
+     "en": "Nervous System & Synapses",
+     "lab": "neuron"
+    },
+    {
+     "id": "bio-endocrine",
+     "tag": "imat",
+     "vi": "Hệ Nội tiết",
+     "en": "Endocrine System",
+     "lab": "endocrine"
+    },
+    {
+     "id": "bio-immune",
+     "tag": "imat",
+     "vi": "Hệ Miễn dịch",
+     "en": "Immune System"
+    },
+    {
+     "id": "bio-reproduction",
+     "tag": "imat",
+     "vi": "Sinh sản & Phôi thai học",
+     "en": "Reproduction & Embryology"
+    },
+    {
+     "id": "bio-homeostasis",
+     "tag": "imat",
+     "vi": "Điều hòa nội môi",
+     "en": "Homeostasis"
+    }
+   ]
+  },
+  {
+   "id": "chem",
+   "vi": "Hóa học",
+   "en": "Chemistry",
+   "questions": 15,
+   "topics": [
+    {
+     "id": "chem-atom-periodic",
+     "tag": "shared",
+     "vi": "Nguyên tử & Bảng tuần hoàn",
+     "en": "Atomic Structure & Periodic Table"
+    },
+    {
+     "id": "chem-bonding-imf",
+     "tag": "shared",
+     "vi": "Liên kết & Lực liên phân tử",
+     "en": "Chemical Bonding & Intermolecular Forces"
+    },
+    {
+     "id": "chem-mole-equilibrium",
+     "tag": "shared",
+     "vi": "Mol, Dung dịch & Cân bằng hóa học",
+     "en": "Moles, Solutions & Chemical Equilibrium",
+     "lab": "chem_equilibrium"
+    },
+    {
+     "id": "chem-redox",
+     "tag": "shared",
+     "vi": "Oxi hóa – Khử",
+     "en": "Oxidation–Reduction (Redox)",
+     "lab": "chemlab_galvanic"
+    },
+    {
+     "id": "chem-acid-base",
+     "tag": "shared",
+     "vi": "Axit – Bazơ & pH",
+     "en": "Acids, Bases & pH",
+     "lab": "chem_titration"
+    },
+    {
+     "id": "chem-organic",
+     "tag": "shared",
+     "vi": "Đại cương Hữu cơ, Hydrocarbon & Nhóm chức",
+     "en": "Organic Basics, Hydrocarbons & Functional Groups"
+    },
+    {
+     "id": "chem-ideal-gas",
+     "tag": "imat",
+     "vi": "Định luật khí lý tưởng (PV = nRT)",
+     "en": "Ideal Gas Law (PV = nRT)",
+     "lab": "physlab_gas"
+    },
+    {
+     "id": "chem-buffer",
+     "tag": "imat",
+     "vi": "Dung dịch đệm",
+     "en": "Buffer Solutions",
+     "lab": "chem_titration"
+    },
+    {
+     "id": "chem-iupac-inorganic",
+     "tag": "imat",
+     "vi": "Danh pháp vô cơ IUPAC tiếng Anh",
+     "en": "IUPAC Inorganic Nomenclature in English"
+    },
+    {
+     "id": "chem-ethers",
+     "tag": "imat",
+     "vi": "Ete",
+     "en": "Ethers"
+    }
+   ]
+  },
+  {
+   "id": "phys",
+   "vi": "Vật lý",
+   "en": "Physics",
+   "questions": 7,
+   "topics": [
+    {
+     "id": "phys-si-vectors",
+     "tag": "imat",
+     "vi": "Đơn vị SI & Vector",
+     "en": "SI Units & Vectors"
+    },
+    {
+     "id": "phys-kinematics",
+     "tag": "imat",
+     "vi": "Động học",
+     "en": "Kinematics",
+     "lab": "physlab_mech"
+    },
+    {
+     "id": "phys-dynamics-energy",
+     "tag": "imat",
+     "vi": "Động lực học & Năng lượng",
+     "en": "Dynamics & Energy",
+     "lab": "physlab_mech"
+    },
+    {
+     "id": "phys-fluids",
+     "tag": "imat",
+     "vi": "Cơ học chất lưu (Pascal/Archimedes/Bernoulli)",
+     "en": "Fluid Mechanics (Pascal/Archimedes/Bernoulli)",
+     "lab": "phys_venturi"
+    },
+    {
+     "id": "phys-thermo-gas",
+     "tag": "imat",
+     "vi": "Nhiệt động lực học & Khí lý tưởng",
+     "en": "Thermodynamics & Ideal Gases",
+     "lab": "physlab_gas"
+    },
+    {
+     "id": "phys-electrostatics-dc",
+     "tag": "imat",
+     "vi": "Tĩnh điện & Mạch điện DC",
+     "en": "Electrostatics & DC Circuits",
+     "lab": "physlab_em"
+    },
+    {
+     "id": "phys-magnetism-induction",
+     "tag": "imat",
+     "vi": "Từ trường & Cảm ứng điện từ",
+     "en": "Magnetism & Electromagnetic Induction",
+     "lab": "phys_induction"
+    }
+   ]
+  },
+  {
+   "id": "math",
+   "vi": "Toán học",
+   "en": "Mathematics",
+   "questions": 6,
+   "topics": [
+    {
+     "id": "math-algebra",
+     "tag": "shared",
+     "vi": "Đại số & Phương trình/Bất phương trình",
+     "en": "Algebra, Equations & Inequalities"
+    },
+    {
+     "id": "math-exp-log",
+     "tag": "shared",
+     "vi": "Mũ & Logarit",
+     "en": "Exponents & Logarithms"
+    },
+    {
+     "id": "math-functions-graphs",
+     "tag": "shared",
+     "vi": "Hàm số & Đồ thị",
+     "en": "Functions & Graphs",
+     "lab": "mathlab_fn"
+    },
+    {
+     "id": "math-trigonometry",
+     "tag": "shared",
+     "vi": "Lượng giác",
+     "en": "Trigonometry",
+     "lab": "mathlab_circle"
+    },
+    {
+     "id": "math-coordinate-geometry",
+     "tag": "shared",
+     "vi": "Tọa độ phẳng Oxy",
+     "en": "Coordinate Geometry (Oxy Plane)"
+    },
+    {
+     "id": "math-probability-statistics",
+     "tag": "shared",
+     "vi": "Xác suất & Thống kê",
+     "en": "Probability & Statistics",
+     "lab": "mathlab_prob"
+    },
+    {
+     "id": "math-conics",
+     "tag": "imat",
+     "vi": "Đường Conic (Parabol/Elip/Hypebol)",
+     "en": "Conic Sections (Parabola/Ellipse/Hyperbola)",
+     "lab": "mathlab_circle"
+    },
+    {
+     "id": "math-euclidean-geometry",
+     "tag": "imat",
+     "vi": "Hình học Euclid phẳng",
+     "en": "Euclidean Plane Geometry"
+    },
+    {
+     "id": "math-composite-inverse",
+     "tag": "imat",
+     "vi": "Hàm hợp & Hàm ngược",
+     "en": "Composite & Inverse Functions"
+    },
+    {
+     "id": "math-mental-math",
+     "tag": "imat",
+     "vi": "Tính nhẩm không máy tính",
+     "en": "Mental Arithmetic without a Calculator"
+    }
+   ]
+  },
+  {
+   "id": "logic",
+   "vi": "Logic & Đọc hiểu",
+   "en": "Logic & Reading",
+   "questions": 9,
+   "topics": [
+    {
+     "id": "logic-syllogism",
+     "tag": "imat",
+     "vi": "Tam đoạn luận & Suy luận logic",
+     "en": "Syllogisms & Logical Deduction"
+    },
+    {
+     "id": "logic-critical-thinking",
+     "tag": "imat",
+     "vi": "Tìm giả định/Kết luận/Ngụy biện",
+     "en": "Assumptions, Conclusions & Fallacies"
+    },
+    {
+     "id": "logic-problem-solving",
+     "tag": "imat",
+     "vi": "Toán tư duy",
+     "en": "Problem Solving"
+    },
+    {
+     "id": "logic-reading-gk",
+     "tag": "imat",
+     "vi": "Đọc hiểu học thuật & Kiến thức chung",
+     "en": "Academic Reading & General Knowledge"
+    }
+   ]
+  }
+ ]
+}

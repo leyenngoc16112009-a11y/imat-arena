@@ -10911,6 +10911,7 @@ function jsonOut(obj) {
         label: '🗺️ Trung tâm (7)',
         tabs: [
           { id: 'hub', label: '7 Module Học Tập', icon: 'layout-grid' },
+          { id: 'syllabus', label: 'Lộ trình IMAT × THPTQG', icon: 'list-checks' },
           { id: 'flashcards', label: 'Flashcards SRS', icon: 'layers' },
           { id: 'minigames', label: 'Mini Games', icon: 'gamepad-2' },
           { id: 'anatomy', label: 'Giải Phẫu Lab', icon: 'heart-pulse' },
@@ -17433,6 +17434,10 @@ function jsonOut(obj) {
       if (!main) return;
       switch (state.activeTab) {
         case 'hub': renderFeatureHub(main); break;
+        case 'syllabus':
+          if (window.IMAT_SYLLABUS) window.IMAT_SYLLABUS.render(main);
+          else main.innerHTML = '<p class="text-sm text-[var(--text-secondary)]">Đang tải lộ trình...</p>'; // module tự vẽ khi tải xong
+          break;
         case 'flashcards': renderFlashcardsHub(main); break;
         case 'minigames': renderMiniGames(main); break;
         case 'anatomy': renderAnatomySimulator(main); break;
@@ -27099,7 +27104,7 @@ function resetCustomDiagram(caseId) {
         const key = btn.getAttribute('data-bnav');
         if (key === 'reel') return;
         const isActive = (key === state.activeTab)
-          || (key === 'hub' && ['hub', 'minigames', 'anatomy'].includes(state.activeTab))
+          || (key === 'hub' && ['hub', 'syllabus', 'minigames', 'anatomy'].includes(state.activeTab))
           || (key === 'hoc' && ['hoc', 'flashcards', 'books', 'khoidong', 'cuuchuoii', 'formulas'].includes(state.activeTab))
           || (key === 'dautrum' && ['dautrum', 'minimock', 'trathu'].includes(state.activeTab))
           || (key === 'cabenh' && ['cabenh', 'giang', 'hacknho'].includes(state.activeTab))
@@ -28025,6 +28030,7 @@ function resetCustomDiagram(caseId) {
         fcSrsMap: state.fcSrsMap || {},
         mgRecords: state.mgRecords || {},
         hackCards: state.hackCards || [],
+        syllabusProgress: safeLoadJSON('imat_syllabus_progress_v1', {}),
         pinnedFormulas: typeof getPinnedFormulaIds === 'function' ? getPinnedFormulaIds() : [],
         syncApiKeys: includeKeys
       };
@@ -28101,6 +28107,24 @@ function resetCustomDiagram(caseId) {
       ingest(remoteErrors);
       ingest(localErrors);
       return Array.from(map.values());
+    }
+
+    // Lộ trình: mỗi chủ đề { s, st, f, ft, n, nt } = trạng thái, cờ, ghi chú; mỗi trường có mốc thời gian riêng, mốc mới hơn thắng
+    function mergeSyllabusProgress(localMap, remoteMap) {
+      const out = {};
+      [localMap, remoteMap].forEach((map) => {
+        if (!map || typeof map !== 'object') return;
+        Object.keys(map).forEach((id) => {
+          const src = map[id];
+          if (!/^[a-z0-9]+(-[a-z0-9]+)+$/.test(id) || !src || typeof src !== 'object') return;
+          const cur = out[id] || (out[id] = { s: 0, st: 0, f: 0, ft: 0, n: '', nt: 0 });
+          const newer = (key) => (Number(src[key]) || 0) > cur[key];
+          if (newer('st')) { cur.s = [0, 1, 2].includes(src.s) ? src.s : 0; cur.st = Number(src.st); }
+          if (newer('ft')) { cur.f = src.f ? 1 : 0; cur.ft = Number(src.ft); }
+          if (newer('nt')) { cur.n = String(src.n || ''); cur.nt = Number(src.nt); }
+        });
+      });
+      return out;
     }
 
     function mergeDriveFoldersClean(localObj, remoteObj) {
@@ -28190,6 +28214,10 @@ function resetCustomDiagram(caseId) {
       if (Array.isArray(data.hackCards) && data.hackCards.length > 0) {
         state.hackCards = data.hackCards;
         try { localStorage.setItem('imat_hack_cards_v1', JSON.stringify(state.hackCards)); } catch (_) {}
+      }
+      if (data.syllabusProgress && typeof data.syllabusProgress === 'object') {
+        const mergedSyllabus = mergeSyllabusProgress(safeLoadJSON('imat_syllabus_progress_v1', {}), data.syllabusProgress);
+        try { localStorage.setItem('imat_syllabus_progress_v1', JSON.stringify(mergedSyllabus)); } catch (_) {}
       }
       if (data.solvedCases && typeof data.solvedCases === 'object') {
         state.solvedCases = { ...state.solvedCases, ...data.solvedCases };
@@ -30282,6 +30310,9 @@ function resetCustomDiagram(caseId) {
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5 text-[14px]">
                   <button type="button" onclick="openCalendarModal()" class="nb-underline-link">
                     <span>📅 Mở lịch học sắp tới</span>
+                  </button>
+                  <button type="button" onclick="switchTab('syllabus')" class="nb-underline-link">
+                    <span>📋 Lộ trình IMAT × THPTQG</span>
                   </button>
                   <button type="button" onclick="switchTab('${retestCount > 0 ? 'trathu' : 'errorlog'}')" class="nb-underline-link">
                     <span>🎯 ${retestCount > 0 ? `Ôn ngay ${retestCount} câu hay sai` : 'Xem Sổ lỗi & Thống kê'}</span>
@@ -34322,5 +34353,6 @@ Trả về DUY NHẤT JSON hợp lệ:
 <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_MATHLAB) document.write('<script src="public/math-lab.js"><\/script>');</script>
 <script type="module" src="./src/chem-lab/main.js"></script>
 <script type="module" src="./src/heart-lab/main.js"></script>
+<script type="module" src="./src/syllabus/main.js"></script>
 </body>
 </html>
