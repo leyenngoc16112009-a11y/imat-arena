@@ -1,9 +1,10 @@
-// Sinh học 3D: khung giao diện chung cho phổi, thận, thần kinh, cơ và tiêu hóa.
+// Khung giao diện 3D chung: Sinh học (phổi, thận, thần kinh, cơ, tiêu hóa) và Hóa 3D (src/chem3d).
 // Khung module nằm ở public/bio-3d.js. three.js và từng cảnh chỉ được tải khi mở đúng tab đó.
 import { useStyle } from './style.js';
 import { shown, watchShown } from './dispose.js';
 
-const LOAD = { lungs: () => import('./studies/lungs.js'), kidney: () => import('./studies/kidney.js'), neuro: () => import('./studies/neuro.js'), sarcomere: () => import('./studies/sarcomere.js'), gut: () => import('./studies/gut.js') };
+const LOAD = { lungs: () => import('./studies/lungs.js'), kidney: () => import('./studies/kidney.js'), neuro: () => import('./studies/neuro.js'), sarcomere: () => import('./studies/sarcomere.js'), gut: () => import('./studies/gut.js'),
+  vsepr: () => import('../chem3d/vsepr.js'), cell: () => import('../chem3d/cell.js'), stereo: () => import('../chem3d/stereo.js') };
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)'), labs = {};
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const TRAP = '<b>⚠️ Bẫy đề thi IMAT</b>';
@@ -32,12 +33,12 @@ function createLab(id) {
       <div class="h3-row">${of('toggle')}<button type="button" class="h3-btn" data-act="labels">Nhãn</button><button type="button" class="h3-btn" data-act="view">Về góc nhìn</button><button type="button" class="h3-btn anat-zoom-btn" data-act="zoom">⤢ Phóng to</button></div>
       ${study.legend[view.id] ? `<div class="h3-key">${study.legend[view.id].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>` : ''}`;
     $('.h3-parts').innerHTML = view.parts.map((p) => `<button type="button" data-part="${p}" title="${esc(study.parts[p].en)}">${study.parts[p].vi}</button>`).join('');
-    $('.h3-credit').innerHTML = study.source.includes(view.id) ? 'BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>' : 'Hình dựng minh họa, không đúng tỉ lệ';
+    $('.h3-credit').innerHTML = study.source.includes(view.id) ? 'BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>' : study.credit || 'Hình dựng minh họa, không đúng tỉ lệ';
     $('.h3-tags').replaceChildren(); $('.h3-lines').replaceChildren(); box = {}; sig = '';
   }
   function renderStudy() {
     if (study.views.length > 1) { $('.h3-views').innerHTML = seg('view', study.views.map((v) => [v.id, v.vi, v.en]), 'Góc xem'); $('.h3-views').hidden = false; }
-    $('.h3-main').setAttribute('aria-label', study.title); $('.h3-note').innerHTML = `${study.note}${study.source.length ? ' Hình khối nguồn: <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science; tệp đã chỉnh dùng cùng giấy phép CC BY-SA 2.1 JP.' : ''} Dùng để học, không dùng để chẩn đoán.`;
+    $('.h3-main').setAttribute('aria-label', study.title); $('.h3-note').innerHTML = `${study.note}${study.source.length ? ' Hình khối nguồn: <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science; tệp đã chỉnh dùng cùng giấy phép CC BY-SA 2.1 JP.' : ''}${study.tail ?? ' Dùng để học, không dùng để chẩn đoán.'}`;
     $('.h3-ctl').hidden = false; $('.h3-side').hidden = false;
   }
   function showPart() { const p = study.parts[part]; $('.h3-part').innerHTML = `<h3>${p.vi}<small lang="en">${esc(p.en)}</small></h3><p>${p.role}</p><span class="h3-metrics">${p.metrics}</span><div class="h3-trap">${TRAP}${p.trap}</div>`; }
@@ -57,7 +58,7 @@ function createLab(id) {
   }
   // Nhãn hai cột, không chồng nhau; nhãn có thể kèm số đo (pH, độ dài băng, độ thẩm thấu)
   function labels() {
-    const W = stageEl.clientWidth, H = stageEl.clientHeight, tags = $('.h3-tags'), narrow = W < 560, band = narrow && stage.wide, want = withLabels ? [...new Set([part, ...view.labels(state)])].slice(0, narrow && !band ? 6 : 99) : []; // màn hẹp: bớt nhãn để không che mô hình
+    const W = stageEl.clientWidth, H = stageEl.clientHeight, tags = $('.h3-tags'), narrow = W < 560, band = narrow && (stage.wide || !!study.band), want = withLabels ? [...new Set([part, ...view.labels(state)])].slice(0, narrow && (!band || study.band) ? 6 : 99) : []; // màn hẹp: bớt nhãn để không che mô hình
     for (const p of want) if (!box[p]) { const b = document.createElement('button'), i = study.parts[p]; b.type = 'button'; b.className = 'h3-lbl'; b.dataset.part = p; b.innerHTML = `${i.en}<small>${i.vi}</small>${study.badges && study.badges[p] ? '<small class="h3-badge"></small>' : ''}`; tags.appendChild(b); box[p] = b; }
     const live = [];
     for (const [p, b] of Object.entries(box)) { const a = want.includes(p) ? stage.anchor(p) : null; b.hidden = !a; if (!a) continue; b.setAttribute('aria-pressed', String(p === part)); if (study.badges && study.badges[p]) { const t = study.badges[p](state), n = b.querySelector('.h3-badge'); if (n.textContent !== t) n.textContent = t; } live.push({ b, x: a[0], y: a[1] }); }
@@ -80,7 +81,7 @@ function createLab(id) {
       try {
         const [mod, engine] = await Promise.all([LOAD[id](), import('./engine.js')]); if (my !== job) return;
         if (!study) { study = mod.default; state = { ...study.defaults, playing: false }; view = study.views[0]; part = view.part; renderStudy(); renderView(); showPart(); sync(); }
-        const s = await engine.createStage({ stage: stageEl, baseUrl: document.baseURI, onFrame: frame, onPick: choose, onLost: () => { close(); say('Trình duyệt vừa thu hồi bộ nhớ đồ họa của mô hình.', true); } });
+        const s = await engine.createStage({ stage: stageEl, baseUrl: document.baseURI, dark: document.documentElement.classList.contains('dark'), onFrame: frame, onPick: choose, onLost: () => { close(); say('Trình duyệt vừa thu hồi bộ nhớ đồ họa của mô hình.', true); } });
         if (my !== job) { s.dispose(); return; } stage = s; s.canvas.setAttribute('role', 'img'); s.canvas.setAttribute('aria-label', `${study.title}. Kéo để xoay, chụm hai ngón để phóng, bấm vào từng phần để xem tên. Phím mũi tên để xoay.`); await fill(my);
       } catch (e) { if (my !== job) return; console.error('[bio-3d]', e); close(); say('Không mở được mô hình 3D. Kiểm tra mạng, hoặc trình duyệt đang tắt WebGL.', true); }
     })();
@@ -104,7 +105,7 @@ function createLab(id) {
   root.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.act === 'retry') { open(); return; } if (!study) return; if (d.part) { choose(d.part); return; } if (!stage || opening && !d.view) return;
     if (d.view) setView(d.view); else if (d.act === 'play') play(!state.playing); else if (d.act === 'labels') { withLabels = !withLabels; stage.invalidate(); sync(); } else if (d.act === 'view') stage.look(); else if (d.act === 'zoom') zoom();
-    else if (d.set) change(controls().find((c) => c.id === d.set), d.value);
+    else if (d.set) { const c = controls().find((x) => x.id === d.set); if (c.anim) play(true); change(c, d.value); }
     else if (d.toggle) { const c = controls().find((x) => x.id === d.toggle); if (!c.plain) play(true); change(c, !state[c.id]); }
   });
   root.addEventListener('input', (e) => { const c = stage && !opening && controls().find((x) => x.id === e.target.dataset.in); if (!c) return; const v = Number(e.target.value); if (c.stops) { state.playing = false; resume = false; } change(c, c.flip ? c.max + c.min - v : v); });
