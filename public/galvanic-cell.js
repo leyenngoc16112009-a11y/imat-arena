@@ -13,6 +13,15 @@
     workspace() { Promise.resolve().then(() => { if (window.IMAT_CHEMLAB) window.IMAT_CHEMLAB.mount(); }); return '<div id="chemlab-mount" style="min-height:420px">Đang tải phòng thí nghiệm…</div>'; }
   });
 
+  // Cấu tạo nguyên tử và Bảng tuần hoàn: giao diện ở src/atom-lab/ (Vite đóng gói, three.js chỉ tải khi mở tab)
+  [['chemlab_atom', 'atom', 'Lab 3', 'Nguyên tử & Obitan 3D', 'Cấu tạo nguyên tử, Ion & Obitan 3D (Atoms, Ions & Orbitals)', 'Z = 1–36, ion, đồng vị, cấu hình electron, ô obitan, 4 số lượng tử và IE liên tiếp'],
+    ['chemlab_periodic', 'periodic', 'Lab 4', 'Bảng tuần hoàn & Xu hướng', 'Bảng tuần hoàn, Nhóm IA–VIIIA & Xu hướng (Periodic Trends)', 'Khối s p d f, nhóm, màu ngọn lửa, oxit chu kì 3, bản đồ nhiệt, ion đẳng electron và Quick Challenge']
+  ].forEach(([id, mode, code, shortTitle, title, subtitle]) => DATA.register({
+    id, subject: 'chemlab', code, shortTitle, title, subtitle, accentColor: '#0EA5E9', defaultPart: 'main', legend: [],
+    parts: { main: { vi: title, en: '', role: '', metrics: '', pin: null } }, quizPins: ['main'], steps: [{ short: '', title: '', tag: '', mechanism: '', physiology: [], clinical: '', trap: '' }], stage: () => '',
+    workspace() { Promise.resolve().then(() => { if (window.IMAT_ATOMLAB) window.IMAT_ATOMLAB.mount(mode); }); return `<div id="atomlab-${mode}" style="min-height:420px">Đang tải phòng thí nghiệm…</div>`; }
+  }));
+
   const { clamp, n1, mix, track, num, part, blend, smooth } = A, API = 'IMAT_GALVANIC', V = 0.1, F = 96485;
   const ZN = '#9AA5B4', CU = '#B8622F', E = '#FACC15', KP = '#A855F7', NO = '#22C55E';
   // Mô hình: 100 mL mỗi cốc; x là số mol/L Cu²⁺ đã bị khử

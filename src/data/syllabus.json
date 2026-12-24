@@ -307,6 +307,7 @@
      "questions": 2,
      "weightPct": 3.3,
      "typical": "2 câu",
+     "lab": "chemlab_atom",
      "lab3d": "chem_vsepr_3d",
      "lessons": [
       "chem-1-2",
