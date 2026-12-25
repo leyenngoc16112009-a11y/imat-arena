@@ -111,7 +111,7 @@ function css() {
   .syl-flag[aria-pressed=true] { background:var(--sem-trap-soft); border-color:var(--sem-trap-border); }
   .syl-flag[aria-pressed=true] span { filter:none; opacity:1; }
   .syl-notebtn.has-note { color:var(--accent); border-color:var(--accent); }
-  .syl-learn, .syl-lab { color:var(--accent); padding-left:10px; padding-right:10px; } .syl-lab { width:112px; }
+  .syl-learn, .syl-lab { color:var(--accent); padding-left:10px; padding-right:10px; } .syl-lab { min-width:112px; }
   .syl-note { flex:1 0 100%; }
   .syl-note textarea { display:block; width:100%; min-height:88px; resize:vertical; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-main); color:var(--text-primary); font-size:16px; line-height:1.6; }
   .syl-note small { display:block; min-height:18px; margin-top:4px; font-size:12px; color:var(--text-secondary); }
@@ -141,6 +141,7 @@ const topicHTML = (t) => `
       <button type="button" class="syl-btn syl-notebtn" data-act="note" aria-controls="syl-note-${t.id}">Ghi chú</button>
       ${learnBtn(t)}
       ${t.lab ? `<button type="button" class="syl-btn syl-lab" data-act="lab" aria-label="Mở Lab: ${t.vi}">🔬 Mở Lab</button>` : ''}
+      ${t.extraLab ? `<button type="button" class="syl-btn syl-lab" data-act="extralab" aria-label="Mở ${t.extraLab.label.slice(3)}: ${t.vi}">${t.extraLab.label}</button>` : ''}
       ${t.lab3d ? `<button type="button" class="syl-btn syl-lab" data-act="lab3d" aria-label="Mở Lab 3D: ${t.vi}">🧊 Lab 3D</button>` : ''}
     </div>
     <div class="syl-note" id="syl-note-${t.id}" hidden>
@@ -298,6 +299,7 @@ function onClick(e) {
       if (openNotes.has(id)) btn.closest('.syl-topic').querySelector('textarea').focus();
       return;
     case 'lab': openLab(byId.get(id).lab); return;
+    case 'extralab': openLab(byId.get(id).extraLab.id); return;
     case 'lab3d': openLab(byId.get(id).lab3d); return;
     case 'learn': openLesson(byId.get(btn.dataset.topic)); return;
     case 'sort': sort = btn.dataset.sort; placeRows(root); break;

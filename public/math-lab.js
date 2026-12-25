@@ -3,7 +3,8 @@
 //   Lab 1  Hàm số & Giải tích: tiếp tuyến động, tích phân có dấu
 //   Lab 2  Vòng tròn lượng giác + Đường conic
 //   Lab 3  Xác suất & Tổ hợp: biểu đồ Venn, cây xác suất, nPr và nCr
-// SVG thuần, không thư viện. Dùng chung bộ công cụ AnatLive.lab (physics-lab.js), nạp sau file đó.
+//   Lab 4–5  Hình không gian 3D và Oxy ↔ Oxyz: đăng ký ở cuối file, giao diện ở src/math-lab/
+// Lab 1–3 là SVG thuần, không thư viện. Dùng chung bộ công cụ AnatLive.lab (physics-lab.js), nạp sau file đó.
 // =============================================================================
 (function () {
   'use strict';
@@ -357,4 +358,19 @@
       g.ml-it { opacity:.22; } g.ml-it.is-on { opacity:1; } g.ml-it.is-on .ml-row { stroke:${BLUE}; stroke-width:2; } rect.ml-it { opacity:.6; } rect.ml-it.is-on { opacity:1; } .ml-off { opacity:.22; } .ml-first { opacity:.85; }`
     });
   })();
+
+  // Lab 4–5: khung nhìn ở src/math-lab/ (Vite đóng gói); script module nạp sau nên chờ một chút nếu chưa sẵn sàng
+  function mount(key, tries) {
+    const slot = document.getElementById(`mathlab2-${key}`); if (!slot) return;
+    if (window.IMAT_MATHLAB_APP) window.IMAT_MATHLAB_APP.mount(key);
+    else if (tries > 0) setTimeout(() => mount(key, tries - 1), 150);
+    else slot.textContent = 'Không tải được phòng này. Kiểm tra mạng rồi tải lại trang.';
+  }
+  [['solid', 'Lab 4', 'Hình không gian 3D', 'Hình học không gian: Thể tích, Diện tích & Hình nội/ngoại tiếp (Solid Geometry)', 'Khối 3D, khai triển lưới, thiết diện, tỉ lệ k, hình lồng nhau, nhẩm 30 giây'],
+    ['oxy', 'Lab 5', 'Oxy ↔ Oxyz', 'Hệ toạ độ Oxy Thực chiến & Cầu nối Oxyz (Coordinate Geometry)', 'Kéo đường thẳng, đường tròn, vectơ; kéo đúng phương trình; vectơ Oxyz 3D']
+  ].forEach(([key, code, shortTitle, title, subtitle]) => DATA.register({
+    id: `mathlab_${key}`, subject: 'mathlab', code, shortTitle, title, subtitle, accentColor: BLUE, defaultPart: 'main', legend: [],
+    parts: { main: { vi: title, en: '', role: '', metrics: '', pin: null } }, quizPins: ['main'], steps: [{ short: '', title: '', tag: '', mechanism: '', physiology: [], clinical: '', trap: '' }], stage: () => '',
+    workspace() { Promise.resolve().then(() => mount(key, 60)); return `<div id="mathlab2-${key}" style="min-height:420px">Đang tải phòng thí nghiệm…</div>`; }
+  }));
 })();
