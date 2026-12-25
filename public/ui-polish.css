@@ -1,0 +1,146 @@
+/* IMAT Arena — lớp giao diện dùng chung (token, chữ, thanh cuộn, khung ứng dụng, từng màn hình).
+   Nạp sau các <style> trong index.html. Chỉ chỉnh trình bày, không chứa logic. */
+
+/* ---------- 1. TOKEN: giấy học thuật sáng (Dark giữ nguyên token cũ) ---------- */
+html:not(.dark) {
+  --bg-main: #F6F7F9;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F4F6F8;
+  --bg-hover: #EBEEF2;
+  --ink: #0F172A;
+  --nb-border: #E5E7EB;
+  --border-color: #E5E7EB;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary: #64748B;
+  --accent: #1D4E89;
+  --accent-hover: #163D6B;
+  --accent-soft: #EBF2F9;
+  --accent-border: #B6CBE3;
+  --mark-yellow: #FEF3C7;
+  --mark-yellow-ink: #92400E;
+  --card-elevation: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+html.dark { --card-elevation: none; }
+:root { --radius-card: 12px; --radius-control: 8px; }
+
+/* ---------- 2. CHỮ & ICON ---------- */
+body, button, input, select, textarea, summary, svg text:not([class]) { font-family: var(--font-sans); }
+body { font-size: 14px; line-height: 1.5; }
+.font-display { font-family: var(--font-sans); }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+#app-main h1, #app-main h2 { font-size: 20px !important; font-weight: 700 !important; line-height: 1.35; letter-spacing: -0.02em; }
+@media (min-width: 768px) { #app-main h1, #app-main h2 { font-size: 22px !important; } }
+#app-main h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+#app-main .text-sm:not([class*="sm:text-"]) { font-size: 14px; line-height: 1.5; }
+#app-main .text-xs:not([class*="sm:text-"]) { font-size: 12.5px; line-height: 1.5; }
+.nb-eyebrow { text-transform: none; letter-spacing: 0; font-weight: 600; }
+svg.lucide { stroke-width: 1.75; }
+i.ic16, svg.ic16 { display: inline-block; width: 16px; height: 16px; flex-shrink: 0; vertical-align: -3px; }
+
+/* ---------- 3. THANH CUỘN MẢNH ---------- */
+@supports selector(::-webkit-scrollbar) {
+  /* Chrome/Edge/Safari: bỏ thuộc tính chuẩn để pseudo-element 6px có hiệu lực */
+  * { scrollbar-width: auto !important; scrollbar-color: auto !important; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-button { display: none; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+  *:hover::-webkit-scrollbar-thumb, html::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  *::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+  .calm-scroll-x::-webkit-scrollbar, .lab-subject-seg::-webkit-scrollbar, .anat-system-tabs::-webkit-scrollbar { display: none; }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  html, *:hover { scrollbar-color: var(--border-strong) transparent; }
+}
+
+/* ---------- 4. THẺ: một viền mảnh, bóng rất nhẹ ---------- */
+.nb-card, .nb-card-flat, .hub-module-card, .micro-video-card, .micro-progress-panel, .micro-playlist-panel,
+.anat-stage-card, .anat-panel-card, .anat-chart-card, .ui-card {
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--card-elevation) !important;
+}
+.micro-progress-panel, .micro-playlist-panel, .ui-card, .anat-stage-card { background-color: var(--bg-card); }
+
+/* ---------- 5. TOPBAR ---------- */
+#header-cloud-sync-badge { white-space: nowrap; flex-shrink: 0; max-width: none !important; overflow: visible; gap: 6px; padding: 0 10px; }
+.sync-time { display: none; font-size: 12px; font-weight: 500; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+@media (min-width: 1280px) { .sync-time { display: inline; } }
+
+/* ---------- 6. SIDEBAR ---------- */
+#imat-left-sidebar { background-color: var(--bg-card) !important; }
+#imat-left-sidebar-nav { padding-top: 6px; padding-bottom: 6px; }
+#imat-left-sidebar-nav > div { padding-bottom: 0; margin-top: 0 !important; }
+#imat-left-sidebar .sidebar-section-label { padding: 6px 16px 2px; font-size: 12px; line-height: 1.3; }
+#imat-left-sidebar.is-collapsed .sidebar-section-label { height: 1px; padding: 0; margin: 5px 16px; font-size: 0; }
+#imat-left-sidebar .sidebar-nav-item { min-height: 30px; margin: 0 8px; padding-top: 4px; padding-bottom: 4px; font-size: 13.5px; position: relative; flex-shrink: 0; }
+@media (pointer: coarse) { #imat-left-sidebar .sidebar-nav-item { min-height: 40px; } }
+#imat-left-sidebar .sidebar-nav-item.is-active,
+html.dark #imat-left-sidebar .sidebar-nav-item.is-active {
+  background-color: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: inset 3px 0 0 var(--accent) !important;
+  font-weight: 600 !important;
+}
+#sidebar-tip {
+  position: fixed; z-index: 100000; transform: translateY(-50%);
+  padding: 6px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none;
+  font: 500 13px var(--font-sans); background: #0F172A; color: #FFFFFF;
+}
+
+/* ---------- 7. KỆ MÔ-ĐUN ---------- */
+.hub-status-pill { font-size: 12.5px; color: var(--text-tertiary); padding: 4px 6px; font-variant-numeric: tabular-nums; }
+#app-main .hub-cta { background: var(--accent-soft) !important; border: 1px solid var(--accent-border) !important; color: var(--accent) !important; padding: 6px 14px; transition: transform .15s ease; }
+#app-main .hub-cta:hover { transform: translateY(-1px) !important; }
+#app-main .hub-module-card { overflow: hidden; padding: 16px; }
+#app-main .hub-module-card:hover { border-color: var(--accent-border) !important; background-color: var(--bg-card) !important; }
+.hub-module-card .hub-progress-track { position: static; width: 100%; height: 5px !important; border-radius: 999px; overflow: hidden; background: #EEF2F6 !important; }
+html.dark .hub-module-card .hub-progress-track { background: var(--bg-hover) !important; }
+.hub-module-card .hub-progress-fill { background-color: var(--accent) !important; border-radius: 999px; }
+.hub-en-tag { display: block; font-size: 12px; color: var(--text-tertiary); }
+
+/* ---------- 8. HỌC VI MÔ ---------- */
+#app-main .micro-video-card { padding: 14px 16px; }
+#app-main .micro-video-card > * + * { margin-top: 8px; }
+#app-main .micro-progress-panel { padding: 10px 14px; }
+#app-main .micro-progress-panel > * + * { margin-top: 8px; }
+#app-main .micro-subject-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 6px 10px; }
+#app-main .micro-subject-card.is-selected { background: var(--accent-soft); border-color: var(--accent); }
+#app-main .micro-subject-card > * + * { margin-top: 3px; }
+#app-main .ui-action { min-height: 34px; padding: 5px 12px; font-size: 12.5px; border-radius: 8px; white-space: nowrap; font-weight: 600; border: 1px solid var(--border-color) !important; background: transparent !important; color: var(--text-secondary); }
+#app-main .ui-action:hover { background: var(--bg-subtle) !important; color: var(--text-primary); }
+#app-main .ui-action.is-primary { background: var(--accent-soft) !important; border-color: var(--accent-border) !important; color: var(--accent); }
+@media (any-pointer: coarse) { #app-main .ui-action { min-height: 44px; } }
+.syl-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+/* 16:9 không cao quá khung nhìn: video nằm gọn trên màn 720p */
+#micro-video-anchor { max-width: max(480px, calc((100vh - 230px) * 16 / 9)); margin-left: auto; margin-right: auto; }
+
+/* ---------- 9. CA BỆNH ---------- */
+.case-filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.case-search { position: relative; display: flex; align-items: center; flex: 1 1 240px; min-width: min(240px, 100%); }
+.case-ai-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.case-ai-bar select { flex: 1 1 240px; min-width: min(220px, 100%); max-width: 26rem; text-overflow: ellipsis; }
+.case-ai-bar input { flex: 1 1 220px; min-width: min(220px, 100%); }
+#app-main .case-dir-card { background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: var(--card-elevation); }
+#app-main .case-dir-card:hover { border-color: var(--accent-border); }
+#app-main .case-dir-card.is-active { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* ---------- 10. PHÒNG LAB ---------- */
+#app-main .lab-subject-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+.lab-mode-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+#app-main .lab-mode-btn { min-height: 34px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font-size: 13px; font-weight: 500; }
+#app-main .lab-mode-btn.is-active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); font-weight: 600; }
+@media (any-pointer: coarse) { #app-main .lab-mode-btn { min-height: 44px; } }
+.anat-title-en { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 6px; background: var(--bg-subtle); color: var(--text-tertiary); font-size: 12px; font-weight: 500; letter-spacing: 0; vertical-align: 3px; }
+/* Sơ đồ không còn thanh cuộn lồng: cả trang cuộn tự nhiên */
+.anat-player:not(.is-zoomed) .anat-stage-col { position: static; max-height: none; overflow: visible; }
+.anat-player:not(.is-zoomed) .anat-svg-canvas { max-height: clamp(320px, 52vh, 520px); min-height: 0; width: 100%; }
+.anat-stage-head .anat-zoom-btn { margin-left: auto; order: 1; }
+.anat-stage-head .anat-legend { order: 2; flex-basis: 100%; }
+/* Viền sáng quanh nhãn đồ thị để không lẫn vào đường cong / tiếp tuyến */
+.dv-stage text.dv-eq { paint-order: stroke; stroke: var(--anat-stage-bg, #FFFFFF); stroke-width: 4px; stroke-linejoin: round; }
+.dv-stage text.ax-pill, .dv-stage text.ax-pill-sm { paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+#app-main .lab-subject-btn.is-active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-border); font-weight: 600; }

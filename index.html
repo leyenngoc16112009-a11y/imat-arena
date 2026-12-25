@@ -20,7 +20,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <!-- SQLite WASM & JSZip for genuine client-side Anki .apkg generation -->
@@ -33,6 +33,9 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 
   <script>
+    // Cấu hình hiển thị dùng chung. Đổi năm thi ở đây; khóa dữ liệu/localStorage không phụ thuộc giá trị này.
+    window.IMAT_CONFIG = Object.freeze({ EXAM_YEAR: 2027 });
+    const EXAM_YEAR = window.IMAT_CONFIG.EXAM_YEAR;
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
@@ -217,7 +220,6 @@
     }
 
     code, pre, kbd, .font-mono,
-    .tabular-nums,
     #timer-display, #zen-timer-display,
     #header-xp, #header-streak {
       font-family: var(--font-mono) !important;
@@ -4104,6 +4106,7 @@
       button, .hub-module-card { transition: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="ui-polish.css" onerror="this.onerror=null;this.href='public/ui-polish.css'">
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-[#FDE46B] selection:text-[#1B2430]">
   <!-- TOAST NOTIFICATIONS -->
@@ -4167,13 +4170,13 @@
 
         <!-- Focus 45:00 Timer Pill (compact on mobile, full on sm+) -->
         <button id="header-focus-pill" type="button" onclick="toggleTimer()" title="Bấm để Chạy / Tạm dừng đồng hồ Focus 45:00" class="header-pill-btn px-2 sm:px-2.5">
-          <span>⏱️</span>
+          <i data-lucide="timer" class="ic16" aria-hidden="true"></i>
           <span id="header-focus-label" class="hidden sm:inline font-mono tabular-nums text-[11.5px]">Focus 45:00</span>
         </button>
 
         <!-- Real-time IMAT_AppSync Cloud Status (shown cleanly on md+ so iPhone stays uncluttered; also in tools menu) -->
-        <button id="header-cloud-sync-badge" type="button" onclick="handleHeaderSyncBadgeClick()" title="Trạng thái đồng bộ IMAT_AppSync (bấm để đồng bộ ngay hoặc cài đặt)" class="hidden md:inline-flex header-pill-btn text-[11px] px-2.5 max-w-[138px] overflow-hidden">
-          <span class="truncate">☁️ Chưa nối</span>
+        <button id="header-cloud-sync-badge" type="button" onclick="handleHeaderSyncBadgeClick()" title="Trạng thái đồng bộ IMAT_AppSync (bấm để đồng bộ ngay hoặc cài đặt)" class="hidden md:inline-flex header-pill-btn">
+          <i data-lucide="cloud" class="ic16" aria-hidden="true"></i><span>Chưa nối</span>
         </button>
 
         <!-- Square Hand-Drawn Icon Button 1: 📐 Tra công thức -->
@@ -4213,7 +4216,7 @@
                 <span class="text-xs font-mono font-medium text-amber-600">🔥 <span id="header-streak">0</span></span>
               </div>
               <button id="btn-pwa-install" onclick="triggerPWAInstall()" title="Cài IMAT Arena lên màn hình chính (PWA)" class="hidden items-center gap-1 px-2 py-1 text-[11px] font-semibold bg-[#E06C9F] hover:bg-[#B4457A] text-white whitespace-nowrap">
-                <span>📲</span>
+                <i data-lucide="download" class="ic16" aria-hidden="true"></i>
                 <span>Cài App</span>
               </button>
             </div>
@@ -4248,7 +4251,7 @@
             <!-- Compact Utility Grid (preserves Theme, Dán Reel, Audio, Calendar, Zen, CloudSync) -->
             <div class="grid grid-cols-2 gap-1.5">
               <button id="btn-quick-paste-reel" onclick="quickPasteReelFromClipboard()" title="Dán nhanh link Instagram Reel hoặc YouTube từ Clipboard" class="header-action-btn justify-start">
-                <span>📋</span>
+                <i data-lucide="clipboard" class="ic16" aria-hidden="true"></i>
                 <span class="truncate">Dán Reel</span>
               </button>
 
@@ -4263,7 +4266,7 @@
               </button>
 
               <button onclick="switchTab('cuuchuoii')" title="Cứu chuỗi 3 phút cho ngày kín lịch học thêm" class="header-action-btn justify-start">
-                <span>🔥</span>
+                <i data-lucide="flame" class="ic16" aria-hidden="true"></i>
                 <span class="truncate">Cứu chuỗi 3p</span>
               </button>
 
@@ -4284,7 +4287,7 @@
               </button>
 
               <button id="btn-sync-now" onclick="syncNowFromToolbar()" title="Đồng bộ 2 chiều ngay với Google Sheets (IMAT_AppSync)" class="header-action-btn justify-start">
-                <span>☁️</span>
+                <i data-lucide="refresh-cw" class="ic16" aria-hidden="true"></i>
                 <span class="truncate">Đồng bộ ngay</span>
               </button>
 
@@ -7788,6 +7791,14 @@ function jsonOut(obj) {
     { id: 'mathlab', label: 'Toán · Phòng Lab' }
   ];
 
+  // 4 môn trên thanh tab; id môn con giữ nguyên để deep-link "Mở Lab" (setSubject) không đổi
+  const GROUPS = [
+    { label: 'Sinh học', modes: [['bio', 'Cơ bản']] },
+    { label: 'Hóa học', modes: [['chem', 'Cơ bản'], ['chemlab', 'Phòng thí nghiệm'], ['chem3d', 'Mô hình 3D']] },
+    { label: 'Vật lí', modes: [['phys', 'Cơ bản'], ['physlab', 'Phòng Lab']] },
+    { label: 'Toán học', modes: [['math', 'Cơ bản'], ['mathlab', 'Phòng Lab']] }
+  ];
+
   const LAB = window.IMAT_SCIENCE_LAB || (window.IMAT_SCIENCE_LAB = { subject: 'bio' });
 
   function applyView() {
@@ -7852,15 +7863,18 @@ function jsonOut(obj) {
     } catch (_) {}
 
     function subjectBarHTML() {
-      return `
-        <span class="lab-subject-name">${LAB_NAME}</span>
-        <span class="lab-subject-seg" role="tablist" aria-label="Lọc mô phỏng theo môn">
-          ${SUBJECTS.map((s) => {
-            const n = DATA.allModules.filter((m) => (m.subject || 'bio') === s.id).length;
-            const active = LAB.subject === s.id;
-            return `<button type="button" role="tab" aria-selected="${active}" class="lab-subject-btn ${active ? 'is-active' : ''}" ${n ? `onclick="IMAT_SCIENCE_LAB.setSubject('${s.id}')"` : 'disabled title="Sắp ra mắt"'}>${s.label}<span class="lab-count">${n}</span></button>`;
-          }).join('')}
-        </span>`;
+      const count = (id) => DATA.allModules.filter((m) => (m.subject || 'bio') === id).length;
+      const current = GROUPS.find((g) => g.modes.some(([id]) => id === LAB.subject)) || GROUPS[0];
+      const tabs = GROUPS.map((g) => {
+        const n = g.modes.reduce((sum, [id]) => sum + count(id), 0);
+        const active = g === current;
+        const first = (g.modes.find(([id]) => count(id)) || g.modes[0])[0];
+        return `<button type="button" role="tab" aria-selected="${active}" class="lab-subject-btn ${active ? 'is-active' : ''}" ${n ? `onclick="IMAT_SCIENCE_LAB.setSubject('${active ? LAB.subject : first}')"` : 'disabled title="Sắp ra mắt"'}>${g.label}<span class="lab-count">${n}</span></button>`;
+      }).join('');
+      const modes = current.modes.filter(([id]) => count(id));
+      const sub = modes.length < 2 ? '' : `<span class="lab-mode-seg" role="group" aria-label="Chế độ mô phỏng">${modes.map(([id, label]) =>
+        `<button type="button" aria-pressed="${id === LAB.subject}" class="lab-mode-btn ${id === LAB.subject ? 'is-active' : ''}" onclick="IMAT_SCIENCE_LAB.setSubject('${id}')">${label} · ${count(id)}</button>`).join('')}</span>`;
+      return `<span class="lab-subject-seg" role="tablist" aria-label="Lọc mô phỏng theo môn">${tabs}</span>${sub}`;
     }
 
     function injectBar() {
@@ -7885,7 +7899,7 @@ function jsonOut(obj) {
       try {
         if (typeof NAV_CLUSTERS !== 'undefined' && NAV_CLUSTERS.hub && Array.isArray(NAV_CLUSTERS.hub.tabs)) {
           const tab = NAV_CLUSTERS.hub.tabs.find((t) => t.id === 'anatomy');
-          if (tab) tab.label = LAB_NAME;
+          if (tab) tab.label = 'Phòng Lab 3D';
         }
       } catch (_) {}
     });
@@ -10223,10 +10237,10 @@ function jsonOut(obj) {
         <g ${pa('inflection')}><rect x="${tx(0) - 6}" y="${ty(1) - 6}" width="12" height="12" transform="rotate(45 ${tx(0)} ${ty(1)})" fill="${s === 3 ? 'var(--accent, #0F766E)' : 'var(--bg-card, #FFFFFF)'}" stroke="var(--accent, #0F766E)" stroke-width="2.6"/></g>
         ${s === 1 ? `<line x1="${tx(-1) - 80}" x2="${tx(-1) + 80}" y1="${ty(3)}" y2="${ty(3)}" stroke="${FLAT}" stroke-width="2" stroke-dasharray="5 5" pointer-events="none"/>` : ''}
         ${s === 3 ? `<line x1="${tx(1) - 80}" x2="${tx(1) + 80}" y1="${ty(-1)}" y2="${ty(-1)}" stroke="${FLAT}" stroke-width="2" stroke-dasharray="5 5" pointer-events="none"/>` : ''}
-        ${L(tx(-1), ty(3) - 30, 'CĐ (−1; 3)', s === 1 ? 'ax-pill' : 'ax-pill-sm')}
+        ${L(tx(-1) + 44, ty(3) - 18, 'CĐ (−1; 3)', s === 1 ? 'ax-pill' : 'ax-pill-sm', 'start')}
         ${L(tx(1), ty(-1) + 30, 'CT (1; −1)', s === 3 ? 'ax-pill' : 'ax-pill-sm')}
         ${s === 3 ? L(tx(0) + 14, ty(1) - 10, 'Điểm uốn U (0; 1)', 'ax-pill-sm', 'start') : ''}
-        ${s === 3 ? `${L(tx(-0.55), ty(-2.5), "f'' < 0: lồi (∩)", 'ax-pill-sm')}${L(tx(0.6), ty(3.6), "f'' > 0: lõm (∪)", 'ax-pill-sm')}` : ''}
+        ${s === 3 ? `${L(tx(-0.55), ty(-2.5), "f'' < 0: lồi (∩)", 'ax-pill-sm')}${L(tx(0.9), ty(4.4), "f'' > 0: lõm (∪)", 'ax-pill-sm')}` : ''}
 
           <!-- Tiếp tuyến động & điểm M -->
         <g ${pa('tangent')}>
@@ -10308,7 +10322,7 @@ function jsonOut(obj) {
       subject: 'math',
       code: 'Math 1',
       shortTitle: 'Đạo hàm & cực trị',
-      title: 'Khảo Sát Hàm Số & Tiếp Tuyến Động (Derivatives & Extrema Visualizer)',
+      title: 'Khảo sát hàm số & Tiếp tuyến động (Derivatives & Extrema)',
       subtitle: 'Điểm M trượt trên y = x³ − 3x + 1; màu tiếp tuyến cho biết dấu của đạo hàm',
       accentColor: CURVE,
       defaultPart: 'tangent',
@@ -10914,40 +10928,40 @@ function jsonOut(obj) {
       hub: {
         label: '🗺️ Trung tâm (7)',
         tabs: [
-          { id: 'hub', label: '7 Module Học Tập', icon: 'layout-grid' },
+          { id: 'hub', label: 'Trung tâm', icon: 'layout-grid' },
           { id: 'syllabus', label: 'Lộ trình IMAT × THPTQG', icon: 'list-checks' },
-          { id: 'flashcards', label: 'Flashcards SRS', icon: 'layers' },
-          { id: 'minigames', label: 'Mini Games', icon: 'gamepad-2' },
-          { id: 'anatomy', label: 'Giải Phẫu Lab', icon: 'heart-pulse' },
-          { id: 'books', label: 'Sách Tương Tác', icon: 'book-open' }
+          { id: 'flashcards', label: 'Thẻ ghi nhớ', icon: 'layers' },
+          { id: 'minigames', label: 'Trò chơi phản xạ', icon: 'gamepad-2' },
+          { id: 'anatomy', label: 'Phòng Lab 3D', icon: 'heart-pulse' },
+          { id: 'books', label: 'Sách tương tác', icon: 'book-open' }
         ]
       },
       vaoguong: {
         label: '⚡ 1. Vào guồng',
         tabs: [
-          { id: 'khoidong', label: 'Khởi Động 15s', icon: 'zap' },
-          { id: 'cuuchuoii', label: 'Cứu Chuỗi 3p', icon: 'flame' },
-          { id: 'hoc', label: 'Học Vi Mô', icon: 'video' },
+          { id: 'khoidong', label: 'Khởi động 15s', icon: 'zap' },
+          { id: 'cuuchuoii', label: 'Cứu chuỗi 3p', icon: 'flame' },
+          { id: 'hoc', label: 'Bài giảng video', icon: 'video' },
           { id: 'giang', label: 'Bạn Ngáo Ngơ', icon: 'message-circle' }
         ]
       },
       luyenphaan: {
         label: '🩺 2. Luyện & Phá án',
         tabs: [
-          { id: 'cabenh', label: 'Ca Bệnh & Phá Án', icon: 'stethoscope' },
-          { id: 'dautrum', label: 'Questions & Đấu Trường', icon: 'swords' },
+          { id: 'cabenh', label: 'Ca bệnh & Phá án', icon: 'stethoscope' },
+          { id: 'dautrum', label: 'Câu hỏi & Đấu trường', icon: 'swords' },
           { id: 'minimock', label: 'Mini-Mock 25p', icon: 'timer' },
-          { id: 'trathu', label: 'Trả Thù Lỗi Cũ', icon: 'crosshair' },
-          { id: 'formulas', label: '📐 Công thức', icon: 'sigma' },
+          { id: 'trathu', label: 'Ôn lại lỗi cũ', icon: 'crosshair' },
+          { id: 'formulas', label: 'Công thức', icon: 'sigma' },
           { id: 'hacknho', label: 'Hack Nhớ', icon: 'brain' }
         ]
       },
       khosolo: {
         label: '📓 3. Kho đề & Sổ lỗi',
         tabs: [
-          { id: 'thebai', label: 'Bộ Sưu Tập Thẻ', icon: 'award' },
-          { id: 'bank', label: 'Ngân Hàng Đề PDF', icon: 'book-open' },
-          { id: 'errorlog', label: 'Tracker & Sổ Lỗi', icon: 'clipboard-list' }
+          { id: 'thebai', label: 'Bộ sưu tập thẻ', icon: 'award' },
+          { id: 'bank', label: 'Ngân hàng đề PDF', icon: 'book-open' },
+          { id: 'errorlog', label: 'Sổ lỗi & Tiến độ', icon: 'clipboard-list' }
         ]
       }
     };
@@ -17329,6 +17343,26 @@ function jsonOut(obj) {
       window.scrollTo({ top: 0, behavior: (typeof isLiteModeEnabled === 'function' && isLiteModeEnabled()) ? 'auto' : 'smooth' });
     }
 
+    // Tooltip của thanh thu gọn: position: fixed ngoài sidebar nên không bị cắt ở mép
+    (function initSidebarTip() {
+      let tip = null;
+      const hide = () => { if (tip) tip.hidden = true; };
+      const show = (e) => {
+        const item = e.target.closest && e.target.closest('#imat-left-sidebar.is-collapsed .sidebar-nav-item');
+        if (!item) return hide();
+        if (!tip) { tip = document.createElement('div'); tip.id = 'sidebar-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+        const box = item.getBoundingClientRect();
+        tip.textContent = item.dataset.label;
+        tip.style.left = `${box.right + 10}px`;
+        tip.style.top = `${box.top + box.height / 2}px`;
+        tip.hidden = false;
+      };
+      document.addEventListener('pointerover', show);
+      document.addEventListener('focusin', show);
+      document.addEventListener('click', hide, true);
+      document.addEventListener('scroll', hide, true);
+    })();
+
     function renderNavigation() {
       const retestCount = getRetestQueue().length;
       Object.keys(NAV_CLUSTERS).forEach(key => {
@@ -17382,7 +17416,7 @@ function jsonOut(obj) {
             title: '1. Vào guồng',
             items: NAV_CLUSTERS.vaoguong.tabs.map(t => ({
               ...t,
-              displayLabel: t.id === 'giang' ? 'Hỏi Đáp & Ngáo Ngơ' : t.label
+              displayLabel: t.id === 'giang' ? 'Hỏi đáp & Ngáo Ngơ' : t.label
             }))
           },
           {
@@ -17414,7 +17448,8 @@ function jsonOut(obj) {
                 <button
                   type="button"
                   onclick="switchTab('${item.id}')"
-                  title="${escapeHTML(item.displayLabel)}"
+                  data-label="${escapeHTML(item.displayLabel)}"
+                  aria-label="${escapeHTML(item.displayLabel)}"
                   ${active ? 'aria-current="page"' : ''}
                   class="sidebar-nav-item ${active ? 'is-active' : ''}"
                 >
@@ -17648,7 +17683,7 @@ function jsonOut(obj) {
       if (state.kdInterval) { clearInterval(state.kdInterval); state.kdInterval = null; }
       state.kdLoading = true;
       renderActiveTab();
-      const prompt = `Bạn là huấn luyện viên IMAT 2026. Hãy tạo ĐÚNG 3 câu hỏi "Khởi Động Não 15 giây" MỚI TINH (ngắn gọn, đọc trong 5 giây, tư duy/tính nhẩm trong 10 giây) bằng tiếng Việt kèm thuật ngữ tiếng Anh IMAT:
+      const prompt = `Bạn là huấn luyện viên IMAT ${EXAM_YEAR}. Hãy tạo ĐÚNG 3 câu hỏi "Khởi Động Não 15 giây" MỚI TINH (ngắn gọn, đọc trong 5 giây, tư duy/tính nhẩm trong 10 giây) bằng tiếng Việt kèm thuật ngữ tiếng Anh IMAT:
 - Câu 1: Tính nhẩm nhanh / phần trăm / tỉ lệ / logarit / xác suất cơ bản.
 - Câu 2: Tư duy logic phản đảo / điều kiện cần & đủ / bẫy ngụy biện IMAT.
 - Câu 3: Bẫy kiến thức kinh điển Sinh học / Hóa học / Vật lý IMAT (ví dụ enzyme, DNA, 4s/3d, pH, Poiseuille, kháng thể, miễn dịch).
@@ -18000,14 +18035,14 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
       const today = new Date().toISOString().slice(0, 10);
       const lines = [
         '---',
-        `title: "IMAT 2026 Notes — ${targetSubject}"`,
+        `title: "IMAT ${EXAM_YEAR} Notes — ${targetSubject}"`,
         `subject: "${targetSubject}"`,
         `exported_at: "${today}"`,
         `total_lessons: ${lessons.length}`,
         'tags: [IMAT, StudyNotes, Obsidian]',
         '---',
         '',
-        `# 📚 IMAT 2026 — Bộ Note Chuẩn 5 Tầng (${targetSubject})`,
+        `# 📚 IMAT ${EXAM_YEAR} — Bộ Note Chuẩn 5 Tầng (${targetSubject})`,
         `> Xuất tự động từ IMAT Study Arena ngày ${today} · Gồm Note bài giảng, Công thức, Bẫy IMAT, Từ vựng Anki và Ghi chú trích xuất từ Giáo trình.`,
         ''
       ];
@@ -19176,8 +19211,8 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
         const isCaseMode = state.qvTargetMode === 'case';
         const catalog = isCaseMode ? buildCaseCatalogPromptText() : buildSyllabusCatalogPromptText();
         const prompt = isCaseMode
-          ? `Bạn là trợ lý phân loại video ôn thi IMAT 2026. Dựa vào mô tả/link video dưới đây, hãy chọn ĐÚNG 1 mã ca bệnh (id) phù hợp nhất trong danh sách.\n\nMô tả video: "${contextText || rawText}"\nLink: "${parsed ? parsed.originalUrl : rawText}"\n\nDanh sách Ca bệnh (id | số | môn | tiêu đề):\n${catalog}\n\nTrả về JSON duy nhất:\n{"lessonId":"<id ca bệnh khớp chính xác 100%>","shortTitle":"<tiêu đề ngắn gọn song ngữ Việt - Anh tối đa 45 ký tự>","reason":"<lý do ngắn gọn bằng tiếng Việt dưới 18 từ>"}`
-          : `Bạn là trợ lý phân loại video ôn thi IMAT 2026. Dựa vào caption/mô tả/link video dưới đây, hãy chọn ĐÚNG 1 mã bài học (lessonId) phù hợp nhất trong cây Syllabus IMAT.\n\nMô tả/Caption video: "${contextText || rawText}"\nLink: "${parsed ? parsed.originalUrl : rawText}"\n\nDanh sách toàn bộ bài học Syllabus (lessonId | Môn | Mã & Tên bài):\n${catalog}\n\nTrả về JSON duy nhất:\n{"lessonId":"<lessonId khớp chính xác 100% trong danh sách trên>","shortTitle":"<tiêu đề ngắn song ngữ Việt - Anh tối đa 45 ký tự, vd: Bơm Na+/K+ ATPase (Active Transport)>","reason":"<lý do ngắn gọn bằng tiếng Việt dưới 18 từ>"}`;
+          ? `Bạn là trợ lý phân loại video ôn thi IMAT ${EXAM_YEAR}. Dựa vào mô tả/link video dưới đây, hãy chọn ĐÚNG 1 mã ca bệnh (id) phù hợp nhất trong danh sách.\n\nMô tả video: "${contextText || rawText}"\nLink: "${parsed ? parsed.originalUrl : rawText}"\n\nDanh sách Ca bệnh (id | số | môn | tiêu đề):\n${catalog}\n\nTrả về JSON duy nhất:\n{"lessonId":"<id ca bệnh khớp chính xác 100%>","shortTitle":"<tiêu đề ngắn gọn song ngữ Việt - Anh tối đa 45 ký tự>","reason":"<lý do ngắn gọn bằng tiếng Việt dưới 18 từ>"}`
+          : `Bạn là trợ lý phân loại video ôn thi IMAT ${EXAM_YEAR}. Dựa vào caption/mô tả/link video dưới đây, hãy chọn ĐÚNG 1 mã bài học (lessonId) phù hợp nhất trong cây Syllabus IMAT.\n\nMô tả/Caption video: "${contextText || rawText}"\nLink: "${parsed ? parsed.originalUrl : rawText}"\n\nDanh sách toàn bộ bài học Syllabus (lessonId | Môn | Mã & Tên bài):\n${catalog}\n\nTrả về JSON duy nhất:\n{"lessonId":"<lessonId khớp chính xác 100% trong danh sách trên>","shortTitle":"<tiêu đề ngắn song ngữ Việt - Anh tối đa 45 ký tự, vd: Bơm Na+/K+ ATPase (Active Transport)>","reason":"<lý do ngắn gọn bằng tiếng Việt dưới 18 từ>"}`;
 
         const res = await callGeminiAI(prompt, 'Trả về đúng 1 JSON object hợp lệ, không markdown.', true);
         if (!res || typeof res !== 'object') throw new Error('AI không trả về JSON hợp lệ.');
@@ -19394,7 +19429,7 @@ Xáo trộn vị trí đáp án đúng (answer từ 0 đến 3).`;
 
       try {
         const itemsJson = JSON.stringify(rows.map((r, i) => ({ index: i, note: r.note || r.title, url: r.parsed.originalUrl })));
-        const prompt = `Bạn là chuyên gia xếp lịch học IMAT 2026. Hãy phân loại TẤT CẢ các video dưới đây vào đúng mã bài học (lessonId) trong cây Syllabus IMAT.\n\nDanh sách video cần xếp:\n${itemsJson}\n\nDanh sách bài học Syllabus (lessonId | Môn | Mã & Tên bài):\n${buildSyllabusCatalogPromptText()}\n\nTrả về JSON ARRAY (chính xác ${rows.length} phần tử):\n[{"index":0,"lessonId":"<lessonId khớp chính xác>","shortTitle":"<tiêu đề ngắn song ngữ Việt-Anh <= 45 ký tự>","reason":"<lý do tiếng Việt ngắn <= 14 từ>"}]`;
+        const prompt = `Bạn là chuyên gia xếp lịch học IMAT ${EXAM_YEAR}. Hãy phân loại TẤT CẢ các video dưới đây vào đúng mã bài học (lessonId) trong cây Syllabus IMAT.\n\nDanh sách video cần xếp:\n${itemsJson}\n\nDanh sách bài học Syllabus (lessonId | Môn | Mã & Tên bài):\n${buildSyllabusCatalogPromptText()}\n\nTrả về JSON ARRAY (chính xác ${rows.length} phần tử):\n[{"index":0,"lessonId":"<lessonId khớp chính xác>","shortTitle":"<tiêu đề ngắn song ngữ Việt-Anh <= 45 ký tự>","reason":"<lý do tiếng Việt ngắn <= 14 từ>"}]`;
 
         const results = await callGeminiAI(prompt, 'Trả về đúng 1 JSON array hợp lệ, không markdown.', true);
         if (!Array.isArray(results)) throw new Error('AI không trả về danh sách JSON hợp lệ.');
@@ -21580,11 +21615,11 @@ Trả về DUY NHẤT JSON hợp lệ (không bọc markdown) theo mẫu mảng:
       const topicInp = (document.getElementById('hoc-ai-topic')?.value || '').trim();
       const subject = document.getElementById('hoc-ai-subject')?.value || (activeLesson ? activeLesson.subjectGroup : 'Biology');
       const notes = (document.getElementById('hoc-ai-notes')?.value || '').trim();
-      if (!fromErrors && !topicInp && !notes) { showToast('Chọn chuyên đề IMAT 2026 hoặc nhập chủ đề / ghi chú trước nhé!', 'error'); return; }
+      if (!fromErrors && !topicInp && !notes) { showToast(`Chọn chuyên đề IMAT ${EXAM_YEAR} hoặc nhập chủ đề / ghi chú trước nhé!`, 'error'); return; }
       if (fromErrors && state.errors.length === 0) { showToast('Sổ lỗi đang trống — làm vài câu ở Đấu Trường trước đã!', 'error'); return; }
       state.hocLoading = true; state.hocDraft = { topic: topicInp, subject, notes };
       renderActiveTab();
-      const prompt = `Bạn là gia sư IMAT 2026 cực kỳ dễ hiểu, chuyên giảng kiến thức y sinh – khoa học cho học sinh Việt Nam theo phong cách gần gũi, dễ nhớ, tránh hoàn toàn văn phong học thuật khô khan hay dịch máy.
+      const prompt = `Bạn là gia sư IMAT ${EXAM_YEAR} cực kỳ dễ hiểu, chuyên giảng kiến thức y sinh – khoa học cho học sinh Việt Nam theo phong cách gần gũi, dễ nhớ, tránh hoàn toàn văn phong học thuật khô khan hay dịch máy.
 ${fromErrors ? 'Hãy chọn đúng 1 lỗ hổng kiến thức quan trọng nhất từ Sổ lỗi bên dưới và soạn bài vá lỗ hổng đó.' : `Chủ đề: "${topicInp || 'theo ghi chú bên dưới'}" (môn ${subject}).`}
 ${notes ? 'Bám sát GHI CHÚ / BÀI HỌC CỦA NGƯỜI HỌC sau (giữ cách diễn đạt, sửa chỗ sai nếu có):\n<<<\n' + notes.slice(0, 6000) + '\n>>>' : ''}
 ${buildLearnerContext()}
@@ -21680,7 +21715,7 @@ Trả về DUY NHẤT JSON hợp lệ theo mẫu:
 
     async function generateAIPracticeQuestions(topicTitle, subject, count = 5, customContext = '') {
       if (state.hocLoading) return;
-      const safeTitle = String(topicTitle || 'IMAT 2026 General Review').trim();
+      const safeTitle = String(topicTitle || `IMAT ${EXAM_YEAR} General Review`).trim();
       const safeSubject = String(subject || 'Biology').trim();
       state.hocLoading = true; renderActiveTab();
       const activeLesson = getActiveMicroLesson();
@@ -21704,7 +21739,7 @@ Trả về DUY NHẤT JSON hợp lệ theo mẫu:
         : (structuredText + ' | ' + stepsText).slice(0, 2500);
       const mappedSubject = (safeSubject === 'Reading & GK' || safeSubject === 'Logic & GK') ? 'General Knowledge'
         : (safeSubject === 'Mathematics' ? 'Math' : safeSubject);
-      const prompt = `Soạn ${count} câu trắc nghiệm MỚI chuẩn IMAT 2026 (tiếng Anh, ĐÚNG 5 phương án A–E, đúng 1 đáp án, độ khó như đề thật) về chủ đề "${safeTitle}" (môn ${mappedSubject}). Không chép câu có sẵn.
+      const prompt = `Soạn ${count} câu trắc nghiệm MỚI chuẩn IMAT ${EXAM_YEAR} (tiếng Anh, ĐÚNG 5 phương án A–E, đúng 1 đáp án, độ khó như đề thật) về chủ đề "${safeTitle}" (môn ${mappedSubject}). Không chép câu có sẵn.
 QUY TẮC ĐỊNH DẠNG BẮT BUỘC:
 - Nếu câu hỏi có các mệnh đề I., II., III., IV. (hoặc 1., 2., 3.), mỗi mệnh đề BẮT BUỘC xuống dòng riêng (\\n) và câu hỏi kết luận ("Which of the above...", "Which statement...") nằm ở một dòng riêng phía dưới.
 - Trong mảng "options" TUYỆT ĐỐI KHÔNG ghi tiền tố lặp kiểu "A) ", "A. ", "B: " ở đầu mỗi lựa chọn.
@@ -21740,18 +21775,21 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
       const d = state.hocDraft || {};
       const subjects = ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'Logic & GK'];
       return `
-          <details class="rounded-[10px] p-3.5 sm:p-4 border border-[var(--border-color)] bg-[var(--bg-card)] group" ${state.hocLoading || state.hocPanelOpen ? 'open' : ''} ontoggle="state.hocPanelOpen=this.open">
-            <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
-              <span class="font-semibold text-sm text-[var(--text-primary)] flex items-center gap-2">
+          <details class="ui-card px-4 py-2.5 group" ${state.hocLoading || state.hocPanelOpen ? 'open' : ''} ontoggle="state.hocPanelOpen=this.open">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
+              <span class="min-w-0 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+              <span class="font-semibold text-[15px] text-[var(--text-primary)] flex items-center gap-2">
                 <svg class="w-4 h-4 text-[var(--accent)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
                 <span>Soạn bài giảng mới bằng AI</span>
               </span>
-              <span class="text-xs text-[var(--text-secondary)]">Chọn chuyên đề IMAT 2026, ghi chú của bạn hoặc Sổ lỗi</span>
+              <span class="text-xs text-[var(--text-tertiary)]">Chọn chuyên đề IMAT ${EXAM_YEAR}, ghi chú của bạn hoặc Sổ lỗi</span>
+              </span>
+              <span class="ui-action is-primary shrink-0 inline-flex items-center gap-1">Mở trình soạn <svg class="ic16 transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
             </summary>
             <div class="pt-3 mt-3 border-t border-[var(--border-color)] space-y-2.5">
               <div class="flex flex-wrap gap-2">
                 <select onchange="prefillHocAISyllabus(this.value)" class="w-full sm:w-auto px-3 py-2 rounded-[6px] border border-[var(--border-color)] text-xs font-medium bg-[var(--bg-subtle)] text-[var(--text-primary)]">
-                  <option value="">Chọn nhanh chuyên đề Syllabus IMAT 2026...</option>
+                  <option value="">Chọn nhanh chuyên đề Syllabus IMAT ${EXAM_YEAR}...</option>
                   ${IMAT_2026_SYLLABUS_TOPICS.map(s => `<option value="${s.id}">[${s.subject}] ${escapeHTML(s.label)}</option>`).join('')}
                 </select>
               </div>
@@ -21778,18 +21816,18 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-sm font-semibold text-[var(--text-primary)] flex flex-wrap items-center gap-2">
-                <span>Tiến độ Syllabus IMAT 2026</span>
+                <span>Tiến độ Syllabus IMAT ${EXAM_YEAR}</span>
                 <span class="text-[var(--text-secondary)]" aria-hidden="true">·</span>
-                <span class="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">${prog.overall.done}/${prog.overall.total} bài (${prog.overall.pct}%)</span>
+                <span class="text-xs font-semibold text-[var(--accent)] tabular-nums">${prog.overall.done}/${prog.overall.total} bài (${prog.overall.pct}%)</span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="exportSubjectNotesMarkdown('${escapeHTML(activeFilter).replace(/'/g, "\\'")}')" class="micro-btn-secondary px-2.5 py-1.5 text-xs font-medium whitespace-nowrap">
+                <button type="button" onclick="exportSubjectNotesMarkdown('${escapeHTML(activeFilter).replace(/'/g, "\\'")}')" class="ui-action is-primary">
                   Xuất Note ${activeFilter === 'Tất cả' ? 'tất cả' : escapeHTML(activeFilter)} (.md)
                 </button>
-                <button type="button" onclick="exportSynapseProTSV()" class="micro-btn-secondary px-2.5 py-1.5 text-xs font-medium whitespace-nowrap">
+                <button type="button" onclick="exportSynapseProTSV()" class="ui-action">
                   Xuất Anki (.tsv)
                 </button>
-                <button type="button" onclick="state.emsPdfModalOpen=true; switchTab('books');" class="micro-btn-secondary px-2.5 py-1.5 text-xs font-medium whitespace-nowrap">
+                <button type="button" onclick="state.emsPdfModalOpen=true; switchTab('books');" class="ui-action">
                   Nạp PDF EnterMedSchool
                 </button>
               </div>
@@ -21812,7 +21850,7 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                   <div class="micro-progress-track h-[3px] rounded-full w-full">
                     <div class="h-full rounded-full transition-all duration-300" style="width: ${sb.pct}%; background-color: var(--accent);"></div>
                   </div>
-                  <div class="text-[11px] font-mono text-[var(--text-secondary)] tabular-nums">${sb.done}/${sb.total} bài</div>
+                  <div class="text-xs text-[var(--text-secondary)] tabular-nums">${sb.done}/${sb.total} bài</div>
                 </button>
               `;
             }).join('')}
@@ -21833,17 +21871,10 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
           <aside class="micro-playlist-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2 min-w-0 text-sm">
               <span class="font-semibold text-[var(--text-primary)] shrink-0">Mục lục Syllabus</span>
-              <span class="font-mono text-xs text-[var(--text-secondary)] tabular-nums shrink-0">${doneCount}/${filteredLessons.length} bài</span>
+              <span class="text-xs text-[var(--text-secondary)] tabular-nums shrink-0">${doneCount}/${filteredLessons.length} bài</span>
               <span class="text-[var(--text-secondary)]" aria-hidden="true">·</span>
               <span class="text-xs text-[var(--text-secondary)] truncate max-w-[260px] sm:max-w-[440px]">Đang học: <strong class="font-mono text-[var(--accent)]">${escapeHTML(activeLesson.code)}</strong> ${escapeHTML(activeLesson.title)}</span>
             </div>
-            <button
-              type="button"
-              onclick="toggleMicroPlaylistCollapsed()"
-              class="micro-btn-secondary px-3 py-1.5 text-xs font-semibold shrink-0 flex items-center gap-1.5"
-            >
-              <span>☰ Mở danh sách bài</span>
-            </button>
           </aside>
         `;
       }
@@ -21869,7 +21900,7 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
               <div class="flex items-center gap-2 min-w-0">
                 <svg class="w-4 h-4 text-[var(--text-secondary)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 <h3 class="font-semibold text-[13.5px] text-[var(--text-primary)] truncate">Syllabus</h3>
-                <span class="font-mono text-[11px] text-[var(--text-secondary)] tabular-nums shrink-0">${filteredLessons.length} bài</span>
+                <span class="text-xs text-[var(--text-secondary)] tabular-nums shrink-0">${filteredLessons.length} bài</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 ${chapters.length > 1 ? `
@@ -21877,20 +21908,21 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                     type="button"
                     onclick="toggleAllMicroChapters(${allChaptersCollapsed ? 'false' : 'true'})"
                     title="${allChaptersCollapsed ? 'Mở tất cả các chương' : 'Thu gọn tất cả các chương để xem nhanh mục lục'}"
-                    class="micro-btn-secondary px-2 py-1 text-[11px] font-medium"
-                  >${allChaptersCollapsed ? 'Mở hết' : 'Thu gọn'}</button>
+                    class="micro-btn-secondary px-2 py-1 inline-flex items-center justify-center"
+                    aria-label="${allChaptersCollapsed ? 'Mở tất cả các chương' : 'Thu gọn tất cả các chương'}"
+                  ><i data-lucide="${allChaptersCollapsed ? 'chevrons-up-down' : 'chevrons-down-up'}" class="ic16" aria-hidden="true"></i></button>
                 ` : ''}
                 <button
                   type="button"
                   onclick="toggleMicroPlaylistCollapsed()"
-                  title="Ẩn cột danh sách để mở rộng khung Video"
-                  class="micro-btn-secondary px-2 py-1 text-[11px] font-medium"
-                >Ẩn</button>
+                  aria-label="Ẩn Syllabus"
+                  class="micro-btn-secondary px-2 py-1 lg:hidden"
+                >×</button>
               </div>
             </div>
 
-            <!-- Bộ lọc môn dạng nút phẳng gọn -->
-            <div class="flex flex-wrap gap-1">
+            <!-- Bộ lọc môn: lưới 2 cột, mọi môn luôn hiện đủ -->
+            <div class="syl-filter-grid">
               ${subjects.map(sj => {
                 const safeSj = sj.replace(/'/g, "\\'");
                 const isSel = activeFilter === sj;
@@ -22029,13 +22061,13 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                 onclick="quickPasteReelFromClipboard({ mode: 'lesson', lessonId: '${safeId}' })"
                 title="Dán nhanh link Instagram Reel hoặc YouTube từ Clipboard"
                 class="micro-btn-secondary px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
-              >📋 Dán Reel</button>
+              ><i data-lucide="clipboard" class="ic16" aria-hidden="true"></i> Dán Reel</button>
               <button
                 type="button"
                 onclick="toggleMicroPlaylistCollapsed()"
                 title="${state.hocPlaylistCollapsed ? 'Mở danh sách bài học Syllabus' : 'Ẩn danh sách bài học để xem rộng hơn'}"
                 class="micro-btn-secondary px-2.5 py-1.5 text-xs font-medium whitespace-nowrap"
-              >${state.hocPlaylistCollapsed ? '☰ Mở Syllabus' : '☰ Ẩn Syllabus'}</button>
+              >${state.hocPlaylistCollapsed ? 'Hiện Syllabus' : 'Ẩn Syllabus'}</button>
             </div>
           </div>
 
@@ -22390,7 +22422,7 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
         ? 'Note chuẩn Syllabus AI'
         : resolved.sourceMode === 'chapter-foundation'
           ? 'Kiến thức nền của chương'
-          : 'Bài giảng chuẩn IMAT 2026';
+          : `Bài giảng chuẩn IMAT ${EXAM_YEAR}`;
 
       const editorialNoteMarkup = `
           <!-- 4. NỘI DUNG BÀI GIẢNG 5 TẦNG THEO CHUẨN ĐỌC TÀI LIỆU (MAX-WIDTH 760PX) -->
@@ -23220,10 +23252,10 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
     function getCaseSubjectTabs() {
       return [
         { id: 'Tất cả', label: 'Tất cả' },
-        { id: 'Biology (Sinh)', label: 'Biology (Sinh)' },
-        { id: 'Chemistry (Hóa)', label: 'Chemistry (Hóa)' },
-        { id: 'Math & Physics (Toán - Lý)', label: 'Math & Physics (Toán - Lý)' },
-        { id: 'Logic & GK', label: 'Logic & GK' }
+        { id: 'Biology (Sinh)', label: 'Sinh học' },
+        { id: 'Chemistry (Hóa)', label: 'Hóa học' },
+        { id: 'Math & Physics (Toán - Lý)', label: 'Toán & Lý' },
+        { id: 'Logic & GK', label: 'Logic' }
       ];
     }
 
@@ -23519,7 +23551,7 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
       const inferredSubject = matchedSyll ? matchedSyll.subject : inferCaseSubject({ title: safeChoice });
 
       try {
-        const prompt = `Create 1 clinical or scientific detective case written in authentic IMAT 2026 exam English for the topic: "${safeChoice}" (Subject: ${inferredSubject}).
+        const prompt = `Create 1 clinical or scientific detective case written in authentic IMAT ${EXAM_YEAR} exam English for the topic: "${safeChoice}" (Subject: ${inferredSubject}).
 CRITICAL RULES:
 1. Write ALL content (title, patient scenario, clues, 3 reasoning steps, explanations, miniLecture, and 5-option checkQuestion) in clear, readable IMAT English.
 2. Whenever a difficult medical or scientific term appears, ALWAYS insert a concise Vietnamese translation/definition in parentheses right after it — e.g., homeostasis (cân bằng nội môi), osmolarity (áp suất thẩm thấu).
@@ -23981,7 +24013,7 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
           CREATE TABLE revlog (id integer primary key, cid integer not null, usn integer not null, ease integer not null, ivl integer not null, lastIvl integer not null, factor integer not null, time integer not null, type integer not null);
           CREATE TABLE graves (usn integer not null, oid integer not null, type integer not null);`);
         const models = { [mid]: { id: mid, name: 'IMAT Vocab Basic', type: 0, mod: nowSec, usn: 0, sortf: 0, did, tmpls: [{ name: 'Card 1', ord: 0, qfmt: '{{Front}}', afmt: '{{FrontSide}}<hr id=answer>{{Back}}', bqfmt: '', bafmt: '' }], flds: [{ name: 'Front', ord: 0, sticky: false, rtl: false, font: 'Arial', size: 22 }, { name: 'Back', ord: 1, sticky: false, rtl: false, font: 'Arial', size: 18 }], css: '.card{font-family:sans-serif;font-size:18px;text-align:left;color:#111;background:#fff;line-height:1.5;}', latexPre: '', latexPost: '', req: [[0, 'all', [0]]] } };
-        const decks = { 1: { id: 1, name: 'Default', mod: nowSec, usn: 0, lrnToday: [0,0], revToday: [0,0], newToday: [0,0], timeToday: [0,0], collapsed: false, desc: '', dyn: 0, conf: 1 }, [did]: { id: did, name: 'IMAT 2026 - Medical & Science Vocab', mod: nowSec, usn: 0, lrnToday: [0,0], revToday: [0,0], newToday: [0,0], timeToday: [0,0], collapsed: false, desc: '', dyn: 0, conf: 1 } };
+        const decks = { 1: { id: 1, name: 'Default', mod: nowSec, usn: 0, lrnToday: [0,0], revToday: [0,0], newToday: [0,0], timeToday: [0,0], collapsed: false, desc: '', dyn: 0, conf: 1 }, [did]: { id: did, name: `IMAT ${EXAM_YEAR} - Medical & Science Vocab`, mod: nowSec, usn: 0, lrnToday: [0,0], revToday: [0,0], newToday: [0,0], timeToday: [0,0], collapsed: false, desc: '', dyn: 0, conf: 1 } };
         db.run(`INSERT INTO col VALUES (1,?,?,?,?,0,0,0,'{}',?,?,'{}','{}')`, [nowSec, nowSec * 1000, nowSec * 1000, 11, JSON.stringify(models), JSON.stringify(decks)]);
         list.forEach((v, idx) => {
           const nid = did + 100 + idx;
@@ -24197,11 +24229,7 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
         const safeId = escapeHTML(item.id).replace(/'/g, "\\'");
 
         return `
-          <button onclick="selectCaseById('${safeId}', true)" class="case-dir-card text-left w-full p-4 rounded-2xl border transition flex flex-col justify-between gap-2.5 ${
-            isActive
-              ? 'bg-[#FFF7FA] border-[#E06C9F] ring-2 ring-[#E06C9F]/25 shadow-sm'
-              : 'bg-white border-slate-200 hover:border-[#E06C9F] hover:bg-[#FFF7FA]/60'
-          }">
+          <button onclick="selectCaseById('${safeId}', true)" class="case-dir-card ${isActive ? 'is-active' : ''} text-left w-full p-4 rounded-xl transition flex flex-col justify-between gap-2.5" aria-current="${isActive}">
             <!-- Row 1: Case Number + Subject Color Label + Solved Status -->
             <div class="flex items-center justify-between gap-2 w-full">
               <div class="flex items-center gap-2 min-w-0">
@@ -24249,12 +24277,12 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
       container.innerHTML = `
         <div class="space-y-6 animate-pop">
           <!-- CASE DIRECTORY: Subject Tabs + Instant Search + Clean 2-Col Card Grid -->
-          <section id="case-directory-section" class="case-anchor-target bg-white rounded-3xl p-4 sm:p-5 border border-[#FDE7F0] shadow-sm space-y-4">
+          <section id="case-directory-section" class="case-anchor-target ui-card p-4 sm:p-5 space-y-3">
             <!-- Directory Top Bar -->
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="space-y-0.5">
                 <h2 class="font-display font-extrabold text-base sm:text-lg text-[#4A3441]">
-                  🩺 Danh sách Ca Bệnh & Phá Án IMAT 2026
+                  Danh sách Ca Bệnh & Phá Án IMAT ${EXAM_YEAR}
                 </h2>
                 <div class="text-xs text-slate-500 tabular-nums">
                   <span>${state.cases.length} ca chuẩn Syllabus</span>
@@ -24267,17 +24295,17 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
 
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="state.caseDirectoryOpen=!state.caseDirectoryOpen; renderActiveTab();" class="px-3 py-1.5 rounded-xl bg-[#FFF7FA] border border-[#FDE7F0] text-[#4A3441] font-bold text-xs hover:bg-[#FDE7F0] whitespace-nowrap">
-                  ${state.caseDirectoryOpen ? '▲ Thu gọn danh sách' : '▼ Mở danh sách ca (' + filtered.length + ')'}
+                  ${state.caseDirectoryOpen ? 'Thu gọn danh sách' : 'Mở danh sách ca (' + filtered.length + ')'}
                 </button>
                 <button onclick="state.caseShowJsonImport=!state.caseShowJsonImport; renderActiveTab();" class="px-3 py-1.5 rounded-xl bg-[#FDE7F0] text-[#B4457A] font-bold text-xs whitespace-nowrap">
-                  🧩 Nhập JSON
+                  <i data-lucide="file-input" class="ic16" aria-hidden="true"></i> Nhập JSON
                 </button>
               </div>
             </div>
 
             <!-- Subject Filter Tabs (5 clean tabs) + Live Search Bar -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+            <div class="space-y-2">
+              <div class="case-filter-row">
                 ${subjectTabs.map(tab => {
                   const active = (state.caseSubjectFilter || 'Tất cả') === tab.id;
                   const safeTab = escapeHTML(tab.id).replace(/'/g, "\\'");
@@ -24292,7 +24320,7 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
               </div>
 
               <!-- Instant Search Input -->
-              <div class="relative flex items-center w-full lg:w-80 shrink-0">
+              <div class="case-search">
                 <input id="case-search-input" type="text" value="${escapeHTML(state.caseSearchQuery || '')}"
                   oninput="updateCaseSearch(this.value)"
                   placeholder="Tìm #11, Buffer, ADH, Bernoulli, tiếng Việt..."
@@ -24305,14 +24333,14 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
             </div>
 
             <!-- AI New Case Generator Bar -->
-            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#FDE7F0]">
-              <span class="text-xs font-bold text-[#B4457A] whitespace-nowrap">✨ AI tạo ca mới:</span>
-              <select id="ai-case-topic-select" class="px-2.5 py-1.5 rounded-xl border border-[#FDE7F0] text-xs font-semibold max-w-[17rem]">
+            <div class="case-ai-bar pt-2 border-t border-[#FDE7F0]">
+              <span class="text-xs font-bold text-[#B4457A] whitespace-nowrap inline-flex items-center gap-1"><i data-lucide="sparkles" class="ic16" aria-hidden="true"></i> AI tạo ca mới:</span>
+              <select id="ai-case-topic-select" class="px-2.5 py-1.5 rounded-xl border border-[#FDE7F0] text-xs font-semibold">
                 ${IMAT_2026_SYLLABUS_TOPICS.map(s => `<option value="${escapeHTML(s.label)}">[${s.subject}] ${escapeHTML(s.label)}</option>`).join('')}
               </select>
-              <input id="ai-case-custom-topic" type="text" placeholder="Hoặc gõ chủ đề riêng..." class="px-2.5 py-1.5 rounded-xl border border-[#FDE7F0] text-xs w-44" />
+              <input id="ai-case-custom-topic" type="text" placeholder="Hoặc gõ chủ đề riêng..." class="px-2.5 py-1.5 rounded-xl border border-[#FDE7F0] text-xs" />
               <button onclick="generateAICase()" ${state.caseLoading ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-[#E06C9F] hover:bg-[#B4457A] text-white font-bold text-xs transition whitespace-nowrap">
-                ${state.caseLoading ? '⏳ Đang tạo ca...' : '✨ Tạo Ca (EN)'}
+                ${state.caseLoading ? 'Đang tạo ca...' : 'Tạo Ca (EN)'}
               </button>
             </div>
 
@@ -24325,7 +24353,7 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
 
             <!-- Clean 2-Column Case Card Grid (1 col mobile, 2 cols iPad/Desktop) -->
             ${state.caseDirectoryOpen ? `
-              <div id="case-card-grid-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 max-h-[30rem] overflow-y-auto pr-1">
+              <div id="case-card-grid-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                 ${renderCaseCardGridMarkup(filtered, c ? c.id : '')}
               </div>
             ` : ''}
@@ -24344,10 +24372,10 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="openFormulaDrawer(${JSON.stringify(cSubject).replace(/"/g, '&quot;')})" class="px-3 py-1.5 rounded-xl bg-[#FFF7FA] border border-[#F8D3E3] text-[#B4457A] font-bold text-xs hover:bg-[#FDE7F0] transition whitespace-nowrap" title="Mở bảng tra nhanh công thức & chỉ số sinh lý IMAT">
-                    📐 Tra công thức
+                    <i data-lucide="sigma" class="ic16" aria-hidden="true"></i> Tra công thức
                   </button>
                   <button onclick="generateAIPracticeForActiveCase()" ${state.hocLoading ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold text-xs hover:bg-sky-100 transition whitespace-nowrap">
-                    ${state.hocLoading ? '⏳ Đang soạn...' : '🧪 AI ra 5 câu A–E'}
+                    ${state.hocLoading ? 'Đang soạn...' : 'AI ra 5 câu A–E'}
                   </button>
                   <span class="text-xs font-bold text-slate-500 tabular-nums">Step ${Math.min(state.caseStep + 1, c.steps.length)}/${c.steps.length}</span>
                 </div>
@@ -27938,33 +27966,20 @@ function resetCustomDiagram(caseId) {
       cloudSyncCurrentState = status;
       const badge = document.getElementById('header-cloud-sync-badge');
       if (!badge) return;
-      const base = 'header-pill-btn text-[11px] max-w-[138px] overflow-hidden';
-      if (status === 'saving') {
-        const lbl = customLabel || '☁️ Đang lưu...';
-        badge.className = `${base} bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200`;
-        badge.title = lbl;
-        badge.innerHTML = `<span class="truncate">${escapeHTML(lbl)}</span>`;
-      } else if (status === 'pulling') {
-        const lbl = customLabel || '☁️ Đang tải...';
-        badge.className = `${base} bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200`;
-        badge.title = lbl;
-        badge.innerHTML = `<span class="truncate">${escapeHTML(lbl)}</span>`;
-      } else if (status === 'synced') {
-        const lbl = customLabel || '☁️ Đã đồng bộ';
-        badge.className = `${base} bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200`;
-        badge.title = lbl;
-        badge.innerHTML = `<span class="truncate">☁️</span><span class="hidden md:inline truncate">${escapeHTML(lbl.replace(/^☁️\s*/, ''))}</span>`;
-      } else if (status === 'error') {
-        const lbl = customLabel || '☁️ Lỗi đồng bộ';
-        badge.className = `${base} bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200`;
-        badge.title = lbl;
-        badge.innerHTML = `<span class="truncate">${escapeHTML(lbl)}</span>`;
-      } else {
-        const lbl = customLabel || '☁️ Chưa nối';
-        badge.className = `${base} bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200`;
-        badge.title = 'Chưa nối Google Apps Script IMAT_AppSync (bấm để cài đặt)';
-        badge.innerHTML = `<span class="truncate">☁️</span><span class="hidden md:inline truncate">${escapeHTML(lbl.replace(/^(⚠️|☁️)\s*/, ''))}</span>`;
-      }
+      const VIEW = {
+        saving: ['Đang lưu', 'text-amber-800'],
+        pulling: ['Đang tải', 'text-sky-800'],
+        synced: ['Đã đồng bộ', 'text-emerald-700'],
+        error: ['Lỗi đồng bộ', 'text-rose-700']
+      };
+      const [text, tone] = VIEW[status] || ['Chưa nối', 'text-amber-800'];
+      // Dấu giờ chỉ là chữ phụ (màn rộng) và luôn có trong tooltip, không bao giờ bị cắt giữa chừng
+      const full = String(customLabel || text).replace(/^(⚠️|☁️|🔄|🟢)\s*/u, '');
+      const time = (full.match(/\d{1,2}:\d{2}/) || [''])[0];
+      badge.className = `header-pill-btn hidden md:inline-flex ${tone}`;
+      badge.title = VIEW[status] ? full : 'Chưa nối Google Apps Script IMAT_AppSync (bấm để cài đặt)';
+      badge.innerHTML = `<i data-lucide="cloud" class="ic16" aria-hidden="true"></i><span>${text}</span>${time ? `<span class="sync-time">${time}</span>` : ''}`;
+      if (window.lucide) lucide.createIcons();
     }
 
     function handleHeaderSyncBadgeClick() {
@@ -29423,7 +29438,7 @@ function resetCustomDiagram(caseId) {
 
     function openGoogleCalendarCreate() {
       const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
-        encodeURIComponent('Ôn IMAT 2026') +
+        encodeURIComponent(`Ôn IMAT ${EXAM_YEAR}`) +
         '&details=' + encodeURIComponent('Buổi ôn tập IMAT / Anki đồng bộ với IMAT Study Arena');
       window.open(url, '_blank', 'noopener,noreferrer');
     }
@@ -30197,19 +30212,20 @@ function resetCustomDiagram(caseId) {
       const pctQuestions = Math.min(100, Math.round((activeDaysCount / 30) * 100));
       const pctCases = totalCases > 0 ? Math.round((solvedCasesCount / totalCases) * 100) : 0;
       const anatStats = window.IMAT_ANATOMY_SIM ? window.IMAT_ANATOMY_SIM.getMasteryStats() : { completed: 0, total: 7, pct: 0 };
-      const pctAnatomy = Math.max(14, anatStats.pct);
+      const pctAnatomy = anatStats.pct;
+      const labCount = window.ANATOMY_DATA ? (window.ANATOMY_DATA.allModules || window.ANATOMY_DATA.modules).length : 0;
       const pctBooks = totalBooks > 0 ? Math.min(100, Math.round((readBooksCount / totalBooks) * 100)) : 0;
       const pctDrive = Math.round((driveLinkedCount / 4) * 100);
 
       const modules = [
-        { id: 'flashcards', num: '01', title: 'Flashcards', desc: 'Thẻ SRS & xuất Anki .TSV 3 cột.', metric: totalVocab > 0 ? `${dueVocab}/${totalVocab} thẻ cần ôn` : `${(state.errors || []).length} lỗi chờ nạp`, pct: pctFlashcards, icon: hubSvg.flashcards, tab: 'flashcards', shadow: 'nb-shadow-chem' },
-        { id: 'videos', num: '02', title: 'Video lessons', desc: 'Học vi mô Syllabus, YouTube & Reels.', metric: `${doneLessons}/${totalLessons} bài xong`, pct: pctVideos, icon: hubSvg.videos, tab: 'hoc', shadow: 'nb-shadow-bio' },
-        { id: 'minigames', num: '03', title: 'Mini games', desc: 'Phản xạ 60–90s: Speed Match & Bẫy IMAT.', metric: bestTrap > 0 ? `Kỷ lục ${bestTrap}đ` : '3 trò chơi', pct: pctMiniGames, icon: hubSvg.minigames, tab: 'minigames', shadow: 'nb-shadow-math' },
-        { id: 'questions', num: '04', title: 'Questions', desc: 'Đấu trường 5 đáp án A–E & AI soi nhiễu.', metric: `${totalQuestions} câu sẵn sàng`, pct: pctQuestions, icon: hubSvg.questions, tab: 'dautrum', shadow: 'nb-shadow-phys' },
-        { id: 'cases', num: '05', title: 'Clinical cases', desc: 'Phá án lâm sàng Sinh–Hóa–Lý từng bước.', metric: `${solvedCasesCount}/${totalCases} ca xong`, pct: pctCases, icon: hubSvg.cases, tab: 'cabenh', shadow: 'nb-shadow-math' },
-        { id: 'anatomy', num: '06', title: 'Anatomy simulator', desc: '7 sơ đồ SVG động: Bio 4.1–4.5 & Quiz.', metric: anatStats.completed > 0 ? `${anatStats.completed}/${anatStats.total} hệ xong` : '7 hệ giải phẫu SVG', pct: pctAnatomy, icon: hubSvg.anatomy, tab: 'anatomy', shadow: 'nb-shadow-bio' },
-        { id: 'books', num: '07', title: 'Interactive books', desc: 'Đọc HTML/PDF, bôi đen ELI5 & tạo thẻ.', metric: `${totalBooks} giáo trình`, pct: pctBooks, icon: hubSvg.books, tab: 'books', shadow: 'nb-shadow-chem' },
-        { id: 'drive', num: '08', title: 'Google Drive Hub', desc: 'Kho Practice, MOCKS & Ultimate IMAT.', metric: `${driveLinkedCount}/4 thư mục`, pct: pctDrive, icon: hubSvg.drive, tab: 'dautrum', openDrive: true, shadow: 'nb-shadow-phys' }
+        { id: 'flashcards', num: '01', title: 'Thẻ ghi nhớ', en: 'Flashcards', desc: 'Thẻ SRS & xuất Anki .TSV 3 cột.', metric: totalVocab > 0 ? `${dueVocab}/${totalVocab} thẻ cần ôn` : ((state.errors || []).length ? `${state.errors.length} lỗi có thể tạo thẻ` : '0 thẻ chờ ôn'), pct: pctFlashcards, icon: hubSvg.flashcards, tab: 'flashcards', shadow: 'nb-shadow-chem' },
+        { id: 'videos', num: '02', title: 'Bài giảng video', en: 'Video lessons', desc: 'Học vi mô Syllabus, YouTube & Reels.', metric: `${doneLessons}/${totalLessons} bài xong`, pct: pctVideos, icon: hubSvg.videos, tab: 'hoc', shadow: 'nb-shadow-bio' },
+        { id: 'minigames', num: '03', title: 'Trò chơi phản xạ', en: 'Mini games', desc: 'Phản xạ 60–90s: Speed Match & Bẫy IMAT.', metric: bestTrap > 0 ? `Kỷ lục ${bestTrap}đ` : '3 trò chơi', pct: pctMiniGames, icon: hubSvg.minigames, tab: 'minigames', shadow: 'nb-shadow-math' },
+        { id: 'questions', num: '04', title: 'Câu hỏi & Đấu trường', en: 'Questions', desc: 'Đấu trường 5 đáp án A–E & AI soi nhiễu.', metric: `${totalQuestions} câu sẵn sàng`, pct: pctQuestions, icon: hubSvg.questions, tab: 'dautrum', shadow: 'nb-shadow-phys' },
+        { id: 'cases', num: '05', title: 'Ca bệnh & Phá án', en: 'Clinical cases', desc: 'Phá án lâm sàng Sinh–Hóa–Lý từng bước.', metric: `${solvedCasesCount}/${totalCases} ca xong`, pct: pctCases, icon: hubSvg.cases, tab: 'cabenh', shadow: 'nb-shadow-math' },
+        { id: 'anatomy', num: '06', title: 'Phòng Lab 3D', en: 'Simulator', desc: `${labCount} mô-đun mô phỏng Sinh–Hóa–Lý–Toán & Quiz.`, metric: anatStats.completed > 0 ? `${anatStats.completed}/${anatStats.total} hệ Sinh xong` : 'Sinh · Hóa · Lý · Toán', pct: pctAnatomy, icon: hubSvg.anatomy, tab: 'anatomy', shadow: 'nb-shadow-bio' },
+        { id: 'books', num: '07', title: 'Sách tương tác', en: 'Interactive books', desc: 'Đọc HTML/PDF, bôi đen ELI5 & tạo thẻ.', metric: `${totalBooks} giáo trình`, pct: pctBooks, icon: hubSvg.books, tab: 'books', shadow: 'nb-shadow-chem' },
+        { id: 'drive', num: '08', title: 'Kho Google Drive', en: 'Drive hub', desc: 'Kho Practice, MOCKS & Ultimate IMAT.', metric: `${driveLinkedCount}/4 thư mục`, pct: pctDrive, icon: hubSvg.drive, tab: 'dautrum', openDrive: true, shadow: 'nb-shadow-phys' }
       ];
 
       const safeLessonId = escapeHTML(priorityLesson.id || 'bio-1-3').replace(/'/g, "\\'");
@@ -30283,7 +30299,7 @@ function resetCustomDiagram(caseId) {
                     <span aria-hidden="true">→</span>
                   </button>
                   <div class="flex items-center justify-between text-xs font-semibold pt-0.5" style="color: var(--text-secondary);">
-                    <span>Tiến độ Syllabus: <b class="font-mono" style="color: var(--text-primary);">${doneLessons}/${totalLessons}</b> bài</span>
+                    <span>Tiến độ Syllabus: <b class="tabular-nums" style="color: var(--text-primary);">${doneLessons}/${totalLessons}</b> bài</span>
                     <button type="button" onclick="switchTab('hoc')" class="nb-underline-link text-xs">Đổi bài khác</button>
                   </div>
                 </div>
@@ -30315,17 +30331,17 @@ function resetCustomDiagram(caseId) {
 
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5 text-[14px]">
                   <button type="button" onclick="openCalendarModal()" class="nb-underline-link">
-                    <span>📅 Mở lịch học sắp tới</span>
+                    <span><i data-lucide="calendar" class="ic16" aria-hidden="true"></i> Mở lịch học sắp tới</span>
                   </button>
                   <button type="button" onclick="switchTab('syllabus')" class="nb-underline-link">
-                    <span>📋 Lộ trình IMAT × THPTQG</span>
+                    <span><i data-lucide="list-checks" class="ic16" aria-hidden="true"></i> Lộ trình IMAT × THPTQG</span>
                   </button>
                   <button type="button" onclick="switchTab('${retestCount > 0 ? 'trathu' : 'errorlog'}')" class="nb-underline-link">
-                    <span>🎯 ${retestCount > 0 ? `Ôn ngay ${retestCount} câu hay sai` : 'Xem Sổ lỗi & Thống kê'}</span>
+                    <span><i data-lucide="target" class="ic16" aria-hidden="true"></i> ${retestCount > 0 ? `Ôn ngay ${retestCount} câu hay sai` : 'Xem Sổ lỗi & Thống kê'}</span>
                   </button>
                   ${dueVocab > 0 ? `
                     <button type="button" onclick="switchTab('flashcards')" class="nb-underline-link">
-                      <span>🃏 Ôn ${dueVocab} thẻ Anki</span>
+                      <span><i data-lucide="layers" class="ic16" aria-hidden="true"></i> Ôn ${dueVocab} thẻ Anki</span>
                     </button>
                   ` : ''}
                 </div>
@@ -30344,7 +30360,7 @@ function resetCustomDiagram(caseId) {
                     PHẢN XẠ NHANH • KHÔNG ÁP LỰC
                   </div>
                   <h3 class="font-display font-extrabold text-[18px] sm:text-[19px]" style="color: var(--text-primary);">
-                    ⚡ Khởi động não
+                    Khởi động não
                   </h3>
                   <p class="text-[14px]" style="color: var(--text-secondary);">
                     Chọn một môn bạn thích rồi làm thử vài câu làm nóng trước khi vào guồng.
@@ -30369,10 +30385,10 @@ function resetCustomDiagram(caseId) {
                     <span aria-hidden="true">→</span>
                   </button>
                   <button type="button" onclick="switchTab('khoidong')" class="nb-btn-secondary px-3.5 py-2.5 text-[13.5px]">
-                    <span>🧠 Khởi động 15s</span>
+                    <span><i data-lucide="brain" class="ic16" aria-hidden="true"></i> Khởi động 15s</span>
                   </button>
                   <button type="button" onclick="openQuick3MinStudyModal('cards')" class="nb-btn-yellow px-3.5 py-2.5 text-[13.5px]">
-                    <span>⚡ Ôn nhanh 3p</span>
+                    <span><i data-lucide="zap" class="ic16" aria-hidden="true"></i> Ôn nhanh 3p</span>
                   </button>
                 </div>
               </div>
@@ -30385,27 +30401,22 @@ function resetCustomDiagram(caseId) {
           <section class="pt-4 border-t-2" style="border-color: var(--border-color);">
             <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
               <div>
-                <div class="nb-eyebrow" style="color: var(--text-secondary);">KỆ MÔ-ĐUN IMAT ARENA</div>
-                <h3 class="font-display font-extrabold text-lg sm:text-xl" style="color: var(--text-primary);">
+                                <h3 class="font-display font-extrabold text-lg sm:text-xl" style="color: var(--text-primary);">
                   Tất cả công cụ ôn luyện
                 </h3>
               </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs font-mono" style="color: var(--text-secondary);">
-                <span class="px-2.5 py-1 rounded-lg border-2 font-bold" style="background-color: var(--bg-card); border-color: var(--nb-border); color: var(--text-primary);">
-                  Anki: ${totalVocab} thẻ
-                </span>
-                <span class="px-2.5 py-1 rounded-lg border-2 font-bold" style="background-color: var(--bg-card); border-color: var(--nb-border); color: var(--text-primary);">
-                  Drive: ${driveLinkedCount}/4
-                </span>
-                <button type="button" onclick="switchTab('minimock')" class="nb-btn-secondary px-3 py-1 text-xs">
-                  ⏱️ Mini-Mock 25p
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="hub-status-pill">Anki: ${totalVocab} thẻ</span>
+                <span class="hub-status-pill">Drive: ${driveLinkedCount}/4</span>
+                <button type="button" onclick="switchTab('minimock')" class="nb-btn-secondary hub-cta text-[13.5px]">
+                  <i data-lucide="timer" class="ic16" aria-hidden="true"></i> Mini-Mock 25p
                 </button>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               ${modules.map(m => `
-                <button type="button" onclick="${m.openDrive ? `state.drivePanelOpen=true; switchTab('dautrum');` : `switchTab('${m.tab}')`}" class="hub-module-card ${m.shadow} text-left p-4 pb-5 flex flex-col justify-between gap-3.5 group focus:outline-none">
+                <button type="button" onclick="${m.openDrive ? `state.drivePanelOpen=true; switchTab('dautrum');` : `switchTab('${m.tab}')`}" class="hub-module-card ${m.shadow} text-left flex flex-col justify-between gap-3.5 group focus:outline-none">
                   <div class="space-y-3 w-full">
                     <div class="flex items-center justify-between gap-2">
                       <div class="hub-icon-box">
@@ -30419,12 +30430,13 @@ function resetCustomDiagram(caseId) {
                       <h4 class="font-display font-extrabold text-[15px] leading-snug truncate" style="color: var(--text-primary);">
                         ${m.title}
                       </h4>
+                      <span class="hub-en-tag">${m.en}</span>
                       <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--text-secondary);" title="${escapeHTML(m.desc)}">
                         ${m.desc}
                       </p>
                     </div>
                   </div>
-                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono w-full">
+                  <div class="flex items-center justify-between gap-2 text-xs w-full">
                     <span class="truncate tabular-nums font-semibold" style="color: var(--text-secondary);">${m.metric}</span>
                     <span class="shrink-0 font-extrabold" style="color: var(--accent);">${m.pct}%</span>
                   </div>
@@ -34067,7 +34079,7 @@ Trả về DUY NHẤT JSON hợp lệ:
 
   if (typeof NAV_CLUSTERS !== 'undefined' && NAV_CLUSTERS.vaoguong && Array.isArray(NAV_CLUSTERS.vaoguong.tabs)) {
     const gTab = NAV_CLUSTERS.vaoguong.tabs.find(t => t.id === 'giang');
-    if (gTab) gTab.label = 'Hỏi Đáp & Ngáo Ngơ';
+    if (gTab) gTab.label = 'Hỏi đáp & Ngáo Ngơ';
   }
   const p0 = getPool();
   state.giangMode = 'feynman';
@@ -34112,7 +34124,7 @@ Trả về DUY NHẤT JSON hợp lệ:
     const tp = state.giangCustomTopic || `${it.subject} - ${it.chapter}`;
     state.giangLoading = true; renderActiveTab(); scrollBox();
     try {
-      const prompt = `Đóng vai "Bạn Ngáo Ngơ" cùng ôn IMAT 2026 theo Phương pháp Feynman (người dùng tự gõ lời giải thích). Chủ đề: "${tp}". Ý chính: ${(it.subtopics || []).join('; ')}. Bẫy: ${it.keyTraps || ''}. Phong cách: "${st.label}" (${st.desc}). Đặt ĐÚNG 1 câu hỏi ngắn (2–4 câu, giọng "tui–bà", kèm thuật ngữ tiếng Anh IMAT). Trả về JSON: {"question":"...","hintKeywords":"2-4 từ khóa gợi ý"}`;
+      const prompt = `Đóng vai "Bạn Ngáo Ngơ" cùng ôn IMAT ${EXAM_YEAR} theo Phương pháp Feynman (người dùng tự gõ lời giải thích). Chủ đề: "${tp}". Ý chính: ${(it.subtopics || []).join('; ')}. Bẫy: ${it.keyTraps || ''}. Phong cách: "${st.label}" (${st.desc}). Đặt ĐÚNG 1 câu hỏi ngắn (2–4 câu, giọng "tui–bà", kèm thuật ngữ tiếng Anh IMAT). Trả về JSON: {"question":"...","hintKeywords":"2-4 từ khóa gợi ý"}`;
       const res = await callAI(prompt, true);
       if (!res || !res.question) throw new Error('Thiếu câu hỏi');
       const msg = { role: 'bot', text: String(res.question), tag: st.label, hintKeywords: String(res.hintKeywords || ''), time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) };
@@ -34138,7 +34150,7 @@ Trả về DUY NHẤT JSON hợp lệ:
     const tp = state.giangCustomTopic || `${it.subject} - ${it.chapter}`;
     const conv = state.giangMessages.slice(-6).map(m => `${m.role === 'user' ? 'Học sinh' : 'Bạn Ngáo Ngơ'}: ${m.text}`).join('\n');
     try {
-      const prompt = `Đóng vai "Bạn Ngáo Ngơ" ôn IMAT 2026 theo Feynman. Chủ đề: "${tp}". Bẫy: ${it.keyTraps || ''}. Phong cách: "${st.label}".\nHội thoại:\n${conv}\nChấm lời giải thích mới nhất (verdict: "chuẩn"|"gần đúng"|"dính bẫy"), nhận xét ngắn giọng "tui–bà" (khen/sửa kèm thuật ngữ tiếng Anh), rồi HỎI XOÁY tiếp 1 câu mới theo "${st.label}". Trả về JSON: {"verdict":"...","reply":"...","keyRule":"1 câu Key Rule","hintKeywords":"2-4 từ khóa"}`;
+      const prompt = `Đóng vai "Bạn Ngáo Ngơ" ôn IMAT ${EXAM_YEAR} theo Feynman. Chủ đề: "${tp}". Bẫy: ${it.keyTraps || ''}. Phong cách: "${st.label}".\nHội thoại:\n${conv}\nChấm lời giải thích mới nhất (verdict: "chuẩn"|"gần đúng"|"dính bẫy"), nhận xét ngắn giọng "tui–bà" (khen/sửa kèm thuật ngữ tiếng Anh), rồi HỎI XOÁY tiếp 1 câu mới theo "${st.label}". Trả về JSON: {"verdict":"...","reply":"...","keyRule":"1 câu Key Rule","hintKeywords":"2-4 từ khóa"}`;
       const res = await callAI(prompt, true);
       if (!res || !res.reply) throw new Error('AI lỗi');
       const v = String(res.verdict || '').toLowerCase();
@@ -34194,7 +34206,7 @@ Trả về DUY NHẤT JSON hợp lệ:
     const it = getItem();
     state.giangLoading = true; renderActiveTab();
     try {
-      const q = await callAI(`Đặt 1 câu trắc nghiệm 3 lựa chọn săn bẫy IMAT 2026 về "${it.subject} - ${it.chapter}" (${(it.subtopics || []).join('; ')}). Nếu có mệnh đề I., II., III. thì mỗi mệnh đề xuống dòng riêng (\\n) và câu hỏi kết luận nằm dòng riêng; KHÔNG ghi tiền tố A)/B)/C) trong options. JSON: {"question":"...","options":["...","...","..."],"correctIndex":0,"explain":"...","keyTrap":"..."}. Xáo đáp án đúng.`, true);
+      const q = await callAI(`Đặt 1 câu trắc nghiệm 3 lựa chọn săn bẫy IMAT ${EXAM_YEAR} về "${it.subject} - ${it.chapter}" (${(it.subtopics || []).join('; ')}). Nếu có mệnh đề I., II., III. thì mỗi mệnh đề xuống dòng riêng (\\n) và câu hỏi kết luận nằm dòng riêng; KHÔNG ghi tiền tố A)/B)/C) trong options. JSON: {"question":"...","options":["...","...","..."],"correctIndex":0,"explain":"...","keyTrap":"..."}. Xáo đáp án đúng.`, true);
       if (!q || !q.question || !Array.isArray(q.options)) throw new Error('err');
       state.giangCurrentQuiz = { question: q.question, options: q.options.map(o => typeof cleanOptionLabelText === 'function' ? cleanOptionLabelText(o) : String(o)), correctIndex: Math.max(0, Math.min(q.options.length - 1, Number(q.correctIndex) || 0)), explain: q.explain || it.keyTraps, keyTrap: q.keyTrap || it.keyTraps };
       state.giangQuizAnswered = false; state.giangQuizSelected = null;
@@ -34243,7 +34255,7 @@ Trả về DUY NHẤT JSON hợp lệ:
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">📖 Chọn chương IMAT 2026:</label>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">📖 Chọn chương IMAT ${EXAM_YEAR}:</label>
                 <select onchange="selectGiangChapter(this.value)" class="w-full px-3 py-2 rounded-xl border border-[#FDE7F0] text-xs font-bold">
                   ${chapters.map(ch => `<option value="${ch.id}" ${ch.id === state.giangChapterId ? 'selected' : ''}>${esc(ch.chapter)}</option>`).join('')}
                 </select>

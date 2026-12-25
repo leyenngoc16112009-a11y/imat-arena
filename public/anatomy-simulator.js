@@ -2501,7 +2501,12 @@
     const ctx = buildCtx(sys);
     const step = ctx.step;
     const activePart = sys.parts[simState.selectedPart] || sys.parts[sys.defaultPart] || Object.values(sys.parts)[0];
-    const masteryStats = getMasteryStats();
+    // Tiến độ tính trên môn đang xem; khung workspace không có tự kiểm tra nên không tính
+    const isBio = (sys.subject || 'bio') === 'bio';
+    const gradable = ANATOMY_DATA.modules.filter((m) => !m.workspace);
+    const mastered = gradable.filter((m) => simState.mastery[m.id] && simState.mastery[m.id].completed).length;
+    // Tiêu đề: tiếng Việt làm H1, cụm tiếng Anh trong ngoặc thành nhãn phụ
+    const titleParts = /^(.*?)\s*\(([A-Za-z][^()]{5,})\)\s*$/.exec(sys.title) || [null, sys.title, ''];
     const isQuiz = ctx.isQuiz;
     const stageSVG = sys.stage(ctx);
     const chartHTML = typeof sys.chart === 'function' ? sys.chart(ctx) : '';
@@ -2514,17 +2519,17 @@
               <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
                 <button type="button" onclick="switchTab('hub')" class="text-[var(--accent)] font-semibold hover:underline">← Bảng Module</button>
                 <span aria-hidden="true">·</span>
-                <span class="font-mono tabular-nums">Đã chinh phục ${masteryStats.completed}/${masteryStats.total} hệ</span>
+                <span class="tabular-nums">${gradable.length ? `Đã chinh phục ${mastered}/${gradable.length} ${isBio ? 'hệ' : 'bài'}` : `${ANATOMY_DATA.modules.length} bài thực hành`}</span>
               </div>
-              <h2 class="text-lg sm:text-xl font-bold text-[var(--text-primary)] mt-1">${escHtml(sys.code)} — ${escHtml(sys.title)}</h2>
+              <h2 class="text-lg sm:text-xl font-bold text-[var(--text-primary)] mt-1">${escHtml(titleParts[1])}${titleParts[2] ? ` <span class="anat-title-en">${escHtml(titleParts[2])}</span>` : ''}</h2>
               <p class="text-[13px] text-[var(--text-secondary)] mt-0.5">${escHtml(sys.subtitle || '')}</p>
             </div>
-            <div class="anat-mode-switch" ${sys.workspace ? 'hidden style="display:none"' : ''} role="tablist" aria-label="Chế độ học giải phẫu">
+            <div class="anat-mode-switch" ${sys.workspace ? 'hidden style="display:none"' : ''} role="tablist" aria-label="Chế độ học">
               <button type="button" role="tab" aria-selected="${!isQuiz}" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(false)" class="anat-mode-btn ${!isQuiz ? 'is-active' : ''}">Khám phá cơ chế</button>
-              <button type="button" role="tab" aria-selected="${isQuiz}" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(true)" class="anat-mode-btn ${isQuiz ? 'is-active' : ''}">Tự kiểm tra dán nhãn</button>
+              <button type="button" role="tab" aria-selected="${isQuiz}" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(true)" class="anat-mode-btn ${isQuiz ? 'is-active' : ''}">Tự kiểm tra nhanh</button>
             </div>
           </div>
-          <div class="anat-system-tabs mt-3" role="tablist" aria-label="Chọn hệ cơ quan">
+          <div class="anat-system-tabs mt-3" role="tablist" aria-label="Chọn bài mô phỏng">
             ${ANATOMY_DATA.modules.map((s) => {
               const active = s.id === sys.id;
               const done = simState.mastery[s.id] && simState.mastery[s.id].completed;
@@ -2544,13 +2549,13 @@
             <div class="anat-stage-card">
               <div class="anat-stage-head">
                 <span class="text-xs font-semibold text-[var(--text-primary)]">
-                  ${isQuiz ? 'Bấm số trên sơ đồ, rồi chọn nhãn ở bảng bên phải' : 'Bấm vào từng bộ phận để xem chức năng'}
+                  ${isQuiz ? 'Bấm số trên sơ đồ, rồi chọn nhãn ở bảng bên phải' : isBio ? 'Bấm vào từng bộ phận để xem chức năng' : 'Bấm vào từng thành phần để xem giải thích'}
                 </span>
                 <span class="anat-legend">
                   ${(sys.legend || []).map((l) => `<span><i style="background:${l.color}"></i>${escHtml(l.label)}</span>`).join('')}
                 </span>
                 <button type="button" onclick="IMAT_ANATOMY_SIM.toggleStageZoom()" class="anat-zoom-btn" aria-pressed="${simState.stageZoom ? 'true' : 'false'}">
-                  ${simState.stageZoom ? '✕ Thu nhỏ' : '⤢ Phóng to sơ đồ'}
+                  <svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${simState.stageZoom ? 'M18 6 6 18M6 6l12 12' : 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'}"/></svg>${simState.stageZoom ? 'Thu nhỏ' : 'Phóng to'}
                 </button>
               </div>
               <div class="anat-svg-frame">${stageSVG}</div>
