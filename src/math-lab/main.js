@@ -1,6 +1,10 @@
-// Toán · Phòng Lab, hai khung mới: điểm vào. Khung module nằm ở public/math-lab.js; three.js chỉ tải khi mở khung 3D.
+// Toán · Phòng Lab: điểm vào. Khung module nằm ở public/math-lab.js; three.js chỉ tải khi mở khung 3D.
 const labs = {};
 const LOAD = {
+  fn: () => import('./calc-view.js').then((m) => m.createCalcLab()),
+  circle: () => import('./trig-view.js').then((m) => m.createTrigLab()),
+  conic: () => import('./conic-view.js').then((m) => m.createConicLab()),
+  prob: () => import('./prob-view.js').then((m) => m.createProbLab()),
   solid: () => import('./solid-view.js').then((m) => m.createSolidLab()),
   oxy: () => import('./oxy-view.js').then((m) => m.createOxyLab())
 };

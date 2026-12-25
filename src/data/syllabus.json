@@ -485,6 +485,7 @@
       "math-2-2"
      ],
      "lab": "mathlab_fn",
+     "lab3d": "mathlab_circle",
      "from": [
       "math-functions-graphs",
       "math-trigonometry"
@@ -516,7 +517,7 @@
      "lessons": [
       "math-3-2"
      ],
-     "lab": "mathlab_circle",
+     "lab": "mathlab_conic",
      "extraLab": { "id": "mathlab_oxy", "label": "📐 Lab Oxy" },
      "from": [
       "math-conics",
