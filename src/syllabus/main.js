@@ -4,6 +4,9 @@ import DATA from '../data/syllabus.json';
 import STYLE from './style.js';
 import { fold, isOverdue, coveredQuestions, autoPhase, monthsUntil, withMonth, recommend, ankiCards, toTSV } from './logic.js';
 
+// Tỉ trọng đề theo môn cho các phòng lab
+window.IMAT_EXAM_SHARE = Object.fromEntries(DATA.subjects.map((s) => [s.id, { vi: s.vi, questions: s.questions, total: DATA.exam.totalQuestions }]));
+
 const KEY = 'imat_syllabus_progress_v1';
 const STATUS = [['⬜', 'Chưa học'], ['🟨', 'Đã nắm lý thuyết'], ['✅', 'Đã luyện đề vững']];
 const FILTERS = [['all', 'Tất cả'], ['high', '🔥 Trọng tâm'], ['shared', 'Trùng THPTQG (B00)'], ['imat', 'Riêng IMAT'], ['todo', 'Chưa học'], ['flag', '⚠️ Hay bẫy'], ['stale', '🔄 Quá 14 ngày']];
@@ -143,7 +146,7 @@ function render(main) {
         <input type="search" class="syl-search" placeholder="Tìm chủ đề, thuật ngữ (VI/EN) hoặc ghi chú" aria-label="Tìm chủ đề" autocomplete="off">
       </div>
       ${DATA.subjects.map((s) => `
-      <section class="syl-card syl-group" data-group="${s.id}"><header><h2>${s.vi} <span lang="en">${s.en}</span></h2><span class="syl-count"></span></header>
+      <section class="syl-card syl-group" data-group="${s.id}" data-subject="${s.id}"><header><h2>${s.vi} <span lang="en">${s.en}</span></h2><span class="syl-count"></span></header>
         <ul style="list-style:none;margin:0;padding:0">${TOPICS.filter((t) => t.subject === s).map(topicHTML).join('')}</ul></section>`).join('')}
       <section class="syl-card syl-group syl-flat" hidden><header><h2>% Đề cao nhất trước</h2></header><ul style="list-style:none;margin:0;padding:0"></ul></section>
       <p class="syl-card syl-empty" hidden>Không có chủ đề nào khớp. Thử bộ lọc "Tất cả" hoặc xóa từ khóa.</p>

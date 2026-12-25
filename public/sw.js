@@ -1,4 +1,4 @@
-const CACHE_NAME = 'imat-arena-shell-v26';
+const CACHE_NAME = 'imat-arena-shell-v27';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon.svg',
   './ui-polish.css',
+  './ui-enhance.js',
   './apple-touch-icon.png',
   './pwa-192x192.png',
   './pwa-512x512.png'

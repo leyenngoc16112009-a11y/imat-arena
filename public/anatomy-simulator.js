@@ -24,7 +24,7 @@
     nerve: '#EAB308',
     muscle: '#F43F5E',
     renal: '#92400E',
-    accent: '#0F766E',
+    accent: '#1D4E89',
     emerald: '#16A34A'
   };
 
@@ -144,7 +144,7 @@
           fill = ans.correct ? '#16A34A' : '#E11D48';
           text = ans.correct ? '✓' : '✕';
         } else if (isActive) {
-          fill = '#0F766E';
+          fill = '#1D4E89';
         }
         return `
           <g class="anat-quiz-pin ${isActive ? 'is-active' : ''}"
@@ -152,7 +152,7 @@
              ondragover="IMAT_ANATOMY_SIM.handleDragOver(event)"
              ondrop="IMAT_ANATOMY_SIM.handleDrop(event, ${idx})"
              style="cursor:pointer;">
-            ${isActive && !ans ? `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-dasharray="4 3" class="anat-pin-ring"/>` : ''}
+            ${isActive && !ans ? `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#1D4E89" stroke-width="2.2" stroke-dasharray="4 3" class="anat-pin-ring"/>` : ''}
             <circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
             <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="JetBrains Mono, monospace">${text}</text>
           </g>
@@ -335,7 +335,7 @@
         const pill = cls === 'hv-lbl-sm' || cls === 'hv-lbl-nerve';
         if (!pill) return `<text x="${x}" y="${y}" text-anchor="${a}" class="${cls}" pointer-events="none">${t}</text>`;
         const fs = cls === 'hv-lbl-sm' ? 14 : 12.5;
-        const w = Math.round(t.length * fs * 0.6 + 14);
+        const w = Math.round(t.length * fs * 0.66 + 20);
         const h = Math.round(fs + 10);
         const x0 = a === 'end' ? x - w : a === 'start' ? x : x - w / 2;
         const tx = x0 + w / 2;
@@ -2138,7 +2138,7 @@
             </div>
             <input id="anat-slider-adh" type="range" min="0" max="2" step="1" value="${simState.adhLevel}"
                    oninput="IMAT_ANATOMY_SIM.setParam('adhLevel', Number(this.value))"
-                   class="w-full accent-[#0F766E] cursor-pointer" />
+                   class="w-full accent-[#1D4E89] cursor-pointer" />
             <div class="flex justify-between text-[11px] text-[var(--text-secondary)]"><span>Thấp (Loãng)</span><span>Chuẩn</span><span>Cao (Cô đặc)</span></div>
           </div>
           <div class="space-y-1">
@@ -2148,7 +2148,7 @@
             </div>
             <input id="anat-slider-aldo" type="range" min="0" max="2" step="1" value="${simState.aldoLevel}"
                    oninput="IMAT_ANATOMY_SIM.setParam('aldoLevel', Number(this.value))"
-                   class="w-full accent-[#0F766E] cursor-pointer" />
+                   class="w-full accent-[#1D4E89] cursor-pointer" />
             <div class="flex justify-between text-[11px] text-[var(--text-secondary)]"><span>Mất Na⁺</span><span>Cân bằng</span><span>Giữ Na⁺ tối đa</span></div>
           </div>
         </div>
@@ -2167,7 +2167,7 @@
           </div>
           <input id="anat-slider-stim" type="range" min="-70" max="-35" step="1" value="${simState.stimMv}"
                  oninput="IMAT_ANATOMY_SIM.setParam('stimMv', Number(this.value))"
-                 class="w-full accent-[#0F766E] cursor-pointer" />
+                 class="w-full accent-[#1D4E89] cursor-pointer" />
           <div class="flex justify-between text-[11px] text-[var(--text-secondary)] font-mono"><span>−70 mV (Nghỉ)</span><span>−55 mV (Ngưỡng)</span><span>−35 mV (Mạnh)</span></div>
         </div>
       `;
@@ -2419,6 +2419,7 @@
           <div>
             <div class="text-xs font-mono font-medium text-[var(--accent)]">Bước ${simState.stepIdx + 1}/${n} · ${escHtml(step.tag || '')}</div>
             <h3 class="mt-1 text-base sm:text-[17px] font-bold leading-snug text-[var(--text-primary)]">${escHtml(step.title)}</h3>
+            ${statePillsHTML(step)}
           </div>
 
           <section class="anat-explain-block">
@@ -2445,12 +2446,7 @@
             </section>
           ` : ''}
 
-          ${step.trap ? `
-            <section class="anat-explain-block anat-explain-trap">
-              <div class="anat-explain-heading">${/^(phys|math)lab$/.test(sys.subject) ? 'IMAT Exam Trap · ' : ''}Bẫy đề thi IMAT</div>
-              <p class="anat-explain-body">${step.trap}</p>
-            </section>
-          ` : ''}
+          ${recallFooterHTML(sys, step)}
 
           <button type="button" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(true)" class="anat-selftest-btn">
             🧠 Chế độ tự kiểm tra dán nhãn (Ẩn tên bộ phận)
@@ -2458,6 +2454,67 @@
         </div>
       </div>
     `;
+  }
+
+  // Nhãn trạng thái sống: van mở/đóng, tiếng tim, dấu ΔG lấy từ chính số liệu của bước
+  function statePillsHTML(step) {
+    const pills = (step.physiology || []).map((row) => {
+      const text = `${row[0]}: ${row[1]}`;
+      const tone = /ĐÓNG/.test(row[1]) ? 'is-closed' : /MỞ/.test(row[1]) ? 'is-open' : /ΔG|\bS[12]\b|Lubb|Dupp/.test(text) ? 'is-event' : '';
+      return tone ? `<span class="anat-pill ${tone}">${escHtml(text)}</span>` : '';
+    }).join('');
+    return pills ? `<div class="anat-pills">${pills}</div>` : '';
+  }
+
+  // Ôn chủ động ngay dưới lời giải thích: bẫy đề, Feynman 30 giây, thẻ Anki
+  function recallFooterHTML(sys, step) {
+    return `
+      <div class="anat-recall">
+        ${step.trap ? `
+          <details class="anat-recall-box is-trap">
+            <summary>Bẫy đề IMAT</summary>
+            <p class="anat-explain-body">${step.trap}</p>
+          </details>` : ''}
+        <details class="anat-recall-box">
+          <summary>Feynman 30s</summary>
+          <p class="anat-explain-body">Che phần giải thích và nói trong một câu, như giảng cho bạn cùng lớp: ở bước “${escHtml(step.title)}”, điều gì xảy ra và <b>vì sao</b>?</p>
+        </details>
+        <button type="button" class="anat-recall-anki" onclick="IMAT_ANATOMY_SIM.exportAnki()" title="Tải thẻ của tất cả các bước trong bài này">Lưu Anki (.tsv)</button>
+      </div>`;
+  }
+
+  // Dải thành thạo theo môn + tỉ trọng đề (số câu lấy từ syllabus.json)
+  function masteryStripHTML(sys, gradable, mastered) {
+    const share = (window.IMAT_EXAM_SHARE || {})[String(sys.subject || 'bio').replace(/(lab|3d)$/, '')];
+    const pct = gradable.length ? Math.round((mastered / gradable.length) * 100) : 0;
+    if (!share && !gradable.length) return '';
+    return `
+      <div class="anat-mastery">
+        ${gradable.length ? `<span class="anat-mastery-bar" role="progressbar" aria-label="Số bài đã thành thạo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>` : ''}
+        ${share ? `<span class="anat-share">${escHtml(share.vi)}: ${share.questions}/${share.total} câu đề IMAT</span>` : ''}
+      </div>`;
+  }
+
+  function exportAnkiTSV() {
+    const sys = ANATOMY_DATA.modules.find((m) => m.id === simState.systemId) || ANATOMY_DATA.modules[0];
+    if (!sys) return;
+    const clean = (html) => { const el = document.createElement('div'); el.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, ' '); return el.textContent.replace(/[\t\r\n]+/g, ' ').trim(); };
+    const tag = `IMAT::${String(sys.code || sys.id).replace(/[^\p{L}\p{N}.]+/gu, '_')}`;
+    const rows = [];
+    sys.steps.forEach((st) => {
+      rows.push([`${sys.shortTitle}: ${st.title} — cơ chế?`, st.mechanism, tag]);
+      if (st.trap) rows.push([`${sys.shortTitle}: ${st.title} — bẫy đề?`, st.trap, `${tag} IMAT::Trap`]);
+    });
+    const tsv = rows.map((r) => r.map(clean).join('\t')).join('\n');
+    const url = URL.createObjectURL(new Blob([tsv], { type: 'text/tab-separated-values;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `imat-${sys.id}-anki.tsv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.showToast?.(`Đã tải ${rows.length} thẻ Anki`, 'success');
   }
 
   function partButtonsHTML(sys) {
@@ -2529,14 +2586,15 @@
               <button type="button" role="tab" aria-selected="${isQuiz}" onclick="IMAT_ANATOMY_SIM.toggleQuizMode(true)" class="anat-mode-btn ${isQuiz ? 'is-active' : ''}">Tự kiểm tra nhanh</button>
             </div>
           </div>
+          ${masteryStripHTML(sys, gradable, mastered)}
           <div class="anat-system-tabs mt-3" role="tablist" aria-label="Chọn bài mô phỏng">
             ${ANATOMY_DATA.modules.map((s) => {
               const active = s.id === sys.id;
               const done = simState.mastery[s.id] && simState.mastery[s.id].completed;
               return `
                 <button type="button" role="tab" aria-selected="${active}" onclick="IMAT_ANATOMY_SIM.selectSystem('${s.id}')" class="anat-sys-tab ${active ? 'is-active' : ''}">
-                  <span class="font-mono text-[11px] opacity-75">${escHtml(s.code)}</span>
-                  <span>${escHtml(s.shortTitle)}</span>
+                  <span class="font-mono text-[11px] opacity-75">${escHtml(String(s.code).replace(/\s*·\s*[23]D$/, ''))}</span>
+                  <span>${escHtml(String(s.shortTitle).replace(/\s+[23]D\b/, ''))}</span>${/\b[23]D\b/.test(`${s.code} ${s.shortTitle}`) ? `<span class="anat-dim">${/3D/.test(`${s.code} ${s.shortTitle}`) ? '3D' : '2D'}</span>` : ''}
                   ${done ? '<span class="anat-done-mark" title="Đã hoàn thành tự kiểm tra">✓</span>' : ''}
                 </button>
               `;
@@ -2772,6 +2830,7 @@
 
     stopTimers,
     getMasteryStats,
+    exportAnki: exportAnkiTSV,
     get SYSTEMS() {
       return ANATOMY_DATA.modules;
     },

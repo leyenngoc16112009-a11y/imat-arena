@@ -4,7 +4,7 @@ import { shown } from '../bio3d/dispose.js';
 
 const CSS = `
 .ml2 .ma-svg { display:block; width:100%; max-width:min(100%,640px); height:auto; margin:0 auto; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-.ml2 .ma-svg text { font:700 14px 'Be Vietnam Pro',system-ui,sans-serif; fill:var(--text-primary); } .ml2 .ma-svg .ox-tick { font:600 13px 'JetBrains Mono',monospace; fill:var(--text-secondary); } .ml2 .ma-svg .ox-lbl { font:800 16px 'JetBrains Mono',monospace; }
+.ml2 .ma-svg text { font:700 14px 'Be Vietnam Pro',system-ui,sans-serif; fill:var(--text-primary); } .ml2 .ma-svg .ox-tick { font:600 13px 'JetBrains Mono',monospace; fill:var(--text-secondary); } .ml2 .ma-svg .ox-lbl { font:700 16px 'JetBrains Mono',monospace; }
 .ox-grid { stroke:var(--border-color); stroke-width:1; fill:none; } .ox-axis { stroke:var(--text-primary); stroke-width:1.8; fill:none; }
 .ml2 .ma-chip small { display:block; font:600 11px 'JetBrains Mono',monospace; }
 .dz .ml2 .ma-svg { max-width:min(100%, calc((100dvh - 150px) * var(--zoom, 1))); }

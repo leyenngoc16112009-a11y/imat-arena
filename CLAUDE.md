@@ -1,6 +1,6 @@
 # IMAT Arena — Project Rules
 - Inspect existing repo structure (`package.json`, `index.html`, `src/`, `public/`, existing `sw.js`) and match the codebase's actual language/framework conventions. Respect the existing lockfile (`bun.lock` or `package-lock.json`); do NOT introduce a second lockfile.
-- Theme & UX: Dual theme — calm academic light mode (canvas `#F6F7F9`, white cards, hairline `#E5E7EB`, accent `#1D4E89`) plus the existing dark mode toggle; shared tokens/layout live in `public/ui-polish.css`. Be Vietnam Pro for UI text, JetBrains Mono only for timers, formulas, coordinates and bare counters; responsive Desktop and iPad Safari (touch-friendly, `ResizeObserver`, crisp math/chemical formulas).
+- Theme & UX: Dual theme — calm academic light mode (warm paper canvas `#FCF9F2`, white cards, `1.5px` warm borders, subject colours via `data-subject` → `--subject-*`, accent `#1D4E89`) plus the existing dark mode toggle; shared tokens/layout live in `public/ui-polish.css`. Be Vietnam Pro for UI text, JetBrains Mono only for timers, formulas, coordinates and bare counters; responsive Desktop and iPad Safari (touch-friendly, `ResizeObserver`, crisp math/chemical formulas).
 - 3D/WebGL: Always lazy-load Three.js scenes, handle `webglcontextlost` with a clean 2D SVG fallback, and call `renderer.dispose()` plus dispose geometries/materials on tab unmount.
 - Fullscreen diagrams: Expanded/fullscreen view must render in a top-level Portal/Overlay (`position: fixed; inset: 0; z-index: 99999`) above all sidebars and floating widgets, with Close button and `Esc` support.
 - Exam year shown in the UI comes from `window.IMAT_CONFIG.EXAM_YEAR` in `index.html`; data keys/localStorage IDs never encode it.
@@ -8,3 +8,4 @@
 - Architecture: Keep data in dedicated data files, pure math/chemistry helpers separated from UI/3D views, and each simulator modularized so single files stay manageable.
 - After edits: Bump `CACHE_NAME` by +1 in `sw.js` / `public/sw.js` (whichever exists) and register any new static files added under `public/` in `SHELL_ASSETS`; wire matching `Mở Lab` deep-links in `Lộ trình IMAT × THPTQG` if present; run `npm run build` to verify.
 - Do NOT run `git commit` or `git push`; the queue runner script handles commits.
+- Do NOT start background dev/preview servers (npm run preview, npm run dev, serve) to test; verify with npm run build only.

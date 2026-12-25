@@ -3,13 +3,13 @@
 
 /* ---------- 1. TOKEN: giấy học thuật sáng (Dark giữ nguyên token cũ) ---------- */
 html:not(.dark) {
-  --bg-main: #F6F7F9;
+  --bg-main: #FCF9F2;
   --bg-card: #FFFFFF;
   --bg-subtle: #F4F6F8;
   --bg-hover: #EBEEF2;
   --ink: #0F172A;
-  --nb-border: #E5E7EB;
-  --border-color: #E5E7EB;
+  --nb-border: #E6E0D3;
+  --border-color: #E6E0D3;
   --border-strong: #CBD5E1;
   --text-primary: #0F172A;
   --text-secondary: #475569;
@@ -20,7 +20,7 @@ html:not(.dark) {
   --accent-border: #B6CBE3;
   --mark-yellow: #FEF3C7;
   --mark-yellow-ink: #92400E;
-  --card-elevation: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --card-elevation: 0 2px 0 var(--subject-border, #EDE6D6);
 }
 html.dark { --card-elevation: none; }
 :root { --radius-card: 12px; --radius-control: 8px; }
@@ -59,7 +59,7 @@ i.ic16, svg.ic16 { display: inline-block; width: 16px; height: 16px; flex-shrink
 /* ---------- 4. THẺ: một viền mảnh, bóng rất nhẹ ---------- */
 .nb-card, .nb-card-flat, .hub-module-card, .micro-video-card, .micro-progress-panel, .micro-playlist-panel,
 .anat-stage-card, .anat-panel-card, .anat-chart-card, .ui-card {
-  border: 1px solid var(--border-color) !important;
+  border: 1.5px solid var(--subject-border, var(--border-color)) !important;
   border-radius: var(--radius-card) !important;
   box-shadow: var(--card-elevation) !important;
 }
@@ -144,3 +144,96 @@ html.dark .hub-module-card .hub-progress-track { background: var(--bg-hover) !im
 .dv-stage text.dv-eq { paint-order: stroke; stroke: var(--anat-stage-bg, #FFFFFF); stroke-width: 4px; stroke-linejoin: round; }
 .dv-stage text.ax-pill, .dv-stage text.ax-pill-sm { paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
 #app-main .lab-subject-btn.is-active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-border); font-weight: 600; }
+
+/* ---------- 11. MÀU MÔN HỌC: đặt data-subject, mọi thành phần con dùng --subject-* ---------- */
+[data-subject="bio"]   { --subject-color: #059669; --subject-solid: #047857; --subject-soft: #ECFDF5; --subject-border: #A7F3D0; --subject-ink: #065F46; }
+[data-subject="chem"]  { --subject-color: #7C3AED; --subject-solid: #6D28D9; --subject-soft: #F5F3FF; --subject-border: #DDD6FE; --subject-ink: #5B21B6; }
+[data-subject="phys"]  { --subject-color: #2563EB; --subject-solid: #1D4ED8; --subject-soft: #EFF6FF; --subject-border: #BFDBFE; --subject-ink: #1E40AF; }
+[data-subject="math"]  { --subject-color: #EA580C; --subject-solid: #C2410C; --subject-soft: #FFF7ED; --subject-border: #FED7AA; --subject-ink: #9A3412; }
+[data-subject="logic"] { --subject-color: #0891B2; --subject-solid: #0E7490; --subject-soft: #ECFEFF; --subject-border: #A5F3FC; --subject-ink: #155E75; }
+html.dark [data-subject="bio"]   { --subject-soft: rgba(5,150,105,.18); --subject-border: rgba(52,211,153,.38); --subject-ink: #6EE7B7; }
+html.dark [data-subject="chem"]  { --subject-soft: rgba(124,58,237,.20); --subject-border: rgba(167,139,250,.40); --subject-ink: #C4B5FD; }
+html.dark [data-subject="phys"]  { --subject-soft: rgba(37,99,235,.20); --subject-border: rgba(96,165,250,.40); --subject-ink: #93C5FD; }
+html.dark [data-subject="math"]  { --subject-soft: rgba(234,88,12,.18); --subject-border: rgba(251,146,60,.40); --subject-ink: #FDBA74; }
+html.dark [data-subject="logic"] { --subject-soft: rgba(8,145,178,.20); --subject-border: rgba(34,211,238,.38); --subject-ink: #67E8F9; }
+
+#app-main .lab-subject-btn[data-subject] .lab-count { color: var(--subject-ink); }
+#app-main .lab-subject-btn[data-subject].is-active { background: var(--subject-soft); color: var(--subject-ink); box-shadow: inset 0 0 0 1.5px var(--subject-border); }
+#anat-sim-root[data-subject] .lab-mode-btn.is-active { background: var(--subject-soft); border-color: var(--subject-border); color: var(--subject-ink); }
+#anat-sim-root[data-subject] .anat-sys-tab.is-active { border-color: var(--subject-color); color: var(--subject-ink); }
+#anat-sim-root[data-subject] .anat-step-row.is-active { background: var(--subject-soft); border-color: var(--subject-border); color: var(--subject-ink); }
+#anat-sim-root[data-subject] .anat-step-row.is-active .anat-step-num { background: var(--subject-solid); border-color: var(--subject-solid); color: #FFFFFF; }
+#anat-sim-root[data-subject] .anat-ctrl-btn.is-primary { background: var(--subject-solid) !important; border-color: var(--subject-solid) !important; color: #FFFFFF !important; }
+#anat-sim-root[data-subject] .anat-shell-header { background: radial-gradient(120% 160% at 0% 0%, var(--subject-soft), transparent 62%); border-radius: var(--radius-card); }
+.anat-stage-card .anat-svg-frame { background-image: radial-gradient(#CBD5E1 1px, transparent 1px); background-size: 18px 18px; }
+html.dark .anat-stage-card .anat-svg-frame { background-image: radial-gradient(#3A4352 1px, transparent 1px); }
+
+#app-main .micro-subject-card[data-subject] { border-color: var(--subject-border); border-width: 1.5px; }
+#app-main .micro-subject-card[data-subject].is-selected { background: var(--subject-soft); border-color: var(--subject-color); }
+.micro-subject-card[data-subject] .micro-progress-track > div { background-color: var(--subject-color) !important; }
+.case-filter-row button[data-subject]:not([data-subject=""]) { background: var(--subject-soft) !important; border: 1.5px solid var(--subject-border) !important; color: var(--subject-ink) !important; }
+.case-filter-row button[data-subject]:not([data-subject=""])[aria-pressed="true"] { background: var(--subject-solid) !important; border-color: var(--subject-solid) !important; color: #FFFFFF !important; }
+.syl-subject[data-subject] .syl-bar i, .syl-group[data-subject] .syl-bar i { background: var(--subject-color); }
+.syl-group[data-subject] > header h2 { color: var(--subject-ink); }
+
+/* Kệ mô-đun: ô icon tô nhạt, icon đậm (luân phiên theo thứ tự thẻ) */
+.hub-module-card .hub-icon-box { background: var(--tile-soft) !important; color: var(--tile-ink) !important; }
+.hub-module-card:nth-child(4n+1) { --tile-soft: #ECFDF5; --tile-ink: #047857; }
+.hub-module-card:nth-child(4n+2) { --tile-soft: #F5F3FF; --tile-ink: #6D28D9; }
+.hub-module-card:nth-child(4n+3) { --tile-soft: #EFF6FF; --tile-ink: #1D4ED8; }
+.hub-module-card:nth-child(4n+4) { --tile-soft: #FFF7ED; --tile-ink: #C2410C; }
+html.dark .hub-module-card .hub-icon-box { background: var(--bg-subtle) !important; color: var(--text-primary) !important; }
+
+/* Heatmap: một dải xanh theo accent */
+.hm-lvl-1, html:not(.dark) .hm-lvl-1 { background-color: #D6E4F3 !important; border-color: #B6CBE3 !important; }
+.hm-lvl-2, html:not(.dark) .hm-lvl-2 { background-color: #94B8DC !important; border-color: #7DA5CE !important; }
+.hm-lvl-3, html:not(.dark) .hm-lvl-3 { background-color: #4A7DB0 !important; border-color: #3A6A9C !important; }
+.hm-lvl-4, html:not(.dark) .hm-lvl-4 { background-color: #1D4E89 !important; border-color: #163D6B !important; }
+html.dark .hm-lvl-1 { background-color: #1C2F45 !important; border-color: #27405C !important; }
+html.dark .hm-lvl-2 { background-color: #2B4D72 !important; border-color: #376090 !important; }
+html.dark .hm-lvl-3 { background-color: #4A7DB0 !important; border-color: #5C90C4 !important; }
+html.dark .hm-lvl-4 { background-color: #8DBBD9 !important; border-color: #A6CBE3 !important; }
+
+/* ---------- 12. CHỮ: không đậm giả, không mono cho câu tiếng Việt ---------- */
+.font-extrabold, .font-black { font-weight: 700 !important; }
+#header-exam-countdown, #header-daily-goal, #app-main .ax-mono, .ax-chart .ax-mono, .anat-part-btn, .anat-part-btn *, .anat-step-label { font-family: var(--font-sans) !important; font-variant-numeric: tabular-nums; }
+
+/* ---------- 13. PHÍM TẮT, VIDEO DỌC, SƠ ĐỒ ---------- */
+#desktop-shortcuts-hud { position: fixed !important; left: auto !important; right: 12px !important; bottom: 10px !important; transform: none !important; z-index: 35; white-space: nowrap; font-size: 12px; background: var(--bg-card) !important; border: 1px solid var(--border-color) !important; box-shadow: 0 4px 14px rgba(15,23,42,.10) !important; }
+body.zen-mode #desktop-shortcuts-hud { display: none !important; }
+@media (min-width: 768px) and (max-width: 1023px) { .ig-video-player-wrap { min-height: 0 !important; } }
+.syn-stage .syn-ap { stroke: #B45309; filter: drop-shadow(0 0 1px #FFFFFF); }
+
+/* ---------- 14. ÔN CHỦ ĐỘNG ---------- */
+.anat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.anat-pill { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+.anat-pill.is-open { color: #15803D; }
+.anat-pill.is-closed { color: #DC2626; }
+.anat-pill.is-event { color: #B45309; }
+html.dark .anat-pill.is-open { color: #4ADE80; }
+html.dark .anat-pill.is-closed { color: #FB7185; }
+html.dark .anat-pill.is-event { color: #FBBF24; }
+.anat-recall { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.anat-recall-box { border: 1.5px solid var(--border-color); border-radius: 10px; background: var(--bg-card); }
+.anat-recall-box[open] { flex-basis: 100%; }
+.anat-recall-box summary, .anat-recall-anki { min-height: 44px; display: flex; align-items: center; padding: 0 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; list-style: none; }
+.anat-recall-box summary::-webkit-details-marker { display: none; }
+.anat-recall-box p { padding: 0 14px 12px; }
+.anat-recall-box.is-trap { border-color: rgba(220,38,38,.35); background: rgba(220,38,38,.05); }
+.anat-recall-box.is-trap summary { color: var(--sem-trap-ink); }
+.anat-recall-anki { border: 1.5px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); }
+.anat-mastery { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; color: var(--text-secondary); }
+.anat-mastery-bar { width: 160px; height: 8px; background: var(--bg-hover); overflow: hidden; clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.anat-mastery-bar i { display: block; height: 100%; background: var(--subject-color, var(--accent)); }
+.anat-dim { margin-left: 4px; padding: 0 5px; border-radius: 5px; font-size: 11px; font-weight: 700; border: 1px solid var(--subject-border, var(--border-color)); background: var(--subject-soft, var(--bg-subtle)); }
+.anat-tabs-wrap { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.anat-tabs-wrap .anat-system-tabs { flex: 1; }
+.anat-tabs-nav { flex: none; width: 32px; min-height: 44px; border: 0; background: transparent; color: var(--text-secondary); font-size: 18px; cursor: pointer; }
+.anat-tabs-nav:disabled { opacity: .25; cursor: default; }
+
+/* Cloze: che bằng viên màu đặc thay vì làm mờ */
+.micro-cloze-masked strong, .micro-cloze-masked .micro-en-term,
+.micro-cloze-masked strong:hover, .micro-cloze-masked .micro-en-term:hover { filter: none; color: transparent !important; background: var(--subject-soft, var(--accent-soft)); border: 1.5px dashed var(--accent); border-radius: 6px; }
+.micro-cloze-masked strong.is-cloze-revealed, .micro-cloze-masked .micro-en-term.is-cloze-revealed { color: inherit !important; background: rgba(22,163,74,.14); border-style: solid; border-color: rgba(22,163,74,.5); }
+.micro-cloze-masked strong *, .micro-cloze-masked .micro-en-term * { color: inherit; }
+.ax-chart .hv-lbl-nerve, .hv-heart .hv-lbl-nerve, svg text.hv-lbl-nerve { font-family: var(--font-sans); }

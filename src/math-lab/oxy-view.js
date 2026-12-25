@@ -11,7 +11,7 @@ import { TABS, TRAP, FEYNMAN, FORMULAS, BRIDGE, DRILL } from '../data/math/oxy-c
 const CSS = `
 .ml2 .ox-svg { display:block; width:100%; max-width:min(100%,72vh); min-width:0; margin:0 auto; aspect-ratio:1; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:crosshair; }
 .ox-grid { stroke:var(--border-color); stroke-width:1; fill:none; } .ox-axis { stroke:var(--text-primary); stroke-width:1.8; fill:none; }
-.ml2 .ox-svg text { paint-order:stroke; stroke:var(--bg-card); stroke-width:3px; } .ml2 .ox-svg .ox-tick { font:600 13px 'JetBrains Mono',monospace; fill:var(--text-secondary); } .ml2 .ox-svg .ox-lbl { font:800 17px 'JetBrains Mono',monospace; fill:var(--text-primary); }
+.ml2 .ox-svg text { paint-order:stroke; stroke:var(--bg-card); stroke-width:3px; } .ml2 .ox-svg .ox-tick { font:600 13px 'JetBrains Mono',monospace; fill:var(--text-secondary); } .ml2 .ox-svg .ox-lbl { font:700 17px 'JetBrains Mono',monospace; fill:var(--text-primary); }
 .ml2 details summary { min-height:44px; display:flex; align-items:center; font-weight:700; cursor:pointer; }
 .dz .ml2 .ox-svg { max-width:min(100%,calc(100dvh - 160px)); }
 `;

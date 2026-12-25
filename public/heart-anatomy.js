@@ -502,8 +502,8 @@
   .ha-lbl line { stroke:var(--text-primary); stroke-width:1.1; opacity:.75; } .ha-lbl circle { fill:var(--text-primary); stroke:var(--anat-stage-bg); stroke-width:1.2; }
   .ha-lbl text { paint-order:stroke; stroke:var(--anat-stage-bg); stroke-width:4px; stroke-linejoin:round; }
   .ha-en { font-size:14.5px; font-weight:700; fill:var(--text-primary); } .ha-vi { font-size:13.5px; font-weight:500; fill:var(--text-secondary); }
-  .ha-in text { text-anchor:middle; font-size:23px; font-weight:800; fill:#fff; paint-order:stroke; stroke:rgba(15,23,42,.62); stroke-width:4px; stroke-linejoin:round; } .ha-in .ha-in-vi { font-size:14px; font-weight:700; }
-  .ha-sound { opacity:0; } .ha-sound rect { fill:var(--bg-card); stroke:#E11D48; stroke-width:2.4; } .ha-sound text { text-anchor:middle; } .ha-sound-big { font-size:18px; font-weight:800; fill:var(--text-primary); } .ha-sound-sub { font-size:12.5px; font-weight:600; fill:var(--text-secondary); }
+  .ha-in text { text-anchor:middle; font-size:23px; font-weight:700; fill:#fff; paint-order:stroke; stroke:rgba(15,23,42,.62); stroke-width:4px; stroke-linejoin:round; } .ha-in .ha-in-vi { font-size:14px; font-weight:700; }
+  .ha-sound { opacity:0; } .ha-sound rect { fill:var(--bg-card); stroke:#E11D48; stroke-width:2.4; } .ha-sound text { text-anchor:middle; } .ha-sound-big { font-size:18px; font-weight:700; fill:var(--text-primary); } .ha-sound-sub { font-size:12.5px; font-weight:600; fill:var(--text-secondary); }
   .ha-chart-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 14px; font-size:12.5px; color:var(--text-primary); } .ha-key { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--text-secondary); }
   .ha-key i { display:inline-block; width:14px; height:3px; margin-right:5px; vertical-align:middle; } .ha-key i.is-dash { height:0; border-top:2px dashed var(--text-secondary); }
   .ha-band { fill:transparent; cursor:pointer; } .ha-band:hover { fill:var(--bg-subtle); } .ha-band.is-active { fill:var(--accent-soft); }

@@ -115,8 +115,8 @@
   .al-hit { fill:none; stroke:#fff; stroke-opacity:0; pointer-events:stroke; stroke-linecap:round; } .al-hitf { fill:#fff; fill-opacity:0; pointer-events:all; }
   .al-labels line { stroke:var(--text-primary); stroke-width:1.1; opacity:.75; } .al-labels circle { fill:var(--text-primary); stroke:var(--anat-stage-bg); stroke-width:1.2; }
   .al-labels text { paint-order:stroke; stroke:var(--anat-stage-bg); stroke-width:4px; stroke-linejoin:round; } .al-en { font-size:14.5px; font-weight:700; fill:var(--text-primary); } .al-vi { font-size:13.5px; font-weight:500; fill:var(--text-secondary); }
-  .al-tag text { text-anchor:middle; font-size:16px; font-weight:800; fill:#fff; paint-order:stroke; stroke:rgba(15,23,42,.72); stroke-width:4px; stroke-linejoin:round; } .al-tag .al-tag-vi { font-size:13.5px; font-weight:700; }
-  .al-mol text { font:800 8.5px 'JetBrains Mono',monospace; text-anchor:middle; fill:#1B2430; }
+  .al-tag text { text-anchor:middle; font-size:16px; font-weight:700; fill:#fff; paint-order:stroke; stroke:rgba(15,23,42,.72); stroke-width:4px; stroke-linejoin:round; } .al-tag .al-tag-vi { font-size:13.5px; font-weight:700; }
+  .al-mol text { font:700 8.5px 'JetBrains Mono',monospace; text-anchor:middle; fill:#1B2430; }
   .al-row { display:flex; flex-wrap:wrap; gap:8px; } .al-views { padding:4px 4px 8px; } .al-panel { padding:10px 8px 6px; }
   .al-btn { min-height:44px; padding:6px 14px; border:2px solid var(--text-primary); border-radius:12px; background:var(--bg-card); color:var(--text-primary); font-size:13px; font-weight:700; line-height:1.25; text-align:left; } .al-btn small { display:block; font-size:11.5px; font-weight:500; opacity:.85; }
   .al-btn[aria-pressed="true"] { background:#FDE46B; color:#1B2430; } .al-btn[data-al-run] { min-width:118px; text-align:center; background:var(--bg-card); color:var(--text-primary); } .al-btn:active { transform:translate(2px,2px); }

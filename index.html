@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#13161C" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#FCF9F2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#161A20" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -24,10 +24,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <!-- SQLite WASM & JSZip for genuine client-side Anki .apkg generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <!-- PDF.js for lazy page-by-page parsing of large textbooks (e.g. EnterMedSchool 175p) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <!-- KaTeX for crisp Math, Chemistry & Physics rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -35,10 +32,29 @@
   <script>
     // Cấu hình hiển thị dùng chung. Đổi năm thi ở đây; khóa dữ liệu/localStorage không phụ thuộc giá trị này.
     window.IMAT_CONFIG = Object.freeze({ EXAM_YEAR: 2027 });
+    // Tên môn (VI/EN) -> khóa màu dùng chung ở public/ui-polish.css
+    window.imatSubject = (label) => {
+      const t = String(label || '').toLowerCase();
+      return /sinh|bio/.test(t) ? 'bio' : /hóa|hoá|chem/.test(t) ? 'chem' : /vật l|lí|lý|phys/.test(t) ? 'phys' : /toán|math/.test(t) ? 'math' : /logic|đọc|gk|reading/.test(t) ? 'logic' : '';
+    };
     const EXAM_YEAR = window.IMAT_CONFIG.EXAM_YEAR;
-    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
+    // Thư viện nặng chỉ tải khi cần; mỗi thư viện một Promise dùng chung, lỗi thì cho tải lại
+    const HEAVY_LIBS = {
+      pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+      sql: 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js',
+      zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+    };
+    const heavyPending = {};
+    window.loadLib = (name) => heavyPending[name] || (heavyPending[name] = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = HEAVY_LIBS[name];
+      el.onload = () => {
+        if (name === 'pdf' && window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve();
+      };
+      el.onerror = () => { el.remove(); delete heavyPending[name]; reject(new Error('Không tải được thư viện, hãy kiểm tra mạng')); };
+      document.head.appendChild(el);
+    }));
     if (window.tailwind) tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -540,8 +556,8 @@
     .bg-rose-950 { background-color: #4C0519 !important; }
 
     /* Clinical note — cobalt (sky & indigo callouts) */
-    .bg-sky-50, .bg-sky-50\/80, .bg-sky-100,
-    .bg-indigo-50, .bg-indigo-50\/80, .bg-indigo-50\/70, .bg-indigo-50\/50, .bg-indigo-100,
+    .bg-sky-100,
+    .bg-indigo-100,
     html.dark .dark\:bg-sky-900\/35,
     html.dark .dark\:bg-indigo-950\/20, html.dark .dark\:bg-indigo-950\/25, html.dark .dark\:bg-indigo-950\/35, html.dark .dark\:bg-indigo-950\/40,
     html.dark .dark\:bg-indigo-950\/50, html.dark .dark\:bg-indigo-950\/60, html.dark .dark\:bg-indigo-900\/40, html.dark .dark\:bg-indigo-900\/50 { background-color: var(--sem-note-soft) !important; }
@@ -561,7 +577,6 @@
 
     /* Neutral warning (sync status, offline) — muted amber */
     .bg-amber-50, .bg-amber-50\/90, .bg-amber-50\/80, .bg-amber-50\/70, .bg-amber-50\/50, .bg-amber-100,
-    .bg-orange-50,
     html.dark .dark\:bg-amber-950\/20, html.dark .dark\:bg-amber-950\/25, html.dark .dark\:bg-amber-950\/35, html.dark .dark\:bg-amber-950\/50,
     html.dark .dark\:bg-amber-900\/35, html.dark .dark\:bg-amber-900\/50 { background-color: var(--sem-warn-soft) !important; }
     .text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950,
@@ -576,17 +591,17 @@
     .hover\:bg-amber-100:hover { background-color: var(--sem-warn-soft) !important; }
 
     /* Violet / pink / fuchsia → calm teal family */
-    .bg-violet-50, .bg-pink-50, html.dark .dark\:bg-violet-900\/35 { background-color: var(--bg-subtle) !important; }
+    html.dark .dark\:bg-violet-900\/35 { background-color: var(--bg-subtle) !important; }
     .bg-teal-50, .bg-pink-100, .hover\:bg-pink-100:hover,
     html.dark .dark\:bg-pink-950\/40, html.dark .dark\:bg-pink-950\/50, html.dark .dark\:bg-pink-900\/35, html.dark .dark\:bg-pink-900\/45,
     html.dark .dark\:to-pink-950\/30 { background-color: var(--accent-soft) !important; }
-    .text-violet-700, .text-violet-800, .text-teal-800,
+    .text-teal-800,
     .text-pink-700, .text-pink-800,
     html.dark .dark\:text-violet-200, html.dark .dark\:text-violet-300 { color: var(--accent) !important; }
     .text-pink-200, .text-pink-300, .text-\[\#F5A3C7\] { color: #99F6E4 !important; }
     .border-violet-200, .border-teal-200, .border-pink-200, .border-pink-400,
     html.dark .dark\:border-violet-500\/40, html.dark .dark\:border-pink-500\/35, html.dark .dark\:border-pink-500\/40 { border-color: var(--accent-border) !important; }
-    .bg-violet-500, .bg-pink-500, .bg-pink-600\/80, .hover\:bg-pink-500:hover { background-color: var(--accent) !important; color: var(--accent-contrast) !important; }
+    .bg-pink-500, .bg-pink-600\/80, .hover\:bg-pink-500:hover { background-color: var(--accent) !important; color: var(--accent-contrast) !important; }
     .bg-\[\#F9C4DA\] { background-color: var(--accent-border) !important; }
     .bg-\[\#EE8BB5\] { background-color: var(--accent) !important; }
     .border-\[\#943A66\] { border-color: var(--accent-hover) !important; }
@@ -744,7 +759,7 @@
       color: var(--text-primary);
     }
     .micro-dict-done-btn {
-      background-color: var(--sem-done-bg);
+      background-color: var(--sem-done-soft);
       border: 1px solid var(--sem-done-border);
       border-radius: var(--radius-control);
       color: var(--sem-done-ink);
@@ -2209,19 +2224,20 @@
         color: var(--accent) !important;
         border: 1px solid var(--accent-border);
       }
-      #app-main table {
+      #app-main table:not(.responsive-card-table), .periodic-table-wrap { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      #app-main table.responsive-card-table {
         display: block;
         width: 100%;
       }
-      #app-main table thead {
+      #app-main table.responsive-card-table thead {
         display: none;
       }
-      #app-main table tbody {
+      #app-main table.responsive-card-table tbody {
         display: flex;
         flex-direction: column;
         gap: 0.65rem;
       }
-      #app-main table tr {
+      #app-main table.responsive-card-table tr {
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
@@ -2230,7 +2246,7 @@
         border: 1px solid var(--border-color);
         background: var(--bg-card);
       }
-      #app-main table td {
+      #app-main table.responsive-card-table td {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
@@ -2512,7 +2528,7 @@
     .hm-lvl-1 { background-color: #D3ECE8 !important; border-color: #BFE1DB !important; }
     .hm-lvl-2 { background-color: #8FCDC4 !important; border-color: #74BFB5 !important; }
     .hm-lvl-3 { background-color: #3E9C92 !important; border-color: #2D877E !important; }
-    .hm-lvl-4 { background-color: #0F766E !important; border-color: #0B5E58 !important; }
+    .hm-lvl-4 { background-color: #1D4E89 !important; border-color: #0B5E58 !important; }
     html.dark .hm-lvl-0 { background-color: #232833 !important; border-color: #2A303C !important; }
     html.dark .hm-lvl-1 { background-color: #133A37 !important; border-color: #1A4D49 !important; }
     html.dark .hm-lvl-2 { background-color: #17635C !important; border-color: #1E7A72 !important; }
@@ -3242,7 +3258,7 @@
       border-radius: 4px;
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
-      font-weight: 800;
+      font-weight: 700;
     }
     html.dark .mark-yellow {
       background: var(--mark-yellow);
@@ -3296,7 +3312,7 @@
       color: #FFFFFF !important;
       border: 2.5px solid var(--nb-border) !important;
       border-radius: 14px !important;
-      font-weight: 800 !important;
+      font-weight: 700 !important;
       letter-spacing: -0.01em;
       box-shadow: 4px 4px 0 0 var(--nb-border) !important;
       transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.14s ease;
@@ -3343,7 +3359,7 @@
       color: #1B2430 !important;
       border: 2px solid var(--nb-border) !important;
       border-radius: 14px !important;
-      font-weight: 800 !important;
+      font-weight: 700 !important;
       box-shadow: 3px 3px 0 0 var(--nb-border) !important;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
       cursor: pointer;
@@ -3362,7 +3378,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 16px;
       line-height: 1;
       box-shadow: 2.5px 2.5px 0 0 var(--nb-border);
@@ -3382,7 +3398,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-primary);
       text-decoration: underline;
       text-decoration-thickness: 2.5px;
@@ -3524,7 +3540,7 @@
     /* Sidebar items with thick ink border + yellow highlighter active state */
     .sidebar-section-label {
       color: var(--text-secondary) !important;
-      font-weight: 800 !important;
+      font-weight: 700 !important;
       letter-spacing: 0.07em !important;
     }
     .sidebar-nav-item {
@@ -3542,7 +3558,7 @@
       color: #1B2430 !important;
       border: 2px solid var(--nb-border) !important;
       box-shadow: 2.5px 2.5px 0 0 var(--nb-border) !important;
-      font-weight: 800 !important;
+      font-weight: 700 !important;
     }
 
     /* 5-Tab Bottom Bar with Pastel Hand-Drawn SVGs & Yellow Active Label Highlight */
@@ -3577,7 +3593,7 @@
     .mobile-bnav-btn.is-active .bnav-label {
       background-color: var(--mark-yellow) !important;
       color: #1B2430 !important;
-      font-weight: 800 !important;
+      font-weight: 700 !important;
     }
 
     /* ===================================================================== */
@@ -3781,7 +3797,7 @@
       border-radius: 14px !important;
       box-shadow: 3px 3px 0 0 var(--nb-border) !important;
       background-image: none !important;
-      font-weight: 800 !important;
+      font-weight: 700 !important;
     }
     #floating-dock > button:first-child {
       background-color: var(--mark-yellow) !important;
@@ -3855,7 +3871,7 @@
 
     /* ---------- 2. CHỮ & CÔNG THỨC ---------- */
     body { font-size: 16px; line-height: 1.6; }
-    .text-\[9px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\] { font-size: 12px !important; line-height: 1.5; }
+    #app-main :is(.text-\[9px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\]):not(sup, sub, .rounded-full, .tabular-nums, svg *) { font-size: 12px !important; line-height: 1.5; }
     #app-main .text-xs:not([class*="sm:text-"]) { font-size: 13px; line-height: 1.55; }
     #app-main .text-sm:not([class*="sm:text-"]) { font-size: 14.5px; line-height: 1.6; }
     #app-main h1, #app-main h2, #app-main h3 { text-wrap: balance; }
@@ -3928,18 +3944,6 @@
     @media (max-width: 767px) { #floating-dock, #header-cloud-sync-badge { display: none !important; } }
     @media (min-width: 768px) { .phone-only-tool { display: none !important; } }
 
-    #desktop-shortcuts-hud {
-      position: static !important;
-      flex-wrap: wrap;
-      padding: 8px 2px 0 !important;
-      border: 0 !important;
-      border-top: 1px solid var(--border-color) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      background: transparent !important;
-      font-size: 12px !important;
-      opacity: 1;
-    }
     /* Báo offline: dải mỏng trong luồng trang thay vì viên thuốc nổi */
     #offline-banner-pill {
       position: static !important;
@@ -4106,7 +4110,8 @@
       button, .hub-module-card { transition: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="ui-polish.css" onerror="this.onerror=null;this.href='public/ui-polish.css'">
+  <link rel="stylesheet" href="public/ui-polish.css">
+  <script src="public/ui-enhance.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-[#FDE46B] selection:text-[#1B2430]">
   <!-- TOAST NOTIFICATIONS -->
@@ -4116,7 +4121,7 @@
   <div id="zen-floating-hud" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-40 items-center gap-3 px-4 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-[#FDE7F0] shadow-lg">
     <span class="text-xs font-extrabold text-[#E06C9F]">Zen focus</span>
     <span class="text-slate-300">|</span>
-    <span id="zen-timer-display" class="font-display font-extrabold text-sm tabular-nums">20:00</span>
+    <span id="zen-timer-display" class="font-display font-extrabold text-sm tabular-nums">45:00</span>
     <button onclick="toggleTimer()" class="px-2.5 py-1 rounded-xl bg-[#E06C9F] text-white text-xs font-bold hover:bg-[#B4457A]">
       ⏯
     </button>
@@ -4301,16 +4306,6 @@
                 <span class="truncate">Bãi đỗ ý nghĩ</span>
               </button>
             </div>
-  <!-- Gợi ý phím tắt (nằm trong menu, không nổi trên nội dung) -->
-  <div id="desktop-shortcuts-hud" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1C1625]/92 backdrop-blur-md border border-[#FDE7F0] dark:border-white/10 shadow-sm text-[10.5px] text-slate-600 dark:text-slate-300">
-    <span class="font-bold text-[#9D174D] dark:text-pink-300">⌨️</span>
-    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">A–E</kbd> chọn</span>
-    <span>·</span>
-    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">Enter</kbd> tiếp</span>
-    <span>·</span>
-    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">P</kbd> bãi đỗ</span>
-    <button type="button" onclick="dismissDesktopShortcutsHud()" title="Ẩn thanh gợi ý phím tắt" aria-label="Ẩn gợi ý phím tắt" class="ml-auto px-2 rounded hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 font-bold">×</button>
-  </div>
           </div>
         </details>
       </div>
@@ -4329,6 +4324,19 @@
       </div>
     </div>
   </header>
+
+  <!-- Gợi ý phím tắt (viên thuốc nhỏ trên desktop, bấm × để ẩn) -->
+  <div id="desktop-shortcuts-hud" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1C1625]/92 backdrop-blur-md border border-[#FDE7F0] dark:border-white/10 shadow-sm text-[10.5px] text-slate-600 dark:text-slate-300">
+    <span class="font-bold text-[#9D174D] dark:text-pink-300">⌨️</span>
+    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">A–E</kbd> chọn</span>
+    <span>·</span>
+    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">Enter</kbd> tiếp</span>
+    <span>·</span>
+    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">P</kbd> bãi đỗ</span>
+    <span>·</span>
+    <span><kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono font-bold">Z</kbd> tập trung</span>
+    <button type="button" onclick="dismissDesktopShortcutsHud()" title="Ẩn thanh gợi ý phím tắt" aria-label="Ẩn gợi ý phím tắt" class="ml-auto px-2 rounded hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 font-bold">×</button>
+  </div>
 
   <!-- OFFLINE CONNECTIVITY INDICATOR -->
   <div id="offline-banner-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg">
@@ -4707,6 +4715,7 @@
               </div>
               <input id="set-sync-api-keys" type="checkbox" checked onchange="toggleSyncApiKeysSetting(this.checked)" class="w-4 h-4 accent-[#E06C9F] shrink-0" />
             </label>
+            <p class="text-xs leading-relaxed" style="color: var(--sem-warn);">⚠️ Bật mục này thì API key được ghi vào Google Sheet của bạn. Ai có link <code>/exec</code> và PIN đều đọc được: hãy đặt PIN riêng (khác PIN mặc định) và triển khai lại Apps Script sau khi cập nhật mã.</p>
 
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-test-script" onclick="testAppsScriptConnection()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
@@ -5173,6 +5182,10 @@
       var rowsSync = sheetSync.getDataRange().getValues();
       for (var s = 1; s < rowsSync.length; s++) {
         if (String(rowsSync[s][0]).trim().toLowerCase() === syncKey) {
+          var savedPin = String(rowsSync[s][1] || '').trim();
+          if (savedPin && savedPin !== '2026' && savedPin !== String(params.pin || '').trim()) {
+            return jsonOut({ status: 'error', message: 'Sai mã PIN cho tài khoản này!' });
+          }
           return jsonOut({ status: 'ok', payload: rowsSync[s][2], updatedAt: rowsSync[s][3] });
         }
       }
@@ -5417,19 +5430,14 @@ function jsonOut(obj) {
   </div>
 
   <!-- KHO ĐỀ DỰNG SẴN: trích từ Alpha Test 1300 Quiz & The Ultimate IMAT Collection (để cùng thư mục) -->
-  <script src="diagram-zoom.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_ZOOM) document.write('<script src="public/diagram-zoom.js"><\/script>');</script>
-  <script src="questions-bank.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (typeof window.IMAT_BUILTIN_BANK === 'undefined') document.write('<script src="public/questions-bank.js"><\/script>');</script>
+  <script src="public/diagram-zoom.js"></script>
+  <script src="public/questions-bank.js"></script>
   <!-- PHÒNG MÔ PHỎNG GIẢI PHẪU & SINH LÝ TƯƠNG TÁC (7 hệ cơ quan SVG + Quiz dán nhãn) -->
-  <script src="anatomy-simulator.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.ANATOMY_DATA || !window.IMAT_ANATOMY_SIM) document.write('<script src="public/anatomy-simulator.js"><\/script>');</script>
+  <script src="public/anatomy-simulator.js"></script>
   <!-- Bio 4.1 · Tim người: giải phẫu & chu trình tim -->
-  <script src="heart-anatomy.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_HEART_ANATOMY) document.write('<script src="public/heart-anatomy.js"><\/script>');</script>
+  <script src="public/heart-anatomy.js"></script>
   <!-- Bio 4.1 · 3D: Trái tim sống (khung module; cảnh 3D ở src/heart-lab, Vite đóng gói) -->
-  <script src="heart-3d.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_HEART3D_MODULE) document.write('<script src="public/heart-3d.js"><\/script>');</script>
+  <script src="public/heart-3d.js"></script>
     <!-- BỔ SUNG MODULE GIẢI PHẪU: Bio 4.2 Phế nang & Bio 4.4 Synapse (dán ngay sau thẻ script nạp anatomy-simulator.js) -->
     <script>
 // =============================================================================
@@ -5457,7 +5465,7 @@ function jsonOut(obj) {
   const CA = '#EA580C';
   const ACH = '#7C3AED';
   const CO2C = '#64748B';
-  const PUMP = '#0F766E';
+  const PUMP = '#1D4E89';
 
   // ---------------------------------------------------------------------------
   // Helper dùng chung cho 2 module
@@ -5538,10 +5546,10 @@ function jsonOut(obj) {
     .ax-chart .ax-tick { font: 500 11px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
     .ax-chart .ax-tag { font: 700 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
     .ax-chart .ax-band { fill: transparent; cursor: pointer; }
-    .ax-chart .ax-band:hover { fill: rgba(15, 118, 110, 0.06); }
-    .ax-chart .ax-band.is-active { fill: rgba(15, 118, 110, 0.10); }
+    .ax-chart .ax-band:hover { fill: rgba(29, 78, 137, 0.06); }
+    .ax-chart .ax-band.is-active { fill: rgba(29, 78, 137, 0.10); }
     .ax-chart .ax-band-num { font: 700 11.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); pointer-events: none; }
-    .ax-chart .ax-band-num.is-active { fill: var(--accent, #0F766E); }
+    .ax-chart .ax-band-num.is-active { fill: var(--accent, #1D4E89); }
   `;
 
   // ===========================================================================
@@ -5982,7 +5990,7 @@ function jsonOut(obj) {
     const STYLES = SHARED_STYLES + `
       .syn-stage .syn-ves { fill: #FFFFFF; stroke: #A16207; stroke-width: 2; }
       .syn-stage .syn-ap { fill: none; stroke: ${NERVE}; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 10 12; animation: axFlow 0.6s linear infinite; opacity: 0.95; }
-      .syn-stage .syn-vm { font: 800 22px 'JetBrains Mono', monospace; }
+      .syn-stage .syn-vm { font: 700 22px 'JetBrains Mono', monospace; }
     `;
 
     const gapOf = (s) => (s === 'open' ? 10 : 2);
@@ -6485,10 +6493,10 @@ function jsonOut(obj) {
     .ax-chart .ax-tick { font: 500 11px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
     .ax-chart .ax-tag { font: 700 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
     .ax-chart .ax-band { fill: transparent; cursor: pointer; }
-    .ax-chart .ax-band:hover { fill: rgba(15, 118, 110, 0.06); }
-    .ax-chart .ax-band.is-active { fill: rgba(15, 118, 110, 0.10); }
+    .ax-chart .ax-band:hover { fill: rgba(29, 78, 137, 0.06); }
+    .ax-chart .ax-band.is-active { fill: rgba(29, 78, 137, 0.10); }
     .ax-chart .ax-band-num { font: 700 11.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); pointer-events: none; }
-    .ax-chart .ax-band-num.is-active { fill: var(--accent, #0F766E); }
+    .ax-chart .ax-band-num.is-active { fill: var(--accent, #1D4E89); }
   `;
 
   // ===========================================================================
@@ -6520,7 +6528,7 @@ function jsonOut(obj) {
       .dg-stage .dg-active { animation: dgPulse 1.4s ease-in-out infinite alternate; }
       @keyframes dgPulse { from { stroke-opacity: 0.25; } to { stroke-opacity: 0.85; } }
       .dg-stage .dg-ph-tick { font: 600 10px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
-      .dg-stage .dg-enz { font: 800 14px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
+      .dg-stage .dg-enz { font: 700 14px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
       .dg-stage .dg-eq { font: 600 12.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
       .dg-stage .dg-note { font: 500 11.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
     `;
@@ -6533,7 +6541,7 @@ function jsonOut(obj) {
       const prev = STATES[prevStepIdx == null ? stepIdx : prevStepIdx] || st;
       const quiz = isQuiz();
       const on = (r) => st.region === r;
-      const glow = (d, w) => `<path d="${d}" class="dg-tube dg-active" stroke="var(--accent, #0F766E)" stroke-width="${w}" stroke-opacity="0.5"/>`;
+      const glow = (d, w) => `<path d="${d}" class="dg-tube dg-active" stroke="var(--accent, #1D4E89)" stroke-width="${w}" stroke-opacity="0.5"/>`;
 
       const bolus = `<g pointer-events="none"><circle r="9" fill="${stepIdx >= 1 ? '#CA8A04' : FOOD}" stroke="#FFFFFF" stroke-width="2"/><animateMotion dur="${stepIdx === 3 ? 5 : 3}s" repeatCount="indefinite" path="${BOLUS[stepIdx]}"/></g>`;
 
@@ -6585,7 +6593,7 @@ function jsonOut(obj) {
           <!-- BẢNG pH & ENZYME CỦA BƯỚC HIỆN TẠI -->
         <rect x="330" y="70" width="260" height="130" rx="12" class="ax-box"/>
         <text x="344" y="90" class="ax-box-title">Độ pH tại vị trí</text>
-        <text x="576" y="90" text-anchor="end" class="ax-box-title ax-mono" style="fill:var(--accent, #0F766E)">pH ${String(st.ph).replace('.', ',')}</text>
+        <text x="576" y="90" text-anchor="end" class="ax-box-title ax-mono" style="fill:var(--accent, #1D4E89)">pH ${String(st.ph).replace('.', ',')}</text>
         <rect x="344" y="106" width="232" height="12" rx="6" fill="url(#dg-ph)"/>
         ${[1, 7, 14].map((v) => `<text x="${phX(v)}" y="132" text-anchor="middle" class="dg-ph-tick">${v}</text>`).join('')}
         <g transform="translate(${phX(st.ph).toFixed(1)} 0)"><g>${phAnim}<path d="M 0 104 L -7 94 L 7 94 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.5"/><line x1="0" y1="104" x2="0" y2="120" stroke="#0F172A" stroke-width="2"/></g></g>
@@ -7087,7 +7095,7 @@ function jsonOut(obj) {
             </div>
             <input id="anat-slider-adh" type="range" min="0" max="2" step="1" value="${adh}"
                    oninput="IMAT_ANATOMY_SIM.setParam('adhLevel', Number(this.value))"
-                   class="w-full accent-[#0F766E] cursor-pointer" />
+                   class="w-full accent-[#1D4E89] cursor-pointer" />
             <div class="flex justify-between text-[11px] text-[var(--text-secondary)]"><span>Thấp (Loãng)</span><span>Chuẩn</span><span>Cao (Cô đặc)</span></div>
           </div>
           <div class="space-y-1">
@@ -7097,7 +7105,7 @@ function jsonOut(obj) {
             </div>
             <input id="anat-slider-aldo" type="range" min="0" max="2" step="1" value="${aldo}"
                    oninput="IMAT_ANATOMY_SIM.setParam('aldoLevel', Number(this.value))"
-                   class="w-full accent-[#0F766E] cursor-pointer" />
+                   class="w-full accent-[#1D4E89] cursor-pointer" />
             <div class="flex justify-between text-[11px] text-[var(--text-secondary)]"><span>Mất Na⁺</span><span>Cân bằng</span><span>Giữ Na⁺ tối đa</span></div>
           </div>
         </div>`;
@@ -7478,7 +7486,7 @@ function jsonOut(obj) {
             <span class="ax-chart-title">Chiều dài các băng (µm)</span>
             <span class="ax-chart-legend">
               <span><i style="background:var(--text-secondary);opacity:0.35"></i>Lúc cơ giãn</span>
-              <span><i style="background:var(--accent, #0F766E)"></i>Bước hiện tại</span>
+              <span><i style="background:var(--accent, #1D4E89)"></i>Bước hiện tại</span>
             </span>
           </div>
           <svg viewBox="0 0 560 176" role="img" aria-label="So sánh chiều dài sarcomere, băng A, băng I và vùng H khi giãn và khi co">
@@ -7646,19 +7654,13 @@ function jsonOut(obj) {
 })();
     </script>
   <!-- Bio 4.2 Hô hấp, 4.3 Tiêu hóa, 4.4 Thần kinh, 4.5 Bài tiết: giải phẫu thật, thay module cùng id ở trên -->
-  <script src="anatomy-live.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.AnatLive) document.write('<script src="public/anatomy-live.js"><\/script>');</script>
-  <script src="lungs-anatomy.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_LUNGS) document.write('<script src="public/lungs-anatomy.js"><\/script>');</script>
-  <script src="nephron-anatomy.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_NEPHRON) document.write('<script src="public/nephron-anatomy.js"><\/script>');</script>
-  <script src="digestive-anatomy.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_DIGEST) document.write('<script src="public/digestive-anatomy.js"><\/script>');</script>
-  <script src="neuron-anatomy.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_NEURON) document.write('<script src="public/neuron-anatomy.js"><\/script>');</script>
+  <script src="public/anatomy-live.js"></script>
+  <script src="public/lungs-anatomy.js"></script>
+  <script src="public/nephron-anatomy.js"></script>
+  <script src="public/digestive-anatomy.js"></script>
+  <script src="public/neuron-anatomy.js"></script>
   <!-- Bio 4.2–4.6 · 3D: phổi, tiêu hóa, thần kinh, thận, sarcomere (khung module; cảnh 3D ở src/bio3d, Vite đóng gói) -->
-  <script src="bio-3d.js"></script>
-  <script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_BIO3D_MODULE) document.write('<script src="public/bio-3d.js"><\/script>');</script>
+  <script src="public/bio-3d.js"></script>
   <!-- Phòng Mô Phỏng Khoa Học: bộ lọc môn + Chem 1 Điện hóa, Chem 2 Chuẩn độ, Chem 3 Le Chatelier. Dán ngay sau khối script của Batch 2 (Bio 4.3/4.5/4.6) trong index.html -->
   <script>
 // =============================================================================
@@ -7764,10 +7766,10 @@ function jsonOut(obj) {
     .ax-chart .ax-tick { font: 500 11px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
     .ax-chart .ax-tag { font: 700 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
     .ax-chart .ax-band { fill: transparent; cursor: pointer; }
-    .ax-chart .ax-band:hover { fill: rgba(15, 118, 110, 0.06); }
-    .ax-chart .ax-band.is-active { fill: rgba(15, 118, 110, 0.10); }
+    .ax-chart .ax-band:hover { fill: rgba(29, 78, 137, 0.06); }
+    .ax-chart .ax-band.is-active { fill: rgba(29, 78, 137, 0.10); }
     .ax-chart .ax-band-num { font: 700 11.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); pointer-events: none; }
-    .ax-chart .ax-band-num.is-active { fill: var(--accent, #0F766E); }
+    .ax-chart .ax-band-num.is-active { fill: var(--accent, #1D4E89); }
   `;
 
   // ===========================================================================
@@ -7869,7 +7871,7 @@ function jsonOut(obj) {
         const n = g.modes.reduce((sum, [id]) => sum + count(id), 0);
         const active = g === current;
         const first = (g.modes.find(([id]) => count(id)) || g.modes[0])[0];
-        return `<button type="button" role="tab" aria-selected="${active}" class="lab-subject-btn ${active ? 'is-active' : ''}" ${n ? `onclick="IMAT_SCIENCE_LAB.setSubject('${active ? LAB.subject : first}')"` : 'disabled title="Sắp ra mắt"'}>${g.label}<span class="lab-count">${n}</span></button>`;
+        return `<button type="button" role="tab" data-subject="${imatSubject(g.label)}" aria-selected="${active}" class="lab-subject-btn ${active ? 'is-active' : ''}" ${n ? `onclick="IMAT_SCIENCE_LAB.setSubject('${active ? LAB.subject : first}')"` : 'disabled title="Sắp ra mắt"'}>${g.label}<span class="lab-count">${n}</span></button>`;
       }).join('');
       const modes = current.modes.filter(([id]) => count(id));
       const sub = modes.length < 2 ? '' : `<span class="lab-mode-seg" role="group" aria-label="Chế độ mô phỏng">${modes.map(([id, label]) =>
@@ -7880,6 +7882,7 @@ function jsonOut(obj) {
     function injectBar() {
       const root = document.getElementById('anat-sim-root');
       if (!root || root.querySelector('.lab-subject-bar')) return;
+      root.dataset.subject = String(LAB.subject).replace(/(lab|3d)$/, '');
       const header = root.querySelector('.anat-shell-header');
       const tabs = root.querySelector('.anat-system-tabs');
       if (!header) return;
@@ -7940,7 +7943,7 @@ function jsonOut(obj) {
       const btn = (x, id, label) => {
         const on = m === id;
         return `<g class="ec-toggle" onclick="IMAT_ANATOMY_SIM.setParam('chemCellMode','${id}')" role="button" aria-pressed="${on}">
-          <rect x="${x}" y="14" width="118" height="30" rx="8" fill="${on ? 'var(--accent, #0F766E)' : 'transparent'}"/>
+          <rect x="${x}" y="14" width="118" height="30" rx="8" fill="${on ? 'var(--accent, #1D4E89)' : 'transparent'}"/>
           <text x="${x + 59}" y="34" text-anchor="middle" class="ec-toggle-txt" style="fill:${on ? '#FFFFFF' : 'var(--text-secondary)'}">${label}</text>
         </g>`;
       };
@@ -7949,7 +7952,7 @@ function jsonOut(obj) {
 
     function eqPanel(leftTitle, leftEq, rightTitle, rightEq, activeSide) {
       const box = (x, title, eq, on) => `
-        <rect x="${x}" y="486" width="282" height="64" rx="12" class="ax-box" style="${on ? 'stroke:var(--accent, #0F766E);stroke-width:2.4' : ''}"/>
+        <rect x="${x}" y="486" width="282" height="64" rx="12" class="ax-box" style="${on ? 'stroke:var(--accent, #1D4E89);stroke-width:2.4' : ''}"/>
         <text x="${x + 14}" y="508" class="ec-eq-sub">${title}</text>
         <text x="${x + 14}" y="534" class="ec-eq">${eq}</text>`;
       return box(10, leftTitle, leftEq, activeSide === 'left') + box(308, rightTitle, rightEq, activeSide === 'right');
@@ -8310,7 +8313,7 @@ function jsonOut(obj) {
       .tt-stage .tt-axis { stroke: var(--text-secondary); stroke-width: 1.4; }
       .tt-stage .tt-grid { stroke: var(--border-color, #E2E8F0); stroke-width: 1; stroke-dasharray: 2 4; }
       .tt-stage .tt-tick { font: 500 11px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
-      .tt-stage .tt-read { font: 800 15px 'JetBrains Mono', monospace; fill: var(--text-primary); }
+      .tt-stage .tt-read { font: 700 15px 'JetBrains Mono', monospace; fill: var(--text-primary); }
       .tt-stage .tt-tag { font: 700 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); paint-order: stroke; stroke: var(--anat-stage-bg); stroke-width: 4px; }
     `;
 
@@ -8372,7 +8375,7 @@ function jsonOut(obj) {
         </g>
         <g ${pa('stopcock')}>
           <rect x="139" y="304" width="12" height="40" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
-          <rect x="120" y="316" width="50" height="10" rx="4" fill="#0F766E"/>
+          <rect x="120" y="316" width="50" height="10" rx="4" fill="#1D4E89"/>
         </g>
         <g ${pa('drop')}><circle cx="145" cy="352" r="9" fill="transparent"/></g>
         ${drops}
@@ -8401,7 +8404,7 @@ function jsonOut(obj) {
           <text x="${GX0 - 8}" y="${GYT - 14}" text-anchor="end" class="tt-tick">pH</text>
           <text x="${GX1}" y="${GY0 + 34}" text-anchor="end" class="tt-tick">V NaOH (mL)</text>
           <path d="${full}" fill="none" stroke="var(--text-secondary)" stroke-width="2" opacity="0.45"/>
-          <path d="${seg}" fill="none" stroke="var(--accent, #0F766E)" stroke-width="4" stroke-linecap="round"/>
+          <path d="${seg}" fill="none" stroke="var(--accent, #1D4E89)" stroke-width="4" stroke-linecap="round"/>
         </g>
         <g ${pa('buffer')}>
           <rect x="${tx(5)}" y="${ty(6.2)}" width="${tx(20) - tx(5)}" height="${ty(3.6) - ty(6.2)}" rx="8" fill="#0EA5E9" opacity="${stepIdx === 1 ? 0.16 : 0.07}"/>
@@ -8414,7 +8417,7 @@ function jsonOut(obj) {
           <circle cx="${tx(25)}" cy="${ty(phWeak(25))}" r="6" fill="${PINK}" stroke="#FFFFFF" stroke-width="2"/>
           <line x1="${tx(25)}" x2="${tx(25)}" y1="${ty(phWeak(25))}" y2="${GY0}" stroke="${PINK}" stroke-dasharray="3 3"/>
         </g>
-        <circle r="7.5" fill="var(--accent, #0F766E)" stroke="#FFFFFF" stroke-width="2.5"><animateMotion dur="2.2s" repeatCount="indefinite" path="${seg}"/></circle>
+        <circle r="7.5" fill="var(--accent, #1D4E89)" stroke="#FFFFFF" stroke-width="2.5"><animateMotion dur="2.2s" repeatCount="indefinite" path="${seg}"/></circle>
 
           <!-- NHÃN -->
         ${L(176, 28, 'Burette (NaOH 0,10 M)', 'ax-pill-sm', 'start')}
@@ -8443,7 +8446,7 @@ function jsonOut(obj) {
           <div class="ax-chart-head">
             <span class="ax-chart-title">Axit mạnh hay axit yếu: điểm tương đương khác nhau</span>
             <span class="ax-chart-legend">
-              <span><i style="background:var(--accent, #0F766E)"></i>CH₃COOH + NaOH (pH tương đương ≈ 8,7)</span>
+              <span><i style="background:var(--accent, #1D4E89)"></i>CH₃COOH + NaOH (pH tương đương ≈ 8,7)</span>
               <span><i class="is-dash" style="border-color:#E11D48"></i>HCl + NaOH (pH tương đương = 7)</span>
             </span>
           </div>
@@ -8453,9 +8456,9 @@ function jsonOut(obj) {
             <line x1="${X0}" x2="${X1}" y1="${Y0}" y2="${Y0}" class="ax-axis"/>
             <text x="${X1}" y="${Y0 + 34}" text-anchor="end" class="ax-tick">V NaOH (mL)</text>
             <path d="${strong}" fill="none" stroke="#E11D48" stroke-width="2.4" stroke-dasharray="7 5"/>
-            <path d="${weak}" fill="none" stroke="var(--accent, #0F766E)" stroke-width="${hl ? 3.6 : 2.6}"/>
+            <path d="${weak}" fill="none" stroke="var(--accent, #1D4E89)" stroke-width="${hl ? 3.6 : 2.6}"/>
             <circle cx="${tx(25)}" cy="${ty(7)}" r="5" fill="#E11D48"/>
-            <circle cx="${tx(25)}" cy="${ty(phWeak(25))}" r="5" fill="var(--accent, #0F766E)"/>
+            <circle cx="${tx(25)}" cy="${ty(phWeak(25))}" r="5" fill="var(--accent, #1D4E89)"/>
             <text x="${tx(25) + 10}" y="${ty(7) + 16}" class="ax-tag" style="fill:#E11D48">pH 7</text>
             <text x="${tx(25) + 10}" y="${ty(phWeak(25)) - 6}" class="ax-tag">pH ≈ 8,7</text>
           </svg>
@@ -8480,12 +8483,12 @@ function jsonOut(obj) {
       parts: {
         burette: { vi: 'Burette', en: 'burette', role: 'Ống chia vạch có khóa, chứa dung dịch chuẩn đã biết nồng độ; đọc thể tích đã dùng chính xác tới 0,05 mL.', metrics: 'Đọc vạch ở đáy mặt khum', pin: { x: 145, y: 120 }, dot: '#64748B' },
         naoh: { vi: 'Dung dịch chuẩn NaOH', en: 'titrant (NaOH)', role: 'Bazơ mạnh nồng độ đã biết (0,10 M) được nhỏ từ từ vào bình.', metrics: '0,10 M', pin: { x: 145, y: 280 }, dot: '#7DD3FC' },
-        stopcock: { vi: 'Khóa burette', en: 'stopcock', role: 'Điều chỉnh tốc độ nhỏ giọt; gần điểm tương đương phải nhỏ từng giọt.', metrics: 'Mở chậm gần điểm cuối', pin: { x: 145, y: 321 }, dot: '#0F766E' },
+        stopcock: { vi: 'Khóa burette', en: 'stopcock', role: 'Điều chỉnh tốc độ nhỏ giọt; gần điểm tương đương phải nhỏ từng giọt.', metrics: 'Mở chậm gần điểm cuối', pin: { x: 145, y: 321 }, dot: '#1D4E89' },
         drop: { vi: 'Giọt dung dịch chuẩn', en: 'titrant drop', role: 'Mỗi giọt NaOH trung hòa một phần CH₃COOH: CH₃COOH + OH⁻ → CH₃COO⁻ + H₂O.', metrics: '1 giọt ≈ 0,05 mL', pin: { x: 145, y: 380 }, dot: '#7DD3FC' },
         flask: { vi: 'Bình tam giác', en: 'Erlenmeyer flask', role: 'Chứa dung dịch cần xác định nồng độ; miệng hẹp giúp lắc trộn mà không văng.', metrics: 'Lắc đều trong suốt quá trình', pin: { x: 145, y: 420 }, dot: '#64748B' },
         analyte: { vi: 'Dung dịch CH₃COOH', en: 'analyte (acetic acid)', role: 'Axit yếu phân li một phần: CH₃COOH ⇌ CH₃COO⁻ + H⁺. pH ban đầu ≈ 2,9.', metrics: 'Ka = 1,8 × 10⁻⁵ · pKa = 4,76', pin: { x: 200, y: 520 }, dot: '#E2E8F0' },
         indicator: { vi: 'Phenolphthalein & các tiểu phân', en: 'indicator & species', role: 'Phenolphthalein không màu ở pH < 8,2 và hồng ở pH 8,2–10; vùng đổi màu nằm đúng bước nhảy pH của axit yếu – bazơ mạnh.', metrics: 'Khoảng đổi màu 8,2–10', pin: { x: 112, y: 528 }, dot: PINK },
-        ph_curve: { vi: 'Đường cong chuẩn độ', en: 'titration curve', role: 'pH của dung dịch trong bình theo thể tích NaOH đã thêm: tăng chậm ở vùng đệm, nhảy vọt quanh điểm tương đương.', metrics: 'Trục x: V NaOH · trục y: pH', pin: { x: 360, y: 130 }, dot: '#0F766E' },
+        ph_curve: { vi: 'Đường cong chuẩn độ', en: 'titration curve', role: 'pH của dung dịch trong bình theo thể tích NaOH đã thêm: tăng chậm ở vùng đệm, nhảy vọt quanh điểm tương đương.', metrics: 'Trục x: V NaOH · trục y: pH', pin: { x: 360, y: 130 }, dot: '#1D4E89' },
         buffer: { vi: 'Vùng đệm', en: 'buffer region', role: 'Hỗn hợp CH₃COOH và CH₃COO⁻ chống lại thay đổi pH; pH tính theo Henderson–Hasselbalch.', metrics: 'pH = pKa + log([A⁻]/[HA])', pin: { x: 380, y: 260 }, dot: '#0EA5E9' },
         half_eq: { vi: 'Điểm nửa tương đương', en: 'half-equivalence point', role: 'Đã trung hòa đúng một nửa axit nên [HA] = [A⁻] và pH = pKa. Dùng để xác định pKa bằng thực nghiệm.', metrics: 'V = 12,5 mL · pH = 4,76', pin: { x: 400, y: 236 }, dot: '#0EA5E9' },
         eq_point: { vi: 'Điểm tương đương', en: 'equivalence point', role: 'Số mol OH⁻ thêm vào bằng số mol axit ban đầu; dung dịch chỉ còn CH₃COONa, ion CH₃COO⁻ thủy phân tạo OH⁻ nên pH > 7.', metrics: 'V = 25 mL · pH ≈ 8,7', pin: { x: 460, y: 160 }, dot: PINK }
@@ -8557,9 +8560,9 @@ function jsonOut(obj) {
       @keyframes eqmFlame { from { transform: scaleY(0.88) scaleX(1.04); } to { transform: scaleY(1.08) scaleX(0.96); } }
       .eqm-stage .eqm-arrow { animation: eqmPulse 1.2s ease-in-out infinite alternate; }
       @keyframes eqmPulse { from { opacity: 0.7; } to { opacity: 1; } }
-      .eqm-stage .eqm-eq { font: 800 19px 'JetBrains Mono', monospace; fill: var(--text-primary); }
+      .eqm-stage .eqm-eq { font: 700 19px 'JetBrains Mono', monospace; fill: var(--text-primary); }
       .eqm-stage .eqm-sub { font: 600 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
-      .eqm-stage .eqm-shift { font: 800 13px 'Be Vietnam Pro', sans-serif; fill: var(--accent, #0F766E); }
+      .eqm-stage .eqm-shift { font: 700 13px 'Be Vietnam Pro', sans-serif; fill: var(--accent, #1D4E89); }
       .eqm-stage .eqm-btn { cursor: pointer; }
       .eqm-stage .eqm-btn-txt { font: 700 13px 'Be Vietnam Pro', sans-serif; pointer-events: none; }
       .eqm-stage .eqm-count { font: 700 13px 'JetBrains Mono', monospace; fill: var(--text-primary); }
@@ -8610,7 +8613,7 @@ function jsonOut(obj) {
         const on = i === stepIdx;
         const y = 228 + i * 38;
         return `<g class="eqm-btn" onclick="IMAT_ANATOMY_SIM.goStep(${i})" role="button" aria-pressed="${on}">
-          <rect x="344" y="${y}" width="246" height="32" rx="9" fill="${on ? 'var(--accent, #0F766E)' : 'var(--bg-card, #FFFFFF)'}" stroke="${on ? 'var(--accent, #0F766E)' : 'var(--border-color, #E2E8F0)'}" stroke-width="1.4"/>
+          <rect x="344" y="${y}" width="246" height="32" rx="9" fill="${on ? 'var(--accent, #1D4E89)' : 'var(--bg-card, #FFFFFF)'}" stroke="${on ? 'var(--accent, #1D4E89)' : 'var(--border-color, #E2E8F0)'}" stroke-width="1.4"/>
           <text x="467" y="${y + 21}" text-anchor="middle" class="eqm-btn-txt" style="fill:${on ? '#FFFFFF' : 'var(--text-primary)'}">${s.btn}</text>
         </g>`;
       }).join('');
@@ -8728,7 +8731,7 @@ function jsonOut(obj) {
               <span class="ax-chart-title">Giản đồ năng lượng: xúc tác hạ Ea cho CẢ HAI chiều</span>
               <span class="ax-chart-legend">
                 <span><i class="is-dash" style="border-color:#E11D48"></i>Không xúc tác</span>
-                <span><i style="background:var(--accent, #0F766E)"></i>Có xúc tác Fe</span>
+                <span><i style="background:var(--accent, #1D4E89)"></i>Có xúc tác Fe</span>
               </span>
             </div>
             <svg viewBox="0 0 560 196" role="img" aria-label="Giản đồ năng lượng phản ứng có và không có xúc tác">
@@ -8737,7 +8740,7 @@ function jsonOut(obj) {
               <text x="${X0 - 8}" y="${YT + 4}" text-anchor="end" class="ax-tick">E</text>
               <text x="${X1}" y="${Y0 + 18}" text-anchor="end" class="ax-tick">tiến trình phản ứng</text>
               <path d="${prof(1.0)}" fill="none" stroke="#E11D48" stroke-width="2.4" stroke-dasharray="7 5"/>
-              <path d="${prof(0.76)}" fill="none" stroke="var(--accent, #0F766E)" stroke-width="3.4"/>
+              <path d="${prof(0.76)}" fill="none" stroke="var(--accent, #1D4E89)" stroke-width="3.4"/>
               <text x="${tx(0.04)}" y="${ty(0.62) - 8}" class="ax-tag">N₂ + 3H₂</text>
               <text x="${tx(0.96)}" y="${ty(0.22) - 8}" text-anchor="end" class="ax-tag">2NH₃</text>
               <line x1="${tx(0.9)}" x2="${tx(0.9)}" y1="${ty(0.62)}" y2="${ty(0.22)}" stroke="var(--text-secondary)" stroke-dasharray="3 3"/>
@@ -8970,10 +8973,10 @@ function jsonOut(obj) {
     .ax-chart .ax-tick { font: 500 11px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
     .ax-chart .ax-tag { font: 700 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
     .ax-chart .ax-band { fill: transparent; cursor: pointer; }
-    .ax-chart .ax-band:hover { fill: rgba(15, 118, 110, 0.06); }
-    .ax-chart .ax-band.is-active { fill: rgba(15, 118, 110, 0.10); }
+    .ax-chart .ax-band:hover { fill: rgba(29, 78, 137, 0.06); }
+    .ax-chart .ax-band.is-active { fill: rgba(29, 78, 137, 0.10); }
     .ax-chart .ax-band-num { font: 700 11.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); pointer-events: none; }
-    .ax-chart .ax-band-num.is-active { fill: var(--accent, #0F766E); }
+    .ax-chart .ax-band-num.is-active { fill: var(--accent, #1D4E89); }
   `;
 
   // ===========================================================================
@@ -9021,10 +9024,10 @@ function jsonOut(obj) {
     const STYLES = SHARED_STYLES + `
       .vt-stage .vt-num { font: 700 13px 'JetBrains Mono', monospace; fill: var(--text-primary); paint-order: stroke; stroke: var(--anat-stage-bg); stroke-width: 4px; stroke-linejoin: round; }
       .vt-stage .vt-sub { font: 600 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
-      .vt-stage .vt-eq { font: 800 14px 'JetBrains Mono', monospace; fill: var(--text-primary); }
+      .vt-stage .vt-eq { font: 700 14px 'JetBrains Mono', monospace; fill: var(--text-primary); }
       .vt-stage .vt-eq-title { font: 700 12.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
-      .vt-stage .vt-box-on { stroke: var(--accent, #0F766E); stroke-width: 2.2; }
-      .vt-stage .vt-focus { fill: var(--accent, #0F766E); opacity: 0.08; }
+      .vt-stage .vt-box-on { stroke: var(--accent, #1D4E89); stroke-width: 2.2; }
+      .vt-stage .vt-focus { fill: var(--accent, #1D4E89); opacity: 0.08; }
       .vt-stage .vt-pulse { animation: vtPulse 1s ease-in-out infinite alternate; }
       @keyframes vtPulse { from { opacity: 0.55; } to { opacity: 1; } }
     `;
@@ -9087,7 +9090,7 @@ function jsonOut(obj) {
         const yb = top(x) + 2;
         const on = (s === 2 && i === 1) || (s === 3 && i === 2) || (s === 0 && i === 0);
         return `<g ${pa(id)}>
-          <rect x="${x - 10}" y="36" width="20" height="${yb - 36}" rx="3" fill="rgba(186, 230, 253, 0.25)" stroke="${on ? 'var(--accent, #0F766E)' : '#64748B'}" stroke-width="${on ? 2.6 : 1.8}"/>
+          <rect x="${x - 10}" y="36" width="20" height="${yb - 36}" rx="3" fill="rgba(186, 230, 253, 0.25)" stroke="${on ? 'var(--accent, #1D4E89)' : '#64748B'}" stroke-width="${on ? 2.6 : 1.8}"/>
           <rect x="${x - 8}" y="${lvl[i]}" width="16" height="${(yb - lvl[i]).toFixed(1)}" fill="${WATER}">${anim || ''}</rect>
           ${[10, 20, 30, 40, 50, 60].map((cm) => `<line x1="${x + 10}" x2="${x + 16}" y1="${CY - cm * KPX}" y2="${CY - cm * KPX}" stroke="#94A3B8" stroke-width="1"/>`).join('')}
         </g>`;
@@ -9110,7 +9113,7 @@ function jsonOut(obj) {
         <g ${pa('fluid')}><path d="${body}" fill="url(#vt-water)"/></g>
         ${particles(h)}
         <g ${pa('inlet')}><path d="M ${XS[0]} ${top(XS[0])} L ${XS[1]} ${top(XS[1])} M ${XS[0]} ${bot(XS[0])} L ${XS[1]} ${bot(XS[1])}" stroke="#334155" stroke-width="5" fill="none"/></g>
-        <g ${pa('throat')}><path d="M ${XS[1]} ${top(XS[1])} L ${XS[2]} ${top(XS[2]).toFixed(1)} L ${XS[3]} ${top(XS[3]).toFixed(1)} L ${XS[4]} ${top(XS[4])} M ${XS[1]} ${bot(XS[1])} L ${XS[2]} ${bot(XS[2]).toFixed(1)} L ${XS[3]} ${bot(XS[3]).toFixed(1)} L ${XS[4]} ${bot(XS[4])}" stroke="${s === 1 || s === 2 ? 'var(--accent, #0F766E)' : '#334155'}" stroke-width="5" fill="none" stroke-linejoin="round"/></g>
+        <g ${pa('throat')}><path d="M ${XS[1]} ${top(XS[1])} L ${XS[2]} ${top(XS[2]).toFixed(1)} L ${XS[3]} ${top(XS[3]).toFixed(1)} L ${XS[4]} ${top(XS[4])} M ${XS[1]} ${bot(XS[1])} L ${XS[2]} ${bot(XS[2]).toFixed(1)} L ${XS[3]} ${bot(XS[3]).toFixed(1)} L ${XS[4]} ${bot(XS[4])}" stroke="${s === 1 || s === 2 ? 'var(--accent, #1D4E89)' : '#334155'}" stroke-width="5" fill="none" stroke-linejoin="round"/></g>
         <g ${pa('outlet')}><path d="M ${XS[4]} ${top(XS[4])} L ${XS[5]} ${top(XS[5])} M ${XS[4]} ${bot(XS[4])} L ${XS[5]} ${bot(XS[5])}" stroke="#334155" stroke-width="5" fill="none"/></g>
 
           <!-- 3 ống áp kế (áp suất tĩnh) -->
@@ -9134,8 +9137,8 @@ function jsonOut(obj) {
 
           <!-- Tiết diện A -->
         <g pointer-events="none">
-          <line x1="38" x2="38" y1="${CY - HW + 4}" y2="${CY + HW - 4}" stroke="${s === 0 ? 'var(--accent, #0F766E)' : '#64748B'}" stroke-width="2"/>
-          <line x1="${MX[1] - 40}" x2="${MX[1] - 40}" y1="${(CY - h + 3).toFixed(1)}" y2="${(CY + h - 3).toFixed(1)}" stroke="${s === 1 ? 'var(--accent, #0F766E)' : '#64748B'}" stroke-width="2"/>
+          <line x1="38" x2="38" y1="${CY - HW + 4}" y2="${CY + HW - 4}" stroke="${s === 0 ? 'var(--accent, #1D4E89)' : '#64748B'}" stroke-width="2"/>
+          <line x1="${MX[1] - 40}" x2="${MX[1] - 40}" y1="${(CY - h + 3).toFixed(1)}" y2="${(CY + h - 3).toFixed(1)}" stroke="${s === 1 ? 'var(--accent, #1D4E89)' : '#64748B'}" stroke-width="2"/>
         </g>
         ${L(48, CY + 5, 'A₁', 'ax-lbl-dark', 'start')}
         ${L(MX[1] - 46, CY + 5, 'A₂', 'ax-lbl-dark', 'end')}
@@ -9224,7 +9227,7 @@ function jsonOut(obj) {
           </div>
           <input id="phys-slider-stenosis" type="range" min="30" max="75" step="5" value="${n}"
                  oninput="IMAT_ANATOMY_SIM.setParam('venturiNarrow', Number(this.value))"
-                 class="w-full accent-[#0F766E] cursor-pointer" />
+                 class="w-full accent-[#1D4E89] cursor-pointer" />
           <div class="flex justify-between text-[11px] text-[var(--text-secondary)]"><span>Hẹp nhẹ 30%</span><span>Hẹp nặng 75%</span></div>
         </div>`;
     }
@@ -9246,7 +9249,7 @@ function jsonOut(obj) {
       ],
       parts: {
         inlet: { vi: 'Đoạn ống rộng (vào)', en: 'wide inlet section', role: 'Tiết diện A₁ lớn nên chất lỏng chảy chậm và áp suất tĩnh cao.', metrics: 'A₁ lớn · v₁ nhỏ · P₁ lớn', pin: { x: 150, y: 270 }, dot: '#334155' },
-        throat: { vi: 'Cổ hẹp (Venturi throat)', en: 'constriction', role: 'Tiết diện nhỏ ép dòng chảy tăng tốc (phương trình liên tục) nên áp suất tĩnh giảm (Bernoulli).', metrics: 'A₂ nhỏ · v₂ lớn · P₂ nhỏ', pin: { x: 300, y: 330 }, dot: 'var(--accent, #0F766E)' },
+        throat: { vi: 'Cổ hẹp (Venturi throat)', en: 'constriction', role: 'Tiết diện nhỏ ép dòng chảy tăng tốc (phương trình liên tục) nên áp suất tĩnh giảm (Bernoulli).', metrics: 'A₂ nhỏ · v₂ lớn · P₂ nhỏ', pin: { x: 300, y: 330 }, dot: 'var(--accent, #1D4E89)' },
         outlet: { vi: 'Đoạn ống rộng (ra)', en: 'wide outlet section', role: 'Tiết diện trở lại bằng A₁ nên vận tốc giảm và áp suất hồi phục.', metrics: 'Lý tưởng: v₃ = v₁, P₃ = P₁', pin: { x: 540, y: 270 }, dot: '#334155' },
         mano1: { vi: 'Ống áp kế 1', en: 'piezometer tube 1', role: 'Chiều cao cột nước đo áp suất tĩnh P₁ tại đoạn rộng phía vào.', metrics: 'P = ρ·g·h', pin: { x: 105, y: 150 }, dot: WATER },
         mano2: { vi: 'Ống áp kế 2 (cổ hẹp)', en: 'piezometer tube 2', role: 'Cột nước thấp nhất vì áp suất tĩnh tại cổ hẹp nhỏ nhất.', metrics: 'Δh = ΔP / (ρ·g)', pin: { x: 300, y: 150 }, dot: LOW },
@@ -9374,20 +9377,20 @@ function jsonOut(obj) {
       .th-stage .th-q { animation: thQ 1.1s linear infinite; }
       @keyframes thQ { from { opacity: 0.2; } 50% { opacity: 1; } to { opacity: 0.2; } }
       .th-stage .th-num { font: 700 13px 'JetBrains Mono', monospace; fill: var(--text-primary); }
-      .th-stage .th-big { font: 800 15px 'JetBrains Mono', monospace; fill: var(--text-primary); }
+      .th-stage .th-big { font: 700 15px 'JetBrains Mono', monospace; fill: var(--text-primary); }
       .th-stage .th-sub { font: 600 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
-      .th-stage .th-title { font: 800 14px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
+      .th-stage .th-title { font: 700 14px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
       .th-stage .th-axis { stroke: var(--text-secondary); stroke-width: 1.6; }
-      .th-stage .th-pt { font: 800 14px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); paint-order: stroke; stroke: var(--anat-stage-bg); stroke-width: 4px; }
+      .th-stage .th-pt { font: 700 14px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); paint-order: stroke; stroke: var(--anat-stage-bg); stroke-width: 4px; }
       .th-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
       .th-table th, .th-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); text-align: right; white-space: nowrap; }
       .th-table th:first-child, .th-table td:first-child { text-align: left; }
       .th-table th { font-size: 11.5px; color: var(--text-secondary); font-weight: 700; }
       .th-table td { font-family: 'JetBrains Mono', monospace; color: var(--text-primary); }
       .th-table td:first-child { font-family: 'Be Vietnam Pro', sans-serif; font-weight: 600; }
-      .th-table tr.is-active td { background: rgba(15, 118, 110, 0.10); }
+      .th-table tr.is-active td { background: rgba(29, 78, 137, 0.10); }
       .th-table tbody tr { cursor: pointer; }
-      .th-table tfoot td { font-weight: 800; border-bottom: 0; }
+      .th-table tfoot td { font-weight: 700; border-bottom: 0; }
       .th-note { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
     `;
 
@@ -9480,7 +9483,7 @@ function jsonOut(obj) {
           <marker id="th-arr-hot" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="${HOT}"/></marker>
           <marker id="th-arr-cold" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="${COLD}"/></marker>
           <marker id="th-arr-push" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#E11D48"/></marker>
-          <marker id="th-arr-pv" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent, #0F766E)"/></marker>
+          <marker id="th-arr-pv" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent, #1D4E89)"/></marker>
           <pattern id="th-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="8" height="8" fill="#FEF3C7"/><line x1="0" y1="0" x2="0" y2="8" stroke="#D97706" stroke-width="3"/>
           </pattern>
@@ -9536,8 +9539,8 @@ function jsonOut(obj) {
           ${[1, 2, 3].map((v) => `<text x="${GX(v)}" y="${GY(0) + 18}" text-anchor="middle" class="th-sub">${v}</text>`).join('')}
           ${[1, 2, 3].map((v) => `<text x="${GX(0) - 8}" y="${GY(v) + 4}" text-anchor="end" class="th-sub">${v}</text>`).join('')}
           <path d="${full}" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-dasharray="5 5" opacity="0.6"/>
-          <path d="${curD}" fill="none" stroke="var(--accent, #0F766E)" stroke-width="4.5" stroke-linecap="round" marker-end="url(#th-arr-pv)"/>
-          <circle r="7" fill="var(--accent, #0F766E)" stroke="#FFFFFF" stroke-width="2.4"><animateMotion dur="${DUR}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.75;1" path="${curD}"/></circle>
+          <path d="${curD}" fill="none" stroke="var(--accent, #1D4E89)" stroke-width="4.5" stroke-linecap="round" marker-end="url(#th-arr-pv)"/>
+          <circle r="7" fill="var(--accent, #1D4E89)" stroke="#FFFFFF" stroke-width="2.4"><animateMotion dur="${DUR}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.75;1" path="${curD}"/></circle>
           ${Object.keys(ST).map((k) => `<circle cx="${GX(ST[k].V)}" cy="${GY(ST[k].P).toFixed(1)}" r="4" fill="var(--text-primary)"/>`).join('')}
         </g>
         <text x="${GX(1) - 10}" y="${GY(3) - 8}" text-anchor="end" class="th-pt">A</text>
@@ -9558,7 +9561,7 @@ function jsonOut(obj) {
         <text x="330" y="460" class="th-sub">Nội năng ΔU</text>
         <text x="576" y="460" text-anchor="end" class="th-big">${sgn(p.dU)} J</text>
         <line x1="330" x2="576" y1="474" y2="474" stroke="var(--border-color, #E2E8F0)"/>
-        <text x="330" y="496" class="th-big" style="fill:var(--accent, #0F766E)">${lawText}</text>
+        <text x="330" y="496" class="th-big" style="fill:var(--accent, #1D4E89)">${lawText}</text>
         <text x="330" y="518" class="th-sub">${sg === 'A' ? `${sgn(p.dU)} = ${sgn(p.Q)} − (${sgn(p.A)})` : `${sgn(p.dU)} = ${sgn(p.Q)} + (${sgn(-p.A)})`}</text>
         <text x="330" y="540" class="th-sub">${s === 2 ? 'T không đổi → ΔU = 0 → Q = −W' : s === 3 ? 'Không trao đổi nhiệt → ΔU = W' : s === 1 ? 'Thể tích không đổi → không sinh công' : 'Nhận nhiệt → sinh công + tăng nội năng'}</text>
 
@@ -9623,7 +9626,7 @@ function jsonOut(obj) {
         heat_base: { vi: 'Đáy trao đổi nhiệt', en: 'thermal contact', role: 'Nơi nhiệt Q đi vào (đặt trên nguồn nóng) hoặc đi ra (đặt trên bể lạnh); bị bọc cách nhiệt ở quá trình đoạn nhiệt.', metrics: 'Q > 0: nhận nhiệt · Q < 0: tỏa nhiệt', pin: { x: 236, y: 476 }, dot: COLD },
         thermometer: { vi: 'Nhiệt kế', en: 'thermometer', role: 'Theo dõi nhiệt độ tuyệt đối T của khí trong mỗi quá trình.', metrics: 'T tỉ lệ với P·V', pin: { x: 22, y: 320 }, dot: '#E11D48' },
         gauge: { vi: 'Áp kế', en: 'pressure gauge', role: 'Đo áp suất khí; đứng yên ở quá trình đẳng áp, giảm ở quá trình làm lạnh đẳng tích.', metrics: 'P (10⁵ Pa)', pin: { x: 290, y: 440 }, dot: '#E11D48' },
-        pv_graph: { vi: 'Đồ thị P–V', en: 'P–V diagram', role: 'Mỗi điểm là một trạng thái của khí; chấm xanh chạy đồng bộ với piston.', metrics: 'Đường đẳng nhiệt: P ∝ 1/V · đoạn nhiệt dốc hơn: PV^γ = const', pin: { x: GX(2.6), y: GY(2.2) }, dot: 'var(--accent, #0F766E)' },
+        pv_graph: { vi: 'Đồ thị P–V', en: 'P–V diagram', role: 'Mỗi điểm là một trạng thái của khí; chấm xanh chạy đồng bộ với piston.', metrics: 'Đường đẳng nhiệt: P ∝ 1/V · đoạn nhiệt dốc hơn: PV^γ = const', pin: { x: GX(2.6), y: GY(2.2) }, dot: 'var(--accent, #1D4E89)' },
         work_area: { vi: 'Diện tích dưới đường P–V', en: 'area under the curve', role: 'Diện tích dưới đường biểu diễn quá trình chính là công cơ học trao đổi; quá trình đẳng tích có diện tích bằng 0.', metrics: 'A = ∫P dV', pin: { x: GX(2.5), y: GY(0.3) }, dot: WORK_OUT }
       },
       quizPins: ['cylinder', 'piston', 'gas', 'heat_base', 'thermometer', 'gauge', 'pv_graph', 'work_area'],
@@ -9697,7 +9700,7 @@ function jsonOut(obj) {
     const speedIdx = () => SPEEDS.indexOf(speed());
 
     const STYLES = SHARED_STYLES + `
-      .lz-stage .lz-pole { font: 800 22px 'Be Vietnam Pro', sans-serif; fill: #FFFFFF; pointer-events: none; }
+      .lz-stage .lz-pole { font: 700 22px 'Be Vietnam Pro', sans-serif; fill: #FFFFFF; pointer-events: none; }
       .lz-stage .lz-title { font: 700 13px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
       .lz-stage .lz-sub { font: 600 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
       .lz-stage .lz-tick { font: 700 12px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
@@ -9821,7 +9824,7 @@ function jsonOut(obj) {
         <rect x="14" y="12" width="300" height="78" rx="12" class="ax-box"/>
         <text x="28" y="34" class="lz-title">Từ thông Φ qua ống dây</text>
         <rect x="28" y="44" width="${W1}" height="14" rx="7" fill="var(--border-color, #E2E8F0)"/>
-        <rect x="28" y="44" width="${fluxW}" height="14" rx="7" fill="var(--accent, #0F766E)">${fluxAnim}</rect>
+        <rect x="28" y="44" width="${fluxW}" height="14" rx="7" fill="var(--accent, #1D4E89)">${fluxAnim}</rect>
         <text x="28" y="78" class="lz-sub">${fluxText}</text>
 
           <!-- Dây nối & dòng điện -->
@@ -9905,7 +9908,7 @@ function jsonOut(obj) {
           <div class="ax-chart-head">
             <span class="ax-chart-title">Từ thông Φ và suất điện động cảm ứng ε theo thời gian (tốc độ: ${sp.label.toLowerCase()})</span>
             <span class="ax-chart-legend">
-              <span><i style="background:var(--accent, #0F766E)"></i>Φ</span>
+              <span><i style="background:var(--accent, #1D4E89)"></i>Φ</span>
               <span><i style="background:${CURRENT}"></i>ε = −N·dΦ/dt</span>
             </span>
           </div>
@@ -9919,7 +9922,7 @@ function jsonOut(obj) {
             <text x="${X0 - 8}" y="${EC + 4}" text-anchor="end" class="ax-tick">ε</text>
             <text x="${X0 - 8}" y="${EC - EA + 4}" text-anchor="end" class="ax-tick">+</text>
             <text x="${X0 - 8}" y="${EC + EA + 4}" text-anchor="end" class="ax-tick">−</text>
-            <path d="${poly(pPts)}" fill="none" stroke="var(--accent, #0F766E)" stroke-width="3"/>
+            <path d="${poly(pPts)}" fill="none" stroke="var(--accent, #1D4E89)" stroke-width="3"/>
             <path d="${poly(ePts)}" fill="none" stroke="${CURRENT}" stroke-width="3"/>
             ${seg.length > 1 ? `<circle r="6.5" fill="${CURRENT}" stroke="#FFFFFF" stroke-width="2.2"><animateMotion dur="1.8s" repeatCount="indefinite" path="${poly(seg)}"/></circle>` : ''}
             ${['Đứng yên', 'Đẩy N vào', 'Giữ yên', 'Rút N ra'].map((t, i) => `<text x="${((tx(i) + tx(i + 1)) / 2).toFixed(1)}" y="196" text-anchor="middle" class="ax-band-num ${i === s ? 'is-active' : ''}">${i + 1} · ${t}</text>`).join('')}
@@ -10115,10 +10118,10 @@ function jsonOut(obj) {
     .ax-chart .ax-tick { font: 500 11px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
     .ax-chart .ax-tag { font: 700 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
     .ax-chart .ax-band { fill: transparent; cursor: pointer; }
-    .ax-chart .ax-band:hover { fill: rgba(15, 118, 110, 0.06); }
-    .ax-chart .ax-band.is-active { fill: rgba(15, 118, 110, 0.10); }
+    .ax-chart .ax-band:hover { fill: rgba(29, 78, 137, 0.06); }
+    .ax-chart .ax-band.is-active { fill: rgba(29, 78, 137, 0.10); }
     .ax-chart .ax-band-num { font: 700 11.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); pointer-events: none; }
-    .ax-chart .ax-band-num.is-active { fill: var(--accent, #0F766E); }
+    .ax-chart .ax-band-num.is-active { fill: var(--accent, #1D4E89); }
   `;
 
   // ===========================================================================
@@ -10153,14 +10156,14 @@ function jsonOut(obj) {
       .dv-stage .dv-axis { stroke: var(--text-secondary); stroke-width: 1.6; }
       .dv-stage .dv-grid { stroke: var(--border-color, #E2E8F0); stroke-width: 1; }
       .dv-stage .dv-tick { font: 600 12px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
-      .dv-stage .dv-eq { font: 800 14px 'JetBrains Mono', monospace; fill: var(--text-primary); }
+      .dv-stage .dv-eq { font: 700 14px 'JetBrains Mono', monospace; fill: var(--text-primary); }
       .dv-stage .dv-sub { font: 600 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
-      .dv-stage .dv-say { font: 800 14.5px 'Be Vietnam Pro', sans-serif; }
+      .dv-stage .dv-say { font: 700 14.5px 'Be Vietnam Pro', sans-serif; }
       .dv-table { width: 100%; border-collapse: collapse; margin-top: 8px; font: 700 13px 'JetBrains Mono', monospace; text-align: center; }
       .dv-table td { padding: 5px 4px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
       .dv-table td:first-child { text-align: left; font-family: 'Be Vietnam Pro', sans-serif; color: var(--text-secondary); width: 64px; }
       .dv-table .is-up { color: ${UP}; } .dv-table .is-down { color: ${DOWN}; } .dv-table .is-zero { color: ${FLAT}; }
-      .dv-table td.is-active { background: rgba(15, 118, 110, 0.10); }
+      .dv-table td.is-active { background: rgba(29, 78, 137, 0.10); }
     `;
 
     function samples(s) {
@@ -10211,7 +10214,7 @@ function jsonOut(obj) {
         { t: "x < −1:  f'(x) > 0  →  hàm số ĐỒNG BIẾN", c: UP },
         { t: "x = −1:  f'(−1) = 0, đổi dấu + → −  →  CỰC ĐẠI", c: FLAT },
         { t: "−1 < x < 1:  f'(x) < 0  →  hàm số NGHỊCH BIẾN", c: DOWN },
-        { t: "x = 1: CỰC TIỂU  ·  x = 0: f''(0) = 0  →  ĐIỂM UỐN", c: 'var(--accent, #0F766E)' }
+        { t: "x = 1: CỰC TIỂU  ·  x = 0: f''(0) = 0  →  ĐIỂM UỐN", c: 'var(--accent, #1D4E89)' }
       ][s];
 
       return `
@@ -10234,7 +10237,7 @@ function jsonOut(obj) {
           <!-- Cực đại, cực tiểu, điểm uốn -->
         <g ${pa('max_pt')}><circle cx="${tx(-1)}" cy="${ty(3)}" r="${s === 1 ? 8 : 6}" fill="${s === 1 ? FLAT : 'var(--bg-card, #FFFFFF)'}" stroke="${FLAT}" stroke-width="3"/></g>
         <g ${pa('min_pt')}><circle cx="${tx(1)}" cy="${ty(-1)}" r="${s === 3 ? 8 : 6}" fill="${s === 3 ? FLAT : 'var(--bg-card, #FFFFFF)'}" stroke="${FLAT}" stroke-width="3"/></g>
-        <g ${pa('inflection')}><rect x="${tx(0) - 6}" y="${ty(1) - 6}" width="12" height="12" transform="rotate(45 ${tx(0)} ${ty(1)})" fill="${s === 3 ? 'var(--accent, #0F766E)' : 'var(--bg-card, #FFFFFF)'}" stroke="var(--accent, #0F766E)" stroke-width="2.6"/></g>
+        <g ${pa('inflection')}><rect x="${tx(0) - 6}" y="${ty(1) - 6}" width="12" height="12" transform="rotate(45 ${tx(0)} ${ty(1)})" fill="${s === 3 ? 'var(--accent, #1D4E89)' : 'var(--bg-card, #FFFFFF)'}" stroke="var(--accent, #1D4E89)" stroke-width="2.6"/></g>
         ${s === 1 ? `<line x1="${tx(-1) - 80}" x2="${tx(-1) + 80}" y1="${ty(3)}" y2="${ty(3)}" stroke="${FLAT}" stroke-width="2" stroke-dasharray="5 5" pointer-events="none"/>` : ''}
         ${s === 3 ? `<line x1="${tx(1) - 80}" x2="${tx(1) + 80}" y1="${ty(-1)}" y2="${ty(-1)}" stroke="${FLAT}" stroke-width="2" stroke-dasharray="5 5" pointer-events="none"/>` : ''}
         ${L(tx(-1) + 44, ty(3) - 18, 'CĐ (−1; 3)', s === 1 ? 'ax-pill' : 'ax-pill-sm', 'start')}
@@ -10338,7 +10341,7 @@ function jsonOut(obj) {
         tangent: { vi: 'Tiếp tuyến tại M', en: 'tangent line', role: 'Hệ số góc của tiếp tuyến bằng đạo hàm tại điểm đó; màu xanh, đỏ, vàng theo dấu f\'(x).', metrics: "y = f'(x₀)(x − x₀) + f(x₀)", pin: { x: tx(-1.2), y: ty(1) }, dot: UP },
         max_pt: { vi: 'Điểm cực đại', en: 'local maximum', role: "Tại x = −1, f'(x) = 0 và đổi dấu từ + sang −.", metrics: 'CĐ (−1; 3)', pin: { x: tx(-1), y: ty(3) }, dot: FLAT },
         min_pt: { vi: 'Điểm cực tiểu', en: 'local minimum', role: "Tại x = 1, f'(x) = 0 và đổi dấu từ − sang +.", metrics: 'CT (1; −1)', pin: { x: tx(1), y: ty(-1) }, dot: FLAT },
-        inflection: { vi: 'Điểm uốn', en: 'inflection point', role: "Tại x = 0, f''(x) = 0 và đổi dấu: đồ thị đổi từ lồi sang lõm; tiếp tuyến ở đây dốc xuống nhất.", metrics: "U (0; 1) · f''(0) = 0", pin: { x: tx(0), y: ty(1) }, dot: 'var(--accent, #0F766E)' },
+        inflection: { vi: 'Điểm uốn', en: 'inflection point', role: "Tại x = 0, f''(x) = 0 và đổi dấu: đồ thị đổi từ lồi sang lõm; tiếp tuyến ở đây dốc xuống nhất.", metrics: "U (0; 1) · f''(0) = 0", pin: { x: tx(0), y: ty(1) }, dot: 'var(--accent, #1D4E89)' },
         axis_x: { vi: 'Trục hoành Ox', en: 'x-axis', role: 'Trục biến số x; đồ thị cắt Ox tại 3 điểm (3 nghiệm thực).', metrics: 'y = 0', pin: { x: tx(2.05), y: ty(0) }, dot: '#64748B' },
         axis_y: { vi: 'Trục tung Oy', en: 'y-axis', role: 'Đồ thị cắt Oy tại (0; 1), cũng chính là điểm uốn.', metrics: 'x = 0', pin: { x: tx(0), y: ty(4.6) }, dot: '#64748B' }
       },
@@ -10426,7 +10429,7 @@ function jsonOut(obj) {
       .uc-stage .uc-axis { stroke: var(--text-secondary); stroke-width: 1.5; }
       .uc-stage .uc-tick { font: 600 12px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
       .uc-stage .uc-ang { font: 700 12px 'JetBrains Mono', monospace; fill: var(--text-primary); paint-order: stroke; stroke: var(--anat-stage-bg); stroke-width: 4px; }
-      .uc-stage .uc-q { font: 800 15px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
+      .uc-stage .uc-q { font: 700 15px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
       .uc-stage .uc-qs { font: 700 12.5px 'JetBrains Mono', monospace; }
       .uc-stage .uc-title { font: 700 12.5px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
       .uc-stage .uc-cell { font: 700 13px 'JetBrains Mono', monospace; fill: var(--text-primary); }
@@ -10475,7 +10478,7 @@ function jsonOut(obj) {
         const on = i === s;
         const col = (v) => (v === '+' ? '#16A34A' : SIN);
         return `<g>
-          <rect x="${x}" y="${y}" width="128" height="76" rx="10" fill="${on ? 'rgba(15, 118, 110, 0.12)' : 'var(--bg-card, #FFFFFF)'}" stroke="${on ? 'var(--accent, #0F766E)' : 'var(--border-color, #E2E8F0)'}" stroke-width="${on ? 2.4 : 1.2}"/>
+          <rect x="${x}" y="${y}" width="128" height="76" rx="10" fill="${on ? 'rgba(29, 78, 137, 0.12)' : 'var(--bg-card, #FFFFFF)'}" stroke="${on ? 'var(--accent, #1D4E89)' : 'var(--border-color, #E2E8F0)'}" stroke-width="${on ? 2.4 : 1.2}"/>
           <text x="${x + 12}" y="${y + 22}" class="uc-q">${q.n}</text>
           <text x="${x + 44}" y="${y + 22}" class="uc-qs" style="fill:${col(q.sin)}">sin ${q.sin}</text>
           <text x="${x + 44}" y="${y + 44}" class="uc-qs" style="fill:${col(q.cos)}">cos ${q.cos}</text>
@@ -10491,7 +10494,7 @@ function jsonOut(obj) {
 
       return `
       <svg viewBox="0 0 600 560" class="anat-svg-canvas ax-stage uc-stage w-full h-auto select-none" role="img" aria-label="Vòng tròn lượng giác và đồ thị sin, góc phần tư ${QUAD[s].n}">
-        <g ${pa('quadrant')}><path d="${sector}" fill="var(--accent, #0F766E)" opacity="0.12"/></g>
+        <g ${pa('quadrant')}><path d="${sector}" fill="var(--accent, #1D4E89)" opacity="0.12"/></g>
         <line x1="${CX - R - 18}" x2="${CX + R + 18}" y1="${CY}" y2="${CY}" class="uc-axis"/>
         <line x1="${CX}" x2="${CX}" y1="${CY - R - 18}" y2="${CY + R + 18}" class="uc-axis"/>
         <g ${pa('circle')}><circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--text-primary)" stroke-width="2.4"/></g>
@@ -10592,7 +10595,7 @@ function jsonOut(obj) {
       legend: [
         { color: SIN, label: 'sin θ (chiếu đứng)' },
         { color: COS, label: 'cos θ (chiếu ngang)' },
-        { color: '#0F766E', label: 'Góc phần tư đang xét' }
+        { color: '#1D4E89', label: 'Góc phần tư đang xét' }
       ],
       parts: {
         circle: { vi: 'Đường tròn lượng giác', en: 'unit circle', role: 'Tâm O, bán kính R = 1; mỗi điểm trên đường tròn ứng với một góc θ đo ngược chiều kim đồng hồ từ trục Ox.', metrics: 'x² + y² = 1', pin: { x: CX - R * 0.707, y: CY + R * 0.707 }, dot: '#0F172A' },
@@ -10602,7 +10605,7 @@ function jsonOut(obj) {
         cos_seg: { vi: 'Đoạn chiếu ngang (cos θ)', en: 'cosine projection', role: 'Độ dài có dấu của đoạn nằm ngang từ O tới chân đường vuông góc chính là cos θ.', metrics: '−1 ≤ cos θ ≤ 1', pin: { x: CX + 37, y: CY }, dot: COS },
         connector: { vi: 'Đường gióng nét đứt', en: 'projection line', role: 'Nối tung độ của P sang đồ thị bên phải: mỗi vị trí của P vẽ ra một điểm của sóng sin.', metrics: 'y(θ) = sin θ', pin: { x: 330, y: 126 }, dot: '#64748B' },
         sine_graph: { vi: 'Đồ thị y = sin θ', en: 'sine wave', role: 'Chu kỳ 2π, biên độ 1; phần đậm là đoạn vừa được vẽ trong góc phần tư đang xét.', metrics: 'T = 2π', pin: { x: gx(Math.PI / 2), y: gy(1) }, dot: SIN },
-        quadrant: { vi: 'Góc phần tư đang xét', en: 'current quadrant', role: 'Dấu của sin, cos, tan phụ thuộc góc phần tư chứa điểm P.', metrics: 'I: + + · II: sin + · III: tan + · IV: cos +', pin: { x: CX - 40, y: CY + 40 }, dot: '#0F766E' },
+        quadrant: { vi: 'Góc phần tư đang xét', en: 'current quadrant', role: 'Dấu của sin, cos, tan phụ thuộc góc phần tư chứa điểm P.', metrics: 'I: + + · II: sin + · III: tan + · IV: cos +', pin: { x: CX - 40, y: CY + 40 }, dot: '#1D4E89' },
         value_table: { vi: 'Bảng giá trị đặc biệt', en: 'special values', role: 'Giá trị sin và cos của các góc đặc biệt trong góc phần tư đang xét.', metrics: 'sin² θ + cos² θ = 1', pin: { x: 560, y: 368 }, dot: '#64748B' }
       },
       quizPins: ['circle', 'radius', 'point_p', 'sin_seg', 'cos_seg', 'connector', 'sine_graph', 'value_table'],
@@ -10682,12 +10685,12 @@ function jsonOut(obj) {
     const pr = (x) => vn(parseFloat(Number(x).toPrecision(4)), 6).replace(/0+$/, '').replace(/,$/, '');
 
     const STYLES = SHARED_STYLES + `
-      .by-stage .by-node-t { font: 800 14px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
+      .by-stage .by-node-t { font: 700 14px 'Be Vietnam Pro', sans-serif; fill: var(--text-primary); }
       .by-stage .by-node-s { font: 600 12px 'JetBrains Mono', monospace; fill: var(--text-secondary); }
-      .by-stage .by-edge-t { font: 800 13px 'JetBrains Mono', monospace; }
-      .by-stage .by-eq { font: 800 15px 'JetBrains Mono', monospace; fill: var(--text-primary); }
+      .by-stage .by-edge-t { font: 700 13px 'JetBrains Mono', monospace; }
+      .by-stage .by-eq { font: 700 15px 'JetBrains Mono', monospace; fill: var(--text-primary); }
       .by-stage .by-sub { font: 600 12px 'Be Vietnam Pro', sans-serif; fill: var(--text-secondary); }
-      .by-stage .by-big { font: 800 28px 'JetBrains Mono', monospace; fill: ${SICK}; }
+      .by-stage .by-big { font: 700 28px 'JetBrains Mono', monospace; fill: ${SICK}; }
       .by-stage .by-glow { animation: byGlow 1.1s ease-in-out infinite alternate; }
       @keyframes byGlow { from { stroke-opacity: 0.35; } to { stroke-opacity: 1; } }
     `;
@@ -10834,7 +10837,7 @@ function jsonOut(obj) {
           </div>
           <input id="math-slider-prevalence" type="range" min="0" max="${PREVS.length - 1}" step="1" value="${i}"
                  oninput="IMAT_ANATOMY_SIM.setParam('bayesPrevIdx', Number(this.value))"
-                 class="w-full accent-[#0F766E] cursor-pointer" />
+                 class="w-full accent-[#1D4E89] cursor-pointer" />
           <div class="flex justify-between text-[11px] text-[var(--text-secondary)]">${PREVS.map((p) => `<span>${vn(p, p < 1 ? 1 : 0)}%</span>`).join('')}</div>
         </div>`;
     }
@@ -10862,7 +10865,7 @@ function jsonOut(obj) {
         fn: { vi: 'Âm tính giả', en: 'false negative', role: 'Người bệnh nhưng xét nghiệm âm tính (bị bỏ sót).', metrics: 'P(−|B) = 1 − độ nhạy', pin: { x: LV2.fn.x + 160, y: LV2.fn.y + 32 }, dot: NEG },
         fp: { vi: 'Dương tính giả', en: 'false positive', role: 'Người khỏe nhưng xét nghiệm dương tính; tỷ lệ trong nhóm khỏe là 1 − độ đặc hiệu.', metrics: 'P(+|K) = 1 − độ đặc hiệu', pin: { x: LV2.fp.x + 160, y: LV2.fp.y + 32 }, dot: POS },
         tn: { vi: 'Âm tính thật', en: 'true negative', role: 'Người khỏe và xét nghiệm âm tính; tỷ lệ trong nhóm khỏe là độ đặc hiệu (specificity).', metrics: 'P(−|K) = độ đặc hiệu', pin: { x: LV2.tn.x + 160, y: LV2.tn.y + 32 }, dot: NEG },
-        formula: { vi: 'Ô công thức Bayes', en: 'Bayes formula', role: 'Ghi phép tính của từng bước: nhân theo nhánh, cộng các lá, rồi chia.', metrics: 'P(B|+) = P(B)·P(+|B) / P(+)', pin: { x: 560, y: 440 }, dot: 'var(--accent, #0F766E)' }
+        formula: { vi: 'Ô công thức Bayes', en: 'Bayes formula', role: 'Ghi phép tính của từng bước: nhân theo nhánh, cộng các lá, rồi chia.', metrics: 'P(B|+) = P(B)·P(+|B) / P(+)', pin: { x: 560, y: 440 }, dot: 'var(--accent, #1D4E89)' }
       },
       quizPins: ['root', 'sick', 'well', 'tp', 'fn', 'fp', 'tn', 'formula'],
       stage,
@@ -17287,6 +17290,7 @@ function jsonOut(obj) {
       if (FOCUS_WORKSPACE_TABS.includes(state.activeTab)) return !state.sidebarFocusOpen;
       let saved = null;
       try { saved = localStorage.getItem('imat_sidebar_collapsed'); } catch (_) {}
+      if (window.matchMedia('(min-width: 768px) and (max-width: 1023px) and (orientation: portrait)').matches) return !state.sidebarPortraitOpen;
       return saved === null ? window.innerWidth < 1024 : saved === 'true';
     }
 
@@ -17304,11 +17308,14 @@ function jsonOut(obj) {
       }
     }
 
+    window.matchMedia('(min-width: 768px) and (max-width: 1023px) and (orientation: portrait)').addEventListener?.('change', () => applyLeftSidebarState());
+
     function toggleLeftSidebar(forceCollapsed) {
       const next = typeof forceCollapsed === 'boolean' ? forceCollapsed : !state.sidebarCollapsed;
       if (FOCUS_WORKSPACE_TABS.includes(state.activeTab)) {
         state.sidebarFocusOpen = !next;
       } else {
+        state.sidebarPortraitOpen = !next;
         try { localStorage.setItem('imat_sidebar_collapsed', String(next)); } catch (_) {}
       }
       applyLeftSidebarState();
@@ -19999,6 +20006,20 @@ Mẫu JSON:
       }
     }
 
+    // Anki 3 cột (Front, Back, Tags) cho một bài: từ vựng A–Z và bẫy đề
+    function exportMicroLessonTSV(lessonId) {
+      const lesson = getAllMicroLessons().find(l => l.id === lessonId);
+      const les = lesson && resolveMicroLessonContent(lesson).lesson;
+      if (!les) return;
+      const clean = (v) => String(v == null ? '' : v).replace(/\*\*/g, '').replace(/[\t\r\n]+/g, ' ').trim();
+      const tag = getMicroLessonAnkiTag(lesson);
+      const rows = (les.keywords || []).map(k => [k.term, [k.vi, k.context].filter(Boolean).join(' — '), tag])
+        .concat((les.traps || []).map((t, i) => [`${lesson.title}: bẫy đề ${i + 1}?`, typeof t === 'string' ? t : Object.values(t || {}).join(' — '), `${tag} IMAT::Trap`]));
+      if (!rows.length) { showToast('Bài này chưa có thuật ngữ hay bẫy để xuất', 'error'); return; }
+      saveFileDownload(new Blob([rows.map(r => r.map(clean).join('\t')).join('\n')], { type: 'text/tab-separated-values;charset=utf-8;' }), `imat-${lesson.code}-anki.tsv`);
+      showToast(`Đã tải ${rows.length} thẻ Anki (.tsv)`, 'success');
+    }
+
     function saveMicroLessonKeywordToAnki(lessonId, kwIdx) {
       const lesson = getAllMicroLessons().find(l => l.id === lessonId);
       const resolved = resolveMicroLessonContent(lesson);
@@ -21842,7 +21863,7 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
             ${prog.bySubject.map(sb => {
               const selected = activeFilter === sb.key;
               return `
-                <button type="button" onclick="selectHocSubjectFilter('${sb.key.replace(/'/g, "\\'")}')" class="micro-subject-card ${selected ? 'is-selected' : ''} px-3 py-2 text-left space-y-1.5">
+                <button type="button" onclick="selectHocSubjectFilter('${sb.key.replace(/'/g, "\\'")}')" data-subject="${imatSubject(sb.key)}" class="micro-subject-card ${selected ? 'is-selected' : ''} px-3 py-2 text-left space-y-1.5">
                   <div class="flex items-center justify-between gap-1">
                     <span class="font-semibold text-xs text-[var(--text-primary)] truncate">${escapeHTML(sb.label)}</span>
                     <span class="font-mono text-[11px] font-semibold text-[var(--text-secondary)] tabular-nums">${sb.pct}%</span>
@@ -22432,7 +22453,7 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="space-y-1 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                    <span class="font-mono font-semibold text-[var(--accent)]">Note 5 tầng · ${escapeHTML(activeLesson.code)}</span>
+                    <span class="font-mono font-semibold text-[var(--accent)]">Note 5 phần · ${escapeHTML(activeLesson.code)}</span>
                     <span aria-hidden="true">·</span>
                     <span>${sourceModeLabel}</span>
                     ${bookExtracts.length ? `<span aria-hidden="true">·</span><span>+${bookExtracts.length} nguồn giáo trình</span>` : ''}
@@ -22515,8 +22536,8 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                     <section class="micro-eli5-card p-5 sm:p-6 space-y-3">
                       <button type="button" onclick="toggleMicroLectureSection('eli5')" class="micro-tier-hdr">
                         <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="micro-tier-index">TẦNG 1</span>
-                          <h3 class="micro-tier-title">Giải thích trực quan (ELI5)</h3>
+                          <span class="micro-tier-index">1</span>
+                          <h3 class="micro-tier-title">Mô hình tư duy lõi (ELI5)</h3>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0">
                           <span class="text-xs text-[var(--text-secondary)] hidden sm:inline">Đọc 10 giây nắm bản chất</span>
@@ -22534,7 +22555,7 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                     <section class="micro-section-card p-5 sm:p-6 space-y-3.5">
                       <button type="button" onclick="toggleMicroLectureSection('mechanism')" class="micro-tier-hdr">
                         <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="micro-tier-index">TẦNG 2</span>
+                          <span class="micro-tier-index">2</span>
                           <h3 class="micro-tier-title">Cơ chế từng bước &amp; Ví dụ thực tế</h3>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0">
@@ -22606,31 +22627,60 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                       </section>
                     ` : ''}
 
-                  <!-- TẦNG 3: CÔNG THỨC / QUY LUẬT CỐT LÕI (Khung monospace nền --bg-subtle) -->
-                  ${Array.isArray(les.formulas) && les.formulas.length ? `
-                    <section class="micro-formula-card p-5 sm:p-6 space-y-3.5">
-                      <button type="button" onclick="toggleMicroLectureSection('formulas')" class="micro-tier-hdr">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="micro-tier-index">TẦNG 3</span>
-                          <h3 class="micro-tier-title">Công thức / Quy luật cốt lõi</h3>
+                  <!-- TẦNG 5A: TỪ VỰNG CỐT LÕI TRONG NOTE (EN – VI) -->
+                  ${Array.isArray(les.keywords) && les.keywords.length ? `
+                    <section class="micro-section-card is-accent-edge p-5 sm:p-6 space-y-4">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="toggleMicroLectureSection('keywords')" class="flex items-center gap-2.5 text-left cursor-pointer">
+                          <span class="micro-tier-index">3</span>
+                          <h3 class="micro-tier-title">Thuật ngữ A–Z (Glossary)</h3>
+                          <span class="micro-tier-toggle ml-1">${secCollapsed.keywords ? '▸ Mở' : '▾ Thu gọn'}</span>
+                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-mono text-xs text-[var(--text-secondary)] tabular-nums">${savedKeywordsCount}/${les.keywords.length} đã lưu</span>
+                          <button type="button" onclick="saveAllMicroLessonKeywordsToAnki('${safeId}')" class="micro-btn-secondary px-2.5 py-1.5 font-semibold text-xs whitespace-nowrap">+ Nạp tất cả vào Bộ thẻ bài học</button>
                         </div>
-                        <div class="flex items-center gap-2.5 shrink-0">
-                          <span class="font-mono text-xs text-[var(--text-secondary)] tabular-nums">${les.formulas.length} quy luật</span>
-                          <span class="micro-tier-toggle">${secCollapsed.formulas ? '▸ Mở' : '▾ Thu gọn'}</span>
-                        </div>
-                      </button>
-                      ${!secCollapsed.formulas ? `
-                        <div class="space-y-3 pt-1">
-                          ${les.formulas.map(f => `
-                            <div class="micro-formula-item space-y-2.5">
-                              <div class="micro-formula-expr">${renderScientificText(f.formula)}</div>
-                              ${f.meaning ? `<div class="text-[15px] leading-[1.65] text-[var(--text-primary)]">${renderScientificText(f.meaning)}</div>` : ''}
-                              <div class="flex flex-col gap-1.5 pt-0.5 text-[13.5px] leading-relaxed">
-                                ${f.units ? `<div class="font-mono text-xs text-[var(--text-secondary)]"><span class="font-semibold text-[var(--text-primary)]">Đơn vị SI:</span> ${renderScientificText(f.units)}</div>` : ''}
-                                ${f.mentalTip ? `<div class="text-[14px] text-[var(--text-primary)] bg-[var(--bg-subtle)] border border-[var(--border-color)] rounded-[6px] px-3 py-2"><span class="font-semibold text-[var(--accent)]">Mẹo tính nhẩm:</span> ${renderScientificText(f.mentalTip)}</div>` : ''}
-                              </div>
-                            </div>
-                          `).join('')}
+                      </div>
+
+                      ${!secCollapsed.keywords ? `
+                        <div class="overflow-x-auto rounded-[8px] border micro-kw-table">
+                          <table class="w-full text-left border-collapse">
+                            <thead>
+                              <tr class="bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
+                                <th class="py-2.5 px-4 w-[38%]">Thuật ngữ IMAT (EN)</th>
+                                <th class="py-2.5 px-4 w-[62%]">Nghĩa tiếng Việt &amp; Ngữ cảnh</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              ${les.keywords.map((kw, kwIdx) => [kw, kwIdx]).sort((a, b) => String(a[0].term).localeCompare(String(b[0].term), 'en')).map(([kw, kwIdx]) => {
+                                const saved = isVocabSaved(kw.term);
+                                return `
+                                  <tr class="micro-kw-row align-top">
+                                    <td class="py-3 px-4">
+                                      <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-semibold text-[14.5px] text-[var(--text-primary)]">${escapeHTML(kw.term)}</span>
+                                        <button type="button" onclick="speakEnglishTerm(${JSON.stringify(kw.term).replace(/"/g, '&quot;')})" title="Nghe phát âm tiếng Anh" class="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] text-xs text-[var(--text-secondary)] transition">🔊</button>
+                                      </div>
+                                      ${kw.ipa ? `<div class="text-xs font-mono text-[var(--text-secondary)] mt-0.5">${escapeHTML(kw.ipa)}</div>` : ''}
+                                    </td>
+                                    <td class="py-3 px-4">
+                                      <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0 flex-1 space-y-0.5">
+                                          <div class="font-semibold text-[14.5px] text-[var(--text-primary)]">${escapeHTML(kw.vi)}</div>
+                                          ${kw.context ? `<div class="text-[13.5px] text-[var(--text-secondary)] leading-relaxed">${escapeHTML(kw.context)}</div>` : ''}
+                                        </div>
+                                        <button type="button" onclick="saveMicroLessonKeywordToAnki('${safeId}', ${kwIdx})" class="shrink-0 px-2.5 py-1 rounded-[6px] text-xs font-semibold transition whitespace-nowrap ${
+                                          saved
+                                            ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)]'
+                                            : 'micro-btn-secondary'
+                                        }">${saved ? '✓ Đã lưu' : '+ Anki'}</button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                `;
+                              }).join('')}
+                            </tbody>
+                          </table>
                         </div>
                       ` : ''}
                     </section>
@@ -22642,7 +22692,8 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                       <button type="button" onclick="toggleMicroLectureSection('traps')" class="micro-tier-hdr">
                         <div class="flex flex-wrap items-center gap-2 min-w-0">
                           <span class="micro-trap-tag">TRAP / LƯU Ý BẪY</span>
-                          <h3 class="micro-tier-title">Bẫy đề thi IMAT &amp; Ví dụ thực chiến</h3>
+                          <span class="micro-tier-index">4</span>
+                          <h3 class="micro-tier-title">Cơ chế &amp; Bẫy đề (Patterns &amp; Traps)</h3>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0">
                           <span class="font-mono text-xs text-[var(--text-secondary)] tabular-nums">${les.traps.length} bẫy</span>
@@ -22681,64 +22732,36 @@ Trả về mảng JSON: [{"subject":"${mappedSubject}","topic":"${safeTitle.repl
                     </section>
                   ` : ''}
 
-                  <!-- TẦNG 5A: TỪ VỰNG CỐT LÕI TRONG NOTE (EN – VI) -->
-                  ${Array.isArray(les.keywords) && les.keywords.length ? `
-                    <section class="micro-section-card is-accent-edge p-5 sm:p-6 space-y-4">
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <button type="button" onclick="toggleMicroLectureSection('keywords')" class="flex items-center gap-2.5 text-left cursor-pointer">
-                          <span class="micro-tier-index">TẦNG 5</span>
-                          <h3 class="micro-tier-title">Từ vựng cốt lõi của bài học (EN – VI)</h3>
-                          <span class="micro-tier-toggle ml-1">${secCollapsed.keywords ? '▸ Mở' : '▾ Thu gọn'}</span>
-                        </button>
-                        <div class="flex flex-wrap items-center gap-2">
-                          <span class="font-mono text-xs text-[var(--text-secondary)] tabular-nums">${savedKeywordsCount}/${les.keywords.length} đã lưu</span>
-                          <button type="button" onclick="saveAllMicroLessonKeywordsToAnki('${safeId}')" class="micro-btn-secondary px-2.5 py-1.5 font-semibold text-xs whitespace-nowrap">+ Nạp tất cả vào Bộ thẻ bài học</button>
+                  <!-- TẦNG 3: CÔNG THỨC / QUY LUẬT CỐT LÕI (Khung monospace nền --bg-subtle) -->
+                  ${Array.isArray(les.formulas) && les.formulas.length ? `
+                    <section class="micro-formula-card p-5 sm:p-6 space-y-3.5">
+                      <button type="button" onclick="toggleMicroLectureSection('formulas')" class="micro-tier-hdr">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="micro-tier-index">5</span>
+                          <h3 class="micro-tier-title">Bảng tra nhanh (Cheatsheet)</h3>
                         </div>
-                      </div>
-
-                      ${!secCollapsed.keywords ? `
-                        <div class="overflow-x-auto rounded-[8px] border micro-kw-table">
-                          <table class="w-full text-left border-collapse">
-                            <thead>
-                              <tr class="bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
-                                <th class="py-2.5 px-4 w-[38%]">Thuật ngữ IMAT (EN)</th>
-                                <th class="py-2.5 px-4 w-[62%]">Nghĩa tiếng Việt &amp; Ngữ cảnh</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              ${les.keywords.map((kw, kwIdx) => {
-                                const saved = isVocabSaved(kw.term);
-                                return `
-                                  <tr class="micro-kw-row align-top">
-                                    <td class="py-3 px-4">
-                                      <div class="flex items-center gap-1.5 flex-wrap">
-                                        <span class="font-semibold text-[14.5px] text-[var(--text-primary)]">${escapeHTML(kw.term)}</span>
-                                        <button type="button" onclick="speakEnglishTerm(${JSON.stringify(kw.term).replace(/"/g, '&quot;')})" title="Nghe phát âm tiếng Anh" class="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] text-xs text-[var(--text-secondary)] transition">🔊</button>
-                                      </div>
-                                      ${kw.ipa ? `<div class="text-xs font-mono text-[var(--text-secondary)] mt-0.5">${escapeHTML(kw.ipa)}</div>` : ''}
-                                    </td>
-                                    <td class="py-3 px-4">
-                                      <div class="flex items-start justify-between gap-3">
-                                        <div class="min-w-0 flex-1 space-y-0.5">
-                                          <div class="font-semibold text-[14.5px] text-[var(--text-primary)]">${escapeHTML(kw.vi)}</div>
-                                          ${kw.context ? `<div class="text-[13.5px] text-[var(--text-secondary)] leading-relaxed">${escapeHTML(kw.context)}</div>` : ''}
-                                        </div>
-                                        <button type="button" onclick="saveMicroLessonKeywordToAnki('${safeId}', ${kwIdx})" class="shrink-0 px-2.5 py-1 rounded-[6px] text-xs font-semibold transition whitespace-nowrap ${
-                                          saved
-                                            ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)]'
-                                            : 'micro-btn-secondary'
-                                        }">${saved ? '✓ Đã lưu' : '+ Anki'}</button>
-                                      </div>
-                                    </td>
-                                  </tr>
-                                `;
-                              }).join('')}
-                            </tbody>
-                          </table>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                          <span class="font-mono text-xs text-[var(--text-secondary)] tabular-nums">${les.formulas.length} quy luật</span>
+                          <span class="micro-tier-toggle">${secCollapsed.formulas ? '▸ Mở' : '▾ Thu gọn'}</span>
+                        </div>
+                      </button>
+                      ${!secCollapsed.formulas ? `
+                        <div class="space-y-3 pt-1">
+                          ${les.formulas.map(f => `
+                            <div class="micro-formula-item space-y-2.5">
+                              <div class="micro-formula-expr">${renderScientificText(f.formula)}</div>
+                              ${f.meaning ? `<div class="text-[15px] leading-[1.65] text-[var(--text-primary)]">${renderScientificText(f.meaning)}</div>` : ''}
+                              <div class="flex flex-col gap-1.5 pt-0.5 text-[13.5px] leading-relaxed">
+                                ${f.units ? `<div class="font-mono text-xs text-[var(--text-secondary)]"><span class="font-semibold text-[var(--text-primary)]">Đơn vị SI:</span> ${renderScientificText(f.units)}</div>` : ''}
+                                ${f.mentalTip ? `<div class="text-[14px] text-[var(--text-primary)] bg-[var(--bg-subtle)] border border-[var(--border-color)] rounded-[6px] px-3 py-2"><span class="font-semibold text-[var(--accent)]">Mẹo tính nhẩm:</span> ${renderScientificText(f.mentalTip)}</div>` : ''}
+                              </div>
+                            </div>
+                          `).join('')}
                         </div>
                       ` : ''}
                     </section>
                   ` : ''}
+                  <button type="button" onclick="exportMicroLessonTSV('${safeId}')" class="micro-btn-secondary w-full px-3 py-2 font-semibold text-sm">Xuất Anki của bài này (.tsv, 3 cột)</button>
                 </div>
               ` : `
                 <div class="space-y-4">
@@ -23995,6 +24018,7 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
     async function exportVocabToApkg() {
       const list = state.vocabBank || [];
       if (list.length === 0) { showToast('Kho từ vựng đang trống — hãy tra và lưu vài thuật ngữ trước nhé!', 'error'); return; }
+      try { await Promise.all([loadLib('sql'), loadLib('zip')]); } catch (_) {}
       if (typeof initSqlJs !== 'function' || typeof JSZip !== 'function') {
         exportVocabToTSV();
         return;
@@ -24310,7 +24334,7 @@ Trả về ĐÚNG JSON sau (không kèm chữ thừa):
                   const active = (state.caseSubjectFilter || 'Tất cả') === tab.id;
                   const safeTab = escapeHTML(tab.id).replace(/'/g, "\\'");
                   return `
-                    <button onclick="selectCaseSubjectFilter('${safeTab}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition ${
+                    <button onclick="selectCaseSubjectFilter('${safeTab}')" data-subject="${imatSubject(tab.label)}" aria-pressed="${active}" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition ${
                       active
                         ? 'bg-[#E06C9F] text-white shadow-sm'
                         : 'bg-[#FFF7FA] border border-[#FDE7F0] text-slate-600 hover:bg-[#FDE7F0]'
@@ -26578,6 +26602,7 @@ function resetCustomDiagram(caseId) {
 
     async function exportErrorsToApkg() {
       if (state.errors.length === 0) { showToast('Sổ lỗi đang trống, chưa có thẻ để xuất!', 'error'); return; }
+      try { await Promise.all([loadLib('sql'), loadLib('zip')]); } catch (_) {}
       if (typeof initSqlJs !== 'function' || typeof JSZip !== 'function') {
         downloadErrorsTSV();
         return;
@@ -28511,7 +28536,7 @@ function resetCustomDiagram(caseId) {
       setHeaderCloudSyncBadge('pulling', '🔄 Đang tải...');
       try {
         const query = account
-          ? `action=getSyncData&account=${encodeURIComponent(account)}`
+          ? `action=getSyncData&account=${encodeURIComponent(account)}&pin=${encodeURIComponent((localStorage.getItem('imat_sync_pin') || '').trim())}`
           : 'action=getSyncData';
         let json = await callAppsScriptGet(sheetsUrl, query);
 
@@ -28973,7 +28998,7 @@ function resetCustomDiagram(caseId) {
       try {
         const account = (localStorage.getItem('imat_sync_username') || '').trim();
         const query = account
-          ? `action=getSyncData&account=${encodeURIComponent(account)}`
+          ? `action=getSyncData&account=${encodeURIComponent(account)}&pin=${encodeURIComponent((localStorage.getItem('imat_sync_pin') || '').trim())}`
           : 'action=getSyncData';
         let json = await callAppsScriptGet(url, query);
 
@@ -29926,8 +29951,8 @@ function resetCustomDiagram(caseId) {
         <rect x="7" y="4" width="2" height="1" fill="#818CF8"/>
       </svg>`,
       questions: `<svg class="pixel-art-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-        <rect x="3" y="1" width="10" height="14" fill="#FFFFFF"/><rect x="3" y="1" width="10" height="1" fill="#0F766E"/><rect x="3" y="14" width="10" height="1" fill="#0F766E"/>
-        <rect x="3" y="1" width="1" height="14" fill="#0F766E"/><rect x="12" y="1" width="1" height="14" fill="#0F766E"/>
+        <rect x="3" y="1" width="10" height="14" fill="#FFFFFF"/><rect x="3" y="1" width="10" height="1" fill="#1D4E89"/><rect x="3" y="14" width="10" height="1" fill="#1D4E89"/>
+        <rect x="3" y="1" width="1" height="14" fill="#1D4E89"/><rect x="12" y="1" width="1" height="14" fill="#1D4E89"/>
         <rect x="5" y="4" width="2" height="2" fill="#10B981"/><rect x="8" y="4" width="3" height="1" fill="#334155"/><rect x="8" y="6" width="2" height="1" fill="#94A3B8"/>
         <rect x="5" y="8" width="2" height="2" fill="#10B981"/><rect x="8" y="8" width="3" height="1" fill="#334155"/>
         <rect x="5" y="11" width="2" height="2" fill="#F43F5E"/><rect x="8" y="11" width="3" height="1" fill="#334155"/>
@@ -32143,6 +32168,7 @@ Trả về JSON:
       renderActiveTab();
 
       try {
+        await loadLib('pdf');
         if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
           throw new Error('Thư viện PDF.js chưa tải xong — hãy kiểm tra mạng rồi tải lại trang.');
         }
@@ -34361,14 +34387,11 @@ Trả về DUY NHẤT JSON hợp lệ:
 })();
 </script>
 <!-- Hóa · Phòng Thí Nghiệm: pin Galvani (public/) và Trộn chất A + B (src/chem-lab, Vite đóng gói) -->
-<script src="galvanic-cell.js"></script>
-<script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_GALVANIC) document.write('<script src="public/galvanic-cell.js"><\/script>');</script>
+<script src="public/galvanic-cell.js"></script>
 <!-- Lý · Phòng Lab: nhiệt, điện từ, chất lưu, cơ học (giao diện ở src/phys-lab/) -->
-<script src="physics-lab.js"></script>
-<script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_PHYSLAB) document.write('<script src="public/physics-lab.js"><\/script>');</script>
+<script src="public/physics-lab.js"></script>
 <!-- Toán · Phòng Lab: giải tích, lượng giác + conic, xác suất + tổ hợp (dùng chung công cụ của physics-lab.js) -->
-<script src="math-lab.js"></script>
-<script>/* Dự phòng cho GitHub Pages: file nằm trong public/ */ if (!window.IMAT_MATHLAB) document.write('<script src="public/math-lab.js"><\/script>');</script>
+<script src="public/math-lab.js"></script>
 <script type="module" src="./src/chem-lab/main.js"></script>
 <script type="module" src="./src/atom-lab/main.js"></script>
 <script type="module" src="./src/phys-lab/main.js"></script>

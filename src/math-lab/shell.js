@@ -8,7 +8,7 @@ const CSS = `
 .ml2 .ml2-pick { display:flex; flex-wrap:wrap; gap:6px; } .ml2 .ml2-pick + .ml2-pick { margin-top:6px; }
 .ml2 .ml2-val { font:700 14px 'JetBrains Mono',monospace; overflow-wrap:anywhere; } .ml2 .ml2-eq { display:grid; gap:4px; margin:0; font:700 14.5px/1.5 'JetBrains Mono',monospace; overflow-wrap:anywhere; }
 .ml2 .ml2-warn { margin-top:8px; padding:8px 12px; border-left:3px solid var(--sem-trap); background:var(--bg-subtle); font-size:13.5px; font-weight:700; color:var(--sem-trap); }
-.ml2 .ml2-badge { display:inline-block; margin-right:6px; padding:2px 10px; border-radius:8px; background:#FDE46B; color:#1B2430; font-weight:800; }
+.ml2 .ml2-badge { display:inline-block; margin-right:6px; padding:2px 10px; border-radius:8px; background:#FDE46B; color:#1B2430; font-weight:700; }
 .ml2 .ml2-num { display:inline-flex; align-items:center; gap:4px; font:700 13px 'JetBrains Mono',monospace; } .ml2 .ml2-num input { width:96px; min-height:44px; padding:4px 8px; border:1px solid var(--border-color); border-radius:9px; background:var(--bg-main); color:var(--text-primary); font-size:16px; }
 .ml2 .ml2-fx { display:grid; gap:6px; margin:8px 0 0; padding:0; list-style:none; font:600 13.5px/1.5 'JetBrains Mono',monospace; } .ml2 .ml2-fx small { display:block; font-family:'Be Vietnam Pro',sans-serif; }
 .ml2 .ml2-key { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:13px; font-weight:700; } .ml2 .ml2-key i { display:inline-block; width:16px; border-top:3px dashed; margin-right:5px; vertical-align:middle; }
