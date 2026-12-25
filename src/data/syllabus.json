@@ -1,601 +1,1192 @@
 {
- "version": 2,
- "note": "Số câu mỗi chủ đề là ước tính; đề IMAT chỉ cố định số câu theo môn.",
- "exam": {
-  "totalQuestions": 60,
-  "pointsPerQuestion": 1.5
- },
- "tags": {
-  "shared": "Trùng THPTQG",
-  "imat": "Riêng IMAT"
- },
- "priorities": {
-  "high": [
-   "🔥",
-   "Trọng tâm"
+  "version": 3,
+  "note": "Số câu mỗi chủ đề là ước tính; đề IMAT chỉ cố định số câu theo môn.",
+  "exam": {
+    "totalQuestions": 60,
+    "pointsPerQuestion": 1.5
+  },
+  "tags": {
+    "shared": "Trùng THPTQG",
+    "imat": "Riêng IMAT"
+  },
+  "priorities": {
+    "high": [
+      "🔥",
+      "Trọng tâm"
+    ],
+    "medium": [
+      "⭐",
+      "Quan trọng"
+    ],
+    "low": [
+      "🔹",
+      "Bổ trợ"
+    ]
+  },
+  "subjects": [
+    {
+      "id": "bio",
+      "vi": "Sinh học",
+      "en": "Biology",
+      "questions": 23,
+      "topics": [
+        {
+          "id": "bio-nervous",
+          "vi": "Hệ Thần kinh & Synapse",
+          "en": "Nervous System & Synapses",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "bio-4-4"
+          ],
+          "terms": [
+            [
+              "action potential",
+              "điện thế hoạt động"
+            ],
+            [
+              "synaptic cleft",
+              "khe synapse"
+            ],
+            [
+              "myelin sheath",
+              "bao myelin"
+            ]
+          ],
+          "labs": [
+            "neuron",
+            "neuro_3d"
+          ]
+        },
+        {
+          "id": "bio-circulatory",
+          "vi": "Hệ Tuần hoàn",
+          "en": "Circulatory System",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 1.5,
+          "weightPct": 2.5,
+          "typical": "1–2 câu",
+          "lessons": [
+            "bio-4-2"
+          ],
+          "terms": [
+            [
+              "cardiac output",
+              "cung lượng tim"
+            ],
+            [
+              "atrioventricular valve",
+              "van nhĩ thất"
+            ],
+            [
+              "capillary",
+              "mao mạch"
+            ]
+          ],
+          "labs": [
+            "heart_anatomy",
+            "heart_3d",
+            "heart"
+          ]
+        },
+        {
+          "id": "bio-excretory-homeostasis",
+          "vi": "Hệ Bài tiết (Nephron) & Điều hòa nội môi",
+          "en": "Excretory System (Nephron) & Homeostasis",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 1.5,
+          "weightPct": 2.5,
+          "typical": "1–2 câu",
+          "lessons": [
+            "bio-4-3",
+            "bio-4-1"
+          ],
+          "from": [
+            "bio-excretory",
+            "bio-homeostasis"
+          ],
+          "terms": [
+            [
+              "glomerular filtration",
+              "lọc cầu thận"
+            ],
+            [
+              "loop of Henle",
+              "quai Henle"
+            ],
+            [
+              "negative feedback",
+              "điều hòa ngược âm tính"
+            ]
+          ],
+          "labs": [
+            "nephron",
+            "kidney_3d"
+          ]
+        },
+        {
+          "id": "bio-respiratory",
+          "vi": "Hệ Hô hấp",
+          "en": "Respiratory System",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "bio-4-2"
+          ],
+          "terms": [
+            [
+              "alveolus",
+              "phế nang"
+            ],
+            [
+              "tidal volume",
+              "thể tích khí lưu thông"
+            ],
+            [
+              "oxyhaemoglobin",
+              "oxyhemoglobin"
+            ]
+          ],
+          "labs": [
+            "respiratory",
+            "lungs_3d"
+          ]
+        },
+        {
+          "id": "bio-digestive",
+          "vi": "Hệ Tiêu hóa",
+          "en": "Digestive System",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "bio-4-3"
+          ],
+          "terms": [
+            [
+              "peristalsis",
+              "nhu động"
+            ],
+            [
+              "bile",
+              "dịch mật"
+            ],
+            [
+              "intestinal villus",
+              "nhung mao ruột"
+            ]
+          ],
+          "labs": [
+            "digestive",
+            "gut_3d"
+          ]
+        },
+        {
+          "id": "bio-endocrine",
+          "vi": "Hệ Nội tiết",
+          "en": "Endocrine System",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "bio-4-4"
+          ],
+          "terms": [
+            [
+              "endocrine gland",
+              "tuyến nội tiết"
+            ],
+            [
+              "target cell",
+              "tế bào đích"
+            ],
+            [
+              "blood glucose",
+              "đường huyết"
+            ]
+          ],
+          "labs": [
+            "endocrine"
+          ]
+        },
+        {
+          "id": "bio-immune",
+          "vi": "Hệ Miễn dịch",
+          "en": "Immune System",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "bio-4-5"
+          ],
+          "terms": [
+            [
+              "antibody",
+              "kháng thể"
+            ],
+            [
+              "antigen",
+              "kháng nguyên"
+            ],
+            [
+              "memory cell",
+              "tế bào nhớ"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "bio-tissue-musculoskeletal",
+          "vi": "Mô & Xương – Cơ (Sarcomere)",
+          "en": "Tissues & Musculoskeletal System (Sarcomere)",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "bio-4-5",
+            "bio-4-1"
+          ],
+          "terms": [
+            [
+              "sliding filament",
+              "trượt sợi"
+            ],
+            [
+              "epithelium",
+              "biểu mô"
+            ],
+            [
+              "tendon",
+              "gân"
+            ]
+          ],
+          "labs": [
+            "sarcomere",
+            "sarcomere_3d"
+          ]
+        },
+        {
+          "id": "bio-reproduction",
+          "vi": "Sinh sản & Phôi thai học",
+          "en": "Reproduction & Embryology",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "bio-4-5"
+          ],
+          "terms": [
+            [
+              "fertilisation",
+              "thụ tinh"
+            ],
+            [
+              "zygote",
+              "hợp tử"
+            ],
+            [
+              "gastrulation",
+              "phôi vị hóa"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "bio-cell-transport",
+          "vi": "Tế bào & Vận chuyển màng",
+          "en": "Cell Structure & Membrane Transport",
+          "tag": "shared",
+          "priority": "high",
+          "questions": 3,
+          "weightPct": 5,
+          "typical": "3 câu",
+          "lessons": [
+            "bio-2-2",
+            "bio-2-1",
+            "bio-2-3"
+          ],
+          "terms": [
+            [
+              "osmosis",
+              "thẩm thấu"
+            ],
+            [
+              "active transport",
+              "vận chuyển chủ động"
+            ],
+            [
+              "phospholipid bilayer",
+              "lớp kép phospholipid"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "bio-molecular-genetics",
+          "vi": "Di truyền phân tử & Công nghệ DNA",
+          "en": "Molecular Genetics & DNA Technology",
+          "tag": "shared",
+          "priority": "high",
+          "questions": 3,
+          "weightPct": 5,
+          "typical": "3 câu",
+          "lessons": [
+            "bio-3-1",
+            "bio-3-2",
+            "bio-3-4"
+          ],
+          "terms": [
+            [
+              "transcription",
+              "phiên mã"
+            ],
+            [
+              "translation",
+              "dịch mã"
+            ],
+            [
+              "restriction enzyme",
+              "enzyme cắt giới hạn"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "bio-cell-cycle",
+          "vi": "Chu kỳ tế bào (Nguyên phân/Giảm phân)",
+          "en": "Cell Cycle (Mitosis/Meiosis)",
+          "tag": "shared",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "bio-2-4"
+          ],
+          "terms": [
+            [
+              "mitosis",
+              "nguyên phân"
+            ],
+            [
+              "meiosis",
+              "giảm phân"
+            ],
+            [
+              "crossing-over",
+              "trao đổi chéo"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "bio-mendel-pedigree",
+          "vi": "Di truyền Mendel & Phả hệ",
+          "en": "Mendelian Genetics & Pedigrees",
+          "tag": "shared",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "bio-3-3"
+          ],
+          "terms": [
+            [
+              "allele",
+              "alen"
+            ],
+            [
+              "sex-linked",
+              "liên kết giới tính"
+            ],
+            [
+              "pedigree",
+              "phả hệ"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "bio-biochem-bioenergetics",
+          "vi": "Hóa học tế bào/Enzyme & Chuyển hóa năng lượng",
+          "en": "Chemistry of Life, Enzymes & Bioenergetics (ATP/Photosynthesis/Respiration)",
+          "tag": "shared",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "bio-1-3",
+            "bio-1-5",
+            "bio-1-1",
+            "bio-1-2",
+            "bio-1-4"
+          ],
+          "from": [
+            "bio-biochem-enzymes",
+            "bio-bioenergetics"
+          ],
+          "terms": [
+            [
+              "active site",
+              "trung tâm hoạt động"
+            ],
+            [
+              "cellular respiration",
+              "hô hấp tế bào"
+            ],
+            [
+              "photosynthesis",
+              "quang hợp"
+            ]
+          ],
+          "labs": []
+        }
+      ]
+    },
+    {
+      "id": "chem",
+      "vi": "Hóa học",
+      "en": "Chemistry",
+      "questions": 15,
+      "topics": [
+        {
+          "id": "chem-organic",
+          "vi": "Đại cương Hữu cơ, Hydrocarbon & Nhóm chức",
+          "en": "Organic Basics, Hydrocarbons & Functional Groups",
+          "tag": "shared",
+          "priority": "high",
+          "questions": 4,
+          "weightPct": 6.7,
+          "typical": "4 câu",
+          "lessons": [
+            "chem-4-1",
+            "chem-4-2"
+          ],
+          "terms": [
+            [
+              "functional group",
+              "nhóm chức"
+            ],
+            [
+              "isomer",
+              "đồng phân"
+            ],
+            [
+              "hydrocarbon",
+              "hiđrocacbon"
+            ]
+          ],
+          "labs": [
+            "chem_stereo_3d",
+            "chemlab_mix"
+          ]
+        },
+        {
+          "id": "chem-mole-equilibrium",
+          "vi": "Mol, Dung dịch & Cân bằng hóa học",
+          "en": "Moles, Solutions & Chemical Equilibrium",
+          "tag": "shared",
+          "priority": "high",
+          "questions": 3,
+          "weightPct": 5,
+          "typical": "3 câu",
+          "lessons": [
+            "chem-2-3",
+            "chem-3-1"
+          ],
+          "terms": [
+            [
+              "mole",
+              "mol"
+            ],
+            [
+              "limiting reagent",
+              "chất giới hạn"
+            ],
+            [
+              "Le Chatelier's principle",
+              "nguyên lý Le Chatelier"
+            ]
+          ],
+          "labs": [
+            "chem_equilibrium",
+            "chemlab_mix"
+          ]
+        },
+        {
+          "id": "chem-acid-base-buffer",
+          "vi": "Axit – Bazơ – pH & Dung dịch đệm",
+          "en": "Acids, Bases, pH & Buffer Solutions",
+          "tag": "shared",
+          "priority": "high",
+          "questions": 3,
+          "weightPct": 5,
+          "typical": "3 câu",
+          "lessons": [
+            "chem-3-2"
+          ],
+          "from": [
+            "chem-acid-base",
+            "chem-buffer"
+          ],
+          "terms": [
+            [
+              "conjugate base",
+              "bazơ liên hợp"
+            ],
+            [
+              "buffer solution",
+              "dung dịch đệm"
+            ],
+            [
+              "weak acid",
+              "axit yếu"
+            ]
+          ],
+          "labs": [
+            "chem_titration",
+            "chemlab_mix"
+          ]
+        },
+        {
+          "id": "chem-atom-bonding",
+          "vi": "Cấu tạo nguyên tử, Bảng tuần hoàn & Liên kết",
+          "en": "Atomic Structure, Periodic Table & Bonding",
+          "tag": "shared",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "chem-1-2",
+            "chem-1-3",
+            "chem-2-1"
+          ],
+          "from": [
+            "chem-atom-periodic",
+            "chem-bonding-imf"
+          ],
+          "terms": [
+            [
+              "electron configuration",
+              "cấu hình electron"
+            ],
+            [
+              "electronegativity",
+              "độ âm điện"
+            ],
+            [
+              "covalent bond",
+              "liên kết cộng hóa trị"
+            ]
+          ],
+          "labs": [
+            "chemlab_atom",
+            "chemlab_periodic",
+            "chem_vsepr_3d"
+          ]
+        },
+        {
+          "id": "chem-redox",
+          "vi": "Oxi hóa – Khử",
+          "en": "Oxidation–Reduction (Redox)",
+          "tag": "shared",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "chem-3-3"
+          ],
+          "terms": [
+            [
+              "oxidising agent",
+              "chất oxi hóa"
+            ],
+            [
+              "reducing agent",
+              "chất khử"
+            ],
+            [
+              "oxidation number",
+              "số oxi hóa"
+            ]
+          ],
+          "labs": [
+            "chemlab_galvanic",
+            "chem_cell_3d",
+            "chem_cell",
+            "chemlab_mix"
+          ]
+        },
+        {
+          "id": "chem-gas-iupac-ethers",
+          "vi": "Khí lý tưởng (PV = nRT), Danh pháp IUPAC vô cơ & Ete",
+          "en": "Ideal Gas Law, Inorganic IUPAC Nomenclature & Ethers",
+          "tag": "imat",
+          "priority": "low",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "chem-1-1",
+            "chem-2-2",
+            "chem-4-2"
+          ],
+          "from": [
+            "chem-ideal-gas",
+            "chem-iupac-inorganic",
+            "chem-ethers"
+          ],
+          "terms": [
+            [
+              "ideal gas",
+              "khí lý tưởng"
+            ],
+            [
+              "nomenclature",
+              "danh pháp"
+            ],
+            [
+              "ether",
+              "ete"
+            ]
+          ],
+          "labs": [
+            "physlab_gas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phys",
+      "vi": "Vật lý",
+      "en": "Physics",
+      "questions": 7,
+      "topics": [
+        {
+          "id": "phys-electromagnetism",
+          "vi": "Điện học, Mạch DC & Từ trường",
+          "en": "Electricity, DC Circuits & Magnetism",
+          "tag": "imat",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "phys-3-2",
+            "phys-3-3"
+          ],
+          "from": [
+            "phys-electrostatics-dc",
+            "phys-magnetism-induction"
+          ],
+          "terms": [
+            [
+              "resistance",
+              "điện trở"
+            ],
+            [
+              "electromotive force",
+              "suất điện động"
+            ],
+            [
+              "magnetic flux",
+              "từ thông"
+            ]
+          ],
+          "labs": [
+            "physlab_em",
+            "phys_induction"
+          ]
+        },
+        {
+          "id": "phys-motion-energy",
+          "vi": "Động học, Động lực học & Năng lượng",
+          "en": "Kinematics, Dynamics & Energy",
+          "tag": "imat",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "phys-1-2",
+            "phys-2-1",
+            "phys-2-2",
+            "phys-1-3",
+            "phys-3-4"
+          ],
+          "from": [
+            "phys-kinematics",
+            "phys-dynamics-energy"
+          ],
+          "terms": [
+            [
+              "acceleration",
+              "gia tốc"
+            ],
+            [
+              "momentum",
+              "động lượng"
+            ],
+            [
+              "kinetic energy",
+              "động năng"
+            ]
+          ],
+          "labs": [
+            "physlab_mech"
+          ]
+        },
+        {
+          "id": "phys-fluids",
+          "vi": "Cơ học chất lưu (Pascal/Archimedes/Bernoulli)",
+          "en": "Fluid Mechanics (Pascal/Archimedes/Bernoulli)",
+          "tag": "imat",
+          "priority": "low",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "phys-2-3"
+          ],
+          "terms": [
+            [
+              "buoyant force",
+              "lực đẩy Archimedes"
+            ],
+            [
+              "pressure",
+              "áp suất"
+            ],
+            [
+              "flow rate",
+              "lưu lượng"
+            ]
+          ],
+          "labs": [
+            "physlab_fluid",
+            "phys_venturi"
+          ]
+        },
+        {
+          "id": "phys-thermo-gas",
+          "vi": "Nhiệt động lực học & Khí lý tưởng",
+          "en": "Thermodynamics & Ideal Gases",
+          "tag": "imat",
+          "priority": "low",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "phys-3-1"
+          ],
+          "terms": [
+            [
+              "internal energy",
+              "nội năng"
+            ],
+            [
+              "isothermal process",
+              "quá trình đẳng nhiệt"
+            ],
+            [
+              "specific heat capacity",
+              "nhiệt dung riêng"
+            ]
+          ],
+          "labs": [
+            "physlab_gas",
+            "phys_thermo"
+          ]
+        },
+        {
+          "id": "phys-si-vectors",
+          "vi": "Đơn vị SI & Vector",
+          "en": "SI Units & Vectors",
+          "tag": "imat",
+          "priority": "low",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "phys-1-1"
+          ],
+          "terms": [
+            [
+              "base unit",
+              "đơn vị cơ bản"
+            ],
+            [
+              "scalar",
+              "đại lượng vô hướng"
+            ],
+            [
+              "resultant vector",
+              "vectơ tổng hợp"
+            ]
+          ],
+          "labs": [
+            "mathlab_oxy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math",
+      "vi": "Toán học",
+      "en": "Mathematics",
+      "questions": 6,
+      "topics": [
+        {
+          "id": "math-algebra-explog",
+          "vi": "Đại số & Mũ/Logarit",
+          "en": "Algebra, Exponents & Logarithms",
+          "tag": "shared",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "math-1-1",
+            "math-1-2"
+          ],
+          "from": [
+            "math-algebra",
+            "math-exp-log"
+          ],
+          "terms": [
+            [
+              "logarithm",
+              "lôgarit"
+            ],
+            [
+              "inequality",
+              "bất phương trình"
+            ],
+            [
+              "root (of an equation)",
+              "nghiệm"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "math-functions-trig",
+          "vi": "Hàm số & Lượng giác",
+          "en": "Functions & Trigonometry",
+          "tag": "shared",
+          "priority": "low",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "math-2-1",
+            "math-2-2"
+          ],
+          "from": [
+            "math-functions-graphs",
+            "math-trigonometry"
+          ],
+          "terms": [
+            [
+              "domain",
+              "tập xác định"
+            ],
+            [
+              "range",
+              "tập giá trị"
+            ],
+            [
+              "unit circle",
+              "đường tròn lượng giác"
+            ]
+          ],
+          "labs": [
+            "mathlab_fn",
+            "mathlab_circle",
+            "math_derivative",
+            "math_unit_circle"
+          ]
+        },
+        {
+          "id": "math-probability-statistics",
+          "vi": "Xác suất & Thống kê",
+          "en": "Probability & Statistics",
+          "tag": "shared",
+          "priority": "low",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "math-3-3"
+          ],
+          "terms": [
+            [
+              "mutually exclusive",
+              "xung khắc"
+            ],
+            [
+              "conditional probability",
+              "xác suất có điều kiện"
+            ],
+            [
+              "median",
+              "trung vị"
+            ]
+          ],
+          "labs": [
+            "mathlab_prob",
+            "math_bayes"
+          ]
+        },
+        {
+          "id": "math-conics-coordinates",
+          "vi": "Đường Conic & Tọa độ Oxy",
+          "en": "Conic Sections & Coordinate Geometry",
+          "tag": "imat",
+          "priority": "low",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "math-3-2"
+          ],
+          "from": [
+            "math-conics",
+            "math-coordinate-geometry"
+          ],
+          "terms": [
+            [
+              "ellipse",
+              "elip"
+            ],
+            [
+              "focus",
+              "tiêu điểm"
+            ],
+            [
+              "gradient (slope)",
+              "hệ số góc"
+            ]
+          ],
+          "labs": [
+            "mathlab_conic",
+            "mathlab_oxy"
+          ]
+        },
+        {
+          "id": "math-geometry-inverse-mental",
+          "vi": "Hình học Euclid phẳng, Hàm ngược & Tính nhẩm",
+          "en": "Euclidean Geometry, Inverse Functions & Mental Arithmetic",
+          "tag": "imat",
+          "priority": "low",
+          "questions": 1,
+          "weightPct": 1.7,
+          "typical": "1 câu",
+          "lessons": [
+            "math-3-1",
+            "math-2-1"
+          ],
+          "from": [
+            "math-euclidean-geometry",
+            "math-composite-inverse",
+            "math-mental-math"
+          ],
+          "terms": [
+            [
+              "inverse function",
+              "hàm ngược"
+            ],
+            [
+              "similar triangles",
+              "tam giác đồng dạng"
+            ],
+            [
+              "circumference",
+              "chu vi đường tròn"
+            ]
+          ],
+          "labs": [
+            "mathlab_solid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "logic",
+      "vi": "Logic & Đọc hiểu",
+      "en": "Logic & Reading",
+      "questions": 9,
+      "topics": [
+        {
+          "id": "logic-reading-gk",
+          "vi": "Đọc hiểu học thuật & Kiến thức chung",
+          "en": "Academic Reading & General Knowledge",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 4,
+          "weightPct": 6.7,
+          "typical": "4 câu",
+          "lessons": [
+            "logic-1-2"
+          ],
+          "terms": [
+            [
+              "main idea",
+              "ý chính"
+            ],
+            [
+              "inference",
+              "suy luận"
+            ],
+            [
+              "European Union",
+              "Liên minh châu Âu"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "logic-reasoning",
+          "vi": "Suy luận Logic, Tam đoạn luận & Giả định/Ngụy biện",
+          "en": "Logical Reasoning, Syllogisms, Assumptions & Fallacies",
+          "tag": "imat",
+          "priority": "high",
+          "questions": 3,
+          "weightPct": 5,
+          "typical": "3 câu",
+          "lessons": [
+            "logic-1-1"
+          ],
+          "from": [
+            "logic-syllogism",
+            "logic-critical-thinking"
+          ],
+          "terms": [
+            [
+              "premise",
+              "tiền đề"
+            ],
+            [
+              "syllogism",
+              "tam đoạn luận"
+            ],
+            [
+              "fallacy",
+              "ngụy biện"
+            ]
+          ],
+          "labs": []
+        },
+        {
+          "id": "logic-problem-solving",
+          "vi": "Toán tư duy (Problem Solving)",
+          "en": "Problem Solving",
+          "tag": "imat",
+          "priority": "medium",
+          "questions": 2,
+          "weightPct": 3.3,
+          "typical": "2 câu",
+          "lessons": [
+            "logic-1-1"
+          ],
+          "terms": [
+            [
+              "ratio",
+              "tỉ số"
+            ],
+            [
+              "sequence",
+              "dãy số"
+            ],
+            [
+              "data interpretation",
+              "phân tích bảng số liệu"
+            ]
+          ],
+          "labs": []
+        }
+      ]
+    }
   ],
-  "medium": [
-   "⭐",
-   "Quan trọng"
-  ],
-  "low": [
-   "🔹",
-   "Bổ trợ"
+  "labs": {
+    "heart": "Tuần hoàn",
+    "heart_anatomy": "Giải phẫu tim",
+    "heart_3d": "Tim 3D",
+    "respiratory": "Hô hấp",
+    "lungs_3d": "Phổi 3D",
+    "digestive": "Tiêu hóa",
+    "gut_3d": "Tiêu hóa 3D",
+    "neuron": "Thần kinh",
+    "neuro_3d": "Não & Nơ-ron 3D",
+    "nephron": "Nephron",
+    "kidney_3d": "Thận 3D",
+    "endocrine": "Nội tiết",
+    "sarcomere": "Vận động",
+    "sarcomere_3d": "Sarcomere 3D",
+    "chemlab_mix": "Trộn chất A + B",
+    "chemlab_atom": "Nguyên tử & Obitan",
+    "chemlab_periodic": "Bảng tuần hoàn",
+    "chem_vsepr_3d": "VSEPR 3D",
+    "chemlab_galvanic": "Pin Zn–Cu",
+    "chem_cell_3d": "Pin & Điện phân 3D",
+    "chem_cell": "Điện hóa",
+    "chem_stereo_3d": "Đồng phân 3D",
+    "chem_titration": "Chuẩn độ",
+    "chem_equilibrium": "Le Chatelier",
+    "physlab_em": "Điện & Từ",
+    "phys_induction": "Cảm ứng Lenz",
+    "physlab_mech": "Cơ học",
+    "physlab_fluid": "Chất lưu",
+    "phys_venturi": "Venturi",
+    "physlab_gas": "Nhiệt & Khí",
+    "phys_thermo": "Chu trình P–V",
+    "mathlab_fn": "Hàm số & Giải tích",
+    "math_derivative": "Đạo hàm",
+    "mathlab_circle": "Lượng giác 3D",
+    "math_unit_circle": "Đường tròn lượng giác",
+    "mathlab_prob": "Xác suất",
+    "math_bayes": "Bayes",
+    "mathlab_conic": "Conic 3D",
+    "mathlab_oxy": "Oxy ↔ Oxyz",
+    "mathlab_solid": "Hình khối 3D"
+  },
+  "exams": [
+    {
+      "id": "vsat",
+      "label": "VSAT",
+      "month": "2027-02"
+    },
+    {
+      "id": "thptqg",
+      "label": "THPTQG",
+      "month": "2027-06"
+    },
+    {
+      "id": "imat",
+      "label": "IMAT",
+      "month": "2027-09"
+    }
   ]
- },
- "subjects": [
-  {
-   "id": "bio",
-   "vi": "Sinh học",
-   "en": "Biology",
-   "questions": 23,
-   "topics": [
-    {
-     "id": "bio-nervous",
-     "vi": "Hệ Thần kinh & Synapse",
-     "en": "Nervous System & Synapses",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lessons": [
-      "bio-4-4"
-     ],
-     "lab": "neuron",
-     "lab3d": "neuro_3d"
-    },
-    {
-     "id": "bio-circulatory",
-     "vi": "Hệ Tuần hoàn",
-     "en": "Circulatory System",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 1.5,
-     "weightPct": 2.5,
-     "typical": "1–2 câu",
-     "lessons": [
-      "bio-4-2"
-     ],
-     "lab": "heart_anatomy"
-    },
-    {
-     "id": "bio-excretory-homeostasis",
-     "vi": "Hệ Bài tiết (Nephron) & Điều hòa nội môi",
-     "en": "Excretory System (Nephron) & Homeostasis",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 1.5,
-     "weightPct": 2.5,
-     "typical": "1–2 câu",
-     "lessons": [
-      "bio-4-3",
-      "bio-4-1"
-     ],
-     "lab": "nephron",
-     "lab3d": "kidney_3d",
-     "from": [
-      "bio-excretory",
-      "bio-homeostasis"
-     ]
-    },
-    {
-     "id": "bio-respiratory",
-     "vi": "Hệ Hô hấp",
-     "en": "Respiratory System",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "bio-4-2"
-     ],
-     "lab": "respiratory",
-     "lab3d": "lungs_3d"
-    },
-    {
-     "id": "bio-digestive",
-     "vi": "Hệ Tiêu hóa",
-     "en": "Digestive System",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "bio-4-3"
-     ],
-     "lab": "digestive",
-     "lab3d": "gut_3d"
-    },
-    {
-     "id": "bio-endocrine",
-     "vi": "Hệ Nội tiết",
-     "en": "Endocrine System",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "bio-4-4"
-     ],
-     "lab": "endocrine"
-    },
-    {
-     "id": "bio-immune",
-     "vi": "Hệ Miễn dịch",
-     "en": "Immune System",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "bio-4-5"
-     ]
-    },
-    {
-     "id": "bio-tissue-musculoskeletal",
-     "vi": "Mô & Xương – Cơ (Sarcomere)",
-     "en": "Tissues & Musculoskeletal System (Sarcomere)",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "bio-4-5",
-      "bio-4-1"
-     ],
-     "lab": "sarcomere",
-     "lab3d": "sarcomere_3d"
-    },
-    {
-     "id": "bio-reproduction",
-     "vi": "Sinh sản & Phôi thai học",
-     "en": "Reproduction & Embryology",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "bio-4-5"
-     ]
-    },
-    {
-     "id": "bio-cell-transport",
-     "vi": "Tế bào & Vận chuyển màng",
-     "en": "Cell Structure & Membrane Transport",
-     "tag": "shared",
-     "priority": "high",
-     "questions": 3,
-     "weightPct": 5,
-     "typical": "3 câu",
-     "lessons": [
-      "bio-2-2",
-      "bio-2-1",
-      "bio-2-3"
-     ]
-    },
-    {
-     "id": "bio-molecular-genetics",
-     "vi": "Di truyền phân tử & Công nghệ DNA",
-     "en": "Molecular Genetics & DNA Technology",
-     "tag": "shared",
-     "priority": "high",
-     "questions": 3,
-     "weightPct": 5,
-     "typical": "3 câu",
-     "lessons": [
-      "bio-3-1",
-      "bio-3-2",
-      "bio-3-4"
-     ]
-    },
-    {
-     "id": "bio-cell-cycle",
-     "vi": "Chu kỳ tế bào (Nguyên phân/Giảm phân)",
-     "en": "Cell Cycle (Mitosis/Meiosis)",
-     "tag": "shared",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lessons": [
-      "bio-2-4"
-     ]
-    },
-    {
-     "id": "bio-mendel-pedigree",
-     "vi": "Di truyền Mendel & Phả hệ",
-     "en": "Mendelian Genetics & Pedigrees",
-     "tag": "shared",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lessons": [
-      "bio-3-3"
-     ]
-    },
-    {
-     "id": "bio-biochem-bioenergetics",
-     "vi": "Hóa học tế bào/Enzyme & Chuyển hóa năng lượng",
-     "en": "Chemistry of Life, Enzymes & Bioenergetics (ATP/Photosynthesis/Respiration)",
-     "tag": "shared",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lessons": [
-      "bio-1-3",
-      "bio-1-5",
-      "bio-1-1",
-      "bio-1-2",
-      "bio-1-4"
-     ],
-     "from": [
-      "bio-biochem-enzymes",
-      "bio-bioenergetics"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "chem",
-   "vi": "Hóa học",
-   "en": "Chemistry",
-   "questions": 15,
-   "topics": [
-    {
-     "id": "chem-organic",
-     "vi": "Đại cương Hữu cơ, Hydrocarbon & Nhóm chức",
-     "en": "Organic Basics, Hydrocarbons & Functional Groups",
-     "tag": "shared",
-     "priority": "high",
-     "questions": 4,
-     "weightPct": 6.7,
-     "typical": "4 câu",
-     "lab3d": "chem_stereo_3d",
-     "lessons": [
-      "chem-4-1",
-      "chem-4-2"
-     ]
-    },
-    {
-     "id": "chem-mole-equilibrium",
-     "vi": "Mol, Dung dịch & Cân bằng hóa học",
-     "en": "Moles, Solutions & Chemical Equilibrium",
-     "tag": "shared",
-     "priority": "high",
-     "questions": 3,
-     "weightPct": 5,
-     "typical": "3 câu",
-     "lessons": [
-      "chem-2-3",
-      "chem-3-1"
-     ],
-     "lab": "chem_equilibrium"
-    },
-    {
-     "id": "chem-acid-base-buffer",
-     "vi": "Axit – Bazơ – pH & Dung dịch đệm",
-     "en": "Acids, Bases, pH & Buffer Solutions",
-     "tag": "shared",
-     "priority": "high",
-     "questions": 3,
-     "weightPct": 5,
-     "typical": "3 câu",
-     "lessons": [
-      "chem-3-2"
-     ],
-     "lab": "chem_titration",
-     "from": [
-      "chem-acid-base",
-      "chem-buffer"
-     ]
-    },
-    {
-     "id": "chem-atom-bonding",
-     "vi": "Cấu tạo nguyên tử, Bảng tuần hoàn & Liên kết",
-     "en": "Atomic Structure, Periodic Table & Bonding",
-     "tag": "shared",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lab": "chemlab_atom",
-     "lab3d": "chem_vsepr_3d",
-     "lessons": [
-      "chem-1-2",
-      "chem-1-3",
-      "chem-2-1"
-     ],
-     "from": [
-      "chem-atom-periodic",
-      "chem-bonding-imf"
-     ]
-    },
-    {
-     "id": "chem-redox",
-     "vi": "Oxi hóa – Khử",
-     "en": "Oxidation–Reduction (Redox)",
-     "tag": "shared",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lab3d": "chem_cell_3d",
-     "lessons": [
-      "chem-3-3"
-     ],
-     "lab": "chemlab_galvanic"
-    },
-    {
-     "id": "chem-gas-iupac-ethers",
-     "vi": "Khí lý tưởng (PV = nRT), Danh pháp IUPAC vô cơ & Ete",
-     "en": "Ideal Gas Law, Inorganic IUPAC Nomenclature & Ethers",
-     "tag": "imat",
-     "priority": "low",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "chem-1-1",
-      "chem-2-2",
-      "chem-4-2"
-     ],
-     "lab": "physlab_gas",
-     "from": [
-      "chem-ideal-gas",
-      "chem-iupac-inorganic",
-      "chem-ethers"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "phys",
-   "vi": "Vật lý",
-   "en": "Physics",
-   "questions": 7,
-   "topics": [
-    {
-     "id": "phys-electromagnetism",
-     "vi": "Điện học, Mạch DC & Từ trường",
-     "en": "Electricity, DC Circuits & Magnetism",
-     "tag": "imat",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lessons": [
-      "phys-3-2",
-      "phys-3-3"
-     ],
-     "lab": "physlab_em",
-     "from": [
-      "phys-electrostatics-dc",
-      "phys-magnetism-induction"
-     ]
-    },
-    {
-     "id": "phys-motion-energy",
-     "vi": "Động học, Động lực học & Năng lượng",
-     "en": "Kinematics, Dynamics & Energy",
-     "tag": "imat",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lessons": [
-      "phys-1-2",
-      "phys-2-1",
-      "phys-2-2",
-      "phys-1-3",
-      "phys-3-4"
-     ],
-     "lab": "physlab_mech",
-     "from": [
-      "phys-kinematics",
-      "phys-dynamics-energy"
-     ]
-    },
-    {
-     "id": "phys-fluids",
-     "vi": "Cơ học chất lưu (Pascal/Archimedes/Bernoulli)",
-     "en": "Fluid Mechanics (Pascal/Archimedes/Bernoulli)",
-     "tag": "imat",
-     "priority": "low",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "phys-2-3"
-     ],
-     "lab": "physlab_fluid"
-    },
-    {
-     "id": "phys-thermo-gas",
-     "vi": "Nhiệt động lực học & Khí lý tưởng",
-     "en": "Thermodynamics & Ideal Gases",
-     "tag": "imat",
-     "priority": "low",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "phys-3-1"
-     ],
-     "lab": "physlab_gas"
-    },
-    {
-     "id": "phys-si-vectors",
-     "vi": "Đơn vị SI & Vector",
-     "en": "SI Units & Vectors",
-     "tag": "imat",
-     "priority": "low",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "phys-1-1"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "math",
-   "vi": "Toán học",
-   "en": "Mathematics",
-   "questions": 6,
-   "topics": [
-    {
-     "id": "math-algebra-explog",
-     "vi": "Đại số & Mũ/Logarit",
-     "en": "Algebra, Exponents & Logarithms",
-     "tag": "shared",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lessons": [
-      "math-1-1",
-      "math-1-2"
-     ],
-     "from": [
-      "math-algebra",
-      "math-exp-log"
-     ]
-    },
-    {
-     "id": "math-functions-trig",
-     "vi": "Hàm số & Lượng giác",
-     "en": "Functions & Trigonometry",
-     "tag": "shared",
-     "priority": "low",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "math-2-1",
-      "math-2-2"
-     ],
-     "lab": "mathlab_fn",
-     "lab3d": "mathlab_circle",
-     "from": [
-      "math-functions-graphs",
-      "math-trigonometry"
-     ]
-    },
-    {
-     "id": "math-probability-statistics",
-     "vi": "Xác suất & Thống kê",
-     "en": "Probability & Statistics",
-     "tag": "shared",
-     "priority": "low",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "math-3-3"
-     ],
-     "lab": "mathlab_prob"
-    },
-    {
-     "id": "math-conics-coordinates",
-     "vi": "Đường Conic & Tọa độ Oxy",
-     "en": "Conic Sections & Coordinate Geometry",
-     "tag": "imat",
-     "priority": "low",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "math-3-2"
-     ],
-     "lab": "mathlab_conic",
-     "extraLab": { "id": "mathlab_oxy", "label": "📐 Lab Oxy" },
-     "from": [
-      "math-conics",
-      "math-coordinate-geometry"
-     ]
-    },
-    {
-     "id": "math-geometry-inverse-mental",
-     "vi": "Hình học Euclid phẳng, Hàm ngược & Tính nhẩm",
-     "en": "Euclidean Geometry, Inverse Functions & Mental Arithmetic",
-     "tag": "imat",
-     "priority": "low",
-     "questions": 1,
-     "weightPct": 1.7,
-     "typical": "1 câu",
-     "lessons": [
-      "math-3-1",
-      "math-2-1"
-     ],
-     "from": [
-      "math-euclidean-geometry",
-      "math-composite-inverse",
-      "math-mental-math"
-     ],
-     "extraLab": { "id": "mathlab_solid", "label": "🧊 Lab Hình khối" }
-    }
-   ]
-  },
-  {
-   "id": "logic",
-   "vi": "Logic & Đọc hiểu",
-   "en": "Logic & Reading",
-   "questions": 9,
-   "topics": [
-    {
-     "id": "logic-reading-gk",
-     "vi": "Đọc hiểu học thuật & Kiến thức chung",
-     "en": "Academic Reading & General Knowledge",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 4,
-     "weightPct": 6.7,
-     "typical": "4 câu",
-     "lessons": [
-      "logic-1-2"
-     ]
-    },
-    {
-     "id": "logic-reasoning",
-     "vi": "Suy luận Logic, Tam đoạn luận & Giả định/Ngụy biện",
-     "en": "Logical Reasoning, Syllogisms, Assumptions & Fallacies",
-     "tag": "imat",
-     "priority": "high",
-     "questions": 3,
-     "weightPct": 5,
-     "typical": "3 câu",
-     "lessons": [
-      "logic-1-1"
-     ],
-     "from": [
-      "logic-syllogism",
-      "logic-critical-thinking"
-     ]
-    },
-    {
-     "id": "logic-problem-solving",
-     "vi": "Toán tư duy (Problem Solving)",
-     "en": "Problem Solving",
-     "tag": "imat",
-     "priority": "medium",
-     "questions": 2,
-     "weightPct": 3.3,
-     "typical": "2 câu",
-     "lessons": [
-      "logic-1-1"
-     ]
-    }
-   ]
-  }
- ]
 }

@@ -16461,7 +16461,7 @@ function jsonOut(obj) {
       const imatDate = (document.getElementById('set-imat-date')?.value || '2027-09-16').trim();
       const thptDate = (document.getElementById('set-thpt-date')?.value || '2027-06-26').trim();
       const dailyGoal = Math.max(1, parseInt(document.getElementById('set-daily-goal')?.value || '20', 10) || 20);
-      state.examConfig = { imatDate, thptDate, dailyGoal };
+      state.examConfig = { ...state.examConfig, imatDate, thptDate, dailyGoal };
 
       localStorage.setItem('imat_youtube_api_key', ytKey);
       localStorage.setItem('imat_gemini_model', selectedModel);
@@ -28126,6 +28126,8 @@ function resetCustomDiagram(caseId) {
           if (newer('st')) { cur.s = [0, 1, 2].includes(src.s) ? src.s : 0; cur.st = Number(src.st); }
           if (newer('ft')) { cur.f = src.f ? 1 : 0; cur.ft = Number(src.ft); }
           if (newer('nt')) { cur.n = String(src.n || ''); cur.nt = Number(src.nt); }
+          const reviewed = Number(src.lastReviewedAt) || 0;
+          if (reviewed > (cur.lastReviewedAt || 0)) cur.lastReviewedAt = reviewed;
         });
       });
       return out;
