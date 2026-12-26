@@ -2025,8 +2025,9 @@
       color: var(--text-primary);
     }
     .book-segmented-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
       gap: 3px;
       padding: 3px;
       background-color: var(--bg-subtle);
@@ -2034,7 +2035,10 @@
       border-radius: 8px;
     }
     .book-seg-tab {
-      padding: 6px 4px;
+      flex: 1 0 auto;
+      min-height: var(--tap, 32px);
+      white-space: nowrap;
+      padding: 6px 10px;
       border-radius: 6px;
       font-size: 11.5px;
       font-weight: 600;
@@ -2528,7 +2532,7 @@
     .hm-lvl-1 { background-color: #D3ECE8 !important; border-color: #BFE1DB !important; }
     .hm-lvl-2 { background-color: #8FCDC4 !important; border-color: #74BFB5 !important; }
     .hm-lvl-3 { background-color: #3E9C92 !important; border-color: #2D877E !important; }
-    .hm-lvl-4 { background-color: #1D4E89 !important; border-color: #0B5E58 !important; }
+    .hm-lvl-4 { background-color: #1D4E89 !important; border-color: #1D4E89 !important; }
     html.dark .hm-lvl-0 { background-color: #232833 !important; border-color: #2A303C !important; }
     html.dark .hm-lvl-1 { background-color: #133A37 !important; border-color: #1A4D49 !important; }
     html.dark .hm-lvl-2 { background-color: #17635C !important; border-color: #1E7A72 !important; }
@@ -4184,6 +4188,11 @@
           <i data-lucide="cloud" class="ic16" aria-hidden="true"></i><span>Chưa nối</span>
         </button>
 
+        <!-- Tìm mọi thứ (Ctrl/Cmd + K) -->
+        <button id="header-search-btn" type="button" onclick="window.IMAT_BOOKS && IMAT_BOOKS.search()" title="Tìm mọi thứ (Ctrl/Cmd + K)" class="nb-header-icon-btn" aria-label="Tìm chương, thuật ngữ, công thức, lab, bài học">
+          <i data-lucide="search" class="ic16" aria-hidden="true"></i>
+        </button>
+
         <!-- Square Hand-Drawn Icon Button 1: 📐 Tra công thức -->
         <button id="header-formula-pill" type="button" onclick="openFormulaDrawer()" title="Tra công thức & chỉ số sinh lý IMAT" class="nb-header-icon-btn" aria-label="Tra công thức IMAT">
           <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
@@ -4228,8 +4237,8 @@
 
             <!-- Exam Countdown + Daily Goal -->
             <button onclick="openHeatmapOverview()" title="Bấm để xem Bản đồ nhiệt 30 ngày & tùy chỉnh ngày thi" class="w-full p-2 rounded-[6px] border text-left flex flex-col gap-1 transition hover:border-[var(--accent)]" style="background-color: var(--bg-subtle); border-color: var(--border-color);">
-              <span id="header-exam-countdown" class="text-[11px] font-mono font-semibold" style="color: var(--accent);">⏳ Đang tính ngày thi...</span>
-              <span id="header-daily-goal" class="text-[11px] font-mono" style="color: var(--text-secondary);">🎯 Hôm nay: 0/20 câu</span>
+              <span id="header-exam-countdown" class="text-[11px] font-semibold" style="color: var(--accent);">⏳ Đang tính ngày thi...</span>
+              <span id="header-daily-goal" class="text-[11px]" style="color: var(--text-secondary);">🎯 Hôm nay: 0/20 câu</span>
             </button>
 
             <!-- Focus 45:00 / Break 5m Timer Controls + Tab Detector -->
@@ -4864,7 +4873,7 @@
   </div>
 
   <!-- SLIDE-OVER DRAWER / BOTTOM SHEET: IMAT FORMULA & CONSTANTS -->
-  <div id="imat-formula-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Bảng Tra Công Thức & Chỉ Số Sinh Lý IMAT">
+  <div id="imat-formula-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Cheat Sheet IMAT">
     <div onclick="closeFormulaDrawer()" class="formula-drawer-backdrop fixed inset-0"></div>
     <aside class="formula-drawer-panel fixed inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-full sm:max-w-[520px] max-h-[85vh] sm:max-h-none rounded-t-2xl sm:rounded-t-none sm:border-l border-t sm:border-t-0 flex flex-col overflow-hidden animate-pop">
       <!-- Mobile drag indicator -->
@@ -4876,7 +4885,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="text-base">📐</span>
-            <h2 class="font-display font-bold text-sm sm:text-base truncate" style="color: var(--text-primary);">Formula &amp; Constants IMAT</h2>
+            <h2 class="font-display font-bold text-sm sm:text-base truncate" style="color: var(--text-primary);">Cheat Sheet IMAT</h2>
           </div>
           <p class="text-[11px] truncate" style="color: var(--text-secondary);">Tra nhanh không làm gián đoạn câu hỏi hay reset đồng hồ</p>
         </div>
@@ -4884,7 +4893,7 @@
           <button type="button" onclick="closeFormulaDrawer(); switchTab('formulas');" class="px-2.5 py-1.5 rounded-[6px] text-[11px] font-semibold border transition" style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-secondary);" title="Mở toàn màn hình tab Công thức">
             ⤢ Mở tab đầy đủ
           </button>
-          <button type="button" onclick="closeFormulaDrawer()" class="w-8 h-8 rounded-[6px] border flex items-center justify-center text-sm font-bold transition hover:opacity-80" style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);" aria-label="Đóng bảng công thức">
+          <button id="formula-drawer-close" type="button" onclick="closeFormulaDrawer()" class="w-11 h-11 rounded-[6px] border flex items-center justify-center text-sm font-bold transition hover:opacity-80" style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);" aria-label="Đóng bảng công thức">
             ✕
           </button>
         </div>
@@ -4893,10 +4902,12 @@
       <div class="px-4 sm:px-5 py-3 border-b space-y-2.5 shrink-0" style="border-color: var(--border-color); background-color: var(--bg-card);">
         <div id="formula-drawer-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
         <div class="relative">
-          <input id="formula-drawer-search" type="text" oninput="updateFormulaSearchQuery(this.value, 'drawer')" placeholder="Tìm nhanh: pH, Hardy-Weinberg, Bernoulli, Ohm, Bayes, CO = HR × SV..." class="w-full pl-3 pr-8 py-2 rounded-[8px] border text-xs sm:text-sm focus:outline-none" style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);" />
-          <button id="formula-drawer-search-clear" type="button" onclick="clearFormulaSearch('drawer')" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center" style="background-color: var(--border-color); color: var(--text-primary);">✕</button>
+          <input id="formula-drawer-search" type="text" oninput="IMAT_BOOKS.setQuery('drawer', this.value)" aria-label="Tìm trong Cheat Sheet" placeholder="Tìm nhanh: pH, Hardy-Weinberg, Bernoulli, Ohm, Bayes, CO = HR × SV..." class="w-full pl-3 pr-8 py-2 rounded-[8px] border text-xs sm:text-sm focus:outline-none" style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);" />
+          <button id="formula-drawer-search-clear" type="button" onclick="const q=document.getElementById('formula-drawer-search'); q.value=''; IMAT_BOOKS.setQuery('drawer', ''); q.focus();" aria-label="Xóa từ khóa" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center" style="background-color: var(--border-color); color: var(--text-primary);">✕</button>
         </div>
       </div>
+      <!-- Che vế phải + đổi đơn vị (src/books/cheat.js) -->
+      <div id="formula-drawer-tools" class="px-4 sm:px-5 py-2 border-b shrink-0" style="border-color: var(--border-color); background-color: var(--bg-card);"></div>
       <!-- Drawer Scrollable Body -->
       <div id="formula-drawer-body" class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-3" style="background-color: var(--bg-main);"></div>
     </aside>
@@ -5132,7 +5143,16 @@
       </div>
       <div class="p-5 overflow-y-auto space-y-3 text-xs">
         <p class="text-slate-600">Mở Google Sheet <b>IMAT 2027 - Performance & Error Tracker</b> → <b>Tiện ích mở rộng → Apps Script</b> → dán mã sau → bấm <b>Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới</b> (cấp quyền đọc Google Calendar 1 lần đầu). Script này hỗ trợ đủ 3 tính năng: <code>Error Log</code> (chống trùng), <code>CloudSync</code> và đọc <code>Google Calendar</code>!</p>
-        <textarea id="apps-script-code" rows="14" readonly class="w-full p-3 rounded-2xl border border-[#FDE7F0] font-mono text-[11px]">function doGet(e) {
+        <textarea id="apps-script-code" rows="14" readonly class="w-full p-3 rounded-2xl border border-[#FDE7F0] font-mono text-[11px]">// Google Sheets đổi "0000" thành 0 và "0123" thành 123 nên bỏ số 0 đầu trước khi so. PIN rỗng/0000 = chưa đặt.
+function normPin(v) {
+  return String(v === undefined || v === null ? '' : v).trim().replace(/^0+/, '');
+}
+function pinOk(saved, given) {
+  var s = normPin(saved);
+  return !s || s === normPin(given);
+}
+
+function doGet(e) {
   try {
     var params = (e && e.parameter) || {};
     var action = params.action || '';
@@ -5183,7 +5203,7 @@
       for (var s = 1; s < rowsSync.length; s++) {
         if (String(rowsSync[s][0]).trim().toLowerCase() === syncKey) {
           var savedPin = String(rowsSync[s][1] || '').trim();
-          if (savedPin && savedPin !== '2026' && savedPin !== String(params.pin || '').trim()) {
+          if (!pinOk(savedPin, params.pin)) {
             return jsonOut({ status: 'error', message: 'Sai mã PIN cho tài khoản này!' });
           }
           return jsonOut({ status: 'ok', payload: rowsSync[s][2], updatedAt: rowsSync[s][3] });
@@ -5301,12 +5321,14 @@ function doPost(e) {
       var syncSheet = ss.getSheetByName('CloudSync') || ss.insertSheet('CloudSync');
       if (syncSheet.getLastRow() === 0) syncSheet.appendRow(['Account', 'PIN', 'PayloadJSON', 'UpdatedAt']);
       var syncSlot = String(data.account || '__imat_full_sync__').trim().toLowerCase();
-      var syncPin = String(data.pin || '0000').trim();
+      var syncPin = String(data.pin || '').trim();
       var syncPayload = JSON.stringify(data.payload || {});
       var syncNow = new Date().toISOString();
       var syncRows = syncSheet.getDataRange().getValues();
       for (var k = 1; k < syncRows.length; k++) {
         if (String(syncRows[k][0]).trim().toLowerCase() === syncSlot) {
+          if (!pinOk(syncRows[k][1], syncPin)) return jsonOut({ status: 'error', message: 'Sai mã PIN cho tài khoản này!' });
+          if (normPin(syncPin)) syncSheet.getRange(k + 1, 2).setValue(syncPin);
           syncSheet.getRange(k + 1, 3, 1, 2).setValues([[syncPayload, syncNow]]);
           return jsonOut({ status: 'ok', updatedAt: syncNow });
         }
@@ -5461,7 +5483,7 @@ function jsonOut(obj) {
 
   const OXY = '#E11D48';
   const DEOXY = '#2563EB';
-  const NERVE = '#EAB308';
+  const NERVE = '#D97706';
   const CA = '#EA580C';
   const ACH = '#7C3AED';
   const CO2C = '#64748B';
@@ -5482,7 +5504,7 @@ function jsonOut(obj) {
     if (!pill) return `${lead}<text x="${x}" y="${y}" text-anchor="${a}" class="${cls}" pointer-events="none">${t}</text>`;
     const fs = cls === 'ax-pill' ? 14 : 12;
     const plain = t.replace(/<[^>]+>/g, '');
-    const w = Math.round(plain.length * fs * 0.6 + 14);
+    const w = Math.round(plain.length * fs * 0.66 + 20);
     const h = Math.round(fs + 10);
     const x0 = a === 'end' ? x - w : a === 'start' ? x : x - w / 2;
     return `<g pointer-events="none">${lead}<rect x="${x0}" y="${y - fs - 2}" width="${w}" height="${h}" rx="${h / 2}" class="ax-pill-bg"/><text x="${x0 + w / 2}" y="${y + 1}" text-anchor="middle" class="${cls}">${t}</text></g>`;
@@ -5496,7 +5518,7 @@ function jsonOut(obj) {
   function ion(color, text, r) {
     const rr = r || 8;
     const fs = text.length > 3 ? 5.6 : text.length > 2 ? 6.4 : 7.4;
-    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
+    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
   }
 
   // Lấy mẫu đường cong mượt (Catmull–Rom) để chấm tròn chạy khớp đường vẽ
@@ -5657,9 +5679,9 @@ function jsonOut(obj) {
           ${quiz ? '' : '<text x="20" y="30" class="ax-box-title">Cơ hoành</text>'}
           <path d="M 30 84 L 30 44 M 126 84 L 126 44" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
           <path d="${domeD(st.dome)}" class="alv-dome">${domeAnim}</path>
-          ${st.breathe === 'in' ? '<path d="M 78 48 L 78 66" stroke="#F43F5E" stroke-width="2.4" marker-end="url(#alv-arrow-o)"/>' : ''}
-          ${st.breathe === 'out' ? '<path d="M 78 66 L 78 50" stroke="#F43F5E" stroke-width="2.4" marker-end="url(#alv-arrow-o)"/>' : ''}
-          <text x="78" y="103" text-anchor="middle" class="ax-box-text ax-mono">${st.pressure}</text>
+          ${!quiz && st.breathe === 'in' ? '<path d="M 78 48 L 78 66" stroke="#F43F5E" stroke-width="2.4" marker-end="url(#alv-arrow-o)"/>' : ''}
+          ${!quiz && st.breathe === 'out' ? '<path d="M 78 66 L 78 50" stroke="#F43F5E" stroke-width="2.4" marker-end="url(#alv-arrow-o)"/>' : ''}
+          <text x="78" y="103" text-anchor="middle" class="ax-box-text ax-mono">${quiz ? 'P phế nang ?' : st.pressure}</text>
         </g>
 
           <!-- KHUNG PHỤ 2: MÀNG HÔ HẤP (~0,5 µm) -->
@@ -5672,10 +5694,10 @@ function jsonOut(obj) {
           <rect x="502" y="38" width="10" height="36" fill="#FBCFE8"/>
           <rect x="512" y="38" width="26" height="36" fill="#FEF3C7"/>
           <rect x="538" y="40" width="36" height="32" rx="10" fill="#EF4444"/>
-          ${memArrow}
-          <text x="474" y="88" text-anchor="middle" class="ax-box-text">khí</text>
-          <text x="556" y="88" text-anchor="middle" class="ax-box-text">máu</text>
-          <text x="522" y="104" text-anchor="middle" class="ax-box-text ax-mono">≈ 0,5 µm</text>
+          ${quiz ? '' : memArrow}
+          ${quiz ? '' : '<text x="474" y="88" text-anchor="middle" class="ax-box-text">khí</text>'}
+          ${quiz ? '' : '<text x="556" y="88" text-anchor="middle" class="ax-box-text">máu</text>'}
+          ${quiz ? '' : '<text x="522" y="104" text-anchor="middle" class="ax-box-text ax-mono">≈ 0,5 µm</text>'}
         </g>
 
           <!-- PHỔI: CỤM PHẾ NANG + MAO MẠCH (dịch xuống 30px) -->
@@ -6135,7 +6157,7 @@ function jsonOut(obj) {
           <!-- Bơm Na⁺/K⁺-ATPase -->
         <g ${pa('pump')}>
           <rect x="98" y="192" width="20" height="46" rx="7" fill="${PUMP}" stroke="#FFFFFF" stroke-width="1.5"/>
-          <text x="108" y="219" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFFFFF" font-family="JetBrains Mono, monospace">ATP</text>
+          <text x="108" y="219" text-anchor="middle" font-size="7.5" font-weight="700" fill="#FFFFFF" font-family="JetBrains Mono, monospace">ATP</text>
         </g>
 
           <!-- Thụ thể ACh (kênh Na⁺ cổng ligand) trên màng sau synapse -->
@@ -6428,7 +6450,7 @@ function jsonOut(obj) {
     if (!pill) return `${lead}<text x="${x}" y="${y}" text-anchor="${a}" class="${cls}" pointer-events="none">${t}</text>`;
     const fs = cls === 'ax-pill' ? 14 : 12;
     const plain = t.replace(/<[^>]+>/g, '');
-    const w = Math.round(plain.length * fs * 0.6 + 14);
+    const w = Math.round(plain.length * fs * 0.66 + 20);
     const h = Math.round(fs + 10);
     const x0 = a === 'end' ? x - w : a === 'start' ? x : x - w / 2;
     return `<g pointer-events="none">${lead}<rect x="${x0}" y="${y - fs - 2}" width="${w}" height="${h}" rx="${h / 2}" class="ax-pill-bg"/><text x="${x0 + w / 2}" y="${y + 1}" text-anchor="middle" class="${cls}">${t}</text></g>`;
@@ -6442,7 +6464,7 @@ function jsonOut(obj) {
   function ion(color, text, r) {
     const rr = r || 8;
     const fs = text.length > 3 ? 5.6 : text.length > 2 ? 6.4 : 7.4;
-    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
+    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
   }
 
   // Lấy mẫu đường cong mượt (Catmull–Rom) để chấm tròn chạy khớp đường vẽ
@@ -6593,13 +6615,13 @@ function jsonOut(obj) {
           <!-- BẢNG pH & ENZYME CỦA BƯỚC HIỆN TẠI -->
         <rect x="330" y="70" width="260" height="130" rx="12" class="ax-box"/>
         <text x="344" y="90" class="ax-box-title">Độ pH tại vị trí</text>
-        <text x="576" y="90" text-anchor="end" class="ax-box-title ax-mono" style="fill:var(--accent, #1D4E89)">pH ${String(st.ph).replace('.', ',')}</text>
+        <text x="576" y="90" text-anchor="end" class="ax-box-title ax-mono" style="fill:var(--accent, #1D4E89)">pH ${quiz ? '?' : String(st.ph).replace('.', ',')}</text>
         <rect x="344" y="106" width="232" height="12" rx="6" fill="url(#dg-ph)"/>
         ${[1, 7, 14].map((v) => `<text x="${phX(v)}" y="132" text-anchor="middle" class="dg-ph-tick">${v}</text>`).join('')}
-        <g transform="translate(${phX(st.ph).toFixed(1)} 0)"><g>${phAnim}<path d="M 0 104 L -7 94 L 7 94 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.5"/><line x1="0" y1="104" x2="0" y2="120" stroke="#0F172A" stroke-width="2"/></g></g>
-        <text x="344" y="154" class="dg-enz">${st.enzyme}</text>
-        <text x="344" y="173" class="dg-eq">${st.eq}</text>
-        <text x="344" y="191" class="dg-note">${st.note}</text>
+        ${quiz ? '' : `<g transform="translate(${phX(st.ph).toFixed(1)} 0)"><g>${phAnim}<path d="M 0 104 L -7 94 L 7 94 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.5"/><line x1="0" y1="104" x2="0" y2="120" stroke="#0F172A" stroke-width="2"/></g></g>`}
+        <text x="344" y="154" class="dg-enz">${quiz ? 'Enzyme: ?' : st.enzyme}</text>
+        <text x="344" y="173" class="dg-eq">${quiz ? 'Phản ứng: ?' : st.eq}</text>
+        <text x="344" y="191" class="dg-note">${quiz ? '' : st.note}</text>
 
           <!-- Gan, túi mật, ống mật chủ -->
         <g ${pa('liver')}>
@@ -6987,7 +7009,7 @@ function jsonOut(obj) {
         <text x="596" y="198" text-anchor="end" class="nph-zone">Vỏ thận</text>
         <text x="596" y="224" text-anchor="end" class="nph-zone">Tủy thận</text>
         <text x="6" y="244" class="nph-osm">mOsm/L</text>
-        ${[[300, 262], [600, 346], [900, 430], [1200, 514]].map(([v, y]) => `<text x="6" y="${y}" class="nph-osm">${v}</text>`).join('')}
+        ${quiz ? '' : [[300, 262], [600, 346], [900, 430], [1200, 514]].map(([v, y]) => `<text x="6" y="${y}" class="nph-osm">${v}</text>`).join('')}
 
           <!-- Mạch máu: tiểu động mạch đến/đi, mao mạch quanh ống, mạch thẳng -->
         <g ${pa('afferent')}><path d="M -4 150 C 40 150 70 140 98 124" fill="none" stroke="${OXY}" stroke-width="16" stroke-linecap="round"/></g>
@@ -7020,8 +7042,8 @@ function jsonOut(obj) {
         ${urine ? `
         <rect x="70" y="482" width="186" height="66" rx="12" class="ax-box"/>
         <text x="84" y="504" class="ax-box-title">Nước tiểu cuối</text>
-        <text x="84" y="524" class="ax-box-text ax-mono">${urine.osm}</text>
-        <text x="84" y="540" class="ax-box-text">ADH ${LVL[adh].toLowerCase()} → ${urine.vol}</text>` : `
+        <text x="84" y="524" class="ax-box-text ax-mono">${quiz ? '? mOsm/L' : urine.osm}</text>
+        <text x="84" y="540" class="ax-box-text">${quiz ? 'ADH → ?' : `ADH ${LVL[adh].toLowerCase()} → ${urine.vol}`}</text>` : `
         <rect x="70" y="482" width="186" height="66" rx="12" class="ax-box"/>
         <text x="84" y="504" class="ax-box-title">Mỗi ngày</text>
         <text x="84" y="524" class="ax-box-text ax-mono">Lọc ~180 L dịch</text>
@@ -7701,7 +7723,7 @@ function jsonOut(obj) {
     if (!pill) return `${lead}<text x="${x}" y="${y}" text-anchor="${a}" class="${cls}" pointer-events="none">${t}</text>`;
     const fs = cls === 'ax-pill' ? 14 : 12;
     const plain = t.replace(/<[^>]+>/g, '');
-    const w = Math.round(plain.length * fs * 0.6 + 14);
+    const w = Math.round(plain.length * fs * 0.66 + 20);
     const h = Math.round(fs + 10);
     const x0 = a === 'end' ? x - w : a === 'start' ? x : x - w / 2;
     return `<g pointer-events="none">${lead}<rect x="${x0}" y="${y - fs - 2}" width="${w}" height="${h}" rx="${h / 2}" class="ax-pill-bg"/><text x="${x0 + w / 2}" y="${y + 1}" text-anchor="middle" class="${cls}">${t}</text></g>`;
@@ -7715,7 +7737,7 @@ function jsonOut(obj) {
   function ion(color, text, r) {
     const rr = r || 8;
     const fs = +(rr * (text.length > 3 ? 0.62 : text.length > 2 ? 0.74 : 0.9)).toFixed(1);
-    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
+    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
   }
 
   // Lấy mẫu đường cong mượt (Catmull–Rom) để chấm tròn chạy khớp đường vẽ
@@ -8048,8 +8070,8 @@ function jsonOut(obj) {
           <rect x="262" y="44" width="76" height="52" rx="10" fill="var(--bg-card, #FFFFFF)" stroke="#334155" stroke-width="2.5"/>
           <line x1="292" y1="56" x2="292" y2="84" stroke="#334155" stroke-width="4"/>
           <line x1="308" y1="62" x2="308" y2="78" stroke="#334155" stroke-width="6"/>
-          <text x="280" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="${CATION}">+</text>
-          <text x="322" y="76" text-anchor="middle" font-size="18" font-weight="800" fill="${DEOXY}">−</text>
+          <text x="280" y="76" text-anchor="middle" font-size="16" font-weight="700" fill="${CATION}">+</text>
+          <text x="322" y="76" text-anchor="middle" font-size="18" font-weight="700" fill="${DEOXY}">−</text>
           ${stepIdx === 1 ? '<rect x="258" y="40" width="84" height="60" rx="12" fill="none" stroke="#FACC15" stroke-width="3" class="ec-glow"/>' : ''}
         </g>
 
@@ -8908,7 +8930,7 @@ function jsonOut(obj) {
     if (!pill) return `${lead}<text x="${x}" y="${y}" text-anchor="${a}" class="${cls}" pointer-events="none">${t}</text>`;
     const fs = cls === 'ax-pill' ? 14 : 12;
     const plain = t.replace(/<[^>]+>/g, '');
-    const w = Math.round(plain.length * fs * 0.6 + 14);
+    const w = Math.round(plain.length * fs * 0.66 + 20);
     const h = Math.round(fs + 10);
     const x0 = a === 'end' ? x - w : a === 'start' ? x : x - w / 2;
     return `<g pointer-events="none">${lead}<rect x="${x0}" y="${y - fs - 2}" width="${w}" height="${h}" rx="${h / 2}" class="ax-pill-bg"/><text x="${x0 + w / 2}" y="${y + 1}" text-anchor="middle" class="${cls}">${t}</text></g>`;
@@ -8922,7 +8944,7 @@ function jsonOut(obj) {
   function ion(color, text, r) {
     const rr = r || 8;
     const fs = +(rr * (text.length > 3 ? 0.62 : text.length > 2 ? 0.74 : 0.9)).toFixed(1);
-    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
+    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
   }
 
   // Lấy mẫu đường cong mượt (Catmull–Rom) để chấm tròn chạy khớp đường vẽ
@@ -10053,7 +10075,7 @@ function jsonOut(obj) {
     if (!pill) return `${lead}<text x="${x}" y="${y}" text-anchor="${a}" class="${cls}" pointer-events="none">${t}</text>`;
     const fs = cls === 'ax-pill' ? 14 : 12;
     const plain = t.replace(/<[^>]+>/g, '');
-    const w = Math.round(plain.length * fs * 0.6 + 14);
+    const w = Math.round(plain.length * fs * 0.66 + 20);
     const h = Math.round(fs + 10);
     const x0 = a === 'end' ? x - w : a === 'start' ? x : x - w / 2;
     return `<g pointer-events="none">${lead}<rect x="${x0}" y="${y - fs - 2}" width="${w}" height="${h}" rx="${h / 2}" class="ax-pill-bg"/><text x="${x0 + w / 2}" y="${y + 1}" text-anchor="middle" class="${cls}">${t}</text></g>`;
@@ -10067,7 +10089,7 @@ function jsonOut(obj) {
   function ion(color, text, r) {
     const rr = r || 8;
     const fs = +(rr * (text.length > 3 ? 0.62 : text.length > 2 ? 0.74 : 0.9)).toFixed(1);
-    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
+    return `<circle r="${rr}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5"/>${text ? `<text y="${fs / 2.6}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif">${text}</text>` : ''}`;
   }
 
   // Lấy mẫu đường cong mượt (Catmull–Rom) để chấm tròn chạy khớp đường vẽ
@@ -16530,8 +16552,12 @@ function jsonOut(obj) {
       a.click();
     }
 
-    function exportFullBackupJSON() {
+    async function exportFullBackupJSON() {
       const payload = buildSyncPayloadObject();
+      // Gói sách tự nhập nằm ở IndexedDB: chỉ đi theo file Backup, không đẩy lên đám mây
+      try { if (window.IMAT_BOOKS) payload.bookPacks = await window.IMAT_BOOKS.dumpPacks(); } catch (_) {
+        showToast('⚠️ Không đọc được gói sách tự nhập, file Backup sẽ không có phần này.', 'error');
+      }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       saveFileDownload(blob, `IMAT_Study_Arena_Backup_${new Date().toISOString().slice(0, 10)}.json`);
       showToast('⬇️ Đã tải file Backup JSON!', 'success');
@@ -16546,6 +16572,9 @@ function jsonOut(obj) {
           const parsed = JSON.parse(e.target.result);
           applySyncPayloadObject(parsed);
           showToast('⬆️ Đã khôi phục toàn bộ dữ liệu từ file Backup!', 'success');
+          if (Array.isArray(parsed.bookPacks) && window.IMAT_BOOKS) {
+            window.IMAT_BOOKS.restorePacks(parsed.bookPacks).catch((err) => showToast('❌ Chưa khôi phục được gói sách: ' + err.message, 'error'));
+          }
           closeSettingsModal();
         } catch (err) {
           showToast('❌ File Backup JSON không hợp lệ!', 'error');
@@ -17487,7 +17516,10 @@ function jsonOut(obj) {
         case 'flashcards': renderFlashcardsHub(main); break;
         case 'minigames': renderMiniGames(main); break;
         case 'anatomy': renderAnatomySimulator(main); break;
-        case 'books': renderInteractiveBooks(main); break;
+        case 'books':
+          if (window.IMAT_BOOKS) window.IMAT_BOOKS.render(main);
+          else main.innerHTML = '<p class="text-sm text-[var(--text-secondary)]">Đang tải kệ sách...</p>'; // module tự vẽ khi tải xong
+          break;
         case 'khoidong': renderKhoiDong(main); break;
         case 'cuuchuoii': renderCuuChuoi(main); break;
         case 'hoc': renderHoc(main); break;
@@ -26029,290 +26061,6 @@ function resetCustomDiagram(caseId) {
     // =========================================================================
     const IMAT_PINNED_FORMULAS_STORAGE_KEY = 'imat_pinned_formulas_v1';
 
-    const IMAT_FORMULA_TABS = [
-      { id: 'Biology', label: '🧬 Biology' },
-      { id: 'Chemistry', label: '⚗️ Chemistry' },
-      { id: 'Physics', label: '⚡ Physics' },
-      { id: 'Mathematics', label: '📐 Mathematics' },
-      { id: '📌 Đã ghim', label: '📌 Đã ghim' }
-    ];
-
-    const IMAT_FORMULAS_DATA = [
-      // ---------------- BIOLOGY ----------------
-      {
-        id: 'bio-cardiac-output',
-        subject: 'Biology',
-        group: 'Cardiovascular Physiology',
-        title: 'Cardiac Output & Mean Arterial Pressure (Cung lượng tim)',
-        latex: 'CO = HR \\times SV \\qquad ; \\qquad MAP \\approx DP + \\frac{1}{3}(SP - DP) = CO \\times TPR',
-        meaning: 'Cung lượng tim ($CO$) bằng nhịp tim ($HR \\approx 70\\text{ bpm}$) nhân thể tích nhát bóp ($SV \\approx 70\\text{ mL}$) $\\Rightarrow CO \\approx 4.9\\text{–}5.0\\text{ L/min}$ lúc nghỉ.',
-        units: 'CO: L/min · HR: beats/min · SV: mL/beat · MAP: mmHg (bình thường ~93 mmHg)',
-        tip: 'Đổi mL sang L trước khi chốt đáp án! Khi giao cảm kích thích: cả $HR$ và $SV$ đều tăng mạnh.'
-      },
-      {
-        id: 'bio-hardy-weinberg',
-        subject: 'Biology',
-        group: 'Population Genetics',
-        title: 'Hardy–Weinberg Equilibrium (Cân bằng quần thể)',
-        latex: 'p + q = 1 \\qquad ; \\qquad p^2 + 2pq + q^2 = 1',
-        meaning: '$p$: tần số alen trội ($A$); $q$: tần số alen lặn ($a$); $p^2$: đồng hợp trội ($AA$); $2pq$: dị hợp tử mang gen bệnh ($Aa$); $q^2$: đồng hợp lặn biểu hiện bệnh ($aa$).',
-        units: '5 điều kiện: quần thể lớn, giao phối ngẫu nhiên, không đột biến, không chọn lọc tự nhiên, không di nhập gen.',
-        tip: 'Bẫy IMAT kinh điển: cho tỉ lệ người bị bệnh lặn ($q^2$) → lấy $\\sqrt{q^2} = q$, rồi tính người lành mang gen là $2pq$ (KHÔNG phải $q$).'
-      },
-      {
-        id: 'bio-resting-potential',
-        subject: 'Biology',
-        group: 'Neurophysiology',
-        title: 'Resting & Action Potential (Điện thế màng tế bào thần kinh)',
-        latex: 'V_{\\text{rest}} \\approx -70\\text{ mV} \\;\\longrightarrow\\; V_{\\text{threshold}} \\approx -55\\text{ mV} \\;\\longrightarrow\\; V_{\\text{peak}} \\approx +30\\text{ to }+40\\text{ mV}',
-        meaning: 'Bơm $\\text{Na}^+/\\text{K}^+$-ATPase đẩy $3\\text{ Na}^+$ ra ngoài và đưa $2\\text{ K}^+$ vào trong (tốn 1 ATP), duy trì điện thế nghỉ âm bên trong màng ($-70\\text{ mV}$).',
-        units: 'Depolarization: kênh $\\text{Na}^+$ mở (vào) · Repolarization: kênh $\\text{K}^+$ mở (ra) · Hyperpolarization: $\\approx -80\\text{ mV}$.',
-        tip: 'Ghi nhớ "321 NOKIA": $3\\text{ Na}^+$ Out, $2\\text{ K}^+$ In, $1\\text{ ATP}$. Thời kỳ trơ tuyệt đối do kênh $\\text{Na}^+$ bất hoạt.'
-      },
-      {
-        id: 'bio-blood-ph',
-        subject: 'Biology',
-        group: 'Homeostasis & Acid–Base',
-        title: 'Blood pH & Bicarbonate Buffer System (pH máu & Hệ đệm)',
-        latex: '\\text{pH}_{\\text{blood}} = 7.35\\text{–}7.45 \\qquad ; \\qquad \\text{CO}_2 + \\text{H}_2\\text{O} \\rightleftharpoons \\text{H}_2\\text{CO}_3 \\rightleftharpoons \\text{H}^+ + \\text{HCO}_3^-',
-        meaning: 'Hệ đệm chính của máu là $\\text{H}_2\\text{CO}_3 / \\text{HCO}_3^-$. Tăng $\\text{CO}_2$ (giảm thông khí) → phản ứng dịch phải → tăng $[\\text{H}^+]$ → toan hô hấp (pH < 7.35).',
-        units: 'Động mạch bình thường: $p\\text{O}_2 \\approx 95\\text{–}100\\text{ mmHg}$, $p\\text{CO}_2 \\approx 35\\text{–}45\\text{ mmHg}$, $[\\text{HCO}_3^-] \\approx 22\\text{–}26\\text{ mEq/L}$.',
-        tip: 'Bohr Effect: tăng $\\text{CO}_2$, giảm pH hoặc tăng nhiệt độ đẩy đường cong phân ly $\\text{HbO}_2$ sang PHẢI → dễ nhả $\\text{O}_2$ cho mô.'
-      },
-      {
-        id: 'bio-digestive-enzymes',
-        subject: 'Biology',
-        group: 'Digestive Physiology',
-        title: 'Digestive Enzymes Optimal pH (pH tối ưu các Enzyme tiêu hóa)',
-        latex: '\\text{Salivary Amylase: pH } 6.7\\text{–}7.0 \\quad|\\quad \\text{Pepsin: pH } 1.5\\text{–}2.5 \\quad|\\quad \\text{Trypsin / Lipase: pH } 7.5\\text{–}8.5',
-        meaning: 'Amylase nước bọt thủy phân tinh bột ở miệng (trung tính); Pepsin (từ Pepsinogen + HCl) cắt protein ở dạ dày (axit mạnh); Trypsin, Lipase tụy hoạt động ở tá tràng (kiềm nhẹ nhờ $\\text{HCO}_3^-$ từ tụy).',
-        units: 'Mật (Bile) từ gan/túi mật KHÔNG chứa enzyme — chỉ nhũ tương hóa lipid để tăng diện tích bề mặt cho Lipase.',
-        tip: 'Bẫy IMAT: Pepsin bị bất hoạt khi xuống tá tràng do pH kiềm; Salivary amylase bị bất hoạt khi xuống dạ dày do HCl.'
-      },
-      {
-        id: 'bio-lung-volumes',
-        subject: 'Biology',
-        group: 'Respiratory Physiology',
-        title: 'Spirometry & Lung Capacities (Thể tích & Dung tích phổi)',
-        latex: 'VC = TV + IRV + ERV \\qquad ; \\qquad TLC = VC + RV \\qquad ; \\qquad V_A = (TV - V_D) \\times f',
-        meaning: 'Thể tích khí lưu thông lúc nghỉ $TV \\approx 500\\text{ mL}$, khoảng chết giải phẫu $V_D \\approx 150\\text{ mL}$, khí cặn $RV \\approx 1200\\text{ mL}$ (không bao giờ thở ra hết để phế nang không xẹp).',
-        units: 'VC (Vital Capacity) ~ 4.5–4.8 L · TLC (Total Lung Capacity) ~ 5.8–6.0 L.',
-        tip: 'Phế dung kế thường KHÔNG đo trực tiếp được khí cặn ($RV$) và $TLC$.'
-      },
-      {
-        id: 'bio-enzyme-kinetics',
-        subject: 'Biology',
-        group: 'Biochemistry',
-        title: 'Michaelis–Menten Enzyme Kinetics (Động học Enzyme)',
-        latex: 'v = \\frac{V_{\\max}[S]}{K_m + [S]} \\qquad (v = \\tfrac{1}{2}V_{\\max} \\iff [S] = K_m)',
-        meaning: '$K_m$ càng nhỏ thì ái lực của enzyme với cơ chất càng cao. Competitive inhibitor: tăng $K_m$ biểu kiến, $V_{\\max}$ KHÔNG đổi. Non-competitive: $K_m$ KHÔNG đổi, giảm $V_{\\max}$.',
-        units: '$K_m$: mol/L (M) · $V_{\\max}$: tốc độ cực đại khi bão hòa cơ chất.',
-        tip: 'Ức chế cạnh tranh có thể bị vượt qua nếu tăng nồng độ cơ chất $[S]$ thật cao; không cạnh tranh thì không!'
-      },
-      {
-        id: 'bio-magnification',
-        subject: 'Biology',
-        group: 'Cell Biology & Microscopy',
-        title: 'Microscopy Magnification & Unit Conversion (Độ phóng đại)',
-        latex: 'M = \\frac{I}{A} \\qquad (1\\text{ mm} = 10^3\\,\\mu\\text{m} = 10^6\\text{ nm})',
-        meaning: '$M$: độ phóng đại, $I$: kích thước ảnh đo được, $A$: kích thước thật của tế bào/bào quan.',
-        units: 'Prokaryote ~ $1\\text{–}5\\,\\mu\\text{m}$ · Eukaryote ~ $10\\text{–}100\\,\\mu\\text{m}$ · Virus ~ $20\\text{–}300\\text{ nm}$ · Màng tế bào ~ $7\\text{–}10\\text{ nm}$.',
-        tip: 'Luôn đổi $I$ và $A$ về CÙNG 1 đơn vị ($\\mu\\text{m}$ hoặc $\\text{nm}$) trước khi chia!'
-      },
-
-      // ---------------- CHEMISTRY ----------------
-      {
-        id: 'chem-ph-poh',
-        subject: 'Chemistry',
-        group: 'Acids & Bases',
-        title: 'pH, pOH & Water Ionization (Thang pH & Tích số ion nước)',
-        latex: '\\text{pH} = -\\log_{10}[\\text{H}^+] \\qquad ; \\qquad \\text{pOH} = -\\log_{10}[\\text{OH}^-] \\qquad ; \\qquad \\text{pH} + \\text{pOH} = 14\\ (25^\\circ\\text{C})',
-        meaning: 'Tích số ion của nước $K_w = [\\text{H}^+][\\text{OH}^-] = 10^{-14}$ ở $25^\\circ\\text{C}$. Mỗi đơn vị pH chênh lệch tương ứng nồng độ $[\\text{H}^+]$ gấp $10$ lần.',
-        units: 'Axit mạnh pha loãng $10\\times \\Rightarrow \\text{pH}$ tăng $+1$; Bazơ mạnh pha loãng $10\\times \\Rightarrow \\text{pH}$ giảm $-1$.',
-        tip: 'Bẫy IMAT: H2SO4 là axit 2 nấc ($[\\text{H}^+] = 2 C_M$ nếu phân ly hoàn toàn), còn $\\text{Ca(OH)}_2$ cho $2\\text{ OH}^-$! Axit yếu: $[\\text{H}^+] \\approx \\sqrt{K_a \\cdot C_a}$.'
-      },
-      {
-        id: 'chem-henderson',
-        subject: 'Chemistry',
-        group: 'Buffer Solutions',
-        title: 'Henderson–Hasselbalch Equation (Dung dịch đệm)',
-        latex: '\\text{pH} = \\text{p}K_a + \\log_{10}\\!\\left(\\frac{[\\text{A}^-]}{[\\text{HA}]}\\right) \\qquad (\\text{p}K_a = -\\log_{10} K_a)',
-        meaning: 'Tính pH của dung dịch đệm gồm axit yếu ($\\text{HA}$) và bazơ liên hợp ($\\text{A}^-$). Khả năng đệm đạt tối đa khi $[\\text{A}^-] = [\\text{HA}] \\Rightarrow \\text{pH} = \\text{p}K_a$.',
-        units: 'Khoảng đệm hiệu quả: $\\text{pH} = \\text{p}K_a \\pm 1$ (tỉ lệ $[\\text{A}^-]/[\\text{HA}]$ từ $1/10$ đến $10/1$).',
-        tip: 'Khi tỉ lệ $[\\text{A}^-]/[\\text{HA}] = 10 \\Rightarrow \\text{pH} = \\text{p}K_a + 1$; nếu tỉ lệ $= 0.1 \\Rightarrow \\text{pH} = \\text{p}K_a - 1$.'
-      },
-      {
-        id: 'chem-ideal-gas',
-        subject: 'Chemistry',
-        group: 'Gas Laws',
-        title: 'Ideal Gas Law & Combined Gas Law (Khí lý tưởng)',
-        latex: 'PV = nRT \\qquad ; \\qquad \\frac{P_1 V_1}{T_1} = \\frac{P_2 V_2}{T_2} \\qquad ; \\qquad V_m(\\text{STP}) = 22.4\\text{ L/mol}',
-        meaning: 'Liên hệ áp suất $P$, thể tích $V$, số mol $n$ và nhiệt độ tuyệt đối $T$ (luôn dùng Kelvin: $T(\\text{K}) = t(^\\circ\\text{C}) + 273.15$).',
-        units: '$R = 0.0821\\text{ L}\\cdot\\text{atm}\\cdot\\text{mol}^{-1}\\cdot\\text{K}^{-1} = 8.314\\text{ J}\\cdot\\text{mol}^{-1}\\cdot\\text{K}^{-1}$ · $1\\text{ atm} = 101.3\\text{ kPa} = 760\\text{ mmHg}$.',
-        tip: 'Cẩn thận bẫy °C! Tăng từ $27^\\circ\\text{C}$ lên $54^\\circ\\text{C}$ KHÔNG phải tăng gấp đôi $T$ ($300\\text{ K} \\to 327\\text{ K}$).'
-      },
-      {
-        id: 'chem-moles',
-        subject: 'Chemistry',
-        group: 'Stoichiometry',
-        title: 'Moles, Molar Mass & Avogadro Constant (Số mol & Khối lượng mol)',
-        latex: 'n = \\frac{m}{M} = \\frac{N}{N_A} \\qquad (N_A = 6.022 \\times 10^{23}\\text{ mol}^{-1})',
-        meaning: '$n$: số mol, $m$: khối lượng (g), $M$: khối lượng mol (g/mol), $N$: số hạt nguyên tử/phân tử.',
-        units: 'Nhớ nhanh nguyên tử khối hay gặp: H=1, C=12, N=14, O=16, Na=23, Mg=24, S=32, Cl=35.5, K=39, Ca=40.',
-        tip: 'Với khí ở cùng điều kiện $T, P$: tỉ lệ thể tích = tỉ lệ số mol ($V_1/V_2 = n_1/n_2$).'
-      },
-      {
-        id: 'chem-molarity',
-        subject: 'Chemistry',
-        group: 'Solutions & Dilution',
-        title: 'Molarity, Dilution & Osmotic Pressure (Nồng độ mol & Pha loãng)',
-        latex: 'C_M = \\frac{n}{V} \\qquad ; \\qquad C_1 V_1 = C_2 V_2 \\qquad ; \\qquad \\Pi = i \\cdot C_M \\cdot R \\cdot T',
-        meaning: '$C_M$: nồng độ mol/L (M); khi pha loãng số mol chất tan bảo toàn ($C_1 V_1 = C_2 V_2$). Áp suất thẩm thấu $\\Pi$ tỉ lệ với hệ số van \'t Hoff $i$ (NaCl: $i=2$, $\\text{CaCl}_2$: $i=3$, Glucose: $i=1$).',
-        units: '$V$ phải tính bằng Lít ($1\\text{ L} = 1\\text{ dm}^3 = 1000\\text{ mL} = 1000\\text{ cm}^3$).',
-        tip: 'Bẫy pha loãng: hỏi "thêm bao nhiêu mL nước" $\\Rightarrow V_{\\text{nước thêm}} = V_2 - V_1$ (không phải $V_2$!).'
-      },
-      {
-        id: 'chem-gibbs-eq',
-        subject: 'Chemistry',
-        group: 'Thermodynamics & Equilibrium',
-        title: 'Gibbs Free Energy & Equilibrium Constant (Tự diễn biến & Cân bằng)',
-        latex: '\\Delta G = \\Delta H - T\\Delta S \\qquad ; \\qquad K_c = \\frac{[\\text{C}]^c[\\text{D}]^d}{[\\text{A}]^a[\\text{B}]^b}',
-        meaning: '$\\Delta G < 0$: phản ứng tự xảy ra (exergonic); $\\Delta G > 0$: không tự xảy ra (endergonic); $\\Delta G = 0$: cân bằng. $K_c$ chỉ phụ thuộc nhiệt độ $T$.',
-        units: 'Chất rắn nguyên chất (s) và chất lỏng nguyên chất (l) KHÔNG xuất hiện trong biểu thức $K_c$.',
-        tip: 'Nếu $\\Delta H < 0$ và $\\Delta S > 0$ → tự xảy ra ở MỌI nhiệt độ. Xúc tác giảm $E_a$ nhưng KHÔNG đổi $\\Delta G$ hay $K_c$.'
-      },
-
-      // ---------------- PHYSICS ----------------
-      {
-        id: 'phys-kinematics',
-        subject: 'Physics',
-        group: 'Mechanics',
-        title: 'Kinematics — Uniformly Accelerated Motion (Động học biến đổi đều)',
-        latex: 'v = v_0 + at \\qquad ; \\qquad s = v_0 t + \\frac{1}{2}at^2 \\qquad ; \\qquad v^2 = v_0^2 + 2as',
-        meaning: 'Rơi tự do ($v_0 = 0, a = g \\approx 9.8\\text{ hoặc }10\\text{ m/s}^2$): $h = \\frac{1}{2}gt^2$, $v = \\sqrt{2gh}$, thời gian rơi $t = \\sqrt{\\frac{2h}{g}}$.',
-        units: '$s$: m · $v$: m/s · $a$: $\\text{m/s}^2$ · Đổi nhanh: $1\\text{ m/s} = 3.6\\text{ km/h}$ (chia 3.6 để đổi km/h → m/s).',
-        tip: 'Bài không cho thời gian $t$? Dùng ngay công thức độc lập thời gian $v^2 - v_0^2 = 2as$!'
-      },
-      {
-        id: 'phys-work-energy',
-        subject: 'Physics',
-        group: 'Work, Energy & Power',
-        title: 'Work, Mechanical Energy & Power (Công, Cơ năng & Công suất)',
-        latex: 'W = F \\cdot d \\cdot \\cos\\theta \\qquad ; \\qquad E_k = \\frac{1}{2}mv^2 \\qquad ; \\qquad E_p = mgh \\qquad ; \\qquad P = \\frac{W}{t} = Fv',
-        meaning: 'Định lý động năng: $W_{\\text{net}} = \\Delta E_k$. Không có ma sát thì cơ năng bảo toàn: $E_{k1} + E_{p1} = E_{k2} + E_{p2}$.',
-        units: '$W, E$: Joule (J) · $P$: Watt ($1\\text{ W} = 1\\text{ J/s}$) · $1\\text{ kWh} = 3.6 \\times 10^6\\text{ J}$.',
-        tip: 'Lực vuông góc hướng chuyển động ($\\theta = 90^\\circ$, vd lực hướng tâm, phản lực) sinh công $W = 0$.'
-      },
-      {
-        id: 'phys-bernoulli',
-        subject: 'Physics',
-        group: 'Fluid Mechanics',
-        title: 'Bernoulli’s Equation, Continuity & Buoyancy (Cơ học chất lưu)',
-        latex: 'P + \\frac{1}{2}\\rho v^2 + \\rho gh = \\text{const} \\qquad ; \\qquad A_1 v_1 = A_2 v_2 \\qquad ; \\qquad F_B = \\rho_{\\text{fluid}} V_{\\text{sub}} g',
-        meaning: 'Ống hẹp lại ($A$ giảm) → vận tốc dòng $v$ TĂNG → áp suất tĩnh $P$ GIẢM (hiệu ứng Venturi). Áp suất thủy tĩnh: $P = P_0 + \\rho gh$.',
-        units: '$\\rho_{\\text{nước}} = 1000\\text{ kg/m}^3 = 1\\text{ g/cm}^3$ · $1\\text{ Pa} = 1\\text{ N/m}^2$ · $1\\text{ bar} = 10^5\\text{ Pa}$.',
-        tip: 'Bẫy Poiseuille (dòng máu): $R \\propto \\frac{1}{r^4}$ → bán kính mạch giảm $2\\times$ làm sức cản tăng $2^4 = 16\\times$!'
-      },
-      {
-        id: 'phys-ohm-circuits',
-        subject: 'Physics',
-        group: 'Electricity & Circuits',
-        title: 'Ohm’s Law, Electrical Power & Resistors (Định luật Ôm & Mạch điện)',
-        latex: 'V = IR \\qquad ; \\qquad P = VI = I^2 R = \\frac{V^2}{R} \\qquad ; \\qquad R_{\\text{series}} = \\sum R_i \\quad,\\quad \\frac{1}{R_{\\text{par}}} = \\sum \\frac{1}{R_i}',
-        meaning: 'Mắc nối tiếp: $I$ như nhau, $V$ chia theo $R$. Mắc song song: $V$ như nhau, $I$ chia nghịch theo $R$. Hai điện trở song song: $R_{\\text{eq}} = \\frac{R_1 R_2}{R_1 + R_2}$.',
-        units: '$V$: Volt (V) · $I$: Ampere (A) · $R$: Ohm ($\\Omega$) · $Q = It$ (Coulomb).',
-        tip: 'Tụ điện ngược hoàn toàn với điện trở: tụ mắc song song thì CỘNG ($C_{\\text{par}} = C_1 + C_2$), nối tiếp lấy nghịch đảo!'
-      },
-      {
-        id: 'phys-thermo',
-        subject: 'Physics',
-        group: 'Thermodynamics',
-        title: 'Heat Transfer & First Law (Nhiệt lượng & Nguyên lý I Nhiệt động lực học)',
-        latex: 'Q = mc\\Delta T \\qquad ; \\qquad Q = mL \\qquad ; \\qquad \\Delta U = Q - W \\qquad ; \\qquad \\eta_{\\text{Carnot}} = 1 - \\frac{T_C}{T_H}',
-        meaning: 'Chuyển pha (nóng chảy/sôi): nhiệt độ KHÔNG đổi dù vẫn hấp thụ nhiệt $Q = mL$. Nhiệt dung riêng nước $c = 4186\\text{ J/(kg}\\cdot\\text{K)} \\approx 1\\text{ cal/(g}\\cdot^\\circ\\text{C)}$.',
-        units: '$1\\text{ cal} = 4.184\\text{ J}$ · Hiệu suất Carnot bắt buộc dùng $T$ theo Kelvin (K).',
-        tip: 'Quá trình đẳng tích ($\\Delta V = 0 \\Rightarrow W = 0$); đẳng nhiệt khí lý tưởng ($\\Delta T = 0 \\Rightarrow \\Delta U = 0$).'
-      },
-      {
-        id: 'phys-waves-optics',
-        subject: 'Physics',
-        group: 'Waves & Optics',
-        title: 'Wave Equation & Thin Lens (Sóng & Thấu kính mỏng)',
-        latex: 'v = \\lambda f = \\frac{\\lambda}{T} \\qquad ; \\qquad \\frac{1}{f} = \\frac{1}{d_o} + \\frac{1}{d_i} \\qquad ; \\qquad n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2',
-        meaning: 'Khi ánh sáng truyền từ môi trường này sang môi trường khác: tần số $f$ KHÔNG đổi, còn tốc độ $v = c/n$ và bước sóng $\\lambda$ thay đổi theo chiết suất $n$.',
-        units: '$c = 3 \\times 10^8\\text{ m/s}$ · Độ tụ $D = \\frac{1}{f(\\text{m})}$ (diop).',
-        tip: 'Bẫy IMAT: tần số $f$ chỉ phụ thuộc nguồn phát, KHÔNG đổi khi khúc xạ!'
-      },
-
-      // ---------------- MATHEMATICS ----------------
-      {
-        id: 'math-derivatives',
-        subject: 'Mathematics',
-        group: 'Calculus — Derivatives',
-        title: 'Core Derivatives & Rules (Đạo hàm cốt lõi)',
-        latex: "(x^n)' = nx^{n-1} \\; ; \\; (e^x)' = e^x \\; ; \\; (\\ln x)' = \\frac{1}{x} \\; ; \\; (\\sin x)' = \\cos x \\; ; \\; (\\cos x)' = -\\sin x",
-        meaning: 'Quy tắc tích: $(uv)\' = u\'v + uv\'$. Quy tắc thương: $\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}$. Hàm hợp (Chain rule): $[f(g(x))]\' = f\'(g(x))\\cdot g\'(x)$.',
-        units: 'Tiếp tuyến tại $x_0$: hệ số góc $m = f\'(x_0)$. Cực trị khi $f\'(x) = 0$ và đổi dấu.',
-        tip: 'Nhớ nhanh: $(\\sqrt{x})\' = \\frac{1}{2\\sqrt{x}}$ và $(e^{kx})\' = k e^{kx}$.'
-      },
-      {
-        id: 'math-integrals',
-        subject: 'Mathematics',
-        group: 'Calculus — Integrals',
-        title: 'Core Integrals & Definite Area (Nguyên hàm & Tích phân)',
-        latex: '\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C\\ (n\\neq -1) \\quad ; \\quad \\int \\frac{1}{x}\\,dx = \\ln|x| + C \\quad ; \\quad \\int_a^b f(x)\\,dx = F(b) - F(a)',
-        meaning: 'Nguyên hàm hàm mũ & lượng giác: $\\int e^{kx}\\,dx = \\frac{1}{k}e^{kx} + C$, $\\int \\sin x\\,dx = -\\cos x + C$, $\\int \\cos x\\,dx = \\sin x + C$.',
-        units: 'Diện tích hình phẳng nằm dưới trục $Ox$ có tích phân âm → lấy trị tuyệt đối khi hỏi Area.',
-        tip: 'Đạo hàm ngược lại kết quả trong 5 phương án A–E nếu bị tắc khi tìm nguyên hàm!'
-      },
-      {
-        id: 'math-logarithms',
-        subject: 'Mathematics',
-        group: 'Algebra & Logarithms',
-        title: 'Logarithm & Exponent Laws (Logarit & Lũy thừa)',
-        latex: '\\log_a(xy) = \\log_a x + \\log_a y \\quad ; \\quad \\log_a\\!\\left(\\frac{x}{y}\\right) = \\log_a x - \\log_a y \\quad ; \\quad \\log_a(x^k) = k\\log_a x',
-        meaning: 'Đổi cơ số: $\\log_a b = \\frac{\\ln b}{\\ln a} = \\frac{\\log_{10} b}{\\log_{10} a}$. Điều kiện xác định: $x > 0$, $a > 0$, $a \\neq 1$. Định nghĩa: $\\log_a x = y \\iff a^y = x$.',
-        units: 'Giá trị vàng hay dùng: $\\log_{10} 2 \\approx 0.301$, $\\log_{10} 3 \\approx 0.477$, $\\log_a 1 = 0$, $\\log_a a = 1$.',
-        tip: 'Bẫy kinh điển: $\\log(x+y) \\neq \\log x + \\log y$! Và khi giải bất phương trình với cơ số $0 < a < 1$, nhớ ĐỔI CHIỀU dấu bất đẳng thức.'
-      },
-      {
-        id: 'math-probability-bayes',
-        subject: 'Mathematics',
-        group: 'Probability & Statistics',
-        title: 'Conditional Probability & Bayes’ Theorem (Xác suất có điều kiện & Bayes)',
-        latex: 'P(A|B) = \\frac{P(A \\cap B)}{P(B)} \\qquad ; \\qquad P(A|B) = \\frac{P(B|A)\\,P(A)}{P(B|A)\\,P(A) + P(B|A^c)\\,P(A^c)}',
-        meaning: 'Quy tắc cộng: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$. Nếu $A, B$ độc lập: $P(A \\cap B) = P(A)\\cdot P(B)$. Tổ hợp: $C_n^k = \\binom{n}{k} = \\frac{n!}{k!(n-k)!}$.',
-        units: 'Trong bài test y khoa: $P(\\text{Bệnh}|\\text{Dương tính}) = \\frac{TP}{TP + FP}$.',
-        tip: 'Mẹo giải Bayes IMAT trong 20 giây: giả sử tổng quần thể là $1000$ hoặc $10000$ người rồi điền bảng $2\\times 2$ (TP, FP, FN, TN) — không bao giờ nhầm công thức!'
-      },
-      {
-        id: 'math-quadratic-geometry',
-        subject: 'Mathematics',
-        group: 'Algebra & Analytic Geometry',
-        title: 'Quadratic Formula, Vieta & Circle (Phương trình bậc 2 & Hình học tọa độ)',
-        latex: 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} \\quad ; \\quad x_1 + x_2 = -\\frac{b}{a},\\; x_1 x_2 = \\frac{c}{a} \\quad ; \\quad (x - h)^2 + (y - k)^2 = r^2',
-        meaning: 'Khoảng cách 2 điểm: $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$. Hai đường thẳng vuông góc khi $m_1 \\cdot m_2 = -1$; song song khi $m_1 = m_2$.',
-        units: 'Đỉnh parabol $y = ax^2 + bx + c$: $x_V = -\\frac{b}{2a}$.',
-        tip: 'Đường tròn $x^2 + y^2 + ax + by + c = 0$ có tâm $I(-a/2, -b/2)$ và bán kính $r = \\sqrt{(a/2)^2 + (b/2)^2 - c}$.'
-      },
-      {
-        id: 'math-trig',
-        subject: 'Mathematics',
-        group: 'Trigonometry',
-        title: 'Trigonometric Identities & Law of Cosines (Lượng giác cốt lõi)',
-        latex: '\\sin^2\\theta + \\cos^2\\theta = 1 \\quad ; \\quad \\sin(2\\theta) = 2\\sin\\theta\\cos\\theta \\quad ; \\quad c^2 = a^2 + b^2 - 2ab\\cos C',
-        meaning: 'Góc đặc biệt: $\\sin 30^\\circ = \\frac{1}{2}$, $\\sin 45^\\circ = \\frac{\\sqrt{2}}{2}$, $\\sin 60^\\circ = \\frac{\\sqrt{3}}{2}$, $\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta = 1 - 2\\sin^2\\theta$.',
-        units: 'Đổi độ ↔ radian: $180^\\circ = \\pi\\text{ rad}$ ($30^\\circ = \\frac{\\pi}{6}$, $45^\\circ = \\frac{\\pi}{4}$, $60^\\circ = \\frac{\\pi}{3}$, $90^\\circ = \\frac{\\pi}{2}$).',
-        tip: 'Trong tam giác vuông: SOH-CAH-TOA và định lý Sin $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$.'
-      }
-    ];
-
-    const formulaUiState = {
-      drawerOpen: false,
-      activeTab: 'Biology',
-      searchQuery: ''
-    };
-
     function getPinnedFormulaIds() {
       try {
         const raw = safeLoadJSON(IMAT_PINNED_FORMULAS_STORAGE_KEY, []);
@@ -26330,255 +26078,19 @@ function resetCustomDiagram(caseId) {
       return clean;
     }
 
-    function normalizeFormulaSubjectTab(rawSubject) {
-      const s = String(rawSubject || '').trim().toLowerCase();
-      if (!s) return 'Biology';
-      if (s.includes('pin') || s.includes('ghim')) return '📌 Đã ghim';
-      if (s.includes('bio') || s.includes('sinh') || s.includes('anat') || s.includes('physio')) return 'Biology';
-      if (s.includes('chem') || s.includes('hóa') || s.includes('hoa')) return 'Chemistry';
-      if (s.includes('phys') || s.includes('lý') || s.includes('ly')) return 'Physics';
-      if (s.includes('math') || s.includes('toán') || s.includes('toan') || s.includes('logic')) return 'Mathematics';
-      return 'Biology';
-    }
-
-    function togglePinFormula(formulaId, context = 'drawer') {
-      const id = String(formulaId || '');
-      if (!id) return;
-      const cur = getPinnedFormulaIds();
-      const exists = cur.includes(id);
-      const next = exists ? cur.filter(x => x !== id) : [id, ...cur];
-      savePinnedFormulaIds(next);
-      showToast(exists ? 'Đã bỏ ghim công thức.' : '📌 Đã ghim công thức vào mục "Đã ghim"!', 'info');
-      if (formulaUiState.drawerOpen) renderFormulaDrawerContents();
-      if (state.activeTab === 'formulas' || context === 'tab') {
-        const main = document.getElementById('app-main');
-        if (main && state.activeTab === 'formulas') renderFormulasTab(main);
-      }
-    }
-
-    function filterImatFormulas(category, query) {
-      const pinnedIds = new Set(getPinnedFormulaIds());
-      const q = String(query || '').trim().toLowerCase();
-      return IMAT_FORMULAS_DATA.filter(item => {
-        if (category === '📌 Đã ghim') {
-          if (!pinnedIds.has(item.id)) return false;
-        } else if (category && category !== 'Tất cả') {
-          if (item.subject !== category) return false;
-        }
-        if (!q) return true;
-        const hay = `${item.title} ${item.group} ${item.subject} ${item.latex} ${item.meaning} ${item.units} ${item.tip}`.toLowerCase();
-        return hay.includes(q);
-      });
-    }
-
-    function renderFormulaTabsMarkup(activeCategory, context) {
-      const pinnedCount = getPinnedFormulaIds().length;
-      return IMAT_FORMULA_TABS.map(tab => {
-        const isActive = activeCategory === tab.id;
-        const count = tab.id === '📌 Đã ghim'
-          ? pinnedCount
-          : IMAT_FORMULAS_DATA.filter(f => f.subject === tab.id).length;
-        const safeTab = escapeHTML(tab.id).replace(/'/g, "\\'");
-        return `
-          <button
-            type="button"
-            onclick="selectFormulaCategory('${safeTab}', '${context}')"
-            class="px-3 py-1.5 rounded-[7px] text-xs font-semibold whitespace-nowrap shrink-0 border transition ${
-              isActive
-                ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-[var(--accent)] shadow-xs'
-                : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-[var(--text-primary)]'
-            }"
-          >${escapeHTML(tab.label)} <span class="opacity-80 font-mono text-[11px] tabular-nums">(${count})</span></button>
-        `;
-      }).join('');
-    }
-
-    function renderFormulaCardMarkup(item, isPinned, context) {
-      const safeId = escapeHTML(item.id).replace(/'/g, "\\'");
-      const subjRaw = String(item.subject || '').toLowerCase();
-      const shadowCls = subjRaw.includes('chem') ? 'nb-shadow-chem'
-        : (subjRaw.includes('phys') ? 'nb-shadow-phys'
-          : (subjRaw.includes('math') || subjRaw.includes('logic') ? 'nb-shadow-math' : 'nb-shadow-bio'));
-      const eyebrowVar = subjRaw.includes('chem') ? 'var(--eyebrow-chem)'
-        : (subjRaw.includes('phys') ? 'var(--eyebrow-phys)'
-          : (subjRaw.includes('math') || subjRaw.includes('logic') ? 'var(--eyebrow-math)' : 'var(--eyebrow-bio)'));
-      return `
-        <article class="formula-card ${shadowCls} p-4 space-y-3" style="box-shadow: 4px 4px 0 0 var(--card-shadow) !important;">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5 nb-eyebrow">
-                <span style="color: ${eyebrowVar};">${escapeHTML(item.subject)}</span>
-                <span aria-hidden="true" style="color: var(--text-secondary);">•</span>
-                <span style="color: var(--text-secondary);">${escapeHTML(item.group)}</span>
-              </div>
-              <h4 class="font-display font-extrabold text-[15px] sm:text-base leading-snug" style="color: var(--text-primary);">
-                <span class="mark-yellow">${escapeHTML(item.title)}</span>
-              </h4>
-            </div>
-            <button
-              type="button"
-              onclick="togglePinFormula('${safeId}', '${context}')"
-              title="${isPinned ? 'Bỏ ghim công thức này' : 'Ghim công thức để xem nhanh'}"
-              class="shrink-0 px-2.5 py-1 rounded-[10px] text-xs font-bold border-2 transition ${
-                isPinned
-                  ? 'nb-btn-yellow'
-                  : 'nb-btn-secondary'
-              }"
-            >${isPinned ? '📌 Đã ghim' : '📌 Ghim'}</button>
-          </div>
-
-          <div class="formula-katex-box text-center">
-            ${renderKaTeXSafe(item.latex, true)}
-          </div>
-
-          <div class="space-y-2 text-[14px] leading-relaxed" style="color: var(--text-primary); max-width: 740px;">
-            <div>${renderScientificText(item.meaning)}</div>
-            ${item.units ? `<div class="text-xs font-mono leading-relaxed" style="color: var(--text-secondary);"><strong style="color: var(--text-primary);">Đơn vị / Ngưỡng chuẩn:</strong> ${renderScientificText(item.units)}</div>` : ''}
-            ${item.tip ? `<div class="nb-trap-box text-xs leading-relaxed"><strong class="text-[#BE123C] dark:text-[#FDA4AF] font-extrabold">⚠️ Bẫy đề thi IMAT:</strong> ${renderScientificText(item.tip)}</div>` : ''}
-          </div>
-        </article>
-      `;
-    }
-
-    function renderFormulaDrawerContents() {
-      const tabsEl = document.getElementById('formula-drawer-tabs');
-      const bodyEl = document.getElementById('formula-drawer-body');
-      const searchEl = document.getElementById('formula-drawer-search');
-      const clearEl = document.getElementById('formula-drawer-search-clear');
-      if (searchEl && searchEl.value !== formulaUiState.searchQuery) {
-        searchEl.value = formulaUiState.searchQuery;
-      }
-      if (clearEl) clearEl.classList.toggle('hidden', !formulaUiState.searchQuery);
-      if (tabsEl) {
-        tabsEl.innerHTML = renderFormulaTabsMarkup(formulaUiState.activeTab, 'drawer');
-      }
-      if (!bodyEl) return;
-      const pinnedSet = new Set(getPinnedFormulaIds());
-      const items = filterImatFormulas(formulaUiState.activeTab, formulaUiState.searchQuery);
-      if (items.length === 0) {
-        bodyEl.innerHTML = `
-          <div class="p-6 rounded-[10px] border text-center space-y-2" style="background-color: var(--bg-card); border-color: var(--border-color);">
-            <div class="text-2xl">${formulaUiState.activeTab === '📌 Đã ghim' ? '📌' : '🔍'}</div>
-            <div class="font-semibold text-sm" style="color: var(--text-primary);">
-              ${formulaUiState.activeTab === '📌 Đã ghim' ? 'Chưa có công thức nào được ghim' : 'Không tìm thấy công thức phù hợp'}
-            </div>
-            <p class="text-xs" style="color: var(--text-secondary);">
-              ${formulaUiState.activeTab === '📌 Đã ghim' ? 'Bấm nút "📌 Ghim" trên các công thức hay quên để gom vào đây xem lại trong 1 giây.' : 'Thử gõ từ khóa ngắn hơn như pH, CO, Ohm, Bayes hoặc chuyển sang tab môn khác.'}
-            </p>
-          </div>
-        `;
-        return;
-      }
-      bodyEl.innerHTML = items.map(item => renderFormulaCardMarkup(item, pinnedSet.has(item.id), 'drawer')).join('');
-    }
-
+    // Dữ liệu ở public/books/cheatsheet.json, giao diện ở src/books/cheat.js (dùng chung cho sách, ngăn kéo và tab này)
     function openFormulaDrawer(subjectHint) {
-      if (subjectHint) {
-        formulaUiState.activeTab = normalizeFormulaSubjectTab(subjectHint);
-      }
-      formulaUiState.drawerOpen = true;
-      const drawer = document.getElementById('imat-formula-drawer');
-      if (drawer) {
-        drawer.classList.remove('hidden');
-      }
-      renderFormulaDrawerContents();
+      if (window.IMAT_BOOKS) window.IMAT_BOOKS.openDrawer(subjectHint);
+      else showToast('Cheat Sheet đang tải, thử lại sau giây lát.', 'info');
     }
 
     function closeFormulaDrawer() {
-      formulaUiState.drawerOpen = false;
-      const drawer = document.getElementById('imat-formula-drawer');
-      if (drawer) {
-        drawer.classList.add('hidden');
-      }
-    }
-
-    function selectFormulaCategory(cat, context = 'drawer') {
-      formulaUiState.activeTab = cat || 'Biology';
-      if (formulaUiState.drawerOpen) renderFormulaDrawerContents();
-      if (context === 'tab' || state.activeTab === 'formulas') {
-        const main = document.getElementById('app-main');
-        if (main && state.activeTab === 'formulas') renderFormulasTab(main);
-      }
-    }
-
-    function updateFormulaSearchQuery(val, context = 'drawer') {
-      formulaUiState.searchQuery = String(val || '');
-      if (formulaUiState.drawerOpen) renderFormulaDrawerContents();
-      if (context === 'tab' && state.activeTab === 'formulas') {
-        const gridEl = document.getElementById('formula-tab-grid');
-        const clearBtn = document.getElementById('formula-tab-search-clear');
-        if (clearBtn) clearBtn.classList.toggle('hidden', !formulaUiState.searchQuery);
-        if (gridEl) {
-          const pinnedSet = new Set(getPinnedFormulaIds());
-          const items = filterImatFormulas(formulaUiState.activeTab, formulaUiState.searchQuery);
-          gridEl.innerHTML = items.length
-            ? items.map(item => renderFormulaCardMarkup(item, pinnedSet.has(item.id), 'tab')).join('')
-            : `<div class="md:col-span-2 p-8 rounded-[10px] border text-center text-sm" style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-secondary);">Không tìm thấy công thức khớp với "${escapeHTML(formulaUiState.searchQuery)}".</div>`;
-        }
-      }
-    }
-
-    function clearFormulaSearch(context = 'drawer') {
-      formulaUiState.searchQuery = '';
-      const tabInp = document.getElementById('formula-tab-search');
-      if (tabInp) tabInp.value = '';
-      const drawerInp = document.getElementById('formula-drawer-search');
-      if (drawerInp) drawerInp.value = '';
-      updateFormulaSearchQuery('', context);
+      if (window.IMAT_BOOKS) window.IMAT_BOOKS.closeDrawer();
     }
 
     function renderFormulasTab(container) {
-      const pinnedSet = new Set(getPinnedFormulaIds());
-      const items = filterImatFormulas(formulaUiState.activeTab, formulaUiState.searchQuery);
-      container.innerHTML = `
-        <div class="space-y-5 animate-pop">
-          <section class="arena-toolbar-card p-4 sm:p-5 space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <h2 class="font-display font-bold text-lg sm:text-xl" style="color: var(--text-primary);">📐 Bảng Tra Công Thức &amp; Chỉ Số Sinh Lý IMAT</h2>
-                <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">Tổng hợp công thức cốt lõi Biology · Chemistry · Physics · Mathematics chuẩn KaTeX kèm mẹo tính nhẩm &amp; bẫy phòng thi.</p>
-              </div>
-              <div class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-[6px] border" style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-secondary);">
-                ${IMAT_FORMULAS_DATA.length} công thức · ${pinnedSet.size} đã ghim
-              </div>
-            </div>
-
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-                ${renderFormulaTabsMarkup(formulaUiState.activeTab, 'tab')}
-              </div>
-              <div class="relative w-full md:w-80 shrink-0">
-                <input
-                  id="formula-tab-search"
-                  type="text"
-                  value="${escapeHTML(formulaUiState.searchQuery)}"
-                  oninput="updateFormulaSearchQuery(this.value, 'tab')"
-                  placeholder="Tìm nhanh công thức, hằng số, từ khóa..."
-                  class="w-full pl-3 pr-8 py-2 rounded-[8px] border text-xs sm:text-sm focus:outline-none"
-                  style="background-color: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"
-                />
-                <button id="formula-tab-search-clear" type="button" onclick="clearFormulaSearch('tab')" class="${formulaUiState.searchQuery ? '' : 'hidden '}absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center" style="background-color: var(--border-color); color: var(--text-primary);">✕</button>
-              </div>
-            </div>
-          </section>
-
-          <div id="formula-tab-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${items.length
-              ? items.map(item => renderFormulaCardMarkup(item, pinnedSet.has(item.id), 'tab')).join('')
-              : `
-                <div class="md:col-span-2 p-8 rounded-[10px] border text-center space-y-2" style="background-color: var(--bg-card); border-color: var(--border-color);">
-                  <div class="text-3xl">${formulaUiState.activeTab === '📌 Đã ghim' ? '📌' : '📐'}</div>
-                  <div class="font-semibold text-sm" style="color: var(--text-primary);">
-                    ${formulaUiState.activeTab === '📌 Đã ghim' ? 'Bạn chưa ghim công thức nào' : 'Không tìm thấy công thức phù hợp'}
-                  </div>
-                  <p class="text-xs" style="color: var(--text-secondary);">
-                    ${formulaUiState.activeTab === '📌 Đã ghim' ? 'Chuyển sang tab Biology, Chemistry, Physics hoặc Mathematics rồi bấm "📌 Ghim" các công thức hay dùng nhất.' : 'Thử xóa từ khóa tìm kiếm hoặc chọn môn khác.'}
-                  </p>
-                </div>
-              `}
-          </div>
-        </div>
-      `;
+      if (window.IMAT_BOOKS) window.IMAT_BOOKS.renderHub(container);
+      else container.innerHTML = '<p class="text-sm text-[var(--text-secondary)]">Đang tải Cheat Sheet...</p>'; // module tự vẽ khi tải xong
     }
 
     function copyErrorsTSV() {
@@ -26779,6 +26291,8 @@ function resetCustomDiagram(caseId) {
     }
 
     function renderErrorLogTab(container) {
+      const errFilter = state.errorLogFilter; // đặt từ trình đọc sách: chỉ xem lỗi của một chương
+      const shownErrors = errFilter ? state.errors.filter(e => errFilter.ids.includes(e.id)) : state.errors;
       const vocabCount = (state.vocabBank || []).length;
       container.innerHTML = `
         <div class="space-y-4 animate-pop">
@@ -26803,6 +26317,14 @@ function resetCustomDiagram(caseId) {
             </div>
           </div>
 
+          ${state.trackerSubTab === 'errorlog' && errFilter ? `
+            <div class="arena-toolbar-card p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span>Đang lọc theo chương <b>${escapeHTML(errFilter.label)}</b>: <b class="font-mono tabular-nums">${shownErrors.length}</b> lỗi</span>
+              <span class="flex flex-wrap gap-2">
+                <button type="button" class="ui-action" onclick="IMAT_BOOKS.retry('${escapeHTML(errFilter.chapterId)}')">Làm lại các câu này</button>
+                <button type="button" class="ui-action" onclick="state.errorLogFilter=null; renderActiveTab();">Xem tất cả lỗi</button>
+              </span>
+            </div>` : ''}
           ${state.trackerSubTab === 'errorlog' ? `
             <div class="bg-white rounded-3xl p-5 border border-[#FDE7F0] shadow-sm overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse">
@@ -26812,7 +26334,7 @@ function resetCustomDiagram(caseId) {
                   </tr>
                 </thead>
                 <tbody>
-                  ${state.errors.length === 0 ? `<tr><td colspan="9" class="py-6 text-center text-slate-400">Chưa có lỗi nào được ghi nhận.</td></tr>` : state.errors.map(e => `
+                  ${shownErrors.length === 0 ? `<tr><td colspan="9" class="py-6 text-center text-slate-400">Chưa có lỗi nào được ghi nhận.</td></tr>` : shownErrors.map(e => `
                     <tr class="border-b border-slate-100 align-top">
                       <td class="py-2 pr-3 whitespace-nowrap">${escapeHTML(e.date)}</td>
                       <td class="py-2 pr-3">${escapeHTML(e.source)}</td>
@@ -27670,12 +27192,14 @@ function resetCustomDiagram(caseId) {
           lessonTitle: les ? `${les.code ? les.code + ' · ' : ''}${les.title}` : 'Bài giảng Syllabus IMAT'
         });
       } else if (tabId === 'books') {
+        if (!window.IMAT_BOOKS || window.IMAT_BOOKS.track()) return; // kệ sách / trình đọc mới tự ghi chỗ học
         const books = typeof getAllInteractiveBooks === 'function' ? getAllInteractiveBooks() : [];
         const bk = books.find(b => b.id === state.bookActiveId) || books[0];
         const ch = bk && bk.chapters ? bk.chapters[state.bookChapterIdx || 0] : null;
         recordLastSession({
           tab: 'books',
           tabLabel: 'Interactive Books',
+          bookMode: 'legacy',
           bookId: bk ? bk.id : '',
           bookTitle: bk ? `${bk.title}${ch ? ' — ' + ch.title : ''} (Đoạn ${(state.bookSegmentIdx || 0) + 1})` : 'Sách tương tác',
           bookChapterIdx: state.bookChapterIdx || 0,
@@ -27712,6 +27236,8 @@ function resetCustomDiagram(caseId) {
         return;
       }
       if (s.tab === 'books') {
+        if (s.bookMode === 'reader' && window.IMAT_BOOKS) { window.IMAT_BOOKS.resume(); return; }
+        state.bookMode = 'legacy';
         if (s.bookId) state.bookActiveId = s.bookId;
         state.bookChapterIdx = Number(s.bookChapterIdx) || 0;
         state.bookSegmentIdx = Number(s.bookSegmentIdx) || 0;
@@ -27835,6 +27361,7 @@ function resetCustomDiagram(caseId) {
     }
 
     function selectInteractiveBookLocation(bookId, chapterIdx, segmentIdx) {
+      state.bookMode = 'legacy';
       state.bookActiveId = bookId;
       state.bookChapterIdx = Math.max(0, Number(chapterIdx) || 0);
       state.bookSegmentIdx = Math.max(0, Number(segmentIdx) || 0);
@@ -27848,6 +27375,7 @@ function resetCustomDiagram(caseId) {
         recordLastSession({
           tab: 'books',
           tabLabel: 'Interactive Books',
+          bookMode: 'legacy',
           bookId: bk.id,
           bookTitle: `${bk.title}${ch ? ' — ' + ch.title : ''} (Đoạn ${state.bookSegmentIdx + 1})`,
           bookChapterIdx: state.bookChapterIdx,
@@ -27875,7 +27403,7 @@ function resetCustomDiagram(caseId) {
         const dir = e.key === 'ArrowRight' ? 1 : -1;
         if (state.activeTab === 'hoc' && typeof navigateMicroLesson === 'function') {
           navigateMicroLesson(dir);
-        } else if (state.activeTab === 'books') {
+        } else if (state.activeTab === 'books' && state.bookMode === 'legacy') {
           navigateBookSegment(dir);
         }
         return;
@@ -28076,6 +27604,7 @@ function resetCustomDiagram(caseId) {
         hackCards: state.hackCards || [],
         syllabusProgress: safeLoadJSON('imat_syllabus_progress_v1', {}),
         pinnedFormulas: typeof getPinnedFormulaIds === 'function' ? getPinnedFormulaIds() : [],
+        ...(window.IMAT_BOOKS ? window.IMAT_BOOKS.exportMeta() : {}),
         syncApiKeys: includeKeys
       };
       if (includeKeys) {
@@ -28295,6 +27824,8 @@ function resetCustomDiagram(caseId) {
         state.hocBookExtracts = mergedExtracts;
         try { localStorage.setItem('imat_micro_book_extracts_v1', JSON.stringify(state.hocBookExtracts)); } catch (_) {}
       }
+      if (window.IMAT_BOOKS) window.IMAT_BOOKS.mergeMeta(data);
+      else window.__imatBooksPending = data; // module sách chưa tải xong: nó tự gộp khi khởi động
       if (Array.isArray(data.pinnedFormulas) && typeof getPinnedFormulaIds === 'function' && typeof savePinnedFormulaIds === 'function') {
         const mergedPins = Array.from(new Set([...getPinnedFormulaIds(), ...data.pinnedFormulas.map(String)]));
         state.pinnedFormulas = mergedPins;
@@ -28482,7 +28013,7 @@ function resetCustomDiagram(caseId) {
         await callAppsScriptPost(sheetsUrl, {
           action: 'saveSyncData',
           account: account || '__imat_full_sync__',
-          pin: pin || '0000',
+          pin,
           payload
         });
 
@@ -28537,7 +28068,7 @@ function resetCustomDiagram(caseId) {
       try {
         const query = account
           ? `action=getSyncData&account=${encodeURIComponent(account)}&pin=${encodeURIComponent((localStorage.getItem('imat_sync_pin') || '').trim())}`
-          : 'action=getSyncData';
+          : `action=getSyncData&pin=${encodeURIComponent((localStorage.getItem('imat_sync_pin') || '').trim())}`;
         let json = await callAppsScriptGet(sheetsUrl, query);
 
         // Nếu chưa có dữ liệu ở slot __imat_full_sync__ nhưng có account + pin cũ thì fallback đọc action=load
@@ -28999,7 +28530,7 @@ function resetCustomDiagram(caseId) {
         const account = (localStorage.getItem('imat_sync_username') || '').trim();
         const query = account
           ? `action=getSyncData&account=${encodeURIComponent(account)}&pin=${encodeURIComponent((localStorage.getItem('imat_sync_pin') || '').trim())}`
-          : 'action=getSyncData';
+          : `action=getSyncData&pin=${encodeURIComponent((localStorage.getItem('imat_sync_pin') || '').trim())}`;
         let json = await callAppsScriptGet(url, query);
 
         const pin = (localStorage.getItem('imat_sync_pin') || '').trim();
@@ -32419,6 +31950,7 @@ Trả về DUY NHẤT JSON hợp lệ:
       if (!file) return;
       const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
       const bookId = 'custom-book-' + Date.now();
+      state.bookMode = 'legacy';
       if (isPdf) {
         // Tự động kích hoạt trình đọc PDF.js thông minh nếu là sách lớn (> 2MB hoặc tên chứa EnterMedSchool / Biology)
         if (file.size > 2 * 1024 * 1024 || /entermedschool|biology|imat/i.test(file.name)) {
@@ -33318,6 +32850,7 @@ Trả về DUY NHẤT JSON hợp lệ:
     async function openDriveFileInBooks(folderKey, fileId) {
       const f = findCachedDriveFile(folderKey, fileId);
       if (!f) return;
+      state.bookMode = 'legacy';
       const isPdf = f.kind === 'pdf' || /\.pdf$/i.test(f.name || '') || f.mimeType === 'application/pdf';
       const bookId = 'drive-book-' + f.id;
       const existing = (state.customBooks || []).find(b => b.id === bookId);
@@ -34399,5 +33932,7 @@ Trả về DUY NHẤT JSON hợp lệ:
 <script type="module" src="./src/heart-lab/main.js"></script>
 <script type="module" src="./src/bio3d/main.js"></script>
 <script type="module" src="./src/syllabus/main.js"></script>
+<!-- Interactive Books + Cheat Sheet: dữ liệu ở public/books/, giao diện ở src/books/ -->
+<script type="module" src="./src/books/main.js"></script>
 </body>
 </html>

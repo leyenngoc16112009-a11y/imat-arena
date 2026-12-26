@@ -1,0 +1,478 @@
+{
+  "schema": 1,
+  "id": "logic-reasoning",
+  "subject": "logic",
+  "code": "LOGIC-02",
+  "titleVi": "Lập luận, Điều kiện cần/đủ & Ngụy biện",
+  "titleEn": "Logical Arguments, Necessary/Sufficient Conditions & Fallacies",
+  "links": {
+    "labId": null,
+    "videoLessonId": "logic-1-1"
+  },
+  "mentalModels": [
+    {
+      "titleVi": "Cây cầu giữa bằng chứng và kết luận",
+      "titleEn": "The bridge between evidence and conclusion",
+      "vi": "Mỗi lập luận là một cây cầu: tiền đề ở bờ này, kết luận ở bờ kia. **Giả định** là nhịp cầu không được nói ra. Làm yếu lập luận là đánh sập nhịp đó; làm mạnh là gia cố nó.",
+      "en": "Every argument is a bridge: premises on one bank, the conclusion on the other. The **assumption** is the unstated span. To weaken the argument, break that span; to strengthen it, reinforce it.",
+      "chain": [
+        "Tiền đề",
+        "Giả định ngầm",
+        "Kết luận"
+      ]
+    },
+    {
+      "titleVi": "Mũi tên một chiều",
+      "titleEn": "A one-way arrow",
+      "vi": "\"Nếu A thì B\" là mũi tên $A \\Rightarrow B$. Bạn chỉ được đi xuôi từ A, hoặc đi ngược từ **không B**. Hai hướng còn lại là ngụy biện.",
+      "en": "\"If A then B\" is an arrow $A \\Rightarrow B$. You may go forward from A, or backward from **not B**. The other two moves are fallacies.",
+      "chain": [
+        "A ⇒ B",
+        "không B ⇒ không A",
+        "\"B nên A\" và \"không A nên không B\" là sai"
+      ]
+    },
+    {
+      "titleVi": "Phạm vi của từ ngữ",
+      "titleEn": "Watch the size of the words",
+      "vi": "Kết luận không được mạnh hơn bằng chứng. \"Một số\" không cho phép kết luận \"hầu hết\"; \"có thể\" không cho phép kết luận \"chắc chắn\".",
+      "en": "A conclusion must not be stronger than its evidence. \"Some\" does not license \"most\"; \"may\" does not license \"must\"."
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "titleVi": "Mổ xẻ một lập luận",
+      "titleEn": "Dissecting an argument",
+      "vi": "- **Kết luận chính** là điều tác giả muốn bạn tin. Từ báo hiệu: *therefore, so, thus, hence*.\n- **Tiền đề** là lí do đưa ra. Từ báo hiệu: {{cloze:because, since, given that}}.\n- **Giả định** là điều phải đúng nhưng {{cloze:không được nói ra}}.\n\nKết luận có thể nằm ở **đầu, giữa hoặc cuối** đoạn. Để kiểm tra, hỏi \"Vì sao?\" sau mỗi câu: câu được các câu khác trả lời chính là kết luận.\n\n**Phép phủ định (negation test)** để tìm giả định: phủ định đáp án. Nếu lập luận {{cloze:sụp đổ}}, đó là giả định cần thiết.",
+      "en": "- The **main conclusion** is what the author wants you to believe. Signals: *therefore, so, thus, hence*.\n- **Premises** are the reasons given. Signals: {{cloze:because, since, given that}}.\n- An **assumption** must be true but is {{cloze:not stated}}.\n\nThe conclusion can sit at the **start, middle or end**. To test, ask \"Why?\" after each sentence: the one the others answer is the conclusion.\n\n**Negation test** for assumptions: negate the option. If the argument {{cloze:collapses}}, it is a necessary assumption.",
+      "examples": [
+        {
+          "titleVi": "Tìm giả định",
+          "titleEn": "Find the assumption",
+          "promptVi": "\"Bệnh viện A có tỉ lệ tử vong cao hơn bệnh viện B. Vậy bệnh viện A điều trị kém hơn.\" Giả định là gì?",
+          "promptEn": "\"Hospital A has a higher death rate than Hospital B. So Hospital A provides worse care.\" What is assumed?",
+          "solutionVi": "Giả định: bệnh nhân hai nơi nặng như nhau. Phủ định: \"bệnh nhân ở A nặng hơn\" → lập luận sụp đổ. Vậy đây là giả định cần thiết.",
+          "solutionEn": "It assumes that patients at both hospitals are equally ill. Negate it: \"patients at A are sicker\" → the argument collapses. So it is a necessary assumption."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "titleVi": "Mệnh đề điều kiện và bốn dạng suy luận",
+      "titleEn": "Conditionals and the four inferences",
+      "vi": "Với $A \\Rightarrow B$:\n\n| Dạng | Suy luận | Hợp lệ? |\n|---|---|---|\n| Modus ponens | A đúng, nên B đúng | Có |\n| Modus tollens | B sai, nên A sai | Có |\n| Khẳng định hậu kiện | B đúng, nên A đúng | **Không** |\n| Phủ định tiền kiện | A sai, nên B sai | **Không** |\n\n**Phản đảo** (contrapositive) $\\neg B \\Rightarrow \\neg A$ luôn {{cloze:tương đương}} với mệnh đề gốc. **Đảo** (converse) $B \\Rightarrow A$ thì {{cloze:không}} tương đương.\n\n\"Only if\" đánh dấu điều kiện {{cloze:cần}}: \"A only if B\" nghĩa là $A \\Rightarrow B$. \"Unless\": \"A unless B\" nghĩa là $\\neg B \\Rightarrow A$.",
+      "en": "For $A \\Rightarrow B$:\n\n| Form | Inference | Valid? |\n|---|---|---|\n| Modus ponens | A true, so B true | Yes |\n| Modus tollens | B false, so A false | Yes |\n| Affirming the consequent | B true, so A true | **No** |\n| Denying the antecedent | A false, so B false | **No** |\n\nThe **contrapositive** $\\neg B \\Rightarrow \\neg A$ is always {{cloze:equivalent}} to the original. The **converse** $B \\Rightarrow A$ is {{cloze:not}} equivalent.\n\n\"Only if\" marks a {{cloze:necessary}} condition: \"A only if B\" means $A \\Rightarrow B$. \"Unless\": \"A unless B\" means $\\neg B \\Rightarrow A$."
+    },
+    {
+      "id": "s3",
+      "titleVi": "Điều kiện cần và điều kiện đủ",
+      "titleEn": "Necessary and sufficient conditions",
+      "vi": "- **Đủ**: có A là chắc chắn có B. Trong $A \\Rightarrow B$, A là điều kiện {{cloze:đủ}}.\n- **Cần**: không có B thì không thể có A. Trong $A \\Rightarrow B$, B là điều kiện {{cloze:cần}}.\n- **Cần và đủ**: $A \\Leftrightarrow B$, tiếng Anh viết \"if and only if\".\n\nVí dụ: có oxy là điều kiện **cần** nhưng không **đủ** để có lửa. Bị chặt đầu là điều kiện **đủ** nhưng không **cần** để chết.\n\n{{trap:Đề hay cho điều kiện cần rồi kết luận như thể nó là điều kiện đủ.}}",
+      "en": "- **Sufficient**: having A guarantees B. In $A \\Rightarrow B$, A is {{cloze:sufficient}}.\n- **Necessary**: without B there is no A. In $A \\Rightarrow B$, B is {{cloze:necessary}}.\n- **Necessary and sufficient**: $A \\Leftrightarrow B$, written \"if and only if\".\n\nExample: oxygen is **necessary** but not **sufficient** for fire. Being decapitated is **sufficient** but not **necessary** for death.\n\n{{trap:Items often give a necessary condition and then conclude as if it were sufficient.}}",
+      "examples": [
+        {
+          "titleVi": "Dịch \"only if\"",
+          "titleEn": "Translate \"only if\"",
+          "promptVi": "\"Bạn được nhập học chỉ khi nộp hồ sơ đúng hạn.\" Linh nộp đúng hạn. Linh có chắc được nhập học không?",
+          "promptEn": "\"You are admitted only if you apply on time.\" Linh applied on time. Is Linh certain to be admitted?",
+          "solutionVi": "Nhập học $\\Rightarrow$ đúng hạn. Đúng hạn là điều kiện cần. Từ \"đúng hạn\" suy ra \"nhập học\" là khẳng định hậu kiện. Vậy **không chắc**.",
+          "solutionEn": "Admitted $\\Rightarrow$ on time. Being on time is necessary. Going from \"on time\" to \"admitted\" affirms the consequent. So **not certain**."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "titleVi": "Tam đoạn luận và lượng từ",
+      "titleEn": "Syllogisms and quantifiers",
+      "vi": "Vẽ vòng tròn Euler cho mỗi câu.\n\n- \"Mọi A là B\" + \"Mọi B là C\" → {{cloze:Mọi A là C}}.\n- \"Mọi A là B\" + \"Một số B là C\" → {{cloze:không kết luận được}} về A và C.\n- \"Không A nào là B\" + \"Một số C là B\" → {{cloze:Một số C không phải A}}.\n\nPhủ định lượng từ:\n- phủ định của \"Mọi A là B\" là {{cloze:\"Có ít nhất một A không phải B\"}}, **không phải** \"Không A nào là B\";\n- phủ định của \"Một số A là B\" là \"Không A nào là B\".",
+      "en": "Draw an Euler circle for each statement.\n\n- \"All A are B\" + \"All B are C\" → {{cloze:All A are C}}.\n- \"All A are B\" + \"Some B are C\" → {{cloze:nothing follows}} about A and C.\n- \"No A are B\" + \"Some C are B\" → {{cloze:Some C are not A}}.\n\nNegating quantifiers:\n- the negation of \"All A are B\" is {{cloze:\"At least one A is not B\"}}, **not** \"No A are B\";\n- the negation of \"Some A are B\" is \"No A are B\"."
+    },
+    {
+      "id": "s5",
+      "titleVi": "Các ngụy biện kinh điển",
+      "titleEn": "Classic fallacies",
+      "vi": "- **Tương quan → nhân quả**: hai biến đi cùng nhau có thể do {{cloze:biến gây nhiễu (confounder)}}, chiều ngược lại, hoặc ngẫu nhiên.\n- **Post hoc**: xảy ra sau nên do đó mà ra.\n- **Ad hominem**: tấn công {{cloze:người nói}} thay vì lập luận.\n- **Người rơm (straw man)**: bóp méo quan điểm đối phương rồi bác bỏ bản méo mó.\n- **Lưỡng phân giả (false dilemma)**: chỉ đưa ra hai lựa chọn dù còn lựa chọn khác.\n- **Lập luận vòng tròn**: kết luận nằm sẵn trong {{cloze:tiền đề}}.\n- **Khái quát vội**: mẫu quá nhỏ hoặc không đại diện.\n- **Dốc trượt (slippery slope)**: chuỗi hệ quả cực đoan không có bằng chứng cho từng bước.",
+      "en": "- **Correlation → causation**: two variables may move together because of a {{cloze:confounder}}, reverse causation or chance.\n- **Post hoc**: it came after, so it was caused by.\n- **Ad hominem**: attacks the {{cloze:speaker}} instead of the argument.\n- **Straw man**: distorts the opponent's view, then refutes the distortion.\n- **False dilemma**: offers only two options when others exist.\n- **Circular reasoning**: the conclusion is already in the {{cloze:premises}}.\n- **Hasty generalisation**: the sample is too small or unrepresentative.\n- **Slippery slope**: an extreme chain of consequences with no evidence for each step."
+    }
+  ],
+  "glossary": [
+    {
+      "termEn": "ad hominem",
+      "termVi": "công kích cá nhân",
+      "definitionVi": "Bác bỏ lập luận bằng cách tấn công người nói.",
+      "definitionEn": "Rejecting an argument by attacking the speaker.",
+      "chapterRef": "logic-reasoning#s5",
+      "ankiTag": "IMAT::Logic::Reasoning::Fallacies"
+    },
+    {
+      "termEn": "antecedent",
+      "termVi": "tiền kiện",
+      "definitionVi": "Phần A trong \"Nếu A thì B\".",
+      "definitionEn": "The A part of \"If A then B\".",
+      "chapterRef": "logic-reasoning#s2",
+      "ankiTag": "IMAT::Logic::Reasoning::Conditionals"
+    },
+    {
+      "termEn": "assumption",
+      "termVi": "giả định",
+      "definitionVi": "Điều không nói ra nhưng lập luận cần để đứng vững.",
+      "definitionEn": "An unstated claim the argument needs in order to hold.",
+      "chapterRef": "logic-reasoning#s1",
+      "ankiTag": "IMAT::Logic::Reasoning::Arguments"
+    },
+    {
+      "termEn": "circular reasoning",
+      "termVi": "lập luận vòng tròn",
+      "definitionVi": "Dùng chính kết luận làm tiền đề.",
+      "definitionEn": "Using the conclusion itself as a premise.",
+      "chapterRef": "logic-reasoning#s5",
+      "ankiTag": "IMAT::Logic::Reasoning::Fallacies"
+    },
+    {
+      "termEn": "confounder",
+      "termVi": "biến gây nhiễu",
+      "definitionVi": "Yếu tố thứ ba ảnh hưởng đến cả hai biến đang xét.",
+      "definitionEn": "A third factor that affects both variables of interest.",
+      "chapterRef": "logic-reasoning#s5",
+      "ankiTag": "IMAT::Logic::Reasoning::Fallacies"
+    },
+    {
+      "termEn": "consequent",
+      "termVi": "hậu kiện",
+      "definitionVi": "Phần B trong \"Nếu A thì B\".",
+      "definitionEn": "The B part of \"If A then B\".",
+      "chapterRef": "logic-reasoning#s2",
+      "ankiTag": "IMAT::Logic::Reasoning::Conditionals"
+    },
+    {
+      "termEn": "contrapositive",
+      "termVi": "mệnh đề phản đảo",
+      "definitionVi": "Nếu không B thì không A; tương đương mệnh đề gốc.",
+      "definitionEn": "If not B then not A; equivalent to the original.",
+      "chapterRef": "logic-reasoning#s2",
+      "ankiTag": "IMAT::Logic::Reasoning::Conditionals"
+    },
+    {
+      "termEn": "converse",
+      "termVi": "mệnh đề đảo",
+      "definitionVi": "Nếu B thì A; không tương đương mệnh đề gốc.",
+      "definitionEn": "If B then A; not equivalent to the original.",
+      "chapterRef": "logic-reasoning#s2",
+      "ankiTag": "IMAT::Logic::Reasoning::Conditionals"
+    },
+    {
+      "termEn": "false dilemma",
+      "termVi": "lưỡng phân giả",
+      "definitionVi": "Ép chọn một trong hai khi còn lựa chọn khác.",
+      "definitionEn": "Forcing a choice of two when more exist.",
+      "chapterRef": "logic-reasoning#s5",
+      "ankiTag": "IMAT::Logic::Reasoning::Fallacies"
+    },
+    {
+      "termEn": "necessary condition",
+      "termVi": "điều kiện cần",
+      "definitionVi": "Điều phải có thì kết quả mới có thể xảy ra.",
+      "definitionEn": "Something that must hold for the result to be possible.",
+      "chapterRef": "logic-reasoning#s3",
+      "ankiTag": "IMAT::Logic::Reasoning::Conditions"
+    },
+    {
+      "termEn": "premise",
+      "termVi": "tiền đề",
+      "definitionVi": "Lí do hoặc bằng chứng đưa ra để ủng hộ kết luận.",
+      "definitionEn": "A reason or piece of evidence given for the conclusion.",
+      "chapterRef": "logic-reasoning#s1",
+      "ankiTag": "IMAT::Logic::Reasoning::Arguments"
+    },
+    {
+      "termEn": "straw man",
+      "termVi": "người rơm",
+      "definitionVi": "Bóp méo quan điểm đối phương để dễ bác bỏ.",
+      "definitionEn": "Distorting an opponent's view to make it easy to refute.",
+      "chapterRef": "logic-reasoning#s5",
+      "ankiTag": "IMAT::Logic::Reasoning::Fallacies"
+    },
+    {
+      "termEn": "sufficient condition",
+      "termVi": "điều kiện đủ",
+      "definitionVi": "Điều mà hễ có là kết quả chắc chắn xảy ra.",
+      "definitionEn": "Something that guarantees the result.",
+      "chapterRef": "logic-reasoning#s3",
+      "ankiTag": "IMAT::Logic::Reasoning::Conditions"
+    },
+    {
+      "termEn": "syllogism",
+      "termVi": "tam đoạn luận",
+      "definitionVi": "Lập luận gồm hai tiền đề và một kết luận.",
+      "definitionEn": "An argument with two premises and one conclusion.",
+      "chapterRef": "logic-reasoning#s4",
+      "ankiTag": "IMAT::Logic::Reasoning::Syllogisms"
+    }
+  ],
+  "patternsAndTraps": {
+    "patterns": [
+      {
+        "id": "p1",
+        "titleVi": "Bảng chiến thuật theo dạng câu hỏi",
+        "titleEn": "Tactic by question type",
+        "vi": "- **Main conclusion**: hỏi \"Vì sao?\" sau từng câu.\n- **Assumption**: phủ định đáp án, xem lập luận có sụp không.\n- **Weaken**: tìm cách giải thích khác cho cùng bằng chứng.\n- **Strengthen**: loại bỏ cách giải thích khác đó.\n- **Flaw**: gọi tên ngụy biện trước khi đọc đáp án.\n- **Must be true**: chỉ chọn điều chứng minh được từ đoạn văn.",
+        "en": "- **Main conclusion**: ask \"Why?\" after each sentence.\n- **Assumption**: negate the option and see if the argument collapses.\n- **Weaken**: find another explanation for the same evidence.\n- **Strengthen**: rule that other explanation out.\n- **Flaw**: name the fallacy before reading the options.\n- **Must be true**: pick only what the text proves."
+      },
+      {
+        "id": "p2",
+        "titleVi": "Dịch câu sang mũi tên",
+        "titleEn": "Translate sentences into arrows",
+        "vi": "- \"If A, B\" → $A \\Rightarrow B$\n- \"A only if B\" → $A \\Rightarrow B$\n- \"A if B\" → $B \\Rightarrow A$\n- \"A unless B\" → $\\neg B \\Rightarrow A$\n- \"No A are B\" → $A \\Rightarrow \\neg B$",
+        "en": "- \"If A, B\" → $A \\Rightarrow B$\n- \"A only if B\" → $A \\Rightarrow B$\n- \"A if B\" → $B \\Rightarrow A$\n- \"A unless B\" → $\\neg B \\Rightarrow A$\n- \"No A are B\" → $A \\Rightarrow \\neg B$"
+      }
+    ],
+    "traps": [
+      {
+        "id": "t1",
+        "titleVi": "Đúng ngoài đời, sai trong đoạn văn",
+        "titleEn": "True in life, unsupported by the text",
+        "vi": "Đáp án là kiến thức đúng nhưng đoạn văn không nói. Với câu \"must be true\", chỉ dùng dữ kiện đã cho.",
+        "en": "The option is true general knowledge but the passage never says it. For \"must be true\", use only the given facts."
+      },
+      {
+        "id": "t2",
+        "titleVi": "Đảo mũi tên",
+        "titleEn": "Reversing the arrow",
+        "vi": "\"Mọi bác sĩ đều học đại học\" không cho phép kết luận \"ai học đại học cũng là bác sĩ\".",
+        "en": "\"All doctors went to university\" does not allow \"everyone who went to university is a doctor\"."
+      },
+      {
+        "id": "t3",
+        "titleVi": "Từ quá mạnh",
+        "titleEn": "Over-strong wording",
+        "vi": "Cảnh giác với *all, never, only, proves, the best*. Đáp án đúng thường dùng *some, may, can*.",
+        "en": "Beware of *all, never, only, proves, the best*. Correct options often use *some, may, can*."
+      },
+      {
+        "id": "t4",
+        "titleVi": "Phần trăm và số tuyệt đối",
+        "titleEn": "Percentages vs absolute numbers",
+        "vi": "Tỉ lệ tăng không có nghĩa số ca tăng, nếu tổng thể đã đổi. Luôn hỏi \"phần trăm của cái gì?\".",
+        "en": "A rising percentage does not mean more cases if the total changed. Always ask \"percentage of what?\"."
+      }
+    ],
+    "tables": [
+      {
+        "titleVi": "Cần, đủ, hay cả hai?",
+        "titleEn": "Necessary, sufficient or both?",
+        "columns": [
+          "Phát biểu / Statement",
+          "Cần? / Necessary?",
+          "Đủ? / Sufficient?"
+        ],
+        "rows": [
+          [
+            "Oxy → lửa / Oxygen for fire",
+            "Có",
+            "Không"
+          ],
+          [
+            "Chia hết cho 4 → số chẵn / Divisible by 4 for even",
+            "Không",
+            "Có"
+          ],
+          [
+            "Có 3 cạnh → là tam giác (đa giác) / 3 sides for a polygon to be a triangle",
+            "Có",
+            "Có"
+          ],
+          [
+            "Thích cà phê → là bác sĩ / Liking coffee for being a doctor",
+            "Không",
+            "Không"
+          ]
+        ]
+      }
+    ]
+  },
+  "cheatsheet": [],
+  "feynman": {
+    "questionVi": "Trong 30 giây: giải thích vì sao \"B đúng nên A đúng\" là sai khi chỉ biết \"Nếu A thì B\".",
+    "questionEn": "In 30 seconds: explain why \"B is true, so A is true\" fails when all we know is \"If A then B\".",
+    "answerVi": "Vì B có thể xảy ra do nguyên nhân khác. Trời mưa thì đường ướt, nhưng đường ướt cũng có thể do xe tưới nước.",
+    "answerEn": "B may have another cause. Rain makes the road wet, but a wet road may be the work of a street-cleaning truck."
+  },
+  "quiz": [
+    {
+      "id": "logic-reasoning-q1",
+      "difficulty": "easy",
+      "stemEn": "If the alarm is set, the red light is on. The red light is not on. Which conclusion must be true?",
+      "stemVi": "Nếu báo động được bật thì đèn đỏ sáng. Đèn đỏ không sáng. Kết luận nào chắc chắn đúng?",
+      "options": [
+        "The alarm is set",
+        "The alarm is not set",
+        "The light is broken",
+        "The alarm may or may not be set",
+        "The light is on only when the alarm is set"
+      ],
+      "answer": "B",
+      "explanationVi": "Modus tollens: không B thì không A.",
+      "explanationEn": "Modus tollens: not B, therefore not A.",
+      "distractorNotes": [
+        "Trái với phản đảo.",
+        "Đáp án đúng.",
+        "Thêm thông tin ngoài đề.",
+        "Đề cho đủ để kết luận chắc chắn.",
+        "Đây là mệnh đề đảo, không suy ra được."
+      ],
+      "trapTag": "contrapositive",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "logic-reasoning-q2",
+      "difficulty": "medium",
+      "stemEn": "\"Applicants are accepted only if they pass the interview. Marta passed the interview, so Marta will be accepted.\" What is the flaw in this argument?",
+      "stemVi": "\"Ứng viên chỉ được nhận nếu qua phỏng vấn. Marta đã qua phỏng vấn, nên Marta sẽ được nhận.\" Lỗi của lập luận là gì?",
+      "options": [
+        "It attacks the applicant personally",
+        "It generalises from too small a sample",
+        "It assumes the interview is unfair",
+        "It confuses correlation with causation",
+        "It treats a necessary condition as if it were sufficient"
+      ],
+      "answer": "E",
+      "explanationVi": "\"Only if\" cho điều kiện cần. Qua phỏng vấn là cần nhưng chưa đủ.",
+      "explanationEn": "\"Only if\" gives a necessary condition. Passing the interview is needed but does not guarantee acceptance.",
+      "distractorNotes": [
+        "Không có công kích cá nhân.",
+        "Không có mẫu nào.",
+        "Không có cơ sở trong đoạn.",
+        "Không nói về tương quan.",
+        "Đáp án đúng."
+      ],
+      "trapTag": "necessary-as-sufficient",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "logic-reasoning-q3",
+      "difficulty": "medium",
+      "stemEn": "\"People who drink green tea daily have fewer heart attacks. Therefore, drinking green tea prevents heart attacks.\" Which statement, if true, most weakens this argument?",
+      "stemVi": "\"Người uống trà xanh hằng ngày ít bị nhồi máu cơ tim hơn. Vậy uống trà xanh ngăn ngừa nhồi máu cơ tim.\" Phát biểu nào làm yếu lập luận nhất?",
+      "options": [
+        "Green tea contains antioxidants",
+        "Some green tea drinkers have had heart attacks",
+        "Daily green tea drinkers also exercise more and smoke less than other people",
+        "Green tea is more expensive than black tea",
+        "Heart attacks are a leading cause of death"
+      ],
+      "answer": "C",
+      "explanationVi": "Đáp án C đưa ra biến gây nhiễu giải thích cùng dữ liệu mà không cần trà xanh.",
+      "explanationEn": "Option C supplies a confounder that explains the same data without green tea.",
+      "distractorNotes": [
+        "Làm mạnh lập luận.",
+        "Lập luận nói \"ít hơn\", không nói \"không bao giờ\".",
+        "Đáp án đúng.",
+        "Không liên quan.",
+        "Không liên quan đến quan hệ nhân quả."
+      ],
+      "trapTag": "confounder",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "logic-reasoning-q4",
+      "difficulty": "medium",
+      "stemEn": "All surgeons at the clinic speak English. Some people who speak English at the clinic are researchers. Which conclusion must be true?",
+      "stemVi": "Mọi bác sĩ phẫu thuật ở phòng khám đều nói tiếng Anh. Một số người nói tiếng Anh ở đó là nhà nghiên cứu. Kết luận nào chắc chắn đúng?",
+      "options": [
+        "Some surgeons are researchers",
+        "All researchers speak English",
+        "No surgeons are researchers",
+        "At least one researcher at the clinic speaks English",
+        "Everyone who speaks English is a surgeon"
+      ],
+      "answer": "D",
+      "explanationVi": "\"Một số người nói tiếng Anh là nhà nghiên cứu\" tương đương \"một số nhà nghiên cứu nói tiếng Anh\". Không suy ra được gì về bác sĩ phẫu thuật và nhà nghiên cứu.",
+      "explanationEn": "\"Some English speakers are researchers\" is the same as \"some researchers speak English\". Nothing follows about surgeons and researchers.",
+      "distractorNotes": [
+        "Hai nhóm có thể không giao nhau.",
+        "\"Một số\" không thành \"tất cả\".",
+        "Cũng không chứng minh được.",
+        "Đáp án đúng.",
+        "Đảo mũi tên của tiền đề thứ nhất."
+      ],
+      "trapTag": "some-vs-all",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "logic-reasoning-q5",
+      "difficulty": "medium",
+      "stemEn": "What is the logical negation of \"Every patient in the trial improved\"?",
+      "stemVi": "Phủ định logic của \"Mọi bệnh nhân trong thử nghiệm đều cải thiện\" là gì?",
+      "options": [
+        "At least one patient in the trial did not improve",
+        "No patient in the trial improved",
+        "Most patients in the trial did not improve",
+        "Every patient in the trial got worse",
+        "Some patients in the trial improved"
+      ],
+      "answer": "A",
+      "explanationVi": "Để \"mọi\" sai, chỉ cần một phản ví dụ.",
+      "explanationEn": "One counterexample is enough to make \"every\" false.",
+      "distractorNotes": [
+        "Đáp án đúng.",
+        "Quá mạnh: đây là đối lập, không phải phủ định.",
+        "Mạnh hơn mức cần thiết.",
+        "Thêm ý \"xấu đi\".",
+        "Vẫn đúng khi câu gốc đúng."
+      ],
+      "trapTag": "negate-all",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "logic-reasoning-q6",
+      "difficulty": "hard",
+      "stemEn": "\"The city should not build more cycle lanes. Last year a new lane was opened, and the number of cycling accidents rose from 40 to 50.\" Which is an assumption of this argument?",
+      "stemVi": "\"Thành phố không nên xây thêm làn xe đạp. Năm ngoái mở một làn mới và số tai nạn xe đạp tăng từ 40 lên 50.\" Giả định của lập luận là gì?",
+      "options": [
+        "Cycling is a healthy activity",
+        "The increase was not simply due to many more people cycling",
+        "Cycle lanes are expensive to build",
+        "Car accidents fell in the same period",
+        "No other city has built cycle lanes"
+      ],
+      "answer": "B",
+      "explanationVi": "Phủ định B: nếu số người đi xe đạp tăng mạnh thì tai nạn trên mỗi người có thể đã giảm, và lập luận sụp đổ.",
+      "explanationEn": "Negate B: if many more people were cycling, accidents per cyclist may have fallen, and the argument collapses.",
+      "distractorNotes": [
+        "Không cần cho lập luận.",
+        "Đáp án đúng.",
+        "Lí do khác, không phải giả định của lập luận này.",
+        "Không liên quan đến tai nạn xe đạp.",
+        "Không cần thiết."
+      ],
+      "trapTag": "absolute-vs-rate",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "logic-reasoning-q7",
+      "difficulty": "easy",
+      "stemEn": "\"Dr Rossi says the new diet is ineffective, but he is overweight himself, so we can ignore his view.\" Which fallacy is this?",
+      "stemVi": "\"Bác sĩ Rossi nói chế độ ăn mới không hiệu quả, nhưng chính ông ấy thừa cân, nên ta bỏ qua ý kiến đó.\" Đây là ngụy biện nào?",
+      "options": [
+        "Straw man",
+        "False dilemma",
+        "Circular reasoning",
+        "Slippery slope",
+        "Ad hominem"
+      ],
+      "answer": "E",
+      "explanationVi": "Lập luận tấn công đặc điểm cá nhân của người nói thay vì bằng chứng về chế độ ăn.",
+      "explanationEn": "The argument attacks a personal trait of the speaker instead of the evidence about the diet.",
+      "distractorNotes": [
+        "Quan điểm của ông không bị bóp méo.",
+        "Không có hai lựa chọn giả.",
+        "Kết luận không nằm trong tiền đề.",
+        "Không có chuỗi hệ quả.",
+        "Đáp án đúng."
+      ],
+      "trapTag": "ad-hominem",
+      "sourceTag": "IMAT-style original"
+    }
+  ]
+}

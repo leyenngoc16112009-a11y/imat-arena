@@ -1,0 +1,507 @@
+{
+  "schema": 1,
+  "id": "bio-cell-transport",
+  "subject": "bio",
+  "code": "BIO-10",
+  "titleVi": "Tế bào & Vận chuyển màng",
+  "titleEn": "Cell Biology & Membrane Transport",
+  "links": {
+    "labId": "neuron",
+    "videoLessonId": "bio-2-2"
+  },
+  "mentalModels": [
+    {
+      "titleVi": "Màng là cửa hải quan",
+      "titleEn": "The membrane is a customs gate",
+      "vi": "Hãy hỏi mỗi chất hai câu: **có tan trong lipid không?** và **đang đi xuôi hay ngược gradient?** Câu thứ nhất quyết định chất đó có cần protein hay không. Câu thứ hai quyết định có cần năng lượng hay không.",
+      "en": "Ask two questions about any solute: **is it lipid-soluble?** and **is it moving down or up its gradient?** The first decides whether it needs a protein. The second decides whether it needs energy.",
+      "chain": [
+        "Nhỏ, không phân cực → qua lipid",
+        "Phân cực / ion, xuôi gradient → kênh hoặc chất mang",
+        "Ngược gradient → bơm (cần năng lượng)",
+        "Quá lớn → túi màng"
+      ]
+    },
+    {
+      "titleVi": "Nước chạy về phía \"đặc\" hơn",
+      "titleEn": "Water follows solute",
+      "vi": "Nước đi từ nơi thế nước cao (loãng) sang nơi thế nước thấp (đặc). Tên gọi *hypertonic, hypotonic* luôn mô tả **dung dịch bên ngoài** so với tế bào.",
+      "en": "Water moves from high water potential (dilute) to low water potential (concentrated). The words *hypertonic* and *hypotonic* describe **the solution outside** relative to the cell.",
+      "chain": [
+        "Ngoài ưu trương",
+        "Nước ra khỏi tế bào",
+        "Hồng cầu teo; tế bào thực vật co nguyên sinh"
+      ]
+    },
+    {
+      "titleVi": "Bơm nạp pin, chất mang xài pin",
+      "titleEn": "The pump charges the battery, cotransporters spend it",
+      "vi": "$\\text{Na}^+/\\text{K}^+$-ATPase dùng ATP để tạo gradient $\\text{Na}^+$. SGLT ở ruột và ống thận dùng chính gradient đó để kéo glucose ngược dốc. Nếu bơm dừng, SGLT cũng dừng dù bản thân nó không thủy phân ATP.",
+      "en": "The $\\text{Na}^+/\\text{K}^+$-ATPase spends ATP to build a $\\text{Na}^+$ gradient. SGLT in the gut and kidney tubule uses that gradient to drag glucose uphill. If the pump stops, SGLT stops too, even though SGLT itself does not hydrolyse ATP.",
+      "chain": [
+        "ATP",
+        "Na⁺/K⁺-ATPase",
+        "Gradient Na⁺",
+        "SGLT",
+        "Glucose vào tế bào"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "titleVi": "Tế bào nhân sơ và nhân thực",
+      "titleEn": "Prokaryotic and eukaryotic cells",
+      "vi": "Tế bào **nhân sơ** không có màng nhân: DNA dạng vòng nằm ở vùng nhân ({{cloze:nucleoid}}). Ribosome của chúng là {{cloze:70S}} (30S + 50S). Thành tế bào vi khuẩn cấu tạo từ {{cloze:peptidoglycan}}.\n\nTế bào **nhân thực** có nhân và các bào quan có màng. Ribosome bào tương là {{cloze:80S}} (40S + 60S), DNA thẳng quấn quanh histone.\n\nTy thể và lục lạp có hai lớp màng, DNA vòng riêng và ribosome kiểu 70S. Đây là bằng chứng cho {{cloze:thuyết nội cộng sinh}} (endosymbiotic theory).\n\n{{trap:Ribosome không có màng bao, nên không phải bào quan có màng, và có ở cả hai loại tế bào.}}",
+      "en": "**Prokaryotic** cells have no nuclear envelope: their circular DNA sits in the {{cloze:nucleoid}}. Their ribosomes are {{cloze:70S}} (30S + 50S). Bacterial cell walls are made of {{cloze:peptidoglycan}}.\n\n**Eukaryotic** cells have a nucleus and membrane-bound organelles. Cytosolic ribosomes are {{cloze:80S}} (40S + 60S), and linear DNA is wrapped around histones.\n\nMitochondria and chloroplasts have a double membrane, their own circular DNA and 70S-type ribosomes. This supports the {{cloze:endosymbiotic theory}}.\n\n{{trap:Ribosomes have no membrane, so they are not membrane-bound organelles, and both cell types have them.}}"
+    },
+    {
+      "id": "s2",
+      "titleVi": "Bào quan và con đường chế tiết",
+      "titleEn": "Organelles and the secretory pathway",
+      "vi": "Protein xuất bào đi theo một chiều: **lưới nội chất hạt (RER)** → túi vận chuyển → **bộ máy Golgi** (mặt cis → mặt trans) → túi chế tiết → {{cloze:xuất bào (exocytosis)}}.\n\n- **RER**: gấp cuộn và gắn đường cho protein tiết, protein màng, protein lysosome.\n- **SER**: tổng hợp {{cloze:lipid và steroid}}, giải độc, dự trữ $\\text{Ca}^{2+}$ (ở cơ là lưới cơ tương).\n- **Golgi**: chỉnh sửa, phân loại, đóng gói.\n- **Lysosome**: enzyme thủy phân hoạt động ở pH khoảng {{cloze:5}}.\n- **Peroxisome**: oxi hóa acid béo chuỗi rất dài; catalase phân hủy $\\text{H}_2\\text{O}_2$.\n\nProtein dùng trong bào tương, nhân, ty thể được dịch mã trên **ribosome tự do**.",
+      "en": "Secreted proteins follow a one-way route: **rough ER** → transport vesicle → **Golgi apparatus** (cis → trans face) → secretory vesicle → {{cloze:exocytosis}}.\n\n- **RER**: folds and glycosylates secreted, membrane and lysosomal proteins.\n- **SER**: makes {{cloze:lipids and steroids}}, detoxifies, stores $\\text{Ca}^{2+}$ (sarcoplasmic reticulum in muscle).\n- **Golgi**: modifies, sorts and packages.\n- **Lysosome**: hydrolytic enzymes that work at about pH {{cloze:5}}.\n- **Peroxisome**: oxidises very-long-chain fatty acids; catalase breaks down $\\text{H}_2\\text{O}_2$.\n\nProteins used in the cytosol, nucleus or mitochondria are translated on **free ribosomes**.",
+      "examples": [
+        {
+          "titleVi": "Lần theo insulin",
+          "titleEn": "Trace insulin",
+          "promptVi": "Tế bào beta tụy được ủ ngắn với amino acid đánh dấu phóng xạ. Tín hiệu phóng xạ xuất hiện lần lượt ở đâu?",
+          "promptEn": "Pancreatic beta cells receive a brief pulse of radioactive amino acids. In what order does the label appear?",
+          "solutionVi": "Insulin là protein tiết, nên đi theo thứ tự: RER → Golgi → túi chế tiết → ngoài tế bào. Lysosome và SER không nằm trên con đường này.",
+          "solutionEn": "Insulin is secreted, so the order is RER → Golgi → secretory vesicle → outside the cell. Lysosomes and SER are not on this route."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "titleVi": "Mô hình khảm động của màng",
+      "titleEn": "The fluid mosaic membrane",
+      "vi": "Phospholipid là phân tử {{cloze:lưỡng cực (amphipathic)}}: đầu phosphate ưa nước quay ra ngoài, hai đuôi acid béo kỵ nước quay vào trong. Lõi kỵ nước là rào chắn đối với **ion và phân tử phân cực**.\n\nĐộ lỏng của màng tăng khi:\n- nhiệt độ tăng;\n- có nhiều acid béo {{cloze:không bão hòa}} (liên kết đôi cis làm đuôi gập khúc);\n- đuôi acid béo ngắn hơn.\n\n**Cholesterol** là chất đệm độ lỏng: ở nhiệt độ cao nó {{cloze:giảm}} độ lỏng, ở nhiệt độ thấp nó ngăn màng đông cứng. Glycoprotein và glycolipid luôn hướng ra **mặt ngoài**, phục vụ nhận diện tế bào.",
+      "en": "Phospholipids are {{cloze:amphipathic}}: the hydrophilic phosphate head faces out and the two hydrophobic fatty-acid tails face in. The hydrophobic core is the barrier to **ions and polar molecules**.\n\nMembrane fluidity rises when:\n- temperature rises;\n- more fatty acids are {{cloze:unsaturated}} (cis double bonds kink the tails);\n- the tails are shorter.\n\n**Cholesterol** buffers fluidity: at high temperature it {{cloze:reduces}} fluidity, at low temperature it stops the membrane from solidifying. Glycoproteins and glycolipids always face the **outer side**, where they serve cell recognition."
+    },
+    {
+      "id": "s4",
+      "titleVi": "Vận chuyển thụ động và thẩm thấu",
+      "titleEn": "Passive transport and osmosis",
+      "vi": "Vận chuyển thụ động đi **xuôi gradient** và không dùng ATP.\n\n| Kiểu | Protein | Bão hòa? | Ví dụ |\n|---|---|---|---|\n| Khuếch tán đơn giản | Không | Không | $\\text{O}_2$, $\\text{CO}_2$, steroid |\n| Khuếch tán tăng cường | Kênh hoặc chất mang | Có (rõ ở chất mang) | glucose qua GLUT, ion qua kênh |\n| Thẩm thấu | Lipid và aquaporin | – | $\\text{H}_2\\text{O}$ |\n\nTốc độ khuếch tán theo **định luật Fick**: tỉ lệ thuận với diện tích và chênh lệch nồng độ, tỉ lệ nghịch với {{cloze:độ dày}} màng.\n\nHồng cầu người đẳng trương với NaCl {{cloze:0,9%}}. Trong nước cất, hồng cầu {{cloze:vỡ (tan máu)}}; tế bào thực vật chỉ căng lên (turgid) vì có thành tế bào.",
+      "en": "Passive transport runs **down the gradient** and uses no ATP.\n\n| Type | Protein | Saturates? | Example |\n|---|---|---|---|\n| Simple diffusion | None | No | $\\text{O}_2$, $\\text{CO}_2$, steroids |\n| Facilitated diffusion | Channel or carrier | Yes (clear for carriers) | glucose via GLUT, ions via channels |\n| Osmosis | Lipid and aquaporins | – | $\\text{H}_2\\text{O}$ |\n\nDiffusion rate follows **Fick's law**: proportional to area and concentration difference, inversely proportional to membrane {{cloze:thickness}}.\n\nHuman red cells are isotonic with {{cloze:0.9%}} NaCl. In distilled water a red cell {{cloze:bursts (haemolysis)}}; a plant cell only becomes turgid, because it has a wall.",
+      "examples": [
+        {
+          "titleVi": "Fick nhanh",
+          "titleEn": "Quick Fick",
+          "promptVi": "Diện tích trao đổi giảm còn một nửa và độ dày màng tăng gấp đôi, chênh lệch nồng độ giữ nguyên. Tốc độ khuếch tán thay đổi thế nào?",
+          "promptEn": "Exchange area halves and membrane thickness doubles; the concentration difference is unchanged. What happens to the diffusion rate?",
+          "solutionVi": "$\\text{Tốc độ} \\propto \\dfrac{A\\,\\Delta C}{d}$ nên hệ số là $\\dfrac{1/2}{2} = \\dfrac14$. Tốc độ còn **một phần tư**.",
+          "solutionEn": "$\\text{Rate} \\propto \\dfrac{A\\,\\Delta C}{d}$, so the factor is $\\dfrac{1/2}{2} = \\dfrac14$. The rate falls to **one quarter**."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "titleVi": "Vận chuyển chủ động và túi màng",
+      "titleEn": "Active and vesicular transport",
+      "vi": "**Chủ động nguyên phát** dùng ATP trực tiếp. $\\text{Na}^+/\\text{K}^+$-ATPase đẩy {{cloze:3 Na⁺ ra}} và đưa {{cloze:2 K⁺ vào}} cho mỗi ATP, nên bơm này sinh điện (electrogenic).\n\n**Chủ động thứ phát** dùng gradient ion có sẵn:\n- *Đồng chuyển (symport)*: SGLT đưa $\\text{Na}^+$ và glucose cùng chiều.\n- *Đối chuyển (antiport)*: $\\text{Na}^+/\\text{Ca}^{2+}$ exchanger đưa hai ion ngược chiều.\n\n**Túi màng** cần ATP: thực bào (chất rắn, tế bào), ẩm bào (dịch), nhập bào qua thụ thể (LDL nhờ {{cloze:clathrin}}), và xuất bào (chất dẫn truyền thần kinh, khởi phát bởi $\\text{Ca}^{2+}$).\n\n{{trap:SGLT không thủy phân ATP nhưng vẫn là vận chuyển chủ động, vì glucose đi ngược gradient.}}",
+      "en": "**Primary active** transport uses ATP directly. The $\\text{Na}^+/\\text{K}^+$-ATPase moves {{cloze:3 Na⁺ out}} and {{cloze:2 K⁺ in}} per ATP, so it is electrogenic.\n\n**Secondary active** transport uses an existing ion gradient:\n- *Symport*: SGLT carries $\\text{Na}^+$ and glucose in the same direction.\n- *Antiport*: the $\\text{Na}^+/\\text{Ca}^{2+}$ exchanger moves the two ions in opposite directions.\n\n**Vesicular transport** needs ATP: phagocytosis (solids, cells), pinocytosis (fluid), receptor-mediated endocytosis (LDL via {{cloze:clathrin}}) and exocytosis (neurotransmitters, triggered by $\\text{Ca}^{2+}$).\n\n{{trap:SGLT does not hydrolyse ATP but is still active transport, because glucose moves against its gradient.}}"
+    }
+  ],
+  "glossary": [
+    {
+      "termEn": "active transport",
+      "termVi": "vận chuyển chủ động",
+      "definitionVi": "Vận chuyển ngược gradient, cần năng lượng (ATP hoặc gradient ion).",
+      "definitionEn": "Movement against a gradient that needs energy (ATP or an ion gradient).",
+      "chapterRef": "bio-cell-transport#s5",
+      "ankiTag": "IMAT::Bio::Cell::Transport"
+    },
+    {
+      "termEn": "amphipathic",
+      "termVi": "lưỡng cực, lưỡng tính ưa – kỵ nước",
+      "definitionVi": "Có cả phần ưa nước và phần kỵ nước trên cùng một phân tử.",
+      "definitionEn": "Having both a hydrophilic and a hydrophobic part.",
+      "chapterRef": "bio-cell-transport#s3",
+      "ankiTag": "IMAT::Bio::Cell::Membrane"
+    },
+    {
+      "termEn": "aquaporin",
+      "termVi": "kênh nước",
+      "definitionVi": "Protein kênh cho nước đi qua màng nhanh.",
+      "definitionEn": "A channel protein that lets water cross the membrane quickly.",
+      "chapterRef": "bio-cell-transport#s4",
+      "ankiTag": "IMAT::Bio::Cell::Transport"
+    },
+    {
+      "termEn": "clathrin",
+      "termVi": "clathrin",
+      "definitionVi": "Protein bọc các hố màng trong nhập bào qua thụ thể.",
+      "definitionEn": "Protein that coats membrane pits in receptor-mediated endocytosis.",
+      "chapterRef": "bio-cell-transport#s5",
+      "ankiTag": "IMAT::Bio::Cell::Vesicles"
+    },
+    {
+      "termEn": "cotransporter",
+      "termVi": "chất đồng vận chuyển",
+      "definitionVi": "Chất mang vận chuyển hai chất cùng lúc, một chất đi xuôi gradient để kéo chất kia.",
+      "definitionEn": "A carrier that moves two solutes at once, one running down its gradient to drive the other.",
+      "chapterRef": "bio-cell-transport#s5",
+      "ankiTag": "IMAT::Bio::Cell::Transport"
+    },
+    {
+      "termEn": "endosymbiotic theory",
+      "termVi": "thuyết nội cộng sinh",
+      "definitionVi": "Ty thể và lục lạp có nguồn gốc từ vi khuẩn sống trong tế bào chủ.",
+      "definitionEn": "Mitochondria and chloroplasts descend from bacteria that lived inside a host cell.",
+      "chapterRef": "bio-cell-transport#s1",
+      "ankiTag": "IMAT::Bio::Cell::Cell"
+    },
+    {
+      "termEn": "exocytosis",
+      "termVi": "xuất bào",
+      "definitionVi": "Túi màng hòa vào màng sinh chất và giải phóng chất ra ngoài.",
+      "definitionEn": "A vesicle fuses with the plasma membrane and releases its contents outside.",
+      "chapterRef": "bio-cell-transport#s2",
+      "ankiTag": "IMAT::Bio::Cell::Vesicles"
+    },
+    {
+      "termEn": "facilitated diffusion",
+      "termVi": "khuếch tán tăng cường",
+      "definitionVi": "Khuếch tán xuôi gradient qua protein màng, không tốn ATP.",
+      "definitionEn": "Diffusion down a gradient through a membrane protein, without ATP.",
+      "chapterRef": "bio-cell-transport#s4",
+      "ankiTag": "IMAT::Bio::Cell::Transport"
+    },
+    {
+      "termEn": "fluid mosaic model",
+      "termVi": "mô hình khảm động",
+      "definitionVi": "Màng là lớp kép lipid lỏng có protein nằm rải rác.",
+      "definitionEn": "The membrane is a fluid lipid bilayer with proteins scattered in it.",
+      "chapterRef": "bio-cell-transport#s3",
+      "ankiTag": "IMAT::Bio::Cell::Membrane"
+    },
+    {
+      "termEn": "hypertonic",
+      "termVi": "ưu trương",
+      "definitionVi": "Dung dịch có nồng độ chất tan không thấm cao hơn tế bào; tế bào mất nước.",
+      "definitionEn": "A solution with more non-penetrating solute than the cell; the cell loses water.",
+      "chapterRef": "bio-cell-transport#s4",
+      "ankiTag": "IMAT::Bio::Cell::Osmosis"
+    },
+    {
+      "termEn": "nucleoid",
+      "termVi": "vùng nhân",
+      "definitionVi": "Vùng chứa DNA vòng của tế bào nhân sơ, không có màng bao.",
+      "definitionEn": "The region of a prokaryotic cell that holds its circular DNA, without a membrane.",
+      "chapterRef": "bio-cell-transport#s1",
+      "ankiTag": "IMAT::Bio::Cell::Cell"
+    },
+    {
+      "termEn": "osmosis",
+      "termVi": "thẩm thấu",
+      "definitionVi": "Nước khuếch tán qua màng bán thấm từ thế nước cao sang thế nước thấp.",
+      "definitionEn": "Diffusion of water across a semi-permeable membrane from high to low water potential.",
+      "chapterRef": "bio-cell-transport#s4",
+      "ankiTag": "IMAT::Bio::Cell::Osmosis"
+    },
+    {
+      "termEn": "peptidoglycan",
+      "termVi": "peptidoglycan",
+      "definitionVi": "Polyme đường và peptide tạo thành tế bào vi khuẩn; đích của penicillin.",
+      "definitionEn": "Sugar–peptide polymer of the bacterial cell wall; the target of penicillin.",
+      "chapterRef": "bio-cell-transport#s1",
+      "ankiTag": "IMAT::Bio::Cell::Cell"
+    },
+    {
+      "termEn": "phagocytosis",
+      "termVi": "thực bào",
+      "definitionVi": "Tế bào nuốt hạt rắn hoặc cả tế bào khác vào túi màng.",
+      "definitionEn": "Uptake of solid particles or whole cells into a vesicle.",
+      "chapterRef": "bio-cell-transport#s5",
+      "ankiTag": "IMAT::Bio::Cell::Vesicles"
+    },
+    {
+      "termEn": "plasmolysis",
+      "termVi": "co nguyên sinh",
+      "definitionVi": "Màng sinh chất tách khỏi thành tế bào thực vật trong dung dịch ưu trương.",
+      "definitionEn": "The plasma membrane pulls away from the plant cell wall in a hypertonic solution.",
+      "chapterRef": "bio-cell-transport#s4",
+      "ankiTag": "IMAT::Bio::Cell::Osmosis"
+    },
+    {
+      "termEn": "symport",
+      "termVi": "đồng chuyển",
+      "definitionVi": "Hai chất được vận chuyển cùng chiều trên một chất mang.",
+      "definitionEn": "Two solutes carried in the same direction by one carrier.",
+      "chapterRef": "bio-cell-transport#s5",
+      "ankiTag": "IMAT::Bio::Cell::Transport"
+    }
+  ],
+  "patternsAndTraps": {
+    "patterns": [
+      {
+        "id": "p1",
+        "titleVi": "Khung 3 câu hỏi cho mọi bài vận chuyển",
+        "titleEn": "Three questions for any transport item",
+        "vi": "1. Chất có tan trong lipid không? Có → khuếch tán đơn giản.\n2. Đi xuôi hay ngược gradient? Ngược → chủ động.\n3. Năng lượng đến từ ATP trực tiếp hay từ gradient ion? ATP → nguyên phát; gradient → thứ phát.",
+        "en": "1. Is the solute lipid-soluble? Yes → simple diffusion.\n2. Is it moving down or up its gradient? Up → active.\n3. Does the energy come from ATP directly or from an ion gradient? ATP → primary; gradient → secondary."
+      },
+      {
+        "id": "p2",
+        "titleVi": "Đọc đồ thị tốc độ – nồng độ",
+        "titleEn": "Reading a rate–concentration graph",
+        "vi": "Đường thẳng không giới hạn → khuếch tán đơn giản. Đường cong tiến tới mức trần → có chất mang (khuếch tán tăng cường hoặc chủ động). Thêm chất ức chế ATP: nếu tốc độ giảm mạnh → chủ động.",
+        "en": "A straight line without a limit → simple diffusion. A curve that levels off → a carrier (facilitated or active). Add an ATP inhibitor: if the rate falls sharply → active."
+      }
+    ],
+    "traps": [
+      {
+        "id": "t1",
+        "titleVi": "Nhầm chiều bơm Na⁺/K⁺",
+        "titleEn": "Pump direction reversed",
+        "vi": "Đáp án nhiễu quen thuộc là \"2 Na⁺ ra, 3 K⁺ vào\". Đúng: **3 Na⁺ ra, 2 K⁺ vào, 1 ATP**. $\\text{Na}^+$ nhiều ở ngoài, $\\text{K}^+$ nhiều ở trong.",
+        "en": "The usual distractor is \"2 Na⁺ out, 3 K⁺ in\". Correct: **3 Na⁺ out, 2 K⁺ in, 1 ATP**. $\\text{Na}^+$ is high outside, $\\text{K}^+$ is high inside."
+      },
+      {
+        "id": "t2",
+        "titleVi": "Có protein không có nghĩa là tốn ATP",
+        "titleEn": "A protein does not mean ATP",
+        "vi": "Khuếch tán tăng cường dùng protein, có bão hòa, nhưng vẫn **thụ động**.",
+        "en": "Facilitated diffusion uses a protein and saturates, yet it is still **passive**."
+      },
+      {
+        "id": "t3",
+        "titleVi": "Tế bào thực vật không vỡ trong nước cất",
+        "titleEn": "Plant cells do not burst in pure water",
+        "vi": "Thành cellulose chống lại áp suất trương. Đáp án \"lysis\" chỉ đúng cho tế bào động vật.",
+        "en": "The cellulose wall resists turgor pressure. \"Lysis\" is correct only for animal cells."
+      },
+      {
+        "id": "t4",
+        "titleVi": "Cholesterol không luôn làm màng cứng hơn",
+        "titleEn": "Cholesterol does not always stiffen the membrane",
+        "vi": "Ở nhiệt độ thấp, cholesterol **giữ** cho màng lỏng. Câu có chữ \"always\" về cholesterol thường sai.",
+        "en": "At low temperature cholesterol **keeps** the membrane fluid. Statements with \"always\" about cholesterol are usually wrong."
+      }
+    ],
+    "tables": [
+      {
+        "titleVi": "So sánh nhân sơ và nhân thực",
+        "titleEn": "Prokaryote vs eukaryote",
+        "columns": [
+          "Đặc điểm / Feature",
+          "Prokaryote",
+          "Eukaryote"
+        ],
+        "rows": [
+          [
+            "Nhân / Nucleus",
+            "Không, có nucleoid",
+            "Có màng nhân"
+          ],
+          [
+            "DNA",
+            "Vòng, thường kèm plasmid",
+            "Thẳng, gắn histone"
+          ],
+          [
+            "Ribosome",
+            "70S (30S + 50S)",
+            "80S; 70S-type trong ty thể, lục lạp"
+          ],
+          [
+            "Thành tế bào / Wall",
+            "Peptidoglycan (vi khuẩn)",
+            "Cellulose (thực vật), chitin (nấm), động vật không có"
+          ],
+          [
+            "Phân chia / Division",
+            "Binary fission",
+            "Mitosis, meiosis"
+          ]
+        ]
+      }
+    ]
+  },
+  "cheatsheet": [],
+  "feynman": {
+    "questionVi": "Trong 30 giây: vì sao SGLT ngừng hấp thu glucose khi Na⁺/K⁺-ATPase bị chặn?",
+    "questionEn": "In 30 seconds: why does SGLT stop absorbing glucose when the Na⁺/K⁺-ATPase is blocked?",
+    "answerVi": "Vì SGLT sống nhờ gradient Na⁺ do bơm tạo ra; bơm dừng thì Na⁺ trong tế bào tăng, gradient mất, glucose không còn lực kéo.",
+    "answerEn": "SGLT runs on the Na⁺ gradient built by the pump; with the pump blocked, intracellular Na⁺ rises, the gradient fades and nothing drags glucose in."
+  },
+  "quiz": [
+    {
+      "id": "bio-cell-transport-q1",
+      "difficulty": "easy",
+      "stemEn": "Which statement correctly describes one cycle of the Na⁺/K⁺-ATPase?",
+      "stemVi": "Phát biểu nào mô tả đúng một chu trình của Na⁺/K⁺-ATPase?",
+      "options": [
+        "2 Na⁺ out, 3 K⁺ in, 1 ATP hydrolysed",
+        "3 Na⁺ in, 2 K⁺ out, 1 ATP hydrolysed",
+        "3 Na⁺ out, 2 K⁺ in, 1 ATP hydrolysed",
+        "3 Na⁺ out, 3 K⁺ in, 1 ATP hydrolysed",
+        "3 Na⁺ out, 2 K⁺ in, no ATP required"
+      ],
+      "answer": "C",
+      "explanationVi": "Bơm đẩy 3 Na⁺ ra và đưa 2 K⁺ vào cho mỗi ATP, tạo ra một điện tích dương ròng đi ra ngoài.",
+      "explanationEn": "The pump exports 3 Na⁺ and imports 2 K⁺ per ATP, moving one net positive charge out.",
+      "distractorNotes": [
+        "Đảo tỉ lệ 3 và 2.",
+        "Đúng tỉ lệ nhưng sai chiều.",
+        "Đáp án đúng.",
+        "Trao đổi trung hòa điện, bỏ mất tính electrogenic.",
+        "Ngược gradient thì phải có năng lượng."
+      ],
+      "trapTag": "pump-direction",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "bio-cell-transport-q2",
+      "difficulty": "medium",
+      "stemEn": "A solute enters cells down its concentration gradient. The rate rises with concentration, then reaches a maximum. Blocking ATP synthesis has no immediate effect. By which mechanism does it enter?",
+      "stemVi": "Một chất đi vào tế bào xuôi gradient. Tốc độ tăng theo nồng độ rồi đạt cực đại. Chặn tổng hợp ATP không ảnh hưởng ngay. Chất đó vào bằng cơ chế nào?",
+      "options": [
+        "Facilitated diffusion through a carrier",
+        "Simple diffusion through the bilayer",
+        "Primary active transport",
+        "Secondary active transport",
+        "Phagocytosis"
+      ],
+      "answer": "A",
+      "explanationVi": "Bão hòa → có chất mang. Xuôi gradient và không cần ATP → thụ động. Kết hợp lại là khuếch tán tăng cường.",
+      "explanationEn": "Saturation means a carrier. Downhill and ATP-independent means passive. Together: facilitated diffusion.",
+      "distractorNotes": [
+        "Đáp án đúng.",
+        "Khuếch tán đơn giản không bão hòa.",
+        "Chủ động nguyên phát giảm ngay khi hết ATP và đi ngược gradient.",
+        "Chủ động thứ phát đi ngược gradient.",
+        "Thực bào dành cho hạt rắn và cần ATP."
+      ],
+      "trapTag": "protein-not-atp",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "bio-cell-transport-q3",
+      "difficulty": "medium",
+      "stemEn": "Human red blood cells and plant cells are placed in distilled water. What is the most likely outcome?",
+      "stemVi": "Cho hồng cầu người và tế bào thực vật vào nước cất. Kết quả nào có khả năng nhất?",
+      "options": [
+        "Both types burst",
+        "Red cells shrink; plant cells undergo plasmolysis",
+        "Neither type changes",
+        "Red cells burst; plant cells become turgid",
+        "Red cells become turgid; plant cells burst"
+      ],
+      "answer": "D",
+      "explanationVi": "Nước cất nhược trương nên nước vào cả hai. Hồng cầu không có thành nên vỡ; tế bào thực vật được thành cellulose giữ lại nên trương căng.",
+      "explanationEn": "Distilled water is hypotonic, so water enters both. Red cells have no wall and burst; the cellulose wall holds the plant cell, which becomes turgid.",
+      "distractorNotes": [
+        "Quên thành tế bào thực vật.",
+        "Đây là kết quả trong dung dịch ưu trương.",
+        "Chỉ đúng với dung dịch đẳng trương.",
+        "Đáp án đúng.",
+        "Đảo hai loại tế bào."
+      ],
+      "trapTag": "plant-wall",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "bio-cell-transport-q4",
+      "difficulty": "hard",
+      "stemEn": "Ouabain inhibits the Na⁺/K⁺-ATPase. What happens to glucose uptake by SGLT in intestinal cells some time after ouabain is added?",
+      "stemVi": "Ouabain ức chế Na⁺/K⁺-ATPase. Một thời gian sau khi thêm ouabain, sự hấp thu glucose qua SGLT ở tế bào ruột thay đổi thế nào?",
+      "options": [
+        "It increases because more ATP is available",
+        "It falls because the Na⁺ gradient dissipates",
+        "It is unchanged because SGLT does not hydrolyse ATP",
+        "It increases because intracellular Na⁺ rises",
+        "It reverses direction because SGLT is an antiporter"
+      ],
+      "answer": "B",
+      "explanationVi": "SGLT là đồng chuyển Na⁺–glucose. Khi bơm bị chặn, Na⁺ nội bào tăng, gradient Na⁺ giảm, glucose mất lực kéo.",
+      "explanationEn": "SGLT is a Na⁺–glucose symporter. With the pump blocked, intracellular Na⁺ rises, the gradient fades and glucose loses its driving force.",
+      "distractorNotes": [
+        "SGLT không dùng ATP trực tiếp, nên ATP dư không giúp gì.",
+        "Đáp án đúng.",
+        "Bẫy chính: đúng là SGLT không thủy phân ATP, nhưng nó phụ thuộc gián tiếp vào bơm.",
+        "Na⁺ nội bào tăng làm giảm, không làm tăng, lực kéo.",
+        "SGLT là symporter."
+      ],
+      "trapTag": "secondary-active",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "bio-cell-transport-q5",
+      "difficulty": "medium",
+      "stemEn": "Which of the following are found in BOTH a bacterium and a human liver cell?\n1. Ribosomes\n2. Peptidoglycan\n3. DNA\n4. Mitochondria",
+      "stemVi": "Thành phần nào có ở CẢ vi khuẩn và tế bào gan người?\n1. Ribosome\n2. Peptidoglycan\n3. DNA\n4. Ty thể",
+      "options": [
+        "1 only",
+        "1, 2 and 3 only",
+        "3 and 4 only",
+        "1, 3 and 4 only",
+        "1 and 3 only"
+      ],
+      "answer": "E",
+      "explanationVi": "Cả hai đều có ribosome (70S và 80S) và DNA. Peptidoglycan chỉ có ở vi khuẩn, ty thể chỉ có ở nhân thực.",
+      "explanationEn": "Both have ribosomes (70S and 80S) and DNA. Peptidoglycan is bacterial only; mitochondria are eukaryotic only.",
+      "distractorNotes": [
+        "Bỏ sót DNA.",
+        "Tế bào người không có peptidoglycan.",
+        "Vi khuẩn không có ty thể.",
+        "Vi khuẩn không có ty thể.",
+        "Đáp án đúng."
+      ],
+      "trapTag": "ribosome-both",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "bio-cell-transport-q6",
+      "difficulty": "medium",
+      "stemEn": "Fish adapted to very cold water would be expected to have cell membranes with a higher proportion of:",
+      "stemVi": "Cá thích nghi với nước rất lạnh được dự đoán có màng tế bào chứa tỉ lệ cao hơn của:",
+      "options": [
+        "saturated fatty acids",
+        "unsaturated fatty acids",
+        "longer fatty-acid tails",
+        "peptidoglycan",
+        "cellulose"
+      ],
+      "answer": "B",
+      "explanationVi": "Lạnh làm màng kém lỏng. Acid béo không bão hòa có nối đôi cis làm đuôi gập khúc, giữ màng lỏng.",
+      "explanationEn": "Cold lowers fluidity. Unsaturated fatty acids have cis double bonds that kink the tails and keep the membrane fluid.",
+      "distractorNotes": [
+        "Acid béo bão hòa xếp khít, làm màng cứng hơn.",
+        "Đáp án đúng.",
+        "Đuôi dài tăng tương tác, giảm độ lỏng.",
+        "Thuộc thành vi khuẩn.",
+        "Thuộc thành tế bào thực vật."
+      ],
+      "trapTag": "membrane-fluidity",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "bio-cell-transport-q7",
+      "difficulty": "easy",
+      "stemEn": "In which order does a secreted glycoprotein pass through the cell?",
+      "stemVi": "Một glycoprotein xuất bào đi qua tế bào theo thứ tự nào?",
+      "options": [
+        "Golgi → rough ER → secretory vesicle → plasma membrane",
+        "Smooth ER → Golgi → lysosome → plasma membrane",
+        "Rough ER → secretory vesicle → Golgi → plasma membrane",
+        "Rough ER → Golgi → secretory vesicle → plasma membrane",
+        "Nucleus → smooth ER → Golgi → plasma membrane"
+      ],
+      "answer": "D",
+      "explanationVi": "Protein tiết được tổng hợp ở RER, chỉnh sửa ở Golgi, đóng gói vào túi chế tiết rồi xuất bào.",
+      "explanationEn": "Secreted proteins are made at the RER, modified in the Golgi, packed into secretory vesicles and exported.",
+      "distractorNotes": [
+        "Đảo RER và Golgi.",
+        "SER làm lipid; lysosome là đích khác.",
+        "Túi chế tiết hình thành sau Golgi.",
+        "Đáp án đúng.",
+        "Nhân chỉ gửi mRNA; SER không dịch mã."
+      ],
+      "trapTag": "secretory-order",
+      "sourceTag": "IMAT-style original"
+    }
+  ]
+}

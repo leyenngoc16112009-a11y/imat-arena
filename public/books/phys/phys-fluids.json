@@ -1,0 +1,498 @@
+{
+  "schema": 1,
+  "id": "phys-fluids",
+  "subject": "phys",
+  "code": "PHYS-03",
+  "titleVi": "Cơ học chất lưu & Áp suất",
+  "titleEn": "Fluid Mechanics & Pressure",
+  "links": {
+    "labId": "physlab_fluid",
+    "videoLessonId": "phys-2-3"
+  },
+  "mentalModels": [
+    {
+      "titleVi": "Áp suất chỉ biết độ sâu",
+      "titleEn": "Pressure only knows depth",
+      "vi": "Trong một chất lỏng đứng yên và thông nhau, hai điểm cùng độ cao có cùng áp suất, dù bình rộng hay hẹp. Đừng để hình dạng bình đánh lừa.",
+      "en": "In a connected fluid at rest, two points at the same height have the same pressure, whatever the shape of the vessel. Ignore the shape.",
+      "chain": [
+        "Sâu hơn h",
+        "Cột chất lỏng nặng hơn",
+        "P tăng ρgh"
+      ]
+    },
+    {
+      "titleVi": "Lực đẩy bằng trọng lượng phần bị chiếm chỗ",
+      "titleEn": "Buoyancy equals the weight displaced",
+      "vi": "Chất lỏng không biết vật làm bằng gì. Nó chỉ đẩy lên bằng trọng lượng của **phần chất lỏng bị chiếm chỗ**.",
+      "en": "The fluid does not know what the object is made of. It pushes up with the weight of the **fluid displaced**.",
+      "chain": [
+        "Vật nổi",
+        "F đẩy = trọng lượng vật",
+        "Phần chìm = ρ vật / ρ chất lỏng"
+      ]
+    },
+    {
+      "titleVi": "Hẹp thì nhanh, nhanh thì áp suất thấp",
+      "titleEn": "Narrow is fast, fast is low pressure",
+      "vi": "Chất lỏng phải tăng tốc khi vào chỗ hẹp. Muốn tăng tốc thì áp suất phía sau phải lớn hơn phía trước. Vì vậy áp suất ở chỗ hẹp **thấp hơn**.",
+      "en": "Fluid must speed up to enter a narrow section. To speed up it needs higher pressure behind than ahead, so the pressure in the narrow part is **lower**.",
+      "chain": [
+        "A giảm",
+        "v tăng (liên tục)",
+        "P giảm (Bernoulli)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "titleVi": "Khối lượng riêng và áp suất thủy tĩnh",
+      "titleEn": "Density and hydrostatic pressure",
+      "vi": "$$\\rho = \\frac{m}{V}, \\qquad P = \\frac{F}{A}, \\qquad P = P_0 + \\rho g h$$\n\n- Đơn vị: $1\\text{ Pa} = 1\\text{ N/m}^2$; $1\\text{ atm} \\approx$ {{cloze:$10^5$ Pa}} $= 760$ mmHg.\n- Nước: $\\rho =$ {{cloze:$1000\\text{ kg/m}^3$}} $= 1\\text{ g/cm}^3$.\n- Cứ xuống sâu thêm khoảng {{cloze:10 m}} nước, áp suất tăng gần 1 atm.\n\n$P$ tuyệt đối gồm cả áp suất khí quyển $P_0$. **Áp suất dư** (gauge) chỉ là $\\rho g h$. Huyết áp 120/80 mmHg là áp suất dư.\n\n{{trap:Đề hỏi \"áp suất do nước gây ra\" thì không cộng P₀. Đề hỏi \"áp suất toàn phần\" thì phải cộng.}}",
+      "en": "$$\\rho = \\frac{m}{V}, \\qquad P = \\frac{F}{A}, \\qquad P = P_0 + \\rho g h$$\n\n- Units: $1\\text{ Pa} = 1\\text{ N/m}^2$; $1\\text{ atm} \\approx$ {{cloze:$10^5$ Pa}} $= 760$ mmHg.\n- Water: $\\rho =$ {{cloze:$1000\\text{ kg/m}^3$}} $= 1\\text{ g/cm}^3$.\n- Every extra {{cloze:10 m}} of water adds about 1 atm.\n\nAbsolute $P$ includes atmospheric pressure $P_0$. **Gauge pressure** is just $\\rho g h$. A blood pressure of 120/80 mmHg is a gauge pressure.\n\n{{trap:\"Pressure due to the water\" excludes P₀. \"Total pressure\" includes it.}}",
+      "examples": [
+        {
+          "titleVi": "Thợ lặn ở 30 m",
+          "titleEn": "Diver at 30 m",
+          "promptVi": "Tính áp suất toàn phần ở độ sâu 30 m trong nước ngọt (g ≈ 10 m/s²).",
+          "promptEn": "Find the total pressure 30 m down in fresh water (g ≈ 10 m/s²).",
+          "solutionVi": "$\\rho g h = 1000 \\times 10 \\times 30 = 3\\times10^5$ Pa. Cộng $P_0 = 10^5$ Pa: $P = 4\\times10^5$ Pa $\\approx 4$ atm.",
+          "solutionEn": "$\\rho g h = 1000 \\times 10 \\times 30 = 3\\times10^5$ Pa. Add $P_0 = 10^5$ Pa: $P = 4\\times10^5$ Pa $\\approx 4$ atm."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "titleVi": "Nguyên lí Pascal",
+      "titleEn": "Pascal's principle",
+      "vi": "Áp suất tác dụng lên chất lỏng kín được truyền {{cloze:nguyên vẹn}} đến mọi điểm.\n\n$$\\frac{F_1}{A_1} = \\frac{F_2}{A_2}$$\n\nVới pít-tông tròn, $A \\propto d^2$. Đường kính gấp 3 thì lực gấp {{cloze:9}}.\n\nMáy thủy lực nhân **lực** chứ không nhân **công**: thể tích dịch chuyển bằng nhau nên $A_1 d_1 = A_2 d_2$. Pít-tông lớn đi quãng đường {{cloze:ngắn hơn}}.",
+      "en": "Pressure applied to an enclosed fluid is transmitted {{cloze:undiminished}} to every point.\n\n$$\\frac{F_1}{A_1} = \\frac{F_2}{A_2}$$\n\nFor circular pistons $A \\propto d^2$. Three times the diameter gives {{cloze:9}} times the force.\n\nA hydraulic press multiplies **force**, not **work**: the volume moved is the same, so $A_1 d_1 = A_2 d_2$. The large piston moves a {{cloze:shorter}} distance."
+    },
+    {
+      "id": "s3",
+      "titleVi": "Nguyên lí Archimedes và sự nổi",
+      "titleEn": "Archimedes' principle and floating",
+      "vi": "$$F_B = \\rho_{\\text{lỏng}}\\, V_{\\text{chìm}}\\, g$$\n\n- **Nổi cân bằng**: $F_B = mg$ nên $\\dfrac{V_{\\text{chìm}}}{V} =$ {{cloze:$\\dfrac{\\rho_{\\text{vật}}}{\\rho_{\\text{lỏng}}}$}}.\n- **Chìm hoàn toàn**: trọng lượng biểu kiến $= mg - F_B$.\n- Vật chìm khi $\\rho_{\\text{vật}}$ {{cloze:lớn hơn}} $\\rho_{\\text{lỏng}}$.\n\nBăng có $\\rho \\approx 920\\text{ kg/m}^3$, nên trong nước ngọt khoảng {{cloze:92%}} thể tích nằm dưới mặt nước.\n\n{{trap:Khi vật đã chìm hoàn toàn, xuống sâu hơn không làm lực đẩy tăng (chất lỏng không nén được).}}",
+      "en": "$$F_B = \\rho_{\\text{fluid}}\\, V_{\\text{sub}}\\, g$$\n\n- **Floating in equilibrium**: $F_B = mg$, so $\\dfrac{V_{\\text{sub}}}{V} =$ {{cloze:$\\dfrac{\\rho_{\\text{object}}}{\\rho_{\\text{fluid}}}$}}.\n- **Fully submerged**: apparent weight $= mg - F_B$.\n- An object sinks when $\\rho_{\\text{object}}$ is {{cloze:greater than}} $\\rho_{\\text{fluid}}$.\n\nIce has $\\rho \\approx 920\\text{ kg/m}^3$, so in fresh water about {{cloze:92%}} of its volume lies below the surface.\n\n{{trap:Once an object is fully submerged, going deeper does not increase the buoyant force (incompressible fluid).}}",
+      "examples": [
+        {
+          "titleVi": "Tìm khối lượng riêng từ lực kế",
+          "titleEn": "Density from a spring balance",
+          "promptVi": "Vật nặng 6,0 N trong không khí và 4,0 N khi chìm hoàn toàn trong nước. Tính khối lượng riêng của vật.",
+          "promptEn": "An object weighs 6.0 N in air and 4.0 N fully submerged in water. Find its density.",
+          "solutionVi": "$F_B = 6{,}0 - 4{,}0 = 2{,}0$ N. $\\dfrac{\\rho_{\\text{vật}}}{\\rho_{\\text{nước}}} = \\dfrac{mg}{F_B} = \\dfrac{6{,}0}{2{,}0} = 3$. Vậy $\\rho = 3000\\text{ kg/m}^3$.",
+          "solutionEn": "$F_B = 6.0 - 4.0 = 2.0$ N. $\\dfrac{\\rho_{\\text{object}}}{\\rho_{\\text{water}}} = \\dfrac{mg}{F_B} = \\dfrac{6.0}{2.0} = 3$. So $\\rho = 3000\\text{ kg/m}^3$."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "titleVi": "Lưu lượng và phương trình liên tục",
+      "titleEn": "Flow rate and continuity",
+      "vi": "Với chất lỏng không nén được, lưu lượng thể tích không đổi dọc theo ống:\n\n$$Q = A_1 v_1 = A_2 v_2$$\n\nBán kính giảm một nửa → $A$ còn {{cloze:1/4}} → $v$ tăng {{cloze:4 lần}}.\n\nKhi ống chia nhánh, dùng **tổng tiết diện**. Mỗi mao mạch rất hẹp, nhưng tổng tiết diện mao mạch lớn nhất, nên máu chảy {{cloze:chậm nhất}} ở đó. Điều này giúp trao đổi chất.",
+      "en": "For an incompressible fluid the volume flow rate is constant along the pipe:\n\n$$Q = A_1 v_1 = A_2 v_2$$\n\nHalving the radius → $A$ becomes {{cloze:1/4}} → $v$ rises {{cloze:4 times}}.\n\nWhen a pipe branches, use the **total cross-section**. Each capillary is narrow, but their total cross-section is the largest, so blood flows {{cloze:slowest}} there, which helps exchange."
+    },
+    {
+      "id": "s5",
+      "titleVi": "Bernoulli và Poiseuille",
+      "titleEn": "Bernoulli and Poiseuille",
+      "vi": "Với chất lỏng lí tưởng (không nhớt, không nén, chảy ổn định), dọc theo một đường dòng:\n\n$$P + \\tfrac12\\rho v^2 + \\rho g h = \\text{hằng số}$$\n\nĐây là **bảo toàn năng lượng** trên một đơn vị thể tích. Ống nằm ngang: $v$ tăng thì $P$ {{cloze:giảm}}. Vận tốc nước chảy ra lỗ ở độ sâu $h$ (Torricelli): $v =$ {{cloze:$\\sqrt{2gh}$}}.\n\nChất lỏng **thật** có độ nhớt. Khi chảy tầng, định luật Poiseuille cho:\n\n$$Q = \\frac{\\pi\\, r^4\\, \\Delta P}{8\\,\\eta\\, L}$$\n\nBán kính mạch giảm một nửa, cùng $\\Delta P$: lưu lượng còn {{cloze:1/16}}.",
+      "en": "For an ideal fluid (non-viscous, incompressible, steady flow) along a streamline:\n\n$$P + \\tfrac12\\rho v^2 + \\rho g h = \\text{constant}$$\n\nThis is **energy conservation** per unit volume. In a horizontal pipe, when $v$ rises $P$ {{cloze:falls}}. Water leaves a hole at depth $h$ (Torricelli) at $v =$ {{cloze:$\\sqrt{2gh}$}}.\n\n**Real** fluids are viscous. For laminar flow Poiseuille's law gives:\n\n$$Q = \\frac{\\pi\\, r^4\\, \\Delta P}{8\\,\\eta\\, L}$$\n\nHalve the radius of a vessel at the same $\\Delta P$ and the flow drops to {{cloze:1/16}}.",
+      "examples": [
+        {
+          "titleVi": "Ống Venturi nằm ngang",
+          "titleEn": "Horizontal Venturi tube",
+          "promptVi": "Nước chảy 2 m/s trong ống có tiết diện 6 cm², rồi vào đoạn 2 cm². Áp suất giảm bao nhiêu?",
+          "promptEn": "Water flows at 2 m/s in a 6 cm² pipe and enters a 2 cm² section. By how much does the pressure drop?",
+          "solutionVi": "$v_2 = 2 \\times \\dfrac{6}{2} = 6$ m/s. $\\Delta P = \\tfrac12 \\times 1000 \\times (36 - 4) = 16\\,000$ Pa $= 16$ kPa.",
+          "solutionEn": "$v_2 = 2 \\times \\dfrac{6}{2} = 6$ m/s. $\\Delta P = \\tfrac12 \\times 1000 \\times (36 - 4) = 16\\,000$ Pa $= 16$ kPa."
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "termEn": "absolute pressure",
+      "termVi": "áp suất tuyệt đối",
+      "definitionVi": "Áp suất toàn phần, gồm cả áp suất khí quyển.",
+      "definitionEn": "Total pressure, including atmospheric pressure.",
+      "chapterRef": "phys-fluids#s1",
+      "ankiTag": "IMAT::Phys::Fluids::Pressure"
+    },
+    {
+      "termEn": "apparent weight",
+      "termVi": "trọng lượng biểu kiến",
+      "definitionVi": "Số chỉ lực kế khi vật ở trong chất lỏng: mg − lực đẩy.",
+      "definitionEn": "The balance reading in a fluid: mg minus the buoyant force.",
+      "chapterRef": "phys-fluids#s3",
+      "ankiTag": "IMAT::Phys::Fluids::Buoyancy"
+    },
+    {
+      "termEn": "buoyant force",
+      "termVi": "lực đẩy Archimedes",
+      "definitionVi": "Lực hướng lên bằng trọng lượng chất lỏng bị chiếm chỗ.",
+      "definitionEn": "Upward force equal to the weight of displaced fluid.",
+      "chapterRef": "phys-fluids#s3",
+      "ankiTag": "IMAT::Phys::Fluids::Buoyancy"
+    },
+    {
+      "termEn": "continuity equation",
+      "termVi": "phương trình liên tục",
+      "definitionVi": "A₁v₁ = A₂v₂ cho chất lỏng không nén được.",
+      "definitionEn": "A₁v₁ = A₂v₂ for an incompressible fluid.",
+      "chapterRef": "phys-fluids#s4",
+      "ankiTag": "IMAT::Phys::Fluids::Flow"
+    },
+    {
+      "termEn": "cross-sectional area",
+      "termVi": "tiết diện",
+      "definitionVi": "Diện tích mặt cắt vuông góc với dòng chảy.",
+      "definitionEn": "Area of the slice perpendicular to the flow.",
+      "chapterRef": "phys-fluids#s4",
+      "ankiTag": "IMAT::Phys::Fluids::Flow"
+    },
+    {
+      "termEn": "density",
+      "termVi": "khối lượng riêng",
+      "definitionVi": "Khối lượng trên một đơn vị thể tích.",
+      "definitionEn": "Mass per unit volume.",
+      "chapterRef": "phys-fluids#s1",
+      "ankiTag": "IMAT::Phys::Fluids::Pressure"
+    },
+    {
+      "termEn": "gauge pressure",
+      "termVi": "áp suất dư",
+      "definitionVi": "Áp suất vượt trên áp suất khí quyển.",
+      "definitionEn": "Pressure above atmospheric pressure.",
+      "chapterRef": "phys-fluids#s1",
+      "ankiTag": "IMAT::Phys::Fluids::Pressure"
+    },
+    {
+      "termEn": "hydraulic press",
+      "termVi": "máy ép thủy lực",
+      "definitionVi": "Thiết bị nhân lực nhờ nguyên lí Pascal.",
+      "definitionEn": "A device that multiplies force using Pascal's principle.",
+      "chapterRef": "phys-fluids#s2",
+      "ankiTag": "IMAT::Phys::Fluids::Pascal"
+    },
+    {
+      "termEn": "ideal fluid",
+      "termVi": "chất lỏng lí tưởng",
+      "definitionVi": "Chất lỏng không nhớt và không nén được.",
+      "definitionEn": "A fluid with no viscosity that cannot be compressed.",
+      "chapterRef": "phys-fluids#s5",
+      "ankiTag": "IMAT::Phys::Fluids::Bernoulli"
+    },
+    {
+      "termEn": "laminar flow",
+      "termVi": "chảy tầng",
+      "definitionVi": "Dòng chảy theo các lớp song song, không xoáy.",
+      "definitionEn": "Flow in smooth parallel layers without eddies.",
+      "chapterRef": "phys-fluids#s5",
+      "ankiTag": "IMAT::Phys::Fluids::Flow"
+    },
+    {
+      "termEn": "streamline",
+      "termVi": "đường dòng",
+      "definitionVi": "Đường đi của một phần tử chất lỏng trong dòng ổn định.",
+      "definitionEn": "The path of a fluid element in steady flow.",
+      "chapterRef": "phys-fluids#s5",
+      "ankiTag": "IMAT::Phys::Fluids::Bernoulli"
+    },
+    {
+      "termEn": "Venturi effect",
+      "termVi": "hiệu ứng Venturi",
+      "definitionVi": "Áp suất giảm tại chỗ ống hẹp do tốc độ tăng.",
+      "definitionEn": "The pressure drop in a constriction as the fluid speeds up.",
+      "chapterRef": "phys-fluids#s5",
+      "ankiTag": "IMAT::Phys::Fluids::Bernoulli"
+    },
+    {
+      "termEn": "viscosity",
+      "termVi": "độ nhớt",
+      "definitionVi": "Ma sát trong của chất lỏng, kí hiệu η, đơn vị Pa·s.",
+      "definitionEn": "Internal friction of a fluid, symbol η, unit Pa·s.",
+      "chapterRef": "phys-fluids#s5",
+      "ankiTag": "IMAT::Phys::Fluids::Flow"
+    },
+    {
+      "termEn": "volume flow rate",
+      "termVi": "lưu lượng thể tích",
+      "definitionVi": "Thể tích qua tiết diện mỗi giây: Q = Av.",
+      "definitionEn": "Volume passing a cross-section per second: Q = Av.",
+      "chapterRef": "phys-fluids#s4",
+      "ankiTag": "IMAT::Phys::Fluids::Flow"
+    }
+  ],
+  "patternsAndTraps": {
+    "patterns": [
+      {
+        "id": "p1",
+        "titleVi": "Chọn định luật trong 10 giây",
+        "titleEn": "Pick the law in 10 seconds",
+        "vi": "- Chất lỏng **đứng yên**, hỏi áp suất → P = P₀ + ρgh.\n- Hai **pít-tông** → Pascal.\n- Vật **nổi hoặc chìm** → Archimedes.\n- Ống đổi **tiết diện**, hỏi v → liên tục.\n- Cần cả **P và v** → liên tục rồi Bernoulli.\n- Mạch máu, độ **nhớt** → Poiseuille (r⁴).",
+        "en": "- Fluid **at rest**, asks for pressure → P = P₀ + ρgh.\n- Two **pistons** → Pascal.\n- Object **floats or sinks** → Archimedes.\n- Pipe changes **area**, asks for v → continuity.\n- Needs both **P and v** → continuity, then Bernoulli.\n- Blood vessels, **viscosity** → Poiseuille (r⁴)."
+      },
+      {
+        "id": "p2",
+        "titleVi": "Suy luận bằng tỉ lệ",
+        "titleEn": "Reason with ratios",
+        "vi": "Viết đại lượng cần tìm theo tỉ lệ rồi thay hệ số. Đường kính gấp 2 → A gấp 4 → v còn 1/4. Không cần thay số tuyệt đối.",
+        "en": "Write the target as a proportion, then insert factors. Diameter ×2 → A ×4 → v ×1/4. No absolute numbers needed."
+      }
+    ],
+    "traps": [
+      {
+        "id": "t1",
+        "titleVi": "Chỗ hẹp áp suất cao hơn?",
+        "titleEn": "Higher pressure in the narrow part?",
+        "vi": "Trực giác \"bị ép\" là sai. Với chất lỏng lí tưởng trong ống ngang, chỗ hẹp có v lớn và **P nhỏ**.",
+        "en": "The \"squeezed\" intuition is wrong. For an ideal fluid in a horizontal pipe, the narrow part has high v and **low P**."
+      },
+      {
+        "id": "t2",
+        "titleVi": "Đường kính thay cho diện tích",
+        "titleEn": "Diameter in place of area",
+        "vi": "Đề cho **đường kính** gấp 2 thì diện tích gấp 4. Đáp án \"gấp 2\" luôn có mặt.",
+        "en": "When the **diameter** doubles, area is ×4. The \"×2\" option is always there."
+      },
+      {
+        "id": "t3",
+        "titleVi": "Dùng khối lượng riêng của vật trong lực đẩy",
+        "titleEn": "Using the object’s density for buoyancy",
+        "vi": "Lực đẩy dùng khối lượng riêng của **chất lỏng** và thể tích **phần chìm**.",
+        "en": "Buoyancy uses the density of the **fluid** and the **submerged** volume."
+      },
+      {
+        "id": "t4",
+        "titleVi": "Bernoulli và Poiseuille lẫn nhau",
+        "titleEn": "Mixing Bernoulli and Poiseuille",
+        "vi": "Bernoulli: không nhớt, năng lượng bảo toàn. Poiseuille: có nhớt, áp suất giảm dọc ống dù tiết diện không đổi.",
+        "en": "Bernoulli: no viscosity, energy conserved. Poiseuille: viscous, pressure falls along the pipe even at constant area."
+      }
+    ],
+    "tables": [
+      {
+        "titleVi": "Bán kính giảm một nửa thì điều gì xảy ra?",
+        "titleEn": "What happens when the radius halves?",
+        "columns": [
+          "Đại lượng / Quantity",
+          "Phụ thuộc r / Depends on",
+          "Hệ số / Factor"
+        ],
+        "rows": [
+          [
+            "Tiết diện A / Area",
+            "r²",
+            "1/4"
+          ],
+          [
+            "Tốc độ v, cùng Q / Speed at same Q",
+            "1/r²",
+            "×4"
+          ],
+          [
+            "Động năng riêng ½ρv² / Kinetic term",
+            "1/r⁴",
+            "×16"
+          ],
+          [
+            "Lưu lượng Q, cùng ΔP / Flow at same ΔP",
+            "r⁴",
+            "1/16"
+          ],
+          [
+            "Sức cản / Resistance",
+            "1/r⁴",
+            "×16"
+          ]
+        ]
+      }
+    ]
+  },
+  "cheatsheet": [],
+  "feynman": {
+    "questionVi": "Trong 30 giây: vì sao áp suất giảm ở chỗ ống hẹp nằm ngang?",
+    "questionEn": "In 30 seconds: why does pressure drop in the narrow part of a horizontal pipe?",
+    "answerVi": "Vì lưu lượng không đổi nên chất lỏng phải tăng tốc khi vào chỗ hẹp; lực làm nó tăng tốc đến từ áp suất phía trước chỗ hẹp lớn hơn áp suất trong chỗ hẹp.",
+    "answerEn": "Flow rate is fixed, so the fluid must accelerate into the narrow part; the force that accelerates it comes from higher pressure upstream than inside the constriction."
+  },
+  "quiz": [
+    {
+      "id": "phys-fluids-q1",
+      "difficulty": "easy",
+      "stemEn": "What is the total pressure 20 m below the surface of a freshwater lake? (ρ = 1000 kg/m³, g = 10 m/s², atmospheric pressure = 1.0 × 10⁵ Pa)",
+      "stemVi": "Áp suất toàn phần ở độ sâu 20 m trong hồ nước ngọt là bao nhiêu? (ρ = 1000 kg/m³, g = 10 m/s², áp suất khí quyển = 1,0 × 10⁵ Pa)",
+      "options": [
+        "1.0 × 10⁵ Pa",
+        "2.0 × 10⁵ Pa",
+        "3.0 × 10⁵ Pa",
+        "2.0 × 10⁴ Pa",
+        "3.0 × 10⁶ Pa"
+      ],
+      "answer": "C",
+      "explanationVi": "ρgh = 1000 × 10 × 20 = 2,0 × 10⁵ Pa; cộng khí quyển được 3,0 × 10⁵ Pa.",
+      "explanationEn": "ρgh = 1000 × 10 × 20 = 2.0 × 10⁵ Pa; adding the atmosphere gives 3.0 × 10⁵ Pa.",
+      "distractorNotes": [
+        "Chỉ có khí quyển.",
+        "Quên cộng khí quyển.",
+        "Đáp án đúng.",
+        "Sai lũy thừa và quên khí quyển.",
+        "Sai lũy thừa 10."
+      ],
+      "trapTag": "gauge-vs-absolute",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "phys-fluids-q2",
+      "difficulty": "medium",
+      "stemEn": "In a hydraulic lift the small piston has diameter 4 cm and the large piston 20 cm. What force on the small piston balances a load of 5000 N?",
+      "stemVi": "Máy nâng thủy lực có pít-tông nhỏ đường kính 4 cm, pít-tông lớn 20 cm. Lực nào ở pít-tông nhỏ cân bằng tải 5000 N?",
+      "options": [
+        "200 N",
+        "250 N",
+        "1000 N",
+        "5000 N",
+        "125 000 N"
+      ],
+      "answer": "A",
+      "explanationVi": "Tỉ số đường kính 5 nên tỉ số diện tích 25. F = 5000/25 = 200 N.",
+      "explanationEn": "Diameter ratio 5 gives area ratio 25. F = 5000/25 = 200 N.",
+      "distractorNotes": [
+        "Đáp án đúng.",
+        "Chia cho 20.",
+        "Dùng tỉ số đường kính, quên bình phương.",
+        "Pascal nói áp suất bằng nhau, không phải lực.",
+        "Nhân thay vì chia."
+      ],
+      "trapTag": "diameter-squared",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "phys-fluids-q3",
+      "difficulty": "medium",
+      "stemEn": "A block floats in water with 3/4 of its volume submerged. It floats in liquid X with 5/6 of its volume submerged. What is the density of X? (water: 1000 kg/m³)",
+      "stemVi": "Một khối nổi trong nước với 3/4 thể tích chìm. Trong chất lỏng X nó chìm 5/6 thể tích. Khối lượng riêng của X? (nước: 1000 kg/m³)",
+      "options": [
+        "625 kg/m³",
+        "750 kg/m³",
+        "833 kg/m³",
+        "900 kg/m³",
+        "1111 kg/m³"
+      ],
+      "answer": "D",
+      "explanationVi": "ρ vật = 0,75 × 1000 = 750. Trong X: 750/ρX = 5/6 → ρX = 750 × 6/5 = 900 kg/m³.",
+      "explanationEn": "ρ block = 0.75 × 1000 = 750. In X: 750/ρX = 5/6 → ρX = 750 × 6/5 = 900 kg/m³.",
+      "distractorNotes": [
+        "Nhân với 5/6 thay vì chia.",
+        "Đây là khối lượng riêng của khối.",
+        "Lấy 5/6 × 1000, bỏ qua khối.",
+        "Đáp án đúng.",
+        "Đảo tỉ số; X phải nhẹ hơn nước vì khối chìm sâu hơn."
+      ],
+      "trapTag": "fluid-density",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "phys-fluids-q4",
+      "difficulty": "medium",
+      "stemEn": "Water flows through a horizontal pipe whose radius halves. Treating water as an ideal fluid, what happens in the narrow section?",
+      "stemVi": "Nước chảy qua ống nằm ngang có bán kính giảm một nửa. Coi nước là chất lỏng lí tưởng, điều gì xảy ra ở đoạn hẹp?",
+      "options": [
+        "Speed doubles, pressure falls",
+        "Speed quadruples, pressure rises",
+        "Speed is unchanged, pressure falls",
+        "Speed is quartered, pressure rises",
+        "Speed quadruples, pressure falls"
+      ],
+      "answer": "E",
+      "explanationVi": "A còn 1/4 nên v gấp 4. Theo Bernoulli ở cùng độ cao, v tăng thì P giảm.",
+      "explanationEn": "A becomes 1/4, so v is ×4. By Bernoulli at constant height, higher v means lower P.",
+      "distractorNotes": [
+        "Quên A ∝ r².",
+        "Tốc độ đúng nhưng áp suất sai chiều.",
+        "Trái phương trình liên tục.",
+        "Đảo cả hai.",
+        "Đáp án đúng."
+      ],
+      "trapTag": "narrow-pressure",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "phys-fluids-q5",
+      "difficulty": "hard",
+      "stemEn": "Water flows at 1 m/s in a horizontal pipe of cross-section 9 cm² and then enters a section of 3 cm². What is the drop in pressure? (ρ = 1000 kg/m³)",
+      "stemVi": "Nước chảy 1 m/s trong ống ngang tiết diện 9 cm² rồi vào đoạn 3 cm². Áp suất giảm bao nhiêu? (ρ = 1000 kg/m³)",
+      "options": [
+        "1000 Pa",
+        "4000 Pa",
+        "4500 Pa",
+        "8000 Pa",
+        "40 000 Pa"
+      ],
+      "answer": "B",
+      "explanationVi": "v₂ = 3 m/s. ΔP = ½ × 1000 × (9 − 1) = 4000 Pa.",
+      "explanationEn": "v₂ = 3 m/s. ΔP = ½ × 1000 × (9 − 1) = 4000 Pa.",
+      "distractorNotes": [
+        "Dùng hiệu v thay vì hiệu v².",
+        "Đáp án đúng.",
+        "Quên trừ v₁².",
+        "Quên hệ số ½.",
+        "Tính v₂ = 9 m/s: nhầm tỉ số tiết diện là bình phương."
+      ],
+      "trapTag": "bernoulli-v2",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "phys-fluids-q6",
+      "difficulty": "hard",
+      "stemEn": "The radius of an artery falls to half its original value. For laminar flow, by what factor must the pressure difference increase to keep the same flow rate?",
+      "stemVi": "Bán kính một động mạch giảm còn một nửa. Với chảy tầng, chênh lệch áp suất phải tăng bao nhiêu lần để giữ nguyên lưu lượng?",
+      "options": [
+        "2",
+        "4",
+        "8",
+        "16",
+        "32"
+      ],
+      "answer": "D",
+      "explanationVi": "Q ∝ r⁴ΔP. r còn 1/2 thì r⁴ còn 1/16, nên ΔP phải gấp 16.",
+      "explanationEn": "Q ∝ r⁴ΔP. Halving r makes r⁴ 1/16, so ΔP must be ×16.",
+      "distractorNotes": [
+        "Coi Q ∝ r.",
+        "Coi Q ∝ r² (nhầm với liên tục).",
+        "Coi Q ∝ r³.",
+        "Đáp án đúng.",
+        "Coi Q ∝ r⁵."
+      ],
+      "trapTag": "poiseuille-r4",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "phys-fluids-q7",
+      "difficulty": "medium",
+      "stemEn": "A solid metal ball hangs from a spring balance and is fully submerged in water. It is then lowered 2 m deeper without touching the bottom. What happens to the reading?",
+      "stemVi": "Quả cầu kim loại đặc treo vào lực kế, chìm hoàn toàn trong nước, rồi được hạ sâu thêm 2 m mà không chạm đáy. Số chỉ lực kế thay đổi thế nào?",
+      "options": [
+        "It decreases because pressure increases",
+        "It increases because pressure increases",
+        "It does not change",
+        "It falls to zero",
+        "It doubles"
+      ],
+      "answer": "C",
+      "explanationVi": "Lực đẩy chỉ phụ thuộc thể tích chìm và khối lượng riêng của nước, cả hai không đổi. Áp suất tăng đều ở mặt trên và mặt dưới.",
+      "explanationEn": "Buoyancy depends only on submerged volume and water density, and both are unchanged. Pressure rises equally on the top and bottom.",
+      "distractorNotes": [
+        "Áp suất tăng nhưng chênh lệch trên–dưới không đổi.",
+        "Tương tự, sai chiều.",
+        "Đáp án đúng.",
+        "Chỉ xảy ra khi vật nổi.",
+        "Không có cơ sở."
+      ],
+      "trapTag": "depth-buoyancy",
+      "sourceTag": "IMAT-style original"
+    }
+  ]
+}

@@ -1,0 +1,507 @@
+{
+  "schema": 1,
+  "id": "chem-acid-base-buffer",
+  "subject": "chem",
+  "code": "CHEM-03",
+  "titleVi": "Axit, Bazơ, Dung dịch đệm & pH",
+  "titleEn": "Acids, Bases, Buffers & pH",
+  "links": {
+    "labId": "chem_titration",
+    "videoLessonId": "chem-3-2"
+  },
+  "mentalModels": [
+    {
+      "titleVi": "pH là thước đo lũy thừa",
+      "titleEn": "pH is a ruler of powers",
+      "vi": "Mỗi bậc pH là **10 lần** $[\\text{H}^+]$. Từ pH 3 lên pH 5 là giảm 100 lần, không phải 2 lần.",
+      "en": "Each pH unit is a **factor of 10** in $[\\text{H}^+]$. Going from pH 3 to pH 5 is a 100-fold drop, not 2-fold.",
+      "chain": [
+        "pH tăng 1",
+        "[H⁺] giảm 10 lần",
+        "[OH⁻] tăng 10 lần"
+      ]
+    },
+    {
+      "titleVi": "Mạnh khác với đặc",
+      "titleEn": "Strong is not concentrated",
+      "vi": "\"Mạnh\" nói về **mức phân li**; \"đặc\" nói về **số mol trong một lít**. HCl 0,001 M là axit mạnh nhưng loãng. $\\text{CH}_3\\text{COOH}$ 5 M là axit yếu nhưng đặc.",
+      "en": "\"Strong\" describes **how far it ionises**; \"concentrated\" describes **moles per litre**. 0.001 M HCl is strong but dilute. 5 M $\\text{CH}_3\\text{COOH}$ is weak but concentrated."
+    },
+    {
+      "titleVi": "Dung dịch đệm là hai thùng chứa",
+      "titleEn": "A buffer is two tanks",
+      "vi": "Thùng $\\text{A}^-$ nuốt $\\text{H}^+$ thêm vào, thùng HA nuốt $\\text{OH}^-$ thêm vào. pH chỉ phụ thuộc **tỉ số** hai thùng; độ lớn của thùng quyết định **dung lượng đệm**.",
+      "en": "The $\\text{A}^-$ tank absorbs added $\\text{H}^+$; the HA tank absorbs added $\\text{OH}^-$. pH depends only on the **ratio** of the tanks; their size sets the **buffer capacity**.",
+      "chain": [
+        "Thêm H⁺",
+        "A⁻ + H⁺ → HA",
+        "Tỉ số A⁻/HA giảm nhẹ",
+        "pH giảm rất ít"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "titleVi": "Định nghĩa và cặp axit – bazơ liên hợp",
+      "titleEn": "Definitions and conjugate pairs",
+      "vi": "- **Arrhenius**: axit cho $\\text{H}^+$ trong nước, bazơ cho $\\text{OH}^-$.\n- **Brønsted–Lowry**: axit {{cloze:cho proton}}, bazơ {{cloze:nhận proton}}.\n- **Lewis**: axit {{cloze:nhận cặp electron}}, bazơ cho cặp electron.\n\nTrong $\\text{NH}_3 + \\text{H}_2\\text{O} \\rightleftharpoons \\text{NH}_4^+ + \\text{OH}^-$, nước là axit và $\\text{NH}_4^+$ là axit liên hợp của $\\text{NH}_3$. Hai chất trong một cặp liên hợp chỉ khác nhau **một** $\\text{H}^+$.\n\nAxit càng mạnh thì bazơ liên hợp càng {{cloze:yếu}}: $K_a \\times K_b = K_w = 10^{-14}$ ở $25^\\circ\\text{C}$.",
+      "en": "- **Arrhenius**: acids give $\\text{H}^+$ in water, bases give $\\text{OH}^-$.\n- **Brønsted–Lowry**: an acid {{cloze:donates a proton}}, a base {{cloze:accepts a proton}}.\n- **Lewis**: an acid {{cloze:accepts an electron pair}}, a base donates one.\n\nIn $\\text{NH}_3 + \\text{H}_2\\text{O} \\rightleftharpoons \\text{NH}_4^+ + \\text{OH}^-$ water is the acid and $\\text{NH}_4^+$ is the conjugate acid of $\\text{NH}_3$. Members of a conjugate pair differ by exactly **one** $\\text{H}^+$.\n\nThe stronger the acid, the {{cloze:weaker}} its conjugate base: $K_a \\times K_b = K_w = 10^{-14}$ at $25^\\circ\\text{C}$."
+    },
+    {
+      "id": "s2",
+      "titleVi": "pH của axit mạnh và bazơ mạnh",
+      "titleEn": "pH of strong acids and bases",
+      "vi": "Axit mạnh phân li hoàn toàn: HCl, HBr, HI, $\\text{HNO}_3$, $\\text{HClO}_4$, $\\text{H}_2\\text{SO}_4$ (nấc 1).\n\n$$\\text{pH} = -\\log_{10}[\\text{H}^+], \\qquad \\text{pH} + \\text{pOH} = 14 \\ (25^\\circ\\text{C})$$\n\nVới $[\\text{H}^+] = a \\times 10^{-n}$: $\\text{pH} = n - \\log_{10} a$. Ví dụ $2\\times10^{-3}$ M cho $\\text{pH} = 3 - 0{,}30 =$ {{cloze:2,70}}.\n\nVới bazơ, tính pOH trước. $\\text{Ba(OH)}_2$ 0,005 M cho $[\\text{OH}^-] =$ {{cloze:0,010 M}}, pOH = 2, pH = 12.\n\n{{trap:Pha loãng axit mạnh nhiều lần thì pH tiến tới 7 chứ không vượt qua 7. HCl 10⁻⁸ M có pH khoảng 6,98.}}",
+      "en": "Strong acids ionise completely: HCl, HBr, HI, $\\text{HNO}_3$, $\\text{HClO}_4$, $\\text{H}_2\\text{SO}_4$ (first step).\n\n$$\\text{pH} = -\\log_{10}[\\text{H}^+], \\qquad \\text{pH} + \\text{pOH} = 14 \\ (25^\\circ\\text{C})$$\n\nFor $[\\text{H}^+] = a \\times 10^{-n}$: $\\text{pH} = n - \\log_{10} a$. For example $2\\times10^{-3}$ M gives $\\text{pH} = 3 - 0.30 =$ {{cloze:2.70}}.\n\nFor a base, find pOH first. 0.005 M $\\text{Ba(OH)}_2$ gives $[\\text{OH}^-] =$ {{cloze:0.010 M}}, pOH = 2, pH = 12.\n\n{{trap:Diluting a strong acid again and again brings pH towards 7, never past it. 10⁻⁸ M HCl has a pH of about 6.98.}}",
+      "examples": [
+        {
+          "titleVi": "Trộn axit và bazơ mạnh",
+          "titleEn": "Mixing strong acid and base",
+          "promptVi": "Trộn 60 mL HCl 0,10 M với 40 mL NaOH 0,10 M. Tính pH.",
+          "promptEn": "Mix 60 mL of 0.10 M HCl with 40 mL of 0.10 M NaOH. Find the pH.",
+          "solutionVi": "$n(\\text{H}^+) = 6{,}0$ mmol, $n(\\text{OH}^-) = 4{,}0$ mmol → dư 2,0 mmol $\\text{H}^+$ trong 100 mL. $[\\text{H}^+] = 0{,}020$ M $= 2\\times10^{-2}$, nên $\\text{pH} = 2 - 0{,}30 = 1{,}70$.",
+          "solutionEn": "$n(\\text{H}^+) = 6.0$ mmol, $n(\\text{OH}^-) = 4.0$ mmol → 2.0 mmol $\\text{H}^+$ left in 100 mL. $[\\text{H}^+] = 0.020$ M $= 2\\times10^{-2}$, so $\\text{pH} = 2 - 0.30 = 1.70$."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "titleVi": "Axit yếu và thủy phân muối",
+      "titleEn": "Weak acids and salt hydrolysis",
+      "vi": "Axit yếu chỉ phân li một phần:\n\n$$K_a = \\frac{[\\text{H}^+][\\text{A}^-]}{[\\text{HA}]}, \\qquad [\\text{H}^+] \\approx \\sqrt{K_a\\,C}$$\n\nCông thức gần đúng dùng được khi độ phân li dưới khoảng 5%. $K_a$ càng lớn, $\\text{p}K_a$ càng {{cloze:nhỏ}}, axit càng mạnh.\n\n**Muối** đổi pH khi có ion liên hợp của chất yếu:\n- axit mạnh + bazơ mạnh (NaCl): {{cloze:trung tính}};\n- axit yếu + bazơ mạnh ($\\text{CH}_3\\text{COONa}$): {{cloze:bazơ}};\n- axit mạnh + bazơ yếu ($\\text{NH}_4\\text{Cl}$): {{cloze:axit}}.",
+      "en": "A weak acid ionises only partly:\n\n$$K_a = \\frac{[\\text{H}^+][\\text{A}^-]}{[\\text{HA}]}, \\qquad [\\text{H}^+] \\approx \\sqrt{K_a\\,C}$$\n\nThe approximation holds when ionisation is below about 5%. A larger $K_a$ means a {{cloze:smaller}} $\\text{p}K_a$ and a stronger acid.\n\n**Salts** shift pH when they carry the conjugate ion of a weak species:\n- strong acid + strong base (NaCl): {{cloze:neutral}};\n- weak acid + strong base ($\\text{CH}_3\\text{COONa}$): {{cloze:basic}};\n- strong acid + weak base ($\\text{NH}_4\\text{Cl}$): {{cloze:acidic}}.",
+      "examples": [
+        {
+          "titleVi": "Căn bậc hai không cần máy tính",
+          "titleEn": "Square root without a calculator",
+          "promptVi": "Tính pH của HA 0,10 M với $K_a = 1{,}0\\times10^{-5}$.",
+          "promptEn": "Find the pH of 0.10 M HA with $K_a = 1.0\\times10^{-5}$.",
+          "solutionVi": "$[\\text{H}^+] \\approx \\sqrt{10^{-5}\\times10^{-1}} = 10^{-3}$ → pH = 3. Kiểm tra: $10^{-3}/0{,}10 = 1\\%$, dưới 5% nên dùng được.",
+          "solutionEn": "$[\\text{H}^+] \\approx \\sqrt{10^{-5}\\times10^{-1}} = 10^{-3}$ → pH = 3. Check: $10^{-3}/0.10 = 1\\%$, below 5%, so the approximation is valid."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "titleVi": "Dung dịch đệm và Henderson–Hasselbalch",
+      "titleEn": "Buffers and Henderson–Hasselbalch",
+      "vi": "Dung dịch đệm gồm axit yếu và {{cloze:bazơ liên hợp}} của nó (hoặc bazơ yếu và axit liên hợp) với lượng đáng kể của cả hai.\n\n$$\\text{pH} = \\text{p}K_a + \\log_{10}\\frac{[\\text{A}^-]}{[\\text{HA}]}$$\n\n- $[\\text{A}^-] = [\\text{HA}]$ → $\\text{pH} =$ {{cloze:$\\text{p}K_a$}}, dung lượng đệm lớn nhất.\n- Vùng đệm hữu hiệu: $\\text{p}K_a \\pm 1$.\n- Pha loãng đệm: tỉ số không đổi nên pH gần như {{cloze:không đổi}}, nhưng dung lượng đệm giảm.\n\n**Máu** dùng hệ $\\text{HCO}_3^-/\\text{CO}_2$ với tỉ số khoảng 20 : 1. $\\text{p}K_a' = 6{,}1$ nên $\\text{pH} = 6{,}1 + \\log 20 = 6{,}1 + 1{,}3 = 7{,}4$.",
+      "en": "A buffer contains a weak acid and its {{cloze:conjugate base}} (or a weak base and its conjugate acid), with a substantial amount of both.\n\n$$\\text{pH} = \\text{p}K_a + \\log_{10}\\frac{[\\text{A}^-]}{[\\text{HA}]}$$\n\n- $[\\text{A}^-] = [\\text{HA}]$ → $\\text{pH} =$ {{cloze:$\\text{p}K_a$}}, maximum buffer capacity.\n- Useful range: $\\text{p}K_a \\pm 1$.\n- Diluting a buffer leaves the ratio, and so the pH, almost {{cloze:unchanged}}, but lowers its capacity.\n\n**Blood** uses $\\text{HCO}_3^-/\\text{CO}_2$ at a ratio of about 20 : 1. With $\\text{p}K_a' = 6.1$, $\\text{pH} = 6.1 + \\log 20 = 6.1 + 1.3 = 7.4$.",
+      "examples": [
+        {
+          "titleVi": "Thêm axit mạnh vào đệm",
+          "titleEn": "Adding strong acid to a buffer",
+          "promptVi": "Đệm chứa 0,30 mol $\\text{A}^-$ và 0,30 mol HA, $\\text{p}K_a = 4{,}75$. Thêm 0,10 mol HCl. pH mới?",
+          "promptEn": "A buffer holds 0.30 mol $\\text{A}^-$ and 0.30 mol HA, $\\text{p}K_a = 4.75$. Add 0.10 mol HCl. New pH?",
+          "solutionVi": "$\\text{A}^- + \\text{H}^+ \\to \\text{HA}$: $\\text{A}^- = 0{,}20$, HA $= 0{,}40$. $\\text{pH} = 4{,}75 + \\log(0{,}5) = 4{,}75 - 0{,}30 = 4{,}45$. Cùng lượng HCl trong 1 L nước tinh khiết cho pH = 1.",
+          "solutionEn": "$\\text{A}^- + \\text{H}^+ \\to \\text{HA}$: $\\text{A}^- = 0.20$, HA $= 0.40$. $\\text{pH} = 4.75 + \\log(0.5) = 4.75 - 0.30 = 4.45$. The same HCl in 1 L of pure water gives pH = 1."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "titleVi": "Chuẩn độ và chỉ thị",
+      "titleEn": "Titrations and indicators",
+      "vi": "Tại **điểm tương đương**, số mol $\\text{H}^+$ và $\\text{OH}^-$ phản ứng vừa đủ: $n_a C_a V_a = n_b C_b V_b$ ($n$ là số proton hoặc $\\text{OH}^-$ mỗi phân tử).\n\n| Chuẩn độ | pH tại điểm tương đương | Chỉ thị phù hợp |\n|---|---|---|\n| Axit mạnh + bazơ mạnh | 7 | methyl da cam hoặc phenolphthalein |\n| Axit yếu + bazơ mạnh | > 7 | phenolphthalein (khoảng 8,2–10) |\n| Axit mạnh + bazơ yếu | < 7 | methyl da cam (khoảng 3,1–4,4) |\n\nTại **điểm nửa tương đương** của axit yếu, $[\\text{A}^-] = [\\text{HA}]$ nên $\\text{pH} =$ {{cloze:$\\text{p}K_a$}}. Đây là cách đọc $\\text{p}K_a$ trực tiếp từ đồ thị.\n\n{{trap:Điểm tương đương không phải lúc nào cũng có pH = 7.}}",
+      "en": "At the **equivalence point** $\\text{H}^+$ and $\\text{OH}^-$ have reacted exactly: $n_a C_a V_a = n_b C_b V_b$ ($n$ is protons or $\\text{OH}^-$ per formula unit).\n\n| Titration | pH at equivalence | Suitable indicator |\n|---|---|---|\n| Strong acid + strong base | 7 | methyl orange or phenolphthalein |\n| Weak acid + strong base | > 7 | phenolphthalein (about 8.2–10) |\n| Strong acid + weak base | < 7 | methyl orange (about 3.1–4.4) |\n\nAt the **half-equivalence point** of a weak acid $[\\text{A}^-] = [\\text{HA}]$, so $\\text{pH} =$ {{cloze:$\\text{p}K_a$}}. This lets you read $\\text{p}K_a$ straight off the curve.\n\n{{trap:The equivalence point is not always at pH 7.}}"
+    }
+  ],
+  "glossary": [
+    {
+      "termEn": "amphoteric",
+      "termVi": "lưỡng tính",
+      "definitionVi": "Có thể phản ứng như axit hoặc như bazơ, ví dụ H₂O, HCO₃⁻, Al(OH)₃.",
+      "definitionEn": "Able to react as an acid or as a base, e.g. H₂O, HCO₃⁻, Al(OH)₃.",
+      "chapterRef": "chem-acid-base-buffer#s1",
+      "ankiTag": "IMAT::Chem::AcidBase::Definitions"
+    },
+    {
+      "termEn": "Brønsted–Lowry acid",
+      "termVi": "axit Brønsted–Lowry",
+      "definitionVi": "Chất cho proton.",
+      "definitionEn": "A proton donor.",
+      "chapterRef": "chem-acid-base-buffer#s1",
+      "ankiTag": "IMAT::Chem::AcidBase::Definitions"
+    },
+    {
+      "termEn": "buffer",
+      "termVi": "dung dịch đệm",
+      "definitionVi": "Dung dịch chống lại thay đổi pH khi thêm ít axit hoặc bazơ.",
+      "definitionEn": "A solution that resists pH change when a little acid or base is added.",
+      "chapterRef": "chem-acid-base-buffer#s4",
+      "ankiTag": "IMAT::Chem::AcidBase::Buffers"
+    },
+    {
+      "termEn": "buffer capacity",
+      "termVi": "dung lượng đệm",
+      "definitionVi": "Lượng axit hoặc bazơ mà đệm chịu được trước khi pH đổi đáng kể.",
+      "definitionEn": "How much acid or base a buffer can take before pH shifts markedly.",
+      "chapterRef": "chem-acid-base-buffer#s4",
+      "ankiTag": "IMAT::Chem::AcidBase::Buffers"
+    },
+    {
+      "termEn": "conjugate base",
+      "termVi": "bazơ liên hợp",
+      "definitionVi": "Phần còn lại sau khi axit mất một proton.",
+      "definitionEn": "What is left after an acid loses one proton.",
+      "chapterRef": "chem-acid-base-buffer#s1",
+      "ankiTag": "IMAT::Chem::AcidBase::Definitions"
+    },
+    {
+      "termEn": "degree of ionisation",
+      "termVi": "độ phân li",
+      "definitionVi": "Tỉ lệ phân tử đã phân li thành ion.",
+      "definitionEn": "The fraction of molecules that have ionised.",
+      "chapterRef": "chem-acid-base-buffer#s3",
+      "ankiTag": "IMAT::Chem::AcidBase::WeakAcids"
+    },
+    {
+      "termEn": "end point",
+      "termVi": "điểm cuối",
+      "definitionVi": "Thời điểm chỉ thị đổi màu; nên gần điểm tương đương.",
+      "definitionEn": "The moment the indicator changes colour; it should lie close to equivalence.",
+      "chapterRef": "chem-acid-base-buffer#s5",
+      "ankiTag": "IMAT::Chem::AcidBase::Titration"
+    },
+    {
+      "termEn": "equivalence point",
+      "termVi": "điểm tương đương",
+      "definitionVi": "Thời điểm axit và bazơ đã phản ứng vừa đủ theo hệ số.",
+      "definitionEn": "The point at which acid and base have reacted in exact stoichiometric amounts.",
+      "chapterRef": "chem-acid-base-buffer#s5",
+      "ankiTag": "IMAT::Chem::AcidBase::Titration"
+    },
+    {
+      "termEn": "half-equivalence point",
+      "termVi": "điểm nửa tương đương",
+      "definitionVi": "Đã trung hòa một nửa axit yếu; pH = pKa.",
+      "definitionEn": "Half of the weak acid is neutralised; pH = pKa.",
+      "chapterRef": "chem-acid-base-buffer#s5",
+      "ankiTag": "IMAT::Chem::AcidBase::Titration"
+    },
+    {
+      "termEn": "Lewis acid",
+      "termVi": "axit Lewis",
+      "definitionVi": "Chất nhận cặp electron, ví dụ BF₃, AlCl₃.",
+      "definitionEn": "An electron-pair acceptor, e.g. BF₃, AlCl₃.",
+      "chapterRef": "chem-acid-base-buffer#s1",
+      "ankiTag": "IMAT::Chem::AcidBase::Definitions"
+    },
+    {
+      "termEn": "monoprotic",
+      "termVi": "đơn chức (một proton)",
+      "definitionVi": "Axit cho một proton mỗi phân tử.",
+      "definitionEn": "An acid that gives one proton per molecule.",
+      "chapterRef": "chem-acid-base-buffer#s2",
+      "ankiTag": "IMAT::Chem::AcidBase::StrongAcids"
+    },
+    {
+      "termEn": "neutralisation",
+      "termVi": "phản ứng trung hòa",
+      "definitionVi": "Axit và bazơ tạo muối và nước.",
+      "definitionEn": "Acid and base form a salt and water.",
+      "chapterRef": "chem-acid-base-buffer#s5",
+      "ankiTag": "IMAT::Chem::AcidBase::Titration"
+    },
+    {
+      "termEn": "pKa",
+      "termVi": "pKa",
+      "definitionVi": "−log₁₀Ka; càng nhỏ thì axit càng mạnh.",
+      "definitionEn": "−log₁₀Ka; the smaller it is, the stronger the acid.",
+      "chapterRef": "chem-acid-base-buffer#s3",
+      "ankiTag": "IMAT::Chem::AcidBase::WeakAcids"
+    },
+    {
+      "termEn": "salt hydrolysis",
+      "termVi": "thủy phân muối",
+      "definitionVi": "Ion của muối phản ứng với nước làm pH khác 7.",
+      "definitionEn": "Ions of a salt react with water and move pH away from 7.",
+      "chapterRef": "chem-acid-base-buffer#s3",
+      "ankiTag": "IMAT::Chem::AcidBase::Salts"
+    },
+    {
+      "termEn": "strong acid",
+      "termVi": "axit mạnh",
+      "definitionVi": "Axit phân li gần như hoàn toàn trong nước.",
+      "definitionEn": "An acid that ionises almost completely in water.",
+      "chapterRef": "chem-acid-base-buffer#s2",
+      "ankiTag": "IMAT::Chem::AcidBase::StrongAcids"
+    }
+  ],
+  "patternsAndTraps": {
+    "patterns": [
+      {
+        "id": "p1",
+        "titleVi": "Quy trình tính pH trong 4 bước",
+        "titleEn": "Four-step pH routine",
+        "vi": "1. Phân loại: axit mạnh, axit yếu, đệm hay muối?\n2. Có phản ứng trung hòa không? Tính theo **số mol** trước.\n3. Chọn công thức: [H⁺] = C; [H⁺] ≈ √(Ka·C); hoặc Henderson–Hasselbalch.\n4. Kiểm tra hợp lí: bazơ phải có pH > 7.",
+        "en": "1. Classify: strong acid, weak acid, buffer or salt?\n2. Does neutralisation occur? Work in **moles** first.\n3. Pick the formula: [H⁺] = C; [H⁺] ≈ √(Ka·C); or Henderson–Hasselbalch.\n4. Sanity check: a base must have pH > 7."
+      },
+      {
+        "id": "p2",
+        "titleVi": "Nhận diện đệm sau phản ứng",
+        "titleEn": "Spot the hidden buffer",
+        "vi": "Axit yếu **dư** + bazơ mạnh thiếu → đệm. Axit mạnh dư + bazơ mạnh → không phải đệm. Axit yếu + lượng bazơ mạnh vừa đủ → chỉ còn muối, không phải đệm.",
+        "en": "Weak acid in **excess** + limited strong base → buffer. Excess strong acid + strong base → not a buffer. Weak acid + exactly enough strong base → only salt, not a buffer."
+      }
+    ],
+    "traps": [
+      {
+        "id": "t1",
+        "titleVi": "Quên hệ số OH⁻ và H⁺",
+        "titleEn": "Forgetting the OH⁻ or H⁺ count",
+        "vi": "$\\text{Ca(OH)}_2$ và $\\text{Ba(OH)}_2$ cho **2** $\\text{OH}^-$. Đáp án nhiễu thường là pH tính với 1 $\\text{OH}^-$, lệch 0,30.",
+        "en": "$\\text{Ca(OH)}_2$ and $\\text{Ba(OH)}_2$ give **2** $\\text{OH}^-$. The distractor is usually the pH with one $\\text{OH}^-$, off by 0.30."
+      },
+      {
+        "id": "t2",
+        "titleVi": "Dùng nồng độ trước khi trộn",
+        "titleEn": "Using pre-mix concentrations",
+        "vi": "Sau khi trộn, thể tích là **tổng**. Luôn đổi sang mol, trừ, rồi chia cho thể tích mới.",
+        "en": "After mixing, the volume is the **sum**. Convert to moles, subtract, then divide by the new volume."
+      },
+      {
+        "id": "t3",
+        "titleVi": "Đảo tỉ số trong Henderson–Hasselbalch",
+        "titleEn": "Flipping the ratio",
+        "vi": "Bazơ nằm trên: $[\\text{A}^-]/[\\text{HA}]$. Nhiều bazơ hơn → pH > $\\text{p}K_a$. Dùng câu này để tự kiểm tra dấu.",
+        "en": "Base goes on top: $[\\text{A}^-]/[\\text{HA}]$. More base → pH > $\\text{p}K_a$. Use that line to check the sign."
+      },
+      {
+        "id": "t4",
+        "titleVi": "Cùng thể tích chuẩn độ dù axit yếu",
+        "titleEn": "Weak acids need the same titre",
+        "vi": "25 mL HCl 0,1 M và 25 mL CH₃COOH 0,1 M cần **cùng** lượng NaOH. Độ mạnh đổi hình dạng đường cong, không đổi thể tích tương đương.",
+        "en": "25 mL of 0.1 M HCl and 25 mL of 0.1 M CH₃COOH need the **same** NaOH. Strength changes the curve, not the equivalence volume."
+      }
+    ],
+    "tables": [
+      {
+        "titleVi": "Axit mạnh và axit yếu cùng nồng độ 0,1 M",
+        "titleEn": "Strong vs weak acid at the same 0.1 M",
+        "columns": [
+          "Tiêu chí / Property",
+          "HCl 0.1 M",
+          "CH₃COOH 0.1 M"
+        ],
+        "rows": [
+          [
+            "pH",
+            "1",
+            "≈ 2.9"
+          ],
+          [
+            "Độ phân li / Ionisation",
+            "≈ 100%",
+            "≈ 1.3%"
+          ],
+          [
+            "Dẫn điện / Conductivity",
+            "Cao",
+            "Thấp"
+          ],
+          [
+            "Tốc độ đầu với Mg / Initial rate with Mg",
+            "Nhanh",
+            "Chậm"
+          ],
+          [
+            "NaOH cần để trung hòa / NaOH needed",
+            "Như nhau",
+            "Như nhau"
+          ],
+          [
+            "Tổng H₂ sinh ra / Total H₂ (excess Mg)",
+            "Như nhau",
+            "Như nhau"
+          ]
+        ]
+      }
+    ]
+  },
+  "cheatsheet": [],
+  "feynman": {
+    "questionVi": "Trong 30 giây: vì sao pha loãng dung dịch đệm 10 lần gần như không đổi pH?",
+    "questionEn": "In 30 seconds: why does diluting a buffer 10-fold barely change its pH?",
+    "answerVi": "Vì pH chỉ phụ thuộc tỉ số bazơ/axit; pha loãng giảm cả hai như nhau nên tỉ số giữ nguyên, chỉ có dung lượng đệm giảm.",
+    "answerEn": "pH depends only on the base/acid ratio; dilution lowers both equally, so the ratio stays the same and only the capacity falls."
+  },
+  "quiz": [
+    {
+      "id": "chem-acid-base-buffer-q1",
+      "difficulty": "easy",
+      "stemEn": "What is the pH of 0.0050 M Ba(OH)₂ at 25 °C, assuming complete dissociation?",
+      "stemVi": "pH của Ba(OH)₂ 0,0050 M ở 25 °C là bao nhiêu (phân li hoàn toàn)?",
+      "options": [
+        "2.0",
+        "2.3",
+        "11.7",
+        "12.0",
+        "12.3"
+      ],
+      "answer": "D",
+      "explanationVi": "[OH⁻] = 2 × 0,0050 = 0,010 M → pOH = 2 → pH = 12.",
+      "explanationEn": "[OH⁻] = 2 × 0.0050 = 0.010 M → pOH = 2 → pH = 12.",
+      "distractorNotes": [
+        "Đây là pOH.",
+        "pOH khi quên hệ số 2.",
+        "pH khi quên hệ số 2.",
+        "Đáp án đúng.",
+        "Nhân thừa hệ số 2 một lần nữa."
+      ],
+      "trapTag": "oh-count",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "chem-acid-base-buffer-q2",
+      "difficulty": "medium",
+      "stemEn": "60 mL of 0.10 M HCl is mixed with 40 mL of 0.10 M NaOH. What is the pH of the mixture? (log₁₀2 ≈ 0.30)",
+      "stemVi": "Trộn 60 mL HCl 0,10 M với 40 mL NaOH 0,10 M. pH của hỗn hợp? (log₁₀2 ≈ 0,30)",
+      "options": [
+        "1.0",
+        "1.7",
+        "2.0",
+        "2.3",
+        "7.0"
+      ],
+      "answer": "B",
+      "explanationVi": "Dư 2,0 mmol H⁺ trong 100 mL → 0,020 M → pH = 2 − 0,30 = 1,70.",
+      "explanationEn": "2.0 mmol of H⁺ remain in 100 mL → 0.020 M → pH = 2 − 0.30 = 1.70.",
+      "distractorNotes": [
+        "pH của HCl trước khi trộn.",
+        "Đáp án đúng.",
+        "Lấy [H⁺] = 0,010 M do chia sai.",
+        "Cộng 0,30 thay vì trừ.",
+        "Chỉ đúng khi số mol bằng nhau."
+      ],
+      "trapTag": "mix-volume",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "chem-acid-base-buffer-q3",
+      "difficulty": "medium",
+      "stemEn": "A buffer contains HA and A⁻ with pKa = 4.8. The concentration of A⁻ is ten times that of HA. What is the pH?",
+      "stemVi": "Đệm HA/A⁻ có pKa = 4,8. Nồng độ A⁻ gấp mười lần HA. pH bằng bao nhiêu?",
+      "options": [
+        "3.8",
+        "4.8",
+        "5.1",
+        "5.8",
+        "14.8"
+      ],
+      "answer": "D",
+      "explanationVi": "pH = 4,8 + log 10 = 5,8. Nhiều bazơ hơn nên pH phải lớn hơn pKa.",
+      "explanationEn": "pH = 4.8 + log 10 = 5.8. There is more base, so pH must exceed pKa.",
+      "distractorNotes": [
+        "Đảo tỉ số thành [HA]/[A⁻].",
+        "Chỉ đúng khi tỉ số bằng 1.",
+        "Dùng log 2 thay cho log 10.",
+        "Đáp án đúng.",
+        "Cộng 10 thay vì log 10."
+      ],
+      "trapTag": "hh-ratio",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "chem-acid-base-buffer-q4",
+      "difficulty": "medium",
+      "stemEn": "Which mixture forms a buffer solution?",
+      "stemVi": "Hỗn hợp nào tạo thành dung dịch đệm?",
+      "options": [
+        "50 mL 0.1 M CH₃COOH + 25 mL 0.1 M NaOH",
+        "50 mL 0.1 M CH₃COOH + 50 mL 0.1 M NaOH",
+        "50 mL 0.1 M HCl + 25 mL 0.1 M NaOH",
+        "50 mL 0.1 M HCl + 50 mL 0.1 M NaCl",
+        "25 mL 0.1 M CH₃COOH + 50 mL 0.1 M NaOH"
+      ],
+      "answer": "A",
+      "explanationVi": "NaOH trung hòa đúng một nửa CH₃COOH, còn lại CH₃COOH và CH₃COO⁻ với lượng bằng nhau.",
+      "explanationEn": "NaOH neutralises exactly half the CH₃COOH, leaving equal amounts of CH₃COOH and CH₃COO⁻.",
+      "distractorNotes": [
+        "Đáp án đúng.",
+        "Trung hòa hết: chỉ còn muối.",
+        "HCl là axit mạnh nên không có cặp liên hợp hữu ích.",
+        "Cl⁻ là bazơ cực yếu, không nhận H⁺.",
+        "NaOH dư: dung dịch bazơ mạnh."
+      ],
+      "trapTag": "hidden-buffer",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "chem-acid-base-buffer-q5",
+      "difficulty": "easy",
+      "stemEn": "Which 0.1 M aqueous solution has the highest pH?",
+      "stemVi": "Dung dịch 0,1 M nào có pH cao nhất?",
+      "options": [
+        "NH₄Cl",
+        "NaCl",
+        "HCl",
+        "KNO₃",
+        "CH₃COONa"
+      ],
+      "answer": "E",
+      "explanationVi": "CH₃COO⁻ là bazơ liên hợp của axit yếu nên thủy phân cho OH⁻. NaCl và KNO₃ trung tính, NH₄Cl và HCl có tính axit.",
+      "explanationEn": "CH₃COO⁻ is the conjugate base of a weak acid and hydrolyses to give OH⁻. NaCl and KNO₃ are neutral; NH₄Cl and HCl are acidic.",
+      "distractorNotes": [
+        "NH₄⁺ là axit yếu, pH < 7.",
+        "Muối trung tính.",
+        "Axit mạnh, pH = 1.",
+        "Muối trung tính.",
+        "Đáp án đúng."
+      ],
+      "trapTag": "salt-hydrolysis",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "chem-acid-base-buffer-q6",
+      "difficulty": "hard",
+      "stemEn": "25.0 mL of a weak monoprotic acid is titrated with NaOH. Equivalence is reached at 20.0 mL. The pH is 4.2 after 10.0 mL has been added. What is the Ka of the acid? (log₁₀6.3 ≈ 0.80)",
+      "stemVi": "Chuẩn độ 25,0 mL axit yếu đơn chức bằng NaOH, điểm tương đương ở 20,0 mL. Khi thêm 10,0 mL, pH = 4,2. Ka của axit là bao nhiêu? (log₁₀6,3 ≈ 0,80)",
+      "options": [
+        "4.2",
+        "1.6 × 10⁻⁸",
+        "6.3 × 10⁻⁵",
+        "6.3 × 10⁻⁴",
+        "1.6 × 10⁻¹⁰"
+      ],
+      "answer": "C",
+      "explanationVi": "10,0 mL là điểm nửa tương đương nên pKa = 4,2. Ka = 10⁻⁴·² = 10⁰·⁸ × 10⁻⁵ ≈ 6,3 × 10⁻⁵.",
+      "explanationEn": "10.0 mL is the half-equivalence point, so pKa = 4.2. Ka = 10⁻⁴·² = 10⁰·⁸ × 10⁻⁵ ≈ 6.3 × 10⁻⁵.",
+      "distractorNotes": [
+        "Đây là pKa, không phải Ka.",
+        "Nhầm pKa = 7,8.",
+        "Đáp án đúng.",
+        "Lệch một bậc lũy thừa.",
+        "Đây là Kb của bazơ liên hợp."
+      ],
+      "trapTag": "half-equivalence",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "chem-acid-base-buffer-q7",
+      "difficulty": "medium",
+      "stemEn": "Equal volumes of 0.1 M HCl and 0.1 M CH₃COOH are each titrated with 0.1 M NaOH. Which statement is correct?",
+      "stemVi": "Chuẩn độ các thể tích bằng nhau của HCl 0,1 M và CH₃COOH 0,1 M bằng NaOH 0,1 M. Phát biểu nào đúng?",
+      "options": [
+        "HCl needs more NaOH because it is stronger",
+        "CH₃COOH needs more NaOH because it is weaker",
+        "Both need the same volume, but the pH at equivalence differs",
+        "Both need the same volume and both have pH 7 at equivalence",
+        "CH₃COOH cannot be titrated with NaOH"
+      ],
+      "answer": "C",
+      "explanationVi": "Số mol axit bằng nhau nên thể tích NaOH bằng nhau. Với CH₃COOH, ion acetate làm pH tại điểm tương đương lớn hơn 7.",
+      "explanationEn": "The moles of acid are equal, so the NaOH volumes are equal. For CH₃COOH, acetate makes the pH at equivalence greater than 7.",
+      "distractorNotes": [
+        "Độ mạnh không đổi số mol.",
+        "Phản ứng với OH⁻ kéo cân bằng đến hết.",
+        "Đáp án đúng.",
+        "Chỉ HCl cho pH 7.",
+        "Chuẩn độ được, dùng phenolphthalein."
+      ],
+      "trapTag": "strength-vs-moles",
+      "sourceTag": "IMAT-style original"
+    }
+  ]
+}

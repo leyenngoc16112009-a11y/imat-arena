@@ -1,0 +1,480 @@
+{
+  "schema": 1,
+  "id": "math-algebra-explog",
+  "subject": "math",
+  "code": "MATH-01",
+  "titleVi": "Phương trình bậc hai, Logarit & Hàm số",
+  "titleEn": "Quadratics, Logarithms & Functions",
+  "links": {
+    "labId": "mathlab_fn",
+    "videoLessonId": "math-1-2"
+  },
+  "mentalModels": [
+    {
+      "titleVi": "Parabol trả lời mọi câu bậc hai",
+      "titleEn": "The parabola answers every quadratic question",
+      "vi": "Nghiệm là giao điểm với trục hoành, dấu của $a$ cho biết bề lõm, $\\Delta$ cho biết số giao điểm. Phác nhanh parabol trước khi giải bất phương trình.",
+      "en": "Roots are where it meets the x-axis, the sign of $a$ gives the opening, and $\\Delta$ counts the crossings. Sketch the parabola before solving an inequality.",
+      "chain": [
+        "Dấu của a",
+        "Δ",
+        "Phác hình",
+        "Đọc khoảng nghiệm"
+      ]
+    },
+    {
+      "titleVi": "Logarit là câu hỏi về số mũ",
+      "titleEn": "A logarithm is a question about an exponent",
+      "vi": "$\\log_a b$ hỏi: \"$a$ mũ mấy thì bằng $b$?\". Vì vậy logarit biến **nhân thành cộng** và **lũy thừa thành nhân**.",
+      "en": "$\\log_a b$ asks \"what power of $a$ gives $b$?\". That is why logs turn **products into sums** and **powers into multiples**.",
+      "chain": [
+        "aˣ = b",
+        "x = logₐ b",
+        "log(xy) = log x + log y"
+      ]
+    },
+    {
+      "titleVi": "Hàm ngược là phép soi gương",
+      "titleEn": "An inverse function is a mirror image",
+      "vi": "Đồ thị $f^{-1}$ đối xứng với $f$ qua đường $y = x$. Miền xác định và tập giá trị đổi chỗ cho nhau. $e^x$ và $\\ln x$ là một cặp như vậy.",
+      "en": "The graph of $f^{-1}$ is the reflection of $f$ in $y = x$. Domain and range swap. $e^x$ and $\\ln x$ are such a pair."
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "titleVi": "Phương trình bậc hai",
+      "titleEn": "Quadratic equations",
+      "vi": "Với $ax^2 + bx + c = 0$, $a \\neq 0$:\n\n$$x = \\frac{-b \\pm \\sqrt{\\Delta}}{2a}, \\qquad \\Delta = b^2 - 4ac$$\n\n- $\\Delta > 0$: hai nghiệm thực phân biệt.\n- $\\Delta = 0$: {{cloze:một nghiệm kép}} $x = -\\dfrac{b}{2a}$.\n- $\\Delta < 0$: {{cloze:không có nghiệm thực}}.\n\n**Vieta**: $x_1 + x_2 =$ {{cloze:$-\\dfrac{b}{a}$}}, $x_1 x_2 =$ {{cloze:$\\dfrac{c}{a}$}}. Nhờ đó $x_1^2 + x_2^2 = (x_1+x_2)^2 - 2x_1x_2$ mà không cần tìm nghiệm.\n\nĐỉnh parabol nằm tại $x = -\\dfrac{b}{2a}$.",
+      "en": "For $ax^2 + bx + c = 0$, $a \\neq 0$:\n\n$$x = \\frac{-b \\pm \\sqrt{\\Delta}}{2a}, \\qquad \\Delta = b^2 - 4ac$$\n\n- $\\Delta > 0$: two distinct real roots.\n- $\\Delta = 0$: {{cloze:one repeated root}} $x = -\\dfrac{b}{2a}$.\n- $\\Delta < 0$: {{cloze:no real roots}}.\n\n**Vieta**: $x_1 + x_2 =$ {{cloze:$-\\dfrac{b}{a}$}}, $x_1 x_2 =$ {{cloze:$\\dfrac{c}{a}$}}. So $x_1^2 + x_2^2 = (x_1+x_2)^2 - 2x_1x_2$ without finding the roots.\n\nThe vertex is at $x = -\\dfrac{b}{2a}$.",
+      "examples": [
+        {
+          "titleVi": "Dùng Vieta",
+          "titleEn": "Using Vieta",
+          "promptVi": "$x_1, x_2$ là nghiệm của $x^2 - 5x + 3 = 0$. Tính $x_1^2 + x_2^2$.",
+          "promptEn": "$x_1, x_2$ are the roots of $x^2 - 5x + 3 = 0$. Find $x_1^2 + x_2^2$.",
+          "solutionVi": "Tổng $= 5$, tích $= 3$. Vậy $5^2 - 2\\times 3 = 19$.",
+          "solutionEn": "Sum $= 5$, product $= 3$. So $5^2 - 2\\times 3 = 19$."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "titleVi": "Bất phương trình bậc hai và phân thức",
+      "titleEn": "Quadratic and rational inequalities",
+      "vi": "Với $a > 0$ và hai nghiệm $x_1 < x_2$:\n- $ax^2+bx+c > 0$ khi $x$ nằm {{cloze:ngoài}} hai nghiệm: $x < x_1$ hoặc $x > x_2$;\n- $ax^2+bx+c < 0$ khi $x$ nằm {{cloze:giữa}} hai nghiệm.\n\nNhân hoặc chia hai vế cho số **âm** thì {{cloze:đổi chiều}} bất đẳng thức. Không nhân chéo với biểu thức chưa biết dấu; hãy chuyển vế rồi xét dấu.\n\n{{trap:Từ x² > 9 không suy ra x > 3. Nghiệm đúng là x < −3 hoặc x > 3.}}",
+      "en": "For $a > 0$ with roots $x_1 < x_2$:\n- $ax^2+bx+c > 0$ when $x$ lies {{cloze:outside}} the roots: $x < x_1$ or $x > x_2$;\n- $ax^2+bx+c < 0$ when $x$ lies {{cloze:between}} the roots.\n\nMultiplying or dividing by a **negative** number {{cloze:reverses}} the inequality. Never cross-multiply by an expression of unknown sign; move everything to one side and study the sign.\n\n{{trap:x² > 9 does not give x > 3. The solution is x < −3 or x > 3.}}",
+      "examples": [
+        {
+          "titleVi": "Phân thức",
+          "titleEn": "A rational inequality",
+          "promptVi": "Giải $\\dfrac{x-1}{x+2} \\le 0$.",
+          "promptEn": "Solve $\\dfrac{x-1}{x+2} \\le 0$.",
+          "solutionVi": "Tử bằng 0 tại $x = 1$ (lấy), mẫu bằng 0 tại $x = -2$ (loại). Biểu thức âm giữa hai mốc: $-2 < x \\le 1$.",
+          "solutionEn": "The numerator is 0 at $x = 1$ (included), the denominator is 0 at $x = -2$ (excluded). The expression is negative between them: $-2 < x \\le 1$."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "titleVi": "Lũy thừa và phương trình mũ",
+      "titleEn": "Exponents and exponential equations",
+      "vi": "$$a^m a^n = a^{m+n}, \\quad \\frac{a^m}{a^n} = a^{m-n}, \\quad (a^m)^n = a^{mn}, \\quad a^{-n} = \\frac{1}{a^n}, \\quad a^{m/n} = \\sqrt[n]{a^m}$$\n\n**Chiến lược**: đưa về cùng cơ số. $4^{x} = 8$ → $2^{2x} = 2^3$ → $x =$ {{cloze:$\\tfrac32$}}.\n\nKhi có $4^x$ và $2^x$ cùng lúc, đặt $t = 2^x$ với điều kiện {{cloze:$t > 0$}}.\n\n{{trap:(a + b)² khác a² + b², và 2³ + 2⁴ khác 2⁷.}}",
+      "en": "$$a^m a^n = a^{m+n}, \\quad \\frac{a^m}{a^n} = a^{m-n}, \\quad (a^m)^n = a^{mn}, \\quad a^{-n} = \\frac{1}{a^n}, \\quad a^{m/n} = \\sqrt[n]{a^m}$$\n\n**Strategy**: bring everything to the same base. $4^{x} = 8$ → $2^{2x} = 2^3$ → $x =$ {{cloze:$\\tfrac32$}}.\n\nWhen $4^x$ and $2^x$ appear together, substitute $t = 2^x$ with {{cloze:$t > 0$}}.\n\n{{trap:(a + b)² is not a² + b², and 2³ + 2⁴ is not 2⁷.}}"
+    },
+    {
+      "id": "s4",
+      "titleVi": "Logarit",
+      "titleEn": "Logarithms",
+      "vi": "$\\log_a x$ xác định khi $x > 0$, $a > 0$, $a \\neq 1$.\n\n$$\\log_a(xy) = \\log_a x + \\log_a y, \\quad \\log_a\\frac{x}{y} = \\log_a x - \\log_a y, \\quad \\log_a x^k = k\\log_a x$$\n\nĐổi cơ số: $\\log_a b = \\dfrac{\\log_c b}{\\log_c a}$.\n\nHàm $\\log_a x$ **tăng** khi $a > 1$ và {{cloze:giảm}} khi $0 < a < 1$. Vì vậy với cơ số nhỏ hơn 1, bỏ log phải {{cloze:đổi chiều}} bất đẳng thức.\n\nSố gần đúng nên nhớ: $\\log_{10}2 \\approx$ {{cloze:0,30}}, $\\log_{10}3 \\approx$ {{cloze:0,48}}, $\\ln 2 \\approx$ {{cloze:0,69}}.\n\n{{trap:Giải xong phương trình logarit luôn kiểm tra điều kiện x > 0 cho từng log ban đầu.}}",
+      "en": "$\\log_a x$ is defined for $x > 0$, $a > 0$, $a \\neq 1$.\n\n$$\\log_a(xy) = \\log_a x + \\log_a y, \\quad \\log_a\\frac{x}{y} = \\log_a x - \\log_a y, \\quad \\log_a x^k = k\\log_a x$$\n\nChange of base: $\\log_a b = \\dfrac{\\log_c b}{\\log_c a}$.\n\n$\\log_a x$ is **increasing** for $a > 1$ and {{cloze:decreasing}} for $0 < a < 1$. So for a base below 1, removing the log {{cloze:reverses}} the inequality.\n\nValues to memorise: $\\log_{10}2 \\approx$ {{cloze:0.30}}, $\\log_{10}3 \\approx$ {{cloze:0.48}}, $\\ln 2 \\approx$ {{cloze:0.69}}.\n\n{{trap:After solving a log equation, always check x > 0 for every original log.}}",
+      "examples": [
+        {
+          "titleVi": "Loại nghiệm ngoại lai",
+          "titleEn": "Reject the extraneous root",
+          "promptVi": "Giải $\\log_2 x + \\log_2(x-2) = 3$.",
+          "promptEn": "Solve $\\log_2 x + \\log_2(x-2) = 3$.",
+          "solutionVi": "Điều kiện $x > 2$. $x(x-2) = 2^3 = 8$ → $x^2 - 2x - 8 = 0$ → $x = 4$ hoặc $x = -2$. Loại $-2$, còn $x = 4$.",
+          "solutionEn": "Domain $x > 2$. $x(x-2) = 2^3 = 8$ → $x^2 - 2x - 8 = 0$ → $x = 4$ or $x = -2$. Reject $-2$, leaving $x = 4$."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "titleVi": "Hàm số: miền xác định, hợp, ngược",
+      "titleEn": "Functions: domain, composition, inverse",
+      "vi": "**Miền xác định** – ba nguồn điều kiện:\n- mẫu số khác 0;\n- biểu thức dưới căn bậc chẵn {{cloze:không âm}};\n- đối số của log {{cloze:dương}}.\n\n**Hợp**: $(f \\circ g)(x) = f(g(x))$, làm {{cloze:g trước}}. Thứ tự quan trọng.\n\n**Ngược**: đổi vai trò $x$ và $y$ rồi giải theo $y$. Hàm chỉ có hàm ngược khi {{cloze:đơn ánh (một – một)}}. Với $y = 2x + 3$: $f^{-1}(x) = \\dfrac{x-3}{2}$, **không phải** $\\dfrac{1}{2x+3}$.\n\n**Chẵn / lẻ**: $f(-x) = f(x)$ là chẵn (đối xứng trục tung); $f(-x) = -f(x)$ là lẻ (đối xứng gốc tọa độ).",
+      "en": "**Domain** – three sources of restriction:\n- denominators must not be 0;\n- expressions under even roots must be {{cloze:non-negative}};\n- log arguments must be {{cloze:positive}}.\n\n**Composition**: $(f \\circ g)(x) = f(g(x))$; apply {{cloze:g first}}. Order matters.\n\n**Inverse**: swap $x$ and $y$, then solve for $y$. An inverse exists only if the function is {{cloze:one-to-one}}. For $y = 2x + 3$: $f^{-1}(x) = \\dfrac{x-3}{2}$, **not** $\\dfrac{1}{2x+3}$.\n\n**Even / odd**: $f(-x) = f(x)$ is even (symmetric about the y-axis); $f(-x) = -f(x)$ is odd (symmetric about the origin)."
+    }
+  ],
+  "glossary": [
+    {
+      "termEn": "base",
+      "termVi": "cơ số",
+      "definitionVi": "Số a trong aˣ hoặc logₐx.",
+      "definitionEn": "The number a in aˣ or logₐx.",
+      "chapterRef": "math-algebra-explog#s4",
+      "ankiTag": "IMAT::Math::Algebra::Logs"
+    },
+    {
+      "termEn": "coefficient",
+      "termVi": "hệ số",
+      "definitionVi": "Số nhân với biến trong một hạng tử.",
+      "definitionEn": "The number multiplying a variable in a term.",
+      "chapterRef": "math-algebra-explog#s1",
+      "ankiTag": "IMAT::Math::Algebra::Quadratics"
+    },
+    {
+      "termEn": "composite function",
+      "termVi": "hàm hợp",
+      "definitionVi": "f(g(x)): lấy đầu ra của g làm đầu vào của f.",
+      "definitionEn": "f(g(x)): the output of g becomes the input of f.",
+      "chapterRef": "math-algebra-explog#s5",
+      "ankiTag": "IMAT::Math::Algebra::Functions"
+    },
+    {
+      "termEn": "discriminant",
+      "termVi": "biệt thức",
+      "definitionVi": "Δ = b² − 4ac, cho biết số nghiệm thực.",
+      "definitionEn": "Δ = b² − 4ac, which gives the number of real roots.",
+      "chapterRef": "math-algebra-explog#s1",
+      "ankiTag": "IMAT::Math::Algebra::Quadratics"
+    },
+    {
+      "termEn": "domain",
+      "termVi": "miền xác định",
+      "definitionVi": "Tập các giá trị x mà hàm có nghĩa.",
+      "definitionEn": "The set of x values for which the function is defined.",
+      "chapterRef": "math-algebra-explog#s5",
+      "ankiTag": "IMAT::Math::Algebra::Functions"
+    },
+    {
+      "termEn": "exponent",
+      "termVi": "số mũ",
+      "definitionVi": "Số chỉ lũy thừa.",
+      "definitionEn": "The power to which a base is raised.",
+      "chapterRef": "math-algebra-explog#s3",
+      "ankiTag": "IMAT::Math::Algebra::Exponents"
+    },
+    {
+      "termEn": "extraneous root",
+      "termVi": "nghiệm ngoại lai",
+      "definitionVi": "Nghiệm của phương trình biến đổi nhưng không thỏa phương trình gốc.",
+      "definitionEn": "A root of the transformed equation that fails the original.",
+      "chapterRef": "math-algebra-explog#s4",
+      "ankiTag": "IMAT::Math::Algebra::Logs"
+    },
+    {
+      "termEn": "inequality",
+      "termVi": "bất đẳng thức, bất phương trình",
+      "definitionVi": "Quan hệ có dấu <, >, ≤, ≥.",
+      "definitionEn": "A relation using <, >, ≤ or ≥.",
+      "chapterRef": "math-algebra-explog#s2",
+      "ankiTag": "IMAT::Math::Algebra::Inequalities"
+    },
+    {
+      "termEn": "inverse function",
+      "termVi": "hàm ngược",
+      "definitionVi": "Hàm đưa đầu ra của f trở lại đầu vào.",
+      "definitionEn": "The function that takes the output of f back to its input.",
+      "chapterRef": "math-algebra-explog#s5",
+      "ankiTag": "IMAT::Math::Algebra::Functions"
+    },
+    {
+      "termEn": "one-to-one",
+      "termVi": "đơn ánh",
+      "definitionVi": "Mỗi giá trị y ứng với nhiều nhất một x.",
+      "definitionEn": "Each y value comes from at most one x.",
+      "chapterRef": "math-algebra-explog#s5",
+      "ankiTag": "IMAT::Math::Algebra::Functions"
+    },
+    {
+      "termEn": "range",
+      "termVi": "tập giá trị",
+      "definitionVi": "Tập các giá trị y mà hàm nhận được.",
+      "definitionEn": "The set of y values the function takes.",
+      "chapterRef": "math-algebra-explog#s5",
+      "ankiTag": "IMAT::Math::Algebra::Functions"
+    },
+    {
+      "termEn": "root",
+      "termVi": "nghiệm; căn",
+      "definitionVi": "Giá trị làm phương trình đúng; cũng dùng cho căn bậc n.",
+      "definitionEn": "A value satisfying an equation; also an nth root.",
+      "chapterRef": "math-algebra-explog#s1",
+      "ankiTag": "IMAT::Math::Algebra::Quadratics"
+    },
+    {
+      "termEn": "vertex",
+      "termVi": "đỉnh",
+      "definitionVi": "Điểm cực trị của parabol, tại x = −b/2a.",
+      "definitionEn": "The turning point of a parabola, at x = −b/2a.",
+      "chapterRef": "math-algebra-explog#s1",
+      "ankiTag": "IMAT::Math::Algebra::Quadratics"
+    }
+  ],
+  "patternsAndTraps": {
+    "patterns": [
+      {
+        "id": "p1",
+        "titleVi": "Thay ngược đáp án",
+        "titleEn": "Back-substitute the options",
+        "vi": "Có 5 đáp án số? Thử giá trị ở giữa trước. Với phương trình logarit, loại ngay các đáp án làm đối số âm hoặc bằng 0.",
+        "en": "Five numerical options? Try the middle one first. For log equations, strike out options that make an argument zero or negative."
+      },
+      {
+        "id": "p2",
+        "titleVi": "Đặt ẩn phụ",
+        "titleEn": "Substitution",
+        "vi": "Thấy $x^4$ và $x^2$ → $t = x^2 \\ge 0$. Thấy $9^x$ và $3^x$ → $t = 3^x > 0$. Thấy $(\\log x)^2$ và $\\log x$ → $t = \\log x$, mọi $t$ thực.",
+        "en": "See $x^4$ and $x^2$ → $t = x^2 \\ge 0$. See $9^x$ and $3^x$ → $t = 3^x > 0$. See $(\\log x)^2$ and $\\log x$ → $t = \\log x$, any real $t$."
+      }
+    ],
+    "traps": [
+      {
+        "id": "t1",
+        "titleVi": "Tách log của tổng",
+        "titleEn": "Splitting the log of a sum",
+        "vi": "$\\log(x+y) \\neq \\log x + \\log y$ và $\\dfrac{\\log x}{\\log y} \\neq \\log\\dfrac{x}{y}$.",
+        "en": "$\\log(x+y) \\neq \\log x + \\log y$ and $\\dfrac{\\log x}{\\log y} \\neq \\log\\dfrac{x}{y}$."
+      },
+      {
+        "id": "t2",
+        "titleVi": "Quên đổi chiều khi cơ số nhỏ hơn 1",
+        "titleEn": "Forgetting to flip for a base below 1",
+        "vi": "$\\log_{1/2} x > 3$ cho $0 < x < \\tfrac18$, không phải $x > \\tfrac18$.",
+        "en": "$\\log_{1/2} x > 3$ gives $0 < x < \\tfrac18$, not $x > \\tfrac18$."
+      },
+      {
+        "id": "t3",
+        "titleVi": "Chia cho x làm mất nghiệm",
+        "titleEn": "Dividing by x loses a root",
+        "vi": "$x^2 = 5x$ có hai nghiệm $0$ và $5$. Chia cho $x$ làm mất nghiệm $0$. Hãy đặt nhân tử chung.",
+        "en": "$x^2 = 5x$ has roots $0$ and $5$. Dividing by $x$ loses $0$. Factorise instead."
+      },
+      {
+        "id": "t4",
+        "titleVi": "f⁻¹ không phải 1/f",
+        "titleEn": "f⁻¹ is not 1/f",
+        "vi": "Ký hiệu $f^{-1}$ là hàm ngược. Nghịch đảo viết là $\\dfrac{1}{f(x)}$.",
+        "en": "$f^{-1}$ means the inverse function. The reciprocal is written $\\dfrac{1}{f(x)}$."
+      }
+    ],
+    "tables": [
+      {
+        "titleVi": "Số nghiệm và bảng dấu (a > 0)",
+        "titleEn": "Roots and signs (a > 0)",
+        "columns": [
+          "Δ",
+          "Nghiệm thực / Real roots",
+          "ax² + bx + c > 0",
+          "ax² + bx + c < 0"
+        ],
+        "rows": [
+          [
+            "Δ > 0",
+            "2",
+            "x < x₁ hoặc x > x₂",
+            "x₁ < x < x₂"
+          ],
+          [
+            "Δ = 0",
+            "1 (kép)",
+            "mọi x ≠ −b/2a",
+            "vô nghiệm / none"
+          ],
+          [
+            "Δ < 0",
+            "0",
+            "mọi x thực / all real x",
+            "vô nghiệm / none"
+          ]
+        ]
+      }
+    ]
+  },
+  "cheatsheet": [],
+  "feynman": {
+    "questionVi": "Trong 30 giây: vì sao log biến phép nhân thành phép cộng?",
+    "questionEn": "In 30 seconds: why do logs turn multiplication into addition?",
+    "answerVi": "Vì log là số mũ, và khi nhân hai lũy thừa cùng cơ số thì các số mũ cộng lại.",
+    "answerEn": "A log is an exponent, and multiplying powers of the same base adds the exponents."
+  },
+  "quiz": [
+    {
+      "id": "math-algebra-explog-q1",
+      "difficulty": "easy",
+      "stemEn": "x₁ and x₂ are the roots of 2x² − 6x + 1 = 0. What is x₁ + x₂ + x₁x₂?",
+      "stemVi": "x₁ và x₂ là nghiệm của 2x² − 6x + 1 = 0. Tính x₁ + x₂ + x₁x₂.",
+      "options": [
+        "−5/2",
+        "5/2",
+        "3",
+        "7/2",
+        "7"
+      ],
+      "answer": "D",
+      "explanationVi": "Tổng = 6/2 = 3, tích = 1/2, cộng lại 7/2.",
+      "explanationEn": "Sum = 6/2 = 3, product = 1/2, total 7/2.",
+      "distractorNotes": [
+        "Lấy tổng = −3.",
+        "Trừ tích thay vì cộng.",
+        "Quên cộng tích.",
+        "Đáp án đúng.",
+        "Quên chia cho a = 2."
+      ],
+      "trapTag": "vieta-sign",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "math-algebra-explog-q2",
+      "difficulty": "medium",
+      "stemEn": "Which set is the solution of x² − x − 6 > 0?",
+      "stemVi": "Tập nào là nghiệm của x² − x − 6 > 0?",
+      "options": [
+        "x < −2 or x > 3",
+        "−2 < x < 3",
+        "x > 3 only",
+        "x < −3 or x > 2",
+        "−3 < x < 2"
+      ],
+      "answer": "A",
+      "explanationVi": "(x − 3)(x + 2) > 0, a > 0 nên lấy phần ngoài hai nghiệm −2 và 3.",
+      "explanationEn": "(x − 3)(x + 2) > 0 with a > 0, so take the region outside the roots −2 and 3.",
+      "distractorNotes": [
+        "Đáp án đúng.",
+        "Đây là nghiệm của \"< 0\".",
+        "Bỏ sót nhánh trái.",
+        "Sai dấu hai nghiệm.",
+        "Sai dấu và sai miền."
+      ],
+      "trapTag": "outside-between",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "math-algebra-explog-q3",
+      "difficulty": "medium",
+      "stemEn": "What is the value of x if 9ˣ = 27^(x − 1)?",
+      "stemVi": "Tìm x nếu 9ˣ = 27^(x − 1).",
+      "options": [
+        "−3",
+        "1",
+        "3/2",
+        "2",
+        "3"
+      ],
+      "answer": "E",
+      "explanationVi": "3^(2x) = 3^(3x − 3) → 2x = 3x − 3 → x = 3.",
+      "explanationEn": "3^(2x) = 3^(3x − 3) → 2x = 3x − 3 → x = 3.",
+      "distractorNotes": [
+        "Sai dấu khi chuyển vế.",
+        "Quên nhân 3 vào −1.",
+        "Nhầm với 4ˣ = 8.",
+        "Thử lại: 81 ≠ 27.",
+        "Đáp án đúng."
+      ],
+      "trapTag": "same-base",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "math-algebra-explog-q4",
+      "difficulty": "hard",
+      "stemEn": "What is the solution of log₃(x + 6) + log₃ x = 3?",
+      "stemVi": "Nghiệm của log₃(x + 6) + log₃ x = 3 là gì?",
+      "options": [
+        "x = −9 only",
+        "x = 3 only",
+        "x = 3 or x = −9",
+        "x = 21 only",
+        "No real solution"
+      ],
+      "answer": "B",
+      "explanationVi": "x(x + 6) = 27 → x² + 6x − 27 = 0 → x = 3 hoặc −9. Điều kiện x > 0 nên chỉ còn 3.",
+      "explanationEn": "x(x + 6) = 27 → x² + 6x − 27 = 0 → x = 3 or −9. The domain x > 0 leaves only 3.",
+      "distractorNotes": [
+        "Chọn đúng nghiệm phải loại.",
+        "Đáp án đúng.",
+        "Quên kiểm tra điều kiện.",
+        "Giải x + 6 = 27, bỏ mất log₃ x.",
+        "x = 3 thỏa mãn."
+      ],
+      "trapTag": "log-domain",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "math-algebra-explog-q5",
+      "difficulty": "medium",
+      "stemEn": "Given log₁₀2 ≈ 0.30 and log₁₀3 ≈ 0.48, what is the approximate value of log₁₀ 72?",
+      "stemVi": "Cho log₁₀2 ≈ 0,30 và log₁₀3 ≈ 0,48. Giá trị gần đúng của log₁₀ 72?",
+      "options": [
+        "0.43",
+        "1.26",
+        "1.86",
+        "2.16",
+        "7.20"
+      ],
+      "answer": "C",
+      "explanationVi": "72 = 2³ × 3² → 3(0,30) + 2(0,48) = 0,90 + 0,96 = 1,86.",
+      "explanationEn": "72 = 2³ × 3² → 3(0.30) + 2(0.48) = 0.90 + 0.96 = 1.86.",
+      "distractorNotes": [
+        "Nhân các log thay vì cộng.",
+        "Kết quả của log 18 = log 2 + 2 log 3.",
+        "Đáp án đúng.",
+        "Lớn hơn 2 tức là số trên 100.",
+        "Nhầm log 72 với 72/10."
+      ],
+      "trapTag": "log-product",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "math-algebra-explog-q6",
+      "difficulty": "medium",
+      "stemEn": "What is the domain of f(x) = √(4 − x) / (x − 1)?",
+      "stemVi": "Miền xác định của f(x) = √(4 − x) / (x − 1) là gì?",
+      "options": [
+        "x ≤ 4",
+        "x < 4 and x ≠ 1",
+        "x ≥ 4",
+        "x ≤ 4 and x ≠ 1",
+        "x ≠ 1"
+      ],
+      "answer": "D",
+      "explanationVi": "Cần 4 − x ≥ 0 và x − 1 ≠ 0, tức x ≤ 4 và x ≠ 1.",
+      "explanationEn": "We need 4 − x ≥ 0 and x − 1 ≠ 0, so x ≤ 4 and x ≠ 1.",
+      "distractorNotes": [
+        "Quên mẫu số.",
+        "Căn bằng 0 vẫn hợp lệ khi nằm trên tử.",
+        "Sai chiều bất đẳng thức.",
+        "Đáp án đúng.",
+        "Quên căn."
+      ],
+      "trapTag": "domain-two-conditions",
+      "sourceTag": "IMAT-style original"
+    },
+    {
+      "id": "math-algebra-explog-q7",
+      "difficulty": "medium",
+      "stemEn": "If f(x) = 2x − 1 and g(x) = x², what is f(g(3)) − g(f(3))?",
+      "stemVi": "Cho f(x) = 2x − 1 và g(x) = x². Tính f(g(3)) − g(f(3)).",
+      "options": [
+        "−8",
+        "0",
+        "8",
+        "17",
+        "42"
+      ],
+      "answer": "A",
+      "explanationVi": "f(g(3)) = f(9) = 17; g(f(3)) = g(5) = 25; hiệu là −8.",
+      "explanationEn": "f(g(3)) = f(9) = 17; g(f(3)) = g(5) = 25; the difference is −8.",
+      "distractorNotes": [
+        "Đáp án đúng.",
+        "Cho rằng hợp hàm giao hoán.",
+        "Đảo thứ tự phép trừ.",
+        "Dừng ở f(g(3)).",
+        "Cộng thay vì trừ."
+      ],
+      "trapTag": "composition-order",
+      "sourceTag": "IMAT-style original"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'imat-arena-shell-v27';
+const CACHE_NAME = 'imat-arena-shell-v30';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -20,9 +20,13 @@ const SHELL_ASSETS = [
   './icon.svg',
   './ui-polish.css',
   './ui-enhance.js',
-  './apple-touch-icon.png',
-  './pwa-192x192.png',
-  './pwa-512x512.png'
+  './books/manifest.json',
+  './books/cheatsheet.json',
+  './books/bio/bio-cell-transport.json',
+  './books/chem/chem-acid-base-buffer.json',
+  './books/phys/phys-fluids.json',
+  './books/math/math-algebra-explog.json',
+  './books/logic/logic-reasoning.json'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,2436 @@
+{
+ "schema": 1,
+ "entries": [
+  {
+   "id": "bio-cardiac-output",
+   "subject": "bio",
+   "chapterId": "bio-circulatory",
+   "group": "Cardiovascular Physiology",
+   "title": "Cardiac Output & Mean Arterial Pressure (Cung lượng tim)",
+   "rows": [
+    [
+     "$CO$",
+     "$= HR \\times SV$"
+    ],
+    [
+     "$MAP$",
+     "$\\approx DP + \\dfrac{1}{3}(SP - DP) = CO \\times TPR$"
+    ]
+   ],
+   "meaning": "Cung lượng tim ($CO$) bằng nhịp tim ($HR \\approx 70\\text{ bpm}$) nhân thể tích nhát bóp ($SV \\approx 70\\text{ mL}$) $\\Rightarrow CO \\approx 4.9\\text{–}5.0\\text{ L/min}$ lúc nghỉ.",
+   "units": "CO: L/min · HR: beats/min · SV: mL/beat · MAP: mmHg (bình thường ~93 mmHg)",
+   "tip": "Đổi mL sang L trước khi chốt đáp án! Khi giao cảm kích thích: cả $HR$ và $SV$ đều tăng mạnh."
+  },
+  {
+   "id": "bio-hardy-weinberg",
+   "subject": "bio",
+   "chapterId": "bio-mendel-pedigree",
+   "group": "Population Genetics",
+   "title": "Hardy–Weinberg Equilibrium (Cân bằng quần thể)",
+   "rows": [
+    [
+     "$p + q$",
+     "$= 1$"
+    ],
+    [
+     "$p^2 + 2pq + q^2$",
+     "$= 1$"
+    ]
+   ],
+   "meaning": "$p$: tần số alen trội ($A$); $q$: tần số alen lặn ($a$); $p^2$: đồng hợp trội ($AA$); $2pq$: dị hợp tử mang gen bệnh ($Aa$); $q^2$: đồng hợp lặn biểu hiện bệnh ($aa$).",
+   "units": "5 điều kiện: quần thể lớn, giao phối ngẫu nhiên, không đột biến, không chọn lọc tự nhiên, không di nhập gen.",
+   "tip": "Bẫy IMAT kinh điển: cho tỉ lệ người bị bệnh lặn ($q^2$) → lấy $\\sqrt{q^2} = q$, rồi tính người lành mang gen là $2pq$ (KHÔNG phải $q$)."
+  },
+  {
+   "id": "bio-resting-potential",
+   "subject": "bio",
+   "chapterId": "bio-nervous",
+   "group": "Neurophysiology",
+   "title": "Resting & Action Potential (Điện thế màng tế bào thần kinh)",
+   "rows": [
+    [
+     "$V_{\\text{rest}}$ (điện thế nghỉ)",
+     "$\\approx -70\\text{ mV}$"
+    ],
+    [
+     "$V_{\\text{threshold}}$ (ngưỡng)",
+     "$\\approx -55\\text{ mV}$"
+    ],
+    [
+     "$V_{\\text{peak}}$ (đỉnh)",
+     "$\\approx +30\\text{ to }+40\\text{ mV}$"
+    ]
+   ],
+   "meaning": "Bơm $\\text{Na}^+/\\text{K}^+$-ATPase đẩy $3\\text{ Na}^+$ ra ngoài và đưa $2\\text{ K}^+$ vào trong (tốn 1 ATP), duy trì điện thế nghỉ âm bên trong màng ($-70\\text{ mV}$).",
+   "units": "Depolarization: kênh $\\text{Na}^+$ mở (vào) · Repolarization: kênh $\\text{K}^+$ mở (ra) · Hyperpolarization: $\\approx -80\\text{ mV}$.",
+   "tip": "Ghi nhớ \"321 NOKIA\": $3\\text{ Na}^+$ Out, $2\\text{ K}^+$ In, $1\\text{ ATP}$. Thời kỳ trơ tuyệt đối do kênh $\\text{Na}^+$ bất hoạt."
+  },
+  {
+   "id": "bio-blood-ph",
+   "subject": "bio",
+   "chapterId": "bio-respiratory",
+   "group": "Homeostasis & Acid–Base",
+   "title": "Blood pH & Bicarbonate Buffer System (pH máu & Hệ đệm)",
+   "rows": [
+    [
+     "$\\text{pH}_{\\text{blood}}$",
+     "$= 7.35\\text{–}7.45$"
+    ],
+    [
+     "$\\text{CO}_2 + \\text{H}_2\\text{O}$",
+     "$\\rightleftharpoons \\text{H}_2\\text{CO}_3 \\rightleftharpoons \\text{H}^+ + \\text{HCO}_3^-$"
+    ]
+   ],
+   "meaning": "Hệ đệm chính của máu là $\\text{H}_2\\text{CO}_3 / \\text{HCO}_3^-$. Tăng $\\text{CO}_2$ (giảm thông khí) → phản ứng dịch phải → tăng $[\\text{H}^+]$ → toan hô hấp (pH < 7.35).",
+   "units": "Động mạch bình thường: $p\\text{O}_2 \\approx 95\\text{–}100\\text{ mmHg}$, $p\\text{CO}_2 \\approx 35\\text{–}45\\text{ mmHg}$, $[\\text{HCO}_3^-] \\approx 22\\text{–}26\\text{ mEq/L}$.",
+   "tip": "Bohr Effect: tăng $\\text{CO}_2$, giảm pH hoặc tăng nhiệt độ đẩy đường cong phân ly $\\text{HbO}_2$ sang PHẢI → dễ nhả $\\text{O}_2$ cho mô."
+  },
+  {
+   "id": "bio-digestive-enzymes",
+   "subject": "bio",
+   "chapterId": "bio-digestive",
+   "group": "Digestive Physiology",
+   "title": "Digestive Enzymes Optimal pH (pH tối ưu các Enzyme tiêu hóa)",
+   "rows": [
+    [
+     "Salivary amylase",
+     "pH 6.7–7.0"
+    ],
+    [
+     "Pepsin",
+     "pH 1.5–2.5"
+    ],
+    [
+     "Trypsin / Lipase",
+     "pH 7.5–8.5"
+    ]
+   ],
+   "meaning": "Amylase nước bọt thủy phân tinh bột ở miệng (trung tính); Pepsin (từ Pepsinogen + HCl) cắt protein ở dạ dày (axit mạnh); Trypsin, Lipase tụy hoạt động ở tá tràng (kiềm nhẹ nhờ $\\text{HCO}_3^-$ từ tụy).",
+   "units": "Mật (Bile) từ gan/túi mật KHÔNG chứa enzyme — chỉ nhũ tương hóa lipid để tăng diện tích bề mặt cho Lipase.",
+   "tip": "Bẫy IMAT: Pepsin bị bất hoạt khi xuống tá tràng do pH kiềm; Salivary amylase bị bất hoạt khi xuống dạ dày do HCl."
+  },
+  {
+   "id": "bio-lung-volumes",
+   "subject": "bio",
+   "chapterId": "bio-respiratory",
+   "group": "Respiratory Physiology",
+   "title": "Spirometry & Lung Capacities (Thể tích & Dung tích phổi)",
+   "rows": [
+    [
+     "$VC$",
+     "$= TV + IRV + ERV$"
+    ],
+    [
+     "$TLC$",
+     "$= VC + RV$"
+    ],
+    [
+     "$V_A$",
+     "$= (TV - V_D) \\times f$"
+    ]
+   ],
+   "meaning": "Thể tích khí lưu thông lúc nghỉ $TV \\approx 500\\text{ mL}$, khoảng chết giải phẫu $V_D \\approx 150\\text{ mL}$, khí cặn $RV \\approx 1200\\text{ mL}$ (không bao giờ thở ra hết để phế nang không xẹp).",
+   "units": "VC (Vital Capacity) ~ 4.5–4.8 L · TLC (Total Lung Capacity) ~ 5.8–6.0 L.",
+   "tip": "Phế dung kế thường KHÔNG đo trực tiếp được khí cặn ($RV$) và $TLC$."
+  },
+  {
+   "id": "bio-enzyme-kinetics",
+   "subject": "bio",
+   "chapterId": "bio-biochem-bioenergetics",
+   "group": "Biochemistry",
+   "title": "Michaelis–Menten Enzyme Kinetics (Động học Enzyme)",
+   "rows": [
+    [
+     "$v$ (Michaelis–Menten)",
+     "$= \\dfrac{V_{\\max}[S]}{K_m + [S]}$"
+    ],
+    [
+     "$[S]$ khi $v = \\tfrac12 V_{\\max}$",
+     "$= K_m$"
+    ]
+   ],
+   "meaning": "$K_m$ càng nhỏ thì ái lực của enzyme với cơ chất càng cao. Competitive inhibitor: tăng $K_m$ biểu kiến, $V_{\\max}$ KHÔNG đổi. Non-competitive: $K_m$ KHÔNG đổi, giảm $V_{\\max}$.",
+   "units": "$K_m$: mol/L (M) · $V_{\\max}$: tốc độ cực đại khi bão hòa cơ chất.",
+   "tip": "Ức chế cạnh tranh có thể bị vượt qua nếu tăng nồng độ cơ chất $[S]$ thật cao; không cạnh tranh thì không!"
+  },
+  {
+   "id": "bio-magnification",
+   "subject": "bio",
+   "chapterId": "bio-cell-transport",
+   "group": "Cell Biology & Microscopy",
+   "title": "Microscopy Magnification & Unit Conversion (Độ phóng đại)",
+   "rows": [
+    [
+     "$M$ (độ phóng đại)",
+     "$= \\dfrac{I}{A}$"
+    ],
+    [
+     "$1\\text{ mm}$",
+     "$= 10^3\\,\\mu\\text{m} = 10^6\\text{ nm}$"
+    ]
+   ],
+   "meaning": "$M$: độ phóng đại, $I$: kích thước ảnh đo được, $A$: kích thước thật của tế bào/bào quan.",
+   "units": "Prokaryote ~ $1\\text{–}5\\,\\mu\\text{m}$ · Eukaryote ~ $10\\text{–}100\\,\\mu\\text{m}$ · Virus ~ $20\\text{–}300\\text{ nm}$ · Màng tế bào ~ $7\\text{–}10\\text{ nm}$.",
+   "tip": "Luôn đổi $I$ và $A$ về CÙNG 1 đơn vị ($\\mu\\text{m}$ hoặc $\\text{nm}$) trước khi chia!"
+  },
+  {
+   "id": "chem-ph-poh",
+   "subject": "chem",
+   "chapterId": "chem-acid-base-buffer",
+   "group": "Acids & Bases",
+   "title": "pH, pOH & Water Ionization (Thang pH & Tích số ion nước)",
+   "rows": [
+    [
+     "$\\text{pH}$",
+     "$= -\\log_{10}[\\text{H}^+]$"
+    ],
+    [
+     "$\\text{pOH}$",
+     "$= -\\log_{10}[\\text{OH}^-]$"
+    ],
+    [
+     "$\\text{pH} + \\text{pOH}$",
+     "$= 14\\ (25^\\circ\\text{C})$"
+    ]
+   ],
+   "meaning": "Tích số ion của nước $K_w = [\\text{H}^+][\\text{OH}^-] = 10^{-14}$ ở $25^\\circ\\text{C}$. Mỗi đơn vị pH chênh lệch tương ứng nồng độ $[\\text{H}^+]$ gấp $10$ lần.",
+   "units": "Axit mạnh pha loãng $10\\times \\Rightarrow \\text{pH}$ tăng $+1$; Bazơ mạnh pha loãng $10\\times \\Rightarrow \\text{pH}$ giảm $-1$.",
+   "tip": "Bẫy IMAT: H2SO4 là axit 2 nấc ($[\\text{H}^+] = 2 C_M$ nếu phân ly hoàn toàn), còn $\\text{Ca(OH)}_2$ cho $2\\text{ OH}^-$! Axit yếu: $[\\text{H}^+] \\approx \\sqrt{K_a \\cdot C_a}$."
+  },
+  {
+   "id": "chem-henderson",
+   "subject": "chem",
+   "chapterId": "chem-acid-base-buffer",
+   "group": "Buffer Solutions",
+   "title": "Henderson–Hasselbalch Equation (Dung dịch đệm)",
+   "rows": [
+    [
+     "$\\text{pH}$ (đệm)",
+     "$= \\text{p}K_a + \\log_{10}\\!\\left(\\dfrac{[\\text{A}^-]}{[\\text{HA}]}\\right)$"
+    ],
+    [
+     "$\\text{p}K_a$",
+     "$= -\\log_{10} K_a$"
+    ]
+   ],
+   "meaning": "Tính pH của dung dịch đệm gồm axit yếu ($\\text{HA}$) và bazơ liên hợp ($\\text{A}^-$). Khả năng đệm đạt tối đa khi $[\\text{A}^-] = [\\text{HA}] \\Rightarrow \\text{pH} = \\text{p}K_a$.",
+   "units": "Khoảng đệm hiệu quả: $\\text{pH} = \\text{p}K_a \\pm 1$ (tỉ lệ $[\\text{A}^-]/[\\text{HA}]$ từ $1/10$ đến $10/1$).",
+   "tip": "Khi tỉ lệ $[\\text{A}^-]/[\\text{HA}] = 10 \\Rightarrow \\text{pH} = \\text{p}K_a + 1$; nếu tỉ lệ $= 0.1 \\Rightarrow \\text{pH} = \\text{p}K_a - 1$."
+  },
+  {
+   "id": "chem-ideal-gas",
+   "subject": "chem",
+   "chapterId": "chem-gas-iupac-ethers",
+   "group": "Gas Laws",
+   "title": "Ideal Gas Law & Combined Gas Law (Khí lý tưởng)",
+   "rows": [
+    [
+     "$PV$",
+     "$= nRT$"
+    ],
+    [
+     "$\\frac{P_1 V_1}{T_1}$",
+     "$= \\dfrac{P_2 V_2}{T_2}$"
+    ],
+    [
+     "$V_m(\\text{STP})$",
+     "$= 22.4\\text{ L/mol}$"
+    ]
+   ],
+   "meaning": "Liên hệ áp suất $P$, thể tích $V$, số mol $n$ và nhiệt độ tuyệt đối $T$ (luôn dùng Kelvin: $T(\\text{K}) = t(^\\circ\\text{C}) + 273.15$).",
+   "units": "$R = 0.0821\\text{ L}\\cdot\\text{atm}\\cdot\\text{mol}^{-1}\\cdot\\text{K}^{-1} = 8.314\\text{ J}\\cdot\\text{mol}^{-1}\\cdot\\text{K}^{-1}$ · $1\\text{ atm} = 101.3\\text{ kPa} = 760\\text{ mmHg}$.",
+   "tip": "Cẩn thận bẫy °C! Tăng từ $27^\\circ\\text{C}$ lên $54^\\circ\\text{C}$ KHÔNG phải tăng gấp đôi $T$ ($300\\text{ K} \\to 327\\text{ K}$)."
+  },
+  {
+   "id": "chem-moles",
+   "subject": "chem",
+   "chapterId": "chem-mole-equilibrium",
+   "group": "Stoichiometry",
+   "title": "Moles, Molar Mass & Avogadro Constant (Số mol & Khối lượng mol)",
+   "rows": [
+    [
+     "$n$",
+     "$= \\dfrac{m}{M} = \\dfrac{N}{N_A}$"
+    ],
+    [
+     "$N_A$",
+     "$= 6.022 \\times 10^{23}\\text{ mol}^{-1}$"
+    ]
+   ],
+   "meaning": "$n$: số mol, $m$: khối lượng (g), $M$: khối lượng mol (g/mol), $N$: số hạt nguyên tử/phân tử.",
+   "units": "Nhớ nhanh nguyên tử khối hay gặp: H=1, C=12, N=14, O=16, Na=23, Mg=24, S=32, Cl=35.5, K=39, Ca=40.",
+   "tip": "Với khí ở cùng điều kiện $T, P$: tỉ lệ thể tích = tỉ lệ số mol ($V_1/V_2 = n_1/n_2$)."
+  },
+  {
+   "id": "chem-molarity",
+   "subject": "chem",
+   "chapterId": "chem-mole-equilibrium",
+   "group": "Solutions & Dilution",
+   "title": "Molarity, Dilution & Osmotic Pressure (Nồng độ mol & Pha loãng)",
+   "rows": [
+    [
+     "$C_M$",
+     "$= \\dfrac{n}{V}$"
+    ],
+    [
+     "$C_1 V_1$",
+     "$= C_2 V_2$"
+    ],
+    [
+     "$\\Pi$",
+     "$= i \\cdot C_M \\cdot R \\cdot T$"
+    ]
+   ],
+   "meaning": "$C_M$: nồng độ mol/L (M); khi pha loãng số mol chất tan bảo toàn ($C_1 V_1 = C_2 V_2$). Áp suất thẩm thấu $\\Pi$ tỉ lệ với hệ số van 't Hoff $i$ (NaCl: $i=2$, $\\text{CaCl}_2$: $i=3$, Glucose: $i=1$).",
+   "units": "$V$ phải tính bằng Lít ($1\\text{ L} = 1\\text{ dm}^3 = 1000\\text{ mL} = 1000\\text{ cm}^3$).",
+   "tip": "Bẫy pha loãng: hỏi \"thêm bao nhiêu mL nước\" $\\Rightarrow V_{\\text{nước thêm}} = V_2 - V_1$ (không phải $V_2$!)."
+  },
+  {
+   "id": "chem-gibbs-eq",
+   "subject": "chem",
+   "chapterId": "chem-mole-equilibrium",
+   "group": "Thermodynamics & Equilibrium",
+   "title": "Gibbs Free Energy & Equilibrium Constant (Tự diễn biến & Cân bằng)",
+   "rows": [
+    [
+     "$\\Delta G$",
+     "$= \\Delta H - T\\Delta S$"
+    ],
+    [
+     "$K_c$",
+     "$= \\dfrac{[\\text{C}]^c[\\text{D}]^d}{[\\text{A}]^a[\\text{B}]^b}$"
+    ]
+   ],
+   "meaning": "$\\Delta G < 0$: phản ứng tự xảy ra (exergonic); $\\Delta G > 0$: không tự xảy ra (endergonic); $\\Delta G = 0$: cân bằng. $K_c$ chỉ phụ thuộc nhiệt độ $T$.",
+   "units": "Chất rắn nguyên chất (s) và chất lỏng nguyên chất (l) KHÔNG xuất hiện trong biểu thức $K_c$.",
+   "tip": "Nếu $\\Delta H < 0$ và $\\Delta S > 0$ → tự xảy ra ở MỌI nhiệt độ. Xúc tác giảm $E_a$ nhưng KHÔNG đổi $\\Delta G$ hay $K_c$."
+  },
+  {
+   "id": "phys-kinematics",
+   "subject": "phys",
+   "chapterId": "phys-motion-energy",
+   "group": "Mechanics",
+   "title": "Kinematics — Uniformly Accelerated Motion (Động học biến đổi đều)",
+   "rows": [
+    [
+     "$v$",
+     "$= v_0 + at$"
+    ],
+    [
+     "$s$",
+     "$= v_0 t + \\dfrac{1}{2}at^2$"
+    ],
+    [
+     "$v^2$",
+     "$= v_0^2 + 2as$"
+    ]
+   ],
+   "meaning": "Rơi tự do ($v_0 = 0, a = g \\approx 9.8\\text{ hoặc }10\\text{ m/s}^2$): $h = \\frac{1}{2}gt^2$, $v = \\sqrt{2gh}$, thời gian rơi $t = \\sqrt{\\frac{2h}{g}}$.",
+   "units": "$s$: m · $v$: m/s · $a$: $\\text{m/s}^2$ · Đổi nhanh: $1\\text{ m/s} = 3.6\\text{ km/h}$ (chia 3.6 để đổi km/h → m/s).",
+   "tip": "Bài không cho thời gian $t$? Dùng ngay công thức độc lập thời gian $v^2 - v_0^2 = 2as$!"
+  },
+  {
+   "id": "phys-work-energy",
+   "subject": "phys",
+   "chapterId": "phys-motion-energy",
+   "group": "Work, Energy & Power",
+   "title": "Work, Mechanical Energy & Power (Công, Cơ năng & Công suất)",
+   "rows": [
+    [
+     "$W$",
+     "$= F \\cdot d \\cdot \\cos\\theta$"
+    ],
+    [
+     "$E_k$",
+     "$= \\dfrac{1}{2}mv^2$"
+    ],
+    [
+     "$E_p$",
+     "$= mgh$"
+    ],
+    [
+     "$P$",
+     "$= \\dfrac{W}{t} = Fv$"
+    ]
+   ],
+   "meaning": "Định lý động năng: $W_{\\text{net}} = \\Delta E_k$. Không có ma sát thì cơ năng bảo toàn: $E_{k1} + E_{p1} = E_{k2} + E_{p2}$.",
+   "units": "$W, E$: Joule (J) · $P$: Watt ($1\\text{ W} = 1\\text{ J/s}$) · $1\\text{ kWh} = 3.6 \\times 10^6\\text{ J}$.",
+   "tip": "Lực vuông góc hướng chuyển động ($\\theta = 90^\\circ$, vd lực hướng tâm, phản lực) sinh công $W = 0$."
+  },
+  {
+   "id": "phys-bernoulli",
+   "subject": "phys",
+   "chapterId": "phys-fluids",
+   "group": "Fluid Mechanics",
+   "title": "Bernoulli’s Equation, Continuity & Buoyancy (Cơ học chất lưu)",
+   "rows": [
+    [
+     "$P + \\frac{1}{2}\\rho v^2 + \\rho gh$",
+     "$= \\text{const}$"
+    ],
+    [
+     "$A_1 v_1$",
+     "$= A_2 v_2$"
+    ],
+    [
+     "$F_B$",
+     "$= \\rho_{\\text{fluid}} V_{\\text{sub}} g$"
+    ]
+   ],
+   "meaning": "Ống hẹp lại ($A$ giảm) → vận tốc dòng $v$ TĂNG → áp suất tĩnh $P$ GIẢM (hiệu ứng Venturi). Áp suất thủy tĩnh: $P = P_0 + \\rho gh$.",
+   "units": "$\\rho_{\\text{nước}} = 1000\\text{ kg/m}^3 = 1\\text{ g/cm}^3$ · $1\\text{ Pa} = 1\\text{ N/m}^2$ · $1\\text{ bar} = 10^5\\text{ Pa}$.",
+   "tip": "Bẫy Poiseuille (dòng máu): $R \\propto \\frac{1}{r^4}$ → bán kính mạch giảm $2\\times$ làm sức cản tăng $2^4 = 16\\times$!"
+  },
+  {
+   "id": "phys-ohm-circuits",
+   "subject": "phys",
+   "chapterId": "phys-electromagnetism",
+   "group": "Electricity & Circuits",
+   "title": "Ohm’s Law, Electrical Power & Resistors (Định luật Ôm & Mạch điện)",
+   "rows": [
+    [
+     "$V$",
+     "$= IR$"
+    ],
+    [
+     "$P$",
+     "$= VI = I^2 R = \\dfrac{V^2}{R}$"
+    ],
+    [
+     "$R_{\\text{series}}$ (nối tiếp)",
+     "$= \\sum R_i$"
+    ],
+    [
+     "$\\dfrac{1}{R_{\\text{par}}}$ (song song)",
+     "$= \\sum \\dfrac{1}{R_i}$"
+    ]
+   ],
+   "meaning": "Mắc nối tiếp: $I$ như nhau, $V$ chia theo $R$. Mắc song song: $V$ như nhau, $I$ chia nghịch theo $R$. Hai điện trở song song: $R_{\\text{eq}} = \\frac{R_1 R_2}{R_1 + R_2}$.",
+   "units": "$V$: Volt (V) · $I$: Ampere (A) · $R$: Ohm ($\\Omega$) · $Q = It$ (Coulomb).",
+   "tip": "Tụ điện ngược hoàn toàn với điện trở: tụ mắc song song thì CỘNG ($C_{\\text{par}} = C_1 + C_2$), nối tiếp lấy nghịch đảo!"
+  },
+  {
+   "id": "phys-thermo",
+   "subject": "phys",
+   "chapterId": "phys-thermo-gas",
+   "group": "Thermodynamics",
+   "title": "Heat Transfer & First Law (Nhiệt lượng & Nguyên lý I Nhiệt động lực học)",
+   "rows": [
+    [
+     "$Q$ (đổi nhiệt độ)",
+     "$= mc\\Delta T$"
+    ],
+    [
+     "$Q$ (chuyển pha)",
+     "$= mL$"
+    ],
+    [
+     "$\\Delta U$",
+     "$= Q - W$"
+    ],
+    [
+     "$\\eta_{\\text{Carnot}}$",
+     "$= 1 - \\dfrac{T_C}{T_H}$"
+    ]
+   ],
+   "meaning": "Chuyển pha (nóng chảy/sôi): nhiệt độ KHÔNG đổi dù vẫn hấp thụ nhiệt $Q = mL$. Nhiệt dung riêng nước $c = 4186\\text{ J/(kg}\\cdot\\text{K)} \\approx 1\\text{ cal/(g}\\cdot^\\circ\\text{C)}$.",
+   "units": "$1\\text{ cal} = 4.184\\text{ J}$ · Hiệu suất Carnot bắt buộc dùng $T$ theo Kelvin (K).",
+   "tip": "Quá trình đẳng tích ($\\Delta V = 0 \\Rightarrow W = 0$); đẳng nhiệt khí lý tưởng ($\\Delta T = 0 \\Rightarrow \\Delta U = 0$)."
+  },
+  {
+   "id": "phys-waves-optics",
+   "subject": "phys",
+   "chapterId": "phys-si-vectors",
+   "group": "Waves & Optics",
+   "title": "Wave Equation & Thin Lens (Sóng & Thấu kính mỏng)",
+   "rows": [
+    [
+     "$v$",
+     "$= \\lambda f = \\dfrac{\\lambda}{T}$"
+    ],
+    [
+     "$\\frac{1}{f}$",
+     "$= \\dfrac{1}{d_o} + \\dfrac{1}{d_i}$"
+    ],
+    [
+     "$n_1 \\sin\\theta_1$",
+     "$= n_2 \\sin\\theta_2$"
+    ]
+   ],
+   "meaning": "Khi ánh sáng truyền từ môi trường này sang môi trường khác: tần số $f$ KHÔNG đổi, còn tốc độ $v = c/n$ và bước sóng $\\lambda$ thay đổi theo chiết suất $n$.",
+   "units": "$c = 3 \\times 10^8\\text{ m/s}$ · Độ tụ $D = \\frac{1}{f(\\text{m})}$ (diop).",
+   "tip": "Bẫy IMAT: tần số $f$ chỉ phụ thuộc nguồn phát, KHÔNG đổi khi khúc xạ!"
+  },
+  {
+   "id": "math-derivatives",
+   "subject": "math",
+   "chapterId": "math-functions-trig",
+   "group": "Calculus — Derivatives",
+   "title": "Core Derivatives & Rules (Đạo hàm cốt lõi)",
+   "rows": [
+    [
+     "$(x^n)'$",
+     "$= nx^{n-1}$"
+    ],
+    [
+     "$(e^x)'$",
+     "$= e^x$"
+    ],
+    [
+     "$(\\ln x)'$",
+     "$= \\dfrac{1}{x}$"
+    ],
+    [
+     "$(\\sin x)'$",
+     "$= \\cos x$"
+    ],
+    [
+     "$(\\cos x)'$",
+     "$= -\\sin x$"
+    ]
+   ],
+   "meaning": "Quy tắc tích: $(uv)' = u'v + uv'$. Quy tắc thương: $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$. Hàm hợp (Chain rule): $[f(g(x))]' = f'(g(x))\\cdot g'(x)$.",
+   "units": "Tiếp tuyến tại $x_0$: hệ số góc $m = f'(x_0)$. Cực trị khi $f'(x) = 0$ và đổi dấu.",
+   "tip": "Nhớ nhanh: $(\\sqrt{x})' = \\frac{1}{2\\sqrt{x}}$ và $(e^{kx})' = k e^{kx}$."
+  },
+  {
+   "id": "math-integrals",
+   "subject": "math",
+   "chapterId": "math-functions-trig",
+   "group": "Calculus — Integrals",
+   "title": "Core Integrals & Definite Area (Nguyên hàm & Tích phân)",
+   "rows": [
+    [
+     "$\\int x^n\\,dx$",
+     "$= \\dfrac{x^{n+1}}{n+1} + C\\ (n\\neq -1)$"
+    ],
+    [
+     "$\\int \\frac{1}{x}\\,dx$",
+     "$= \\ln|x| + C$"
+    ],
+    [
+     "$\\int_a^b f(x)\\,dx$",
+     "$= F(b) - F(a)$"
+    ]
+   ],
+   "meaning": "Nguyên hàm hàm mũ & lượng giác: $\\int e^{kx}\\,dx = \\frac{1}{k}e^{kx} + C$, $\\int \\sin x\\,dx = -\\cos x + C$, $\\int \\cos x\\,dx = \\sin x + C$.",
+   "units": "Diện tích hình phẳng nằm dưới trục $Ox$ có tích phân âm → lấy trị tuyệt đối khi hỏi Area.",
+   "tip": "Đạo hàm ngược lại kết quả trong 5 phương án A–E nếu bị tắc khi tìm nguyên hàm!"
+  },
+  {
+   "id": "math-logarithms",
+   "subject": "math",
+   "chapterId": "math-algebra-explog",
+   "group": "Algebra & Logarithms",
+   "title": "Logarithm & Exponent Laws (Logarit & Lũy thừa)",
+   "rows": [
+    [
+     "$\\log_a(xy)$",
+     "$= \\log_a x + \\log_a y$"
+    ],
+    [
+     "$\\log_a\\!\\left(\\frac{x}{y}\\right)$",
+     "$= \\log_a x - \\log_a y$"
+    ],
+    [
+     "$\\log_a(x^k)$",
+     "$= k\\log_a x$"
+    ]
+   ],
+   "meaning": "Đổi cơ số: $\\log_a b = \\frac{\\ln b}{\\ln a} = \\frac{\\log_{10} b}{\\log_{10} a}$. Điều kiện xác định: $x > 0$, $a > 0$, $a \\neq 1$. Định nghĩa: $\\log_a x = y \\iff a^y = x$.",
+   "units": "Giá trị vàng hay dùng: $\\log_{10} 2 \\approx 0.301$, $\\log_{10} 3 \\approx 0.477$, $\\log_a 1 = 0$, $\\log_a a = 1$.",
+   "tip": "Bẫy kinh điển: $\\log(x+y) \\neq \\log x + \\log y$! Và khi giải bất phương trình với cơ số $0 < a < 1$, nhớ ĐỔI CHIỀU dấu bất đẳng thức."
+  },
+  {
+   "id": "math-probability-bayes",
+   "subject": "math",
+   "chapterId": "math-probability-statistics",
+   "group": "Probability & Statistics",
+   "title": "Conditional Probability & Bayes’ Theorem (Xác suất có điều kiện & Bayes)",
+   "rows": [
+    [
+     "$P(A|B)$ (định nghĩa)",
+     "$= \\dfrac{P(A \\cap B)}{P(B)}$"
+    ],
+    [
+     "$P(A|B)$ (Bayes)",
+     "$= \\dfrac{P(B|A)\\,P(A)}{P(B|A)\\,P(A) + P(B|A^c)\\,P(A^c)}$"
+    ]
+   ],
+   "meaning": "Quy tắc cộng: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$. Nếu $A, B$ độc lập: $P(A \\cap B) = P(A)\\cdot P(B)$. Tổ hợp: $C_n^k = \\binom{n}{k} = \\frac{n!}{k!(n-k)!}$.",
+   "units": "Trong bài test y khoa: $P(\\text{Bệnh}|\\text{Dương tính}) = \\frac{TP}{TP + FP}$.",
+   "tip": "Mẹo giải Bayes IMAT trong 20 giây: giả sử tổng quần thể là $1000$ hoặc $10000$ người rồi điền bảng $2\\times 2$ (TP, FP, FN, TN) — không bao giờ nhầm công thức!"
+  },
+  {
+   "id": "math-quadratic-geometry",
+   "subject": "math",
+   "chapterId": "math-algebra-explog",
+   "group": "Algebra & Analytic Geometry",
+   "title": "Quadratic Formula, Vieta & Circle (Phương trình bậc 2 & Hình học tọa độ)",
+   "rows": [
+    [
+     "$x$ (nghiệm bậc hai)",
+     "$= \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$"
+    ],
+    [
+     "$x_1 + x_2$",
+     "$= -\\dfrac{b}{a}$"
+    ],
+    [
+     "$x_1 x_2$",
+     "$= \\dfrac{c}{a}$"
+    ],
+    [
+     "$(x - h)^2 + (y - k)^2$ (đường tròn)",
+     "$= r^2$"
+    ]
+   ],
+   "meaning": "Khoảng cách 2 điểm: $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$. Hai đường thẳng vuông góc khi $m_1 \\cdot m_2 = -1$; song song khi $m_1 = m_2$.",
+   "units": "Đỉnh parabol $y = ax^2 + bx + c$: $x_V = -\\frac{b}{2a}$.",
+   "tip": "Đường tròn $x^2 + y^2 + ax + by + c = 0$ có tâm $I(-a/2, -b/2)$ và bán kính $r = \\sqrt{(a/2)^2 + (b/2)^2 - c}$."
+  },
+  {
+   "id": "math-trig",
+   "subject": "math",
+   "chapterId": "math-functions-trig",
+   "group": "Trigonometry",
+   "title": "Trigonometric Identities & Law of Cosines (Lượng giác cốt lõi)",
+   "rows": [
+    [
+     "$\\sin^2\\theta + \\cos^2\\theta$",
+     "$= 1$"
+    ],
+    [
+     "$\\sin(2\\theta)$",
+     "$= 2\\sin\\theta\\cos\\theta$"
+    ],
+    [
+     "$c^2$",
+     "$= a^2 + b^2 - 2ab\\cos C$"
+    ]
+   ],
+   "meaning": "Góc đặc biệt: $\\sin 30^\\circ = \\frac{1}{2}$, $\\sin 45^\\circ = \\frac{\\sqrt{2}}{2}$, $\\sin 60^\\circ = \\frac{\\sqrt{3}}{2}$, $\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta = 1 - 2\\sin^2\\theta$.",
+   "units": "Đổi độ ↔ radian: $180^\\circ = \\pi\\text{ rad}$ ($30^\\circ = \\frac{\\pi}{6}$, $45^\\circ = \\frac{\\pi}{4}$, $60^\\circ = \\frac{\\pi}{3}$, $90^\\circ = \\frac{\\pi}{2}$).",
+   "tip": "Trong tam giác vuông: SOH-CAH-TOA và định lý Sin $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$."
+  },
+  {
+   "id": "bio-membrane-transport",
+   "subject": "bio",
+   "chapterId": "bio-cell-transport",
+   "group": "Membrane Transport",
+   "title": "Membrane transport at a glance (Vận chuyển màng)",
+   "rows": [
+    [
+     "Simple diffusion",
+     "Xuôi",
+     "Không",
+     "O₂, CO₂, steroid"
+    ],
+    [
+     "Facilitated diffusion",
+     "Xuôi",
+     "Không",
+     "GLUT, kênh ion, aquaporin"
+    ],
+    [
+     "Primary active",
+     "Ngược",
+     "ATP trực tiếp",
+     "Na⁺/K⁺-ATPase: 3 Na⁺ ra, 2 K⁺ vào"
+    ],
+    [
+     "Secondary active",
+     "Ngược",
+     "Gradient ion",
+     "SGLT (Na⁺–glucose)"
+    ],
+    [
+     "Endo- / exocytosis",
+     "–",
+     "ATP",
+     "Đại phân tử, vi khuẩn, chất dẫn truyền"
+    ]
+   ],
+   "columns": [
+    "Kiểu",
+    "Gradient",
+    "Năng lượng",
+    "Ví dụ"
+   ],
+   "tip": "Có protein màng không có nghĩa là tốn ATP. SGLT không thủy phân ATP nhưng vẫn là chủ động."
+  },
+  {
+   "id": "bio-tonicity",
+   "subject": "bio",
+   "chapterId": "bio-cell-transport",
+   "group": "Osmosis",
+   "title": "Tonicity (Trương lực)",
+   "rows": [
+    [
+     "Hypotonic",
+     "Nước vào",
+     "Vỡ (lysis)",
+     "Trương căng (turgid)"
+    ],
+    [
+     "Isotonic (NaCl 0.9%)",
+     "Cân bằng",
+     "Bình thường",
+     "Mềm (flaccid)"
+    ],
+    [
+     "Hypertonic",
+     "Nước ra",
+     "Teo (crenation)",
+     "Co nguyên sinh (plasmolysis)"
+    ]
+   ],
+   "columns": [
+    "Dung dịch ngoài",
+    "Nước",
+    "Hồng cầu",
+    "Tế bào thực vật"
+   ],
+   "tip": "Tên gọi mô tả dung dịch bên NGOÀI, không phải tế bào."
+  },
+  {
+   "id": "bio-pro-euk",
+   "subject": "bio",
+   "chapterId": "bio-cell-transport",
+   "group": "Cell Structure",
+   "title": "Prokaryote vs Eukaryote",
+   "rows": [
+    [
+     "Ribosome",
+     "70S (30S + 50S)",
+     "80S (40S + 60S)"
+    ],
+    [
+     "DNA",
+     "Vòng, nucleoid",
+     "Thẳng, histone, có nhân"
+    ],
+    [
+     "Bào quan có màng",
+     "Không",
+     "Có"
+    ],
+    [
+     "Kích thước",
+     "$1\\text{–}5\\,\\mu\\text{m}$",
+     "$10\\text{–}100\\,\\mu\\text{m}$"
+    ]
+   ],
+   "columns": [
+    "Đặc điểm",
+    "Prokaryote",
+    "Eukaryote"
+   ],
+   "tip": "Ribosome có ở cả hai. Ty thể và lục lạp mang ribosome kiểu 70S."
+  },
+  {
+   "id": "bio-blood-constants",
+   "subject": "bio",
+   "chapterId": "bio-circulatory",
+   "group": "Physiological Constants",
+   "title": "Resting circulation values (Hằng số tuần hoàn lúc nghỉ)",
+   "rows": [
+    [
+     "Huyết áp động mạch",
+     "120/80 mmHg"
+    ],
+    [
+     "Nhịp tim",
+     "60–100 nhịp/phút"
+    ],
+    [
+     "Thể tích máu người lớn",
+     "$\\approx 5\\text{ L}$"
+    ],
+    [
+     "Đời sống hồng cầu",
+     "$\\approx 120$ ngày"
+    ],
+    [
+     "Hematocrit",
+     "$\\approx 40\\text{–}45\\%$"
+    ]
+   ],
+   "tip": "Động mạch phổi mang máu NGHÈO O₂, tĩnh mạch phổi mang máu GIÀU O₂."
+  },
+  {
+   "id": "bio-nephron",
+   "subject": "bio",
+   "chapterId": "bio-excretory-homeostasis",
+   "group": "Renal Physiology",
+   "title": "Nephron map (Bản đồ nephron)",
+   "rows": [
+    [
+     "Cầu thận (glomerulus)",
+     "Lọc; GFR $\\approx 125\\text{ mL/min} \\approx 180\\text{ L/ngày}$"
+    ],
+    [
+     "Ống lượn gần (PCT)",
+     "100% glucose và amino acid, khoảng 65% Na⁺ và nước"
+    ],
+    [
+     "Quai Henle xuống",
+     "Thấm nước, không thấm muối"
+    ],
+    [
+     "Quai Henle lên",
+     "Bơm NaCl ra, không thấm nước"
+    ],
+    [
+     "Ống lượn xa (DCT)",
+     "Aldosterone: giữ Na⁺, thải K⁺"
+    ],
+    [
+     "Ống góp",
+     "ADH: thêm aquaporin, giữ nước"
+    ]
+   ],
+   "columns": [
+    "Đoạn",
+    "Việc chính"
+   ],
+   "tip": "Glucose trong nước tiểu là do vượt ngưỡng thận, không phải do lọc hỏng."
+  },
+  {
+   "id": "bio-renal-clearance",
+   "subject": "bio",
+   "chapterId": "bio-excretory-homeostasis",
+   "group": "Renal Physiology",
+   "title": "Renal clearance (Độ thanh thải thận)",
+   "rows": [
+    [
+     "$C$",
+     "$= \\dfrac{U \\times V}{P}$"
+    ],
+    [
+     "Lượng bài tiết",
+     "= lọc − tái hấp thu + bài tiết ống thận"
+    ]
+   ],
+   "meaning": "$U$: nồng độ trong nước tiểu; $V$: lưu lượng nước tiểu; $P$: nồng độ trong huyết tương.",
+   "tip": "Chất chỉ lọc, không tái hấp thu và không bài tiết (inulin) có clearance bằng GFR. Glucose bình thường có clearance bằng 0."
+  },
+  {
+   "id": "bio-hormones",
+   "subject": "bio",
+   "chapterId": "bio-endocrine",
+   "group": "Endocrine",
+   "title": "High-yield hormones (Hormone hay gặp)",
+   "rows": [
+    [
+     "Insulin",
+     "Tụy, tế bào β",
+     "Hạ đường huyết"
+    ],
+    [
+     "Glucagon",
+     "Tụy, tế bào α",
+     "Tăng đường huyết"
+    ],
+    [
+     "PTH",
+     "Tuyến cận giáp",
+     "Tăng Ca²⁺ máu"
+    ],
+    [
+     "Calcitonin",
+     "Tuyến giáp, tế bào C",
+     "Giảm Ca²⁺ máu"
+    ],
+    [
+     "ADH, oxytocin",
+     "Tạo ở vùng dưới đồi, phóng ở thùy sau tuyến yên",
+     "Giữ nước; co tử cung, tống sữa"
+    ],
+    [
+     "Cortisol",
+     "Vỏ thượng thận",
+     "Đáp ứng stress, tăng đường huyết"
+    ]
+   ],
+   "columns": [
+    "Hormone",
+    "Nguồn",
+    "Tác dụng"
+   ],
+   "tip": "Thùy sau tuyến yên chỉ DỰ TRỮ và phóng thích, không tổng hợp ADH hay oxytocin."
+  },
+  {
+   "id": "bio-antibodies",
+   "subject": "bio",
+   "chapterId": "bio-immune",
+   "group": "Immunology",
+   "title": "Antibody classes (Các lớp kháng thể)",
+   "rows": [
+    [
+     "IgG",
+     "Nhiều nhất trong máu, qua nhau thai"
+    ],
+    [
+     "IgM",
+     "Xuất hiện đầu tiên, dạng pentamer"
+    ],
+    [
+     "IgA",
+     "Dịch tiết: sữa, nước bọt, niêm mạc"
+    ],
+    [
+     "IgE",
+     "Dị ứng, kí sinh trùng"
+    ],
+    [
+     "IgD",
+     "Thụ thể trên tế bào B"
+    ]
+   ],
+   "columns": [
+    "Lớp",
+    "Đặc điểm"
+   ],
+   "tip": "IgG qua nhau thai; IgA qua sữa mẹ. Cả hai là miễn dịch thụ động tự nhiên."
+  },
+  {
+   "id": "bio-sarcomere",
+   "subject": "bio",
+   "chapterId": "bio-tissue-musculoskeletal",
+   "group": "Muscle",
+   "title": "Sarcomere during contraction (Sarcomere khi co cơ)",
+   "rows": [
+    [
+     "A band",
+     "Không đổi"
+    ],
+    [
+     "I band",
+     "Ngắn lại"
+    ],
+    [
+     "H zone",
+     "Ngắn lại"
+    ],
+    [
+     "Khoảng cách hai Z line",
+     "Ngắn lại"
+    ],
+    [
+     "Ca²⁺ gắn vào",
+     "Troponin C → tropomyosin dời chỗ"
+    ],
+    [
+     "ATP cần để",
+     "Tách đầu myosin khỏi actin"
+    ]
+   ],
+   "columns": [
+    "Thành phần",
+    "Khi co"
+   ],
+   "tip": "Sợi actin và myosin KHÔNG ngắn lại, chúng trượt lên nhau."
+  },
+  {
+   "id": "bio-cycle-hormones",
+   "subject": "bio",
+   "chapterId": "bio-reproduction",
+   "group": "Reproduction",
+   "title": "Menstrual cycle, 28 days (Chu kì kinh nguyệt)",
+   "rows": [
+    [
+     "FSH",
+     "Kích thích nang trứng phát triển"
+    ],
+    [
+     "Đỉnh LH",
+     "Rụng trứng, khoảng ngày 14"
+    ],
+    [
+     "Estrogen",
+     "Dày niêm mạc tử cung (pha nang)"
+    ],
+    [
+     "Progesterone",
+     "Do hoàng thể tiết, duy trì niêm mạc"
+    ],
+    [
+     "hCG",
+     "Do phôi (nhau) tiết, giữ hoàng thể"
+    ]
+   ],
+   "columns": [
+    "Hormone",
+    "Vai trò"
+   ],
+   "tip": "Que thử thai phát hiện hCG, không phải progesterone."
+  },
+  {
+   "id": "bio-dna-rules",
+   "subject": "bio",
+   "chapterId": "bio-molecular-genetics",
+   "group": "Molecular Genetics",
+   "title": "DNA and gene expression rules (Quy tắc DNA)",
+   "rows": [
+    [
+     "Chargaff",
+     "%A = %T; %G = %C"
+    ],
+    [
+     "Liên kết hydro",
+     "A–T: 2; G–C: 3"
+    ],
+    [
+     "Chiều tổng hợp",
+     "5′ → 3′"
+    ],
+    [
+     "Số codon",
+     "$4^3 = 64$ (61 mã hóa, 3 stop)"
+    ],
+    [
+     "Codon mở đầu",
+     "AUG (Met)"
+    ],
+    [
+     "Codon kết thúc",
+     "UAA, UAG, UGA"
+    ],
+    [
+     "PCR sau $n$ chu kì",
+     "$2^n$ bản sao từ mỗi phân tử"
+    ]
+   ],
+   "tip": "Quy tắc %A = %T chỉ đúng cho DNA mạch kép, không đúng cho RNA hay DNA mạch đơn."
+  },
+  {
+   "id": "bio-cell-division",
+   "subject": "bio",
+   "chapterId": "bio-cell-cycle",
+   "group": "Cell Cycle",
+   "title": "Chromosome counts, human cell (Đếm nhiễm sắc thể)",
+   "rows": [
+    [
+     "G1",
+     "46 NST",
+     "46 chromatid"
+    ],
+    [
+     "Sau pha S",
+     "46 NST",
+     "92 chromatid"
+    ],
+    [
+     "Sau nguyên phân (mỗi tế bào)",
+     "46 NST",
+     "46 chromatid"
+    ],
+    [
+     "Sau giảm phân I (mỗi tế bào)",
+     "23 NST",
+     "46 chromatid"
+    ],
+    [
+     "Sau giảm phân II (mỗi tế bào)",
+     "23 NST",
+     "23 chromatid"
+    ]
+   ],
+   "columns": [
+    "Giai đoạn",
+    "Nhiễm sắc thể",
+    "Chromatid"
+   ],
+   "tip": "Đếm NST theo số TÂM ĐỘNG. Pha S nhân đôi DNA nhưng không đổi số NST."
+  },
+  {
+   "id": "bio-mendel-ratios",
+   "subject": "bio",
+   "chapterId": "bio-mendel-pedigree",
+   "group": "Mendelian Genetics",
+   "title": "Ratios to know by heart (Tỉ lệ Mendel)",
+   "rows": [
+    [
+     "$Aa \\times Aa$",
+     "Kiểu hình 3 : 1; kiểu gen 1 : 2 : 1"
+    ],
+    [
+     "$Aa \\times aa$",
+     "1 : 1"
+    ],
+    [
+     "$AaBb \\times AaBb$",
+     "9 : 3 : 3 : 1"
+    ],
+    [
+     "Con lành của $Aa \\times Aa$ là người mang gen",
+     "$\\tfrac23$"
+    ],
+    [
+     "Mẹ mang gen lặn X $\\times$ bố lành",
+     "$\\tfrac12$ con trai bị bệnh, $0$ con gái bị bệnh"
+    ]
+   ],
+   "tip": "Biết người con KHÔNG bệnh thì không gian mẫu chỉ còn 3 ô: xác suất mang gen là 2/3, không phải 1/2."
+  },
+  {
+   "id": "bio-atp-yield",
+   "subject": "bio",
+   "chapterId": "bio-biochem-bioenergetics",
+   "group": "Bioenergetics",
+   "title": "Respiration map per glucose (Hô hấp tế bào)",
+   "rows": [
+    [
+     "Glycolysis",
+     "Bào tương",
+     "2 ATP (net), 2 NADH"
+    ],
+    [
+     "Pyruvate → acetyl-CoA",
+     "Chất nền ty thể",
+     "2 NADH, 2 CO₂"
+    ],
+    [
+     "Krebs",
+     "Chất nền ty thể",
+     "2 GTP/ATP, 6 NADH, 2 FADH₂, 4 CO₂"
+    ],
+    [
+     "ETC + ATP synthase",
+     "Màng trong ty thể",
+     "$\\approx 26\\text{–}28$ ATP; O₂ → H₂O"
+    ],
+    [
+     "Lên men",
+     "Bào tương",
+     "Chỉ 2 ATP, tái tạo NAD⁺"
+    ]
+   ],
+   "columns": [
+    "Giai đoạn",
+    "Vị trí",
+    "Sản phẩm"
+   ],
+   "tip": "O₂ chỉ được dùng ở cuối chuỗi truyền electron. CO₂ không sinh ra ở đường phân."
+  },
+  {
+   "id": "bio-synapse",
+   "subject": "bio",
+   "chapterId": "bio-nervous",
+   "group": "Neurophysiology",
+   "title": "Synaptic transmission order (Trình tự ở synapse)",
+   "rows": [
+    [
+     "1",
+     "Điện thế hoạt động tới cúc tận cùng"
+    ],
+    [
+     "2",
+     "Kênh Ca²⁺ mở, Ca²⁺ đi VÀO"
+    ],
+    [
+     "3",
+     "Túi synapse xuất bào chất dẫn truyền"
+    ],
+    [
+     "4",
+     "Gắn thụ thể màng sau, kênh ion mở"
+    ],
+    [
+     "5",
+     "Phân hủy hoặc tái hấp thu (AChE phân hủy ACh)"
+    ]
+   ],
+   "columns": [
+    "Bước",
+    "Sự kiện"
+   ],
+   "tip": "Kênh mở ở cúc tận cùng để giải phóng túi là Ca²⁺, không phải Na⁺."
+  },
+  {
+   "id": "chem-weak-acid",
+   "subject": "chem",
+   "chapterId": "chem-acid-base-buffer",
+   "group": "Acids & Bases",
+   "title": "Weak acids and conjugate pairs (Axit yếu)",
+   "rows": [
+    [
+     "$[\\text{H}^+]$ của axit yếu",
+     "$\\approx \\sqrt{K_a \\, C}$"
+    ],
+    [
+     "$K_a \\times K_b$ (cặp liên hợp)",
+     "$= K_w = 10^{-14}$ ($25^\\circ\\text{C}$)"
+    ],
+    [
+     "pH tại điểm nửa tương đương",
+     "$= \\text{p}K_a$"
+    ],
+    [
+     "Vùng đệm hữu hiệu",
+     "$\\text{p}K_a \\pm 1$"
+    ]
+   ],
+   "tip": "Chỉ dùng công thức căn khi độ phân li dưới khoảng 5%."
+  },
+  {
+   "id": "chem-salt-ph",
+   "subject": "chem",
+   "chapterId": "chem-acid-base-buffer",
+   "group": "Acids & Bases",
+   "title": "pH of salt solutions (pH của dung dịch muối)",
+   "rows": [
+    [
+     "Axit mạnh + bazơ mạnh",
+     "= 7",
+     "NaCl, KNO₃"
+    ],
+    [
+     "Axit yếu + bazơ mạnh",
+     "> 7",
+     "CH₃COONa, Na₂CO₃"
+    ],
+    [
+     "Axit mạnh + bazơ yếu",
+     "< 7",
+     "NH₄Cl"
+    ]
+   ],
+   "columns": [
+    "Muối tạo từ",
+    "pH",
+    "Ví dụ"
+   ],
+   "tip": "Điểm tương đương của axit yếu + bazơ mạnh có pH > 7: chọn phenolphthalein."
+  },
+  {
+   "id": "chem-gas-constants",
+   "subject": "chem",
+   "chapterId": "chem-gas-iupac-ethers",
+   "group": "Gas Laws",
+   "title": "Gas constants for no-calculator work (Hằng số khí)",
+   "rows": [
+    [
+     "$R$ (L·atm)",
+     "$\\approx 0.082\\ \\text{L}\\cdot\\text{atm}\\cdot\\text{mol}^{-1}\\text{K}^{-1}$"
+    ],
+    [
+     "$R$ (SI)",
+     "$\\approx 8.31\\ \\text{J}\\cdot\\text{mol}^{-1}\\text{K}^{-1}$"
+    ],
+    [
+     "$V_m$ ở $0^\\circ\\text{C}$, 1 atm",
+     "$\\approx 22.4\\text{ L/mol}$"
+    ],
+    [
+     "$V_m$ ở $25^\\circ\\text{C}$, 1 atm",
+     "$\\approx 24.5\\text{ L/mol}$"
+    ],
+    [
+     "$1$ atm",
+     "$= 760\\text{ mmHg} \\approx 101\\text{ kPa} \\approx 10^5\\text{ Pa}$"
+    ]
+   ],
+   "tip": "Luôn đổi sang Kelvin trước khi lập tỉ số nhiệt độ."
+  },
+  {
+   "id": "chem-oxides-names",
+   "subject": "chem",
+   "chapterId": "chem-gas-iupac-ethers",
+   "group": "Nomenclature",
+   "title": "Anion and acid names (Tên anion và axit)",
+   "rows": [
+    [
+     "Cl⁻",
+     "chloride",
+     "HCl: hydrochloric acid"
+    ],
+    [
+     "ClO⁻",
+     "hypochlorite",
+     "HClO: hypochlorous acid"
+    ],
+    [
+     "ClO₂⁻",
+     "chlorite",
+     "HClO₂: chlorous acid"
+    ],
+    [
+     "ClO₃⁻",
+     "chlorate",
+     "HClO₃: chloric acid"
+    ],
+    [
+     "ClO₄⁻",
+     "perchlorate",
+     "HClO₄: perchloric acid"
+    ],
+    [
+     "SO₃²⁻",
+     "sulfite",
+     "H₂SO₃: sulfurous acid"
+    ],
+    [
+     "SO₄²⁻",
+     "sulfate",
+     "H₂SO₄: sulfuric acid"
+    ]
+   ],
+   "columns": [
+    "Ion",
+    "Tên",
+    "Axit"
+   ],
+   "tip": "-ate → -ic acid; -ite → -ous acid; -ide → hydro…ic acid."
+  },
+  {
+   "id": "chem-le-chatelier",
+   "subject": "chem",
+   "chapterId": "chem-mole-equilibrium",
+   "group": "Equilibrium",
+   "title": "Le Chatelier decisions (Chuyển dịch cân bằng)",
+   "rows": [
+    [
+     "Tăng nồng độ chất phản ứng",
+     "Phải",
+     "Không đổi"
+    ],
+    [
+     "Tăng áp suất (nén)",
+     "Về phía ít mol khí",
+     "Không đổi"
+    ],
+    [
+     "Tăng nhiệt độ, phản ứng tỏa nhiệt",
+     "Trái",
+     "Giảm"
+    ],
+    [
+     "Tăng nhiệt độ, phản ứng thu nhiệt",
+     "Phải",
+     "Tăng"
+    ],
+    [
+     "Thêm xúc tác",
+     "Không dịch chuyển",
+     "Không đổi"
+    ],
+    [
+     "Thêm khí trơ, thể tích không đổi",
+     "Không dịch chuyển",
+     "Không đổi"
+    ]
+   ],
+   "columns": [
+    "Thay đổi",
+    "Dịch về",
+    "K"
+   ],
+   "tip": "Chỉ NHIỆT ĐỘ làm thay đổi hằng số K."
+  },
+  {
+   "id": "chem-concentration",
+   "subject": "chem",
+   "chapterId": "chem-mole-equilibrium",
+   "group": "Solutions",
+   "title": "Concentration units (Đơn vị nồng độ)",
+   "rows": [
+    [
+     "Molarity",
+     "$\\dfrac{n_{\\text{chất tan}}}{V_{\\text{dung dịch}}\\ (\\text{L})}$"
+    ],
+    [
+     "Molality",
+     "$\\dfrac{n_{\\text{chất tan}}}{m_{\\text{dung môi}}\\ (\\text{kg})}$"
+    ],
+    [
+     "% khối lượng",
+     "$\\dfrac{m_{\\text{chất tan}}}{m_{\\text{dung dịch}}} \\times 100$"
+    ],
+    [
+     "ppm (nước, loãng)",
+     "$\\approx \\text{mg/L}$"
+    ],
+    [
+     "Trộn hai dung dịch",
+     "$C = \\dfrac{C_1V_1 + C_2V_2}{V_1 + V_2}$"
+    ]
+   ],
+   "tip": "Molarity chia cho thể tích DUNG DỊCH; molality chia cho khối lượng DUNG MÔI."
+  },
+  {
+   "id": "chem-periodic-trends",
+   "subject": "chem",
+   "chapterId": "chem-atom-bonding",
+   "group": "Periodic Table",
+   "title": "Periodic trends (Xu hướng tuần hoàn)",
+   "rows": [
+    [
+     "Bán kính nguyên tử",
+     "Giảm",
+     "Tăng"
+    ],
+    [
+     "Năng lượng ion hóa",
+     "Tăng",
+     "Giảm"
+    ],
+    [
+     "Độ âm điện",
+     "Tăng",
+     "Giảm"
+    ],
+    [
+     "Tính kim loại",
+     "Giảm",
+     "Tăng"
+    ]
+   ],
+   "columns": [
+    "Tính chất",
+    "Trái → phải",
+    "Trên → dưới"
+   ],
+   "tip": "Ngoại lệ năng lượng ion hóa: B < Be và O < N. Cation nhỏ hơn nguyên tử, anion lớn hơn nguyên tử."
+  },
+  {
+   "id": "chem-vsepr",
+   "subject": "chem",
+   "chapterId": "chem-atom-bonding",
+   "group": "Bonding",
+   "title": "VSEPR shapes (Hình học phân tử)",
+   "rows": [
+    [
+     "CO₂",
+     "2 + 0",
+     "Thẳng",
+     "180°"
+    ],
+    [
+     "BF₃",
+     "3 + 0",
+     "Tam giác phẳng",
+     "120°"
+    ],
+    [
+     "CH₄",
+     "4 + 0",
+     "Tứ diện",
+     "109.5°"
+    ],
+    [
+     "NH₃",
+     "3 + 1",
+     "Chóp tam giác",
+     "≈ 107°"
+    ],
+    [
+     "H₂O",
+     "2 + 2",
+     "Gấp khúc",
+     "≈ 104.5°"
+    ],
+    [
+     "SF₆",
+     "6 + 0",
+     "Bát diện",
+     "90°"
+    ]
+   ],
+   "columns": [
+    "Phân tử",
+    "Liên kết + cặp riêng",
+    "Hình dạng",
+    "Góc"
+   ],
+   "tip": "CO₂ có liên kết phân cực nhưng phân tử KHÔNG phân cực vì các lưỡng cực triệt tiêu."
+  },
+  {
+   "id": "chem-quantum-numbers",
+   "subject": "chem",
+   "chapterId": "chem-atom-bonding",
+   "group": "Atomic Structure",
+   "title": "Quantum numbers and capacity (Số lượng tử)",
+   "rows": [
+    [
+     "$n$",
+     "1, 2, 3, …"
+    ],
+    [
+     "$\\ell$",
+     "$0$ đến $n-1$ (s, p, d, f)"
+    ],
+    [
+     "$m_\\ell$",
+     "$-\\ell$ đến $+\\ell$"
+    ],
+    [
+     "$m_s$",
+     "$\\pm\\tfrac12$"
+    ],
+    [
+     "Electron tối đa ở lớp $n$",
+     "$2n^2$"
+    ],
+    [
+     "Electron tối đa s, p, d, f",
+     "2, 6, 10, 14"
+    ]
+   ],
+   "tip": "Cr: [Ar] 3d⁵4s¹ và Cu: [Ar] 3d¹⁰4s¹. Khi tạo cation kim loại chuyển tiếp, electron 4s mất trước 3d."
+  },
+  {
+   "id": "chem-redox-rules",
+   "subject": "chem",
+   "chapterId": "chem-redox",
+   "group": "Redox",
+   "title": "Redox and cells (Oxi hóa – khử và pin)",
+   "rows": [
+    [
+     "Oxi hóa",
+     "Mất electron, số oxi hóa tăng"
+    ],
+    [
+     "Khử",
+     "Nhận electron, số oxi hóa giảm"
+    ],
+    [
+     "Chất oxi hóa",
+     "Bị khử"
+    ],
+    [
+     "Anode (mọi loại pin)",
+     "Oxi hóa"
+    ],
+    [
+     "Cathode (mọi loại pin)",
+     "Khử"
+    ],
+    [
+     "$E^\\circ_{\\text{pin}}$",
+     "$= E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}$"
+    ],
+    [
+     "$\\Delta G^\\circ$",
+     "$= -nFE^\\circ$, $F \\approx 96\\,500\\text{ C/mol}$"
+    ]
+   ],
+   "tip": "Pin Galvani: anode mang dấu âm. Bình điện phân: anode mang dấu dương. Nhưng anode luôn là nơi OXI HÓA."
+  },
+  {
+   "id": "chem-oxidation-numbers",
+   "subject": "chem",
+   "chapterId": "chem-redox",
+   "group": "Redox",
+   "title": "Oxidation-number rules (Quy tắc số oxi hóa)",
+   "rows": [
+    [
+     "Đơn chất",
+     "0"
+    ],
+    [
+     "F trong hợp chất",
+     "−1"
+    ],
+    [
+     "O thường",
+     "−2"
+    ],
+    [
+     "O trong peroxide (H₂O₂)",
+     "−1"
+    ],
+    [
+     "H với phi kim",
+     "+1"
+    ],
+    [
+     "H trong hydride kim loại (NaH)",
+     "−1"
+    ],
+    [
+     "Mn trong KMnO₄",
+     "+7"
+    ],
+    [
+     "Cr trong K₂Cr₂O₇",
+     "+6"
+    ]
+   ],
+   "tip": "Tổng số oxi hóa bằng điện tích của phân tử hoặc ion."
+  },
+  {
+   "id": "chem-functional-groups",
+   "subject": "chem",
+   "chapterId": "chem-organic",
+   "group": "Organic",
+   "title": "Functional groups (Nhóm chức)",
+   "rows": [
+    [
+     "Alcohol",
+     "–OH",
+     "-ol"
+    ],
+    [
+     "Aldehyde",
+     "–CHO",
+     "-al"
+    ],
+    [
+     "Ketone",
+     "C–CO–C",
+     "-one"
+    ],
+    [
+     "Carboxylic acid",
+     "–COOH",
+     "-oic acid"
+    ],
+    [
+     "Ester",
+     "–COO–",
+     "-oate"
+    ],
+    [
+     "Amine",
+     "–NH₂",
+     "-amine"
+    ],
+    [
+     "Amide",
+     "–CONH₂",
+     "-amide"
+    ],
+    [
+     "Ether",
+     "C–O–C",
+     "alkoxy…ane"
+    ]
+   ],
+   "columns": [
+    "Nhóm",
+    "Cấu trúc",
+    "Đuôi tên"
+   ],
+   "tip": "Amide có C=O kề N; amine thì không. Liên kết peptide là liên kết amide."
+  },
+  {
+   "id": "chem-hybridisation",
+   "subject": "chem",
+   "chapterId": "chem-organic",
+   "group": "Organic",
+   "title": "Hybridisation and unsaturation (Lai hóa)",
+   "rows": [
+    [
+     "C chỉ có liên kết đơn",
+     "$sp^3$, 109.5°"
+    ],
+    [
+     "C có một liên kết đôi",
+     "$sp^2$, 120°"
+    ],
+    [
+     "C có một liên kết ba",
+     "$sp$, 180°"
+    ],
+    [
+     "Alkane / alkene / alkyne",
+     "$\\text{C}_n\\text{H}_{2n+2}$ / $\\text{C}_n\\text{H}_{2n}$ / $\\text{C}_n\\text{H}_{2n-2}$"
+    ],
+    [
+     "Độ bất bão hòa $\\text{C}_c\\text{H}_h\\text{N}_n\\text{O}_o$",
+     "$\\dfrac{2c + 2 + n - h}{2}$"
+    ]
+   ],
+   "tip": "Halogen tính như H; O không ảnh hưởng. Vòng benzen có độ bất bão hòa bằng 4."
+  },
+  {
+   "id": "phys-si-units",
+   "subject": "phys",
+   "chapterId": "phys-si-vectors",
+   "group": "SI Units",
+   "title": "Derived SI units (Đơn vị dẫn xuất)",
+   "rows": [
+    [
+     "Newton (N)",
+     "$\\text{kg}\\cdot\\text{m}\\cdot\\text{s}^{-2}$"
+    ],
+    [
+     "Joule (J)",
+     "$\\text{N}\\cdot\\text{m} = \\text{kg}\\cdot\\text{m}^2\\cdot\\text{s}^{-2}$"
+    ],
+    [
+     "Watt (W)",
+     "$\\text{J/s} = \\text{kg}\\cdot\\text{m}^2\\cdot\\text{s}^{-3}$"
+    ],
+    [
+     "Pascal (Pa)",
+     "$\\text{N/m}^2 = \\text{kg}\\cdot\\text{m}^{-1}\\cdot\\text{s}^{-2}$"
+    ],
+    [
+     "Volt (V)",
+     "J/C"
+    ],
+    [
+     "Ohm ($\\Omega$)",
+     "V/A"
+    ],
+    [
+     "Coulomb (C)",
+     "A·s"
+    ],
+    [
+     "Tesla (T)",
+     "N/(A·m)"
+    ],
+    [
+     "Hertz (Hz)",
+     "$\\text{s}^{-1}$"
+    ]
+   ],
+   "tip": "7 đơn vị cơ bản: m, kg, s, A, K, mol, cd. Newton và Joule KHÔNG phải đơn vị cơ bản; kg mới là cơ bản, không phải g."
+  },
+  {
+   "id": "phys-approximations",
+   "subject": "phys",
+   "chapterId": "phys-si-vectors",
+   "group": "No-calculator Constants",
+   "title": "Constants to round (Hằng số làm tròn khi không có máy tính)",
+   "rows": [
+    [
+     "$g$",
+     "$\\approx 10\\text{ m/s}^2$"
+    ],
+    [
+     "$c$",
+     "$\\approx 3\\times10^8\\text{ m/s}$"
+    ],
+    [
+     "$1$ atm",
+     "$\\approx 10^5\\text{ Pa}$"
+    ],
+    [
+     "$\\rho_{\\text{nước}}$",
+     "$= 1000\\text{ kg/m}^3$"
+    ],
+    [
+     "$e$",
+     "$\\approx 1.6\\times10^{-19}\\text{ C}$"
+    ],
+    [
+     "$k$ (Coulomb)",
+     "$\\approx 9\\times10^9\\text{ N}\\cdot\\text{m}^2\\text{/C}^2$"
+    ],
+    [
+     "$c_{\\text{nước}}$",
+     "$\\approx 4200\\text{ J/(kg}\\cdot\\text{K)}$"
+    ],
+    [
+     "Tốc độ âm trong không khí",
+     "$\\approx 340\\text{ m/s}$"
+    ],
+    [
+     "$1$ m/s",
+     "$= 3.6\\text{ km/h}$"
+    ]
+   ],
+   "tip": "Chỉ làm tròn g = 10 khi các đáp án cách nhau đủ xa hoặc đề cho phép."
+  },
+  {
+   "id": "phys-vectors",
+   "subject": "phys",
+   "chapterId": "phys-si-vectors",
+   "group": "Vectors",
+   "title": "Vectors and prefixes (Vectơ và tiền tố)",
+   "rows": [
+    [
+     "$F_x,\\ F_y$",
+     "$= F\\cos\\theta,\\ F\\sin\\theta$ ($\\theta$ tính từ trục $x$)"
+    ],
+    [
+     "Hai vectơ vuông góc",
+     "$|\\vec R| = \\sqrt{a^2 + b^2}$"
+    ],
+    [
+     "$\\vec a \\cdot \\vec b$",
+     "$= ab\\cos\\theta$ (vô hướng)"
+    ],
+    [
+     "$|\\vec a \\times \\vec b|$",
+     "$= ab\\sin\\theta$ (vectơ)"
+    ],
+    [
+     "G, M, k",
+     "$10^9,\\ 10^6,\\ 10^3$"
+    ],
+    [
+     "m, $\\mu$, n, p",
+     "$10^{-3},\\ 10^{-6},\\ 10^{-9},\\ 10^{-12}$"
+    ]
+   ],
+   "tip": "$1\\text{ cm}^2 = 10^{-4}\\text{ m}^2$ và $1\\text{ cm}^3 = 10^{-6}\\text{ m}^3$: lũy thừa cả tiền tố."
+  },
+  {
+   "id": "phys-newton-circular",
+   "subject": "phys",
+   "chapterId": "phys-motion-energy",
+   "group": "Dynamics",
+   "title": "Forces, circular motion, SHM (Lực, tròn đều, dao động)",
+   "rows": [
+    [
+     "$\\sum \\vec F$",
+     "$= m\\vec a$"
+    ],
+    [
+     "Mặt phẳng nghiêng",
+     "$a = g\\sin\\theta$ (không ma sát)"
+    ],
+    [
+     "Ma sát trượt",
+     "$f = \\mu N$"
+    ],
+    [
+     "Gia tốc hướng tâm",
+     "$a_c = \\dfrac{v^2}{r} = \\omega^2 r$"
+    ],
+    [
+     "Động lượng, xung lượng",
+     "$p = mv,\\quad F\\Delta t = \\Delta p$"
+    ],
+    [
+     "Con lắc đơn",
+     "$T = 2\\pi\\sqrt{\\dfrac{L}{g}}$"
+    ],
+    [
+     "Con lắc lò xo",
+     "$T = 2\\pi\\sqrt{\\dfrac{m}{k}}$"
+    ]
+   ],
+   "tip": "Chu kì con lắc đơn không phụ thuộc khối lượng. Va chạm mềm bảo toàn động lượng nhưng KHÔNG bảo toàn động năng."
+  },
+  {
+   "id": "phys-pressure",
+   "subject": "phys",
+   "chapterId": "phys-fluids",
+   "group": "Fluid Mechanics",
+   "title": "Hydrostatics and Pascal (Thủy tĩnh và Pascal)",
+   "rows": [
+    [
+     "$P$ ở độ sâu $h$",
+     "$= P_0 + \\rho g h$"
+    ],
+    [
+     "10 m nước",
+     "$\\approx 1\\text{ atm}$"
+    ],
+    [
+     "Pascal",
+     "$\\dfrac{F_1}{A_1} = \\dfrac{F_2}{A_2}$"
+    ],
+    [
+     "Phần chìm của vật nổi",
+     "$\\dfrac{V_{\\text{chìm}}}{V} = \\dfrac{\\rho_{\\text{vật}}}{\\rho_{\\text{lỏng}}}$"
+    ],
+    [
+     "Torricelli",
+     "$v = \\sqrt{2gh}$"
+    ],
+    [
+     "Poiseuille",
+     "$Q = \\dfrac{\\pi r^4 \\Delta P}{8\\eta L}$"
+    ]
+   ],
+   "tip": "Đường kính gấp 2 → diện tích gấp 4. Bán kính mạch giảm nửa → lưu lượng còn 1/16."
+  },
+  {
+   "id": "phys-electro",
+   "subject": "phys",
+   "chapterId": "phys-electromagnetism",
+   "group": "Electromagnetism",
+   "title": "Fields and forces (Trường và lực)",
+   "rows": [
+    [
+     "Coulomb",
+     "$F = k\\dfrac{|q_1q_2|}{r^2}$"
+    ],
+    [
+     "Điện trường",
+     "$E = \\dfrac{F}{q} = k\\dfrac{|Q|}{r^2}$"
+    ],
+    [
+     "Tụ điện",
+     "$Q = CV,\\quad E = \\tfrac12 CV^2$"
+    ],
+    [
+     "Lực từ lên điện tích",
+     "$F = qvB\\sin\\theta$"
+    ],
+    [
+     "Lực từ lên dây dẫn",
+     "$F = BIL\\sin\\theta$"
+    ],
+    [
+     "Từ trường dây dài",
+     "$B = \\dfrac{\\mu_0 I}{2\\pi r}$"
+    ],
+    [
+     "Faraday – Lenz",
+     "$\\mathcal{E} = -N\\dfrac{\\Delta\\Phi}{\\Delta t}$"
+    ]
+   ],
+   "tip": "Lực từ luôn vuông góc với v nên không sinh công: tốc độ không đổi, chỉ đổi hướng."
+  },
+  {
+   "id": "phys-gas-processes",
+   "subject": "phys",
+   "chapterId": "phys-thermo-gas",
+   "group": "Thermodynamics",
+   "title": "Four gas processes (Bốn quá trình khí)",
+   "rows": [
+    [
+     "Đẳng nhiệt",
+     "$PV = \\text{const}$",
+     "$\\Delta U = 0$, $Q = W$"
+    ],
+    [
+     "Đẳng áp",
+     "$V/T = \\text{const}$",
+     "$W = P\\Delta V$"
+    ],
+    [
+     "Đẳng tích",
+     "$P/T = \\text{const}$",
+     "$W = 0$, $Q = \\Delta U$"
+    ],
+    [
+     "Đoạn nhiệt",
+     "$Q = 0$",
+     "$\\Delta U = -W$"
+    ]
+   ],
+   "columns": [
+    "Quá trình",
+    "Quy luật",
+    "Năng lượng"
+   ],
+   "tip": "Quy ước ở đây: W là công khí thực hiện, ΔU = Q − W. Một số sách dùng dấu ngược lại."
+  },
+  {
+   "id": "math-approximations",
+   "subject": "math",
+   "chapterId": "math-geometry-inverse-mental",
+   "group": "No-calculator Values",
+   "title": "Values to memorise (Giá trị gần đúng phải nhớ)",
+   "rows": [
+    [
+     "$\\sqrt2$",
+     "$\\approx 1.41$"
+    ],
+    [
+     "$\\sqrt3$",
+     "$\\approx 1.73$"
+    ],
+    [
+     "$\\sqrt5$",
+     "$\\approx 2.24$"
+    ],
+    [
+     "$\\sqrt{10}$",
+     "$\\approx 3.16$"
+    ],
+    [
+     "$\\pi$",
+     "$\\approx 3.14$"
+    ],
+    [
+     "$e$",
+     "$\\approx 2.72$"
+    ],
+    [
+     "$\\log_{10}2$",
+     "$\\approx 0.30$"
+    ],
+    [
+     "$\\log_{10}3$",
+     "$\\approx 0.48$"
+    ],
+    [
+     "$\\log_{10}7$",
+     "$\\approx 0.85$"
+    ],
+    [
+     "$\\ln2$",
+     "$\\approx 0.69$"
+    ],
+    [
+     "$\\ln10$",
+     "$\\approx 2.30$"
+    ]
+   ],
+   "meaning": "Suy ra nhanh: $\\log_{10}5 = 1 - 0.30 = 0.70$; $\\log_{10}6 = 0.30 + 0.48 = 0.78$.",
+   "tip": "$\\log_{10}$ của số từ 1 đến 10 luôn nằm giữa 0 và 1. Dùng để loại đáp án."
+  },
+  {
+   "id": "math-plane-solid",
+   "subject": "math",
+   "chapterId": "math-geometry-inverse-mental",
+   "group": "Geometry",
+   "title": "Areas and volumes (Diện tích và thể tích)",
+   "rows": [
+    [
+     "Hình tròn",
+     "$C = 2\\pi r,\\ A = \\pi r^2$"
+    ],
+    [
+     "Tam giác",
+     "$A = \\tfrac12 bh = \\tfrac12 ab\\sin C$"
+    ],
+    [
+     "Tam giác đều cạnh $a$",
+     "$A = \\dfrac{\\sqrt3}{4}a^2$"
+    ],
+    [
+     "Hình thang",
+     "$A = \\dfrac{(a+b)h}{2}$"
+    ],
+    [
+     "Trụ",
+     "$V = \\pi r^2 h$"
+    ],
+    [
+     "Nón",
+     "$V = \\tfrac13\\pi r^2 h$"
+    ],
+    [
+     "Cầu",
+     "$V = \\tfrac43\\pi r^3,\\ A = 4\\pi r^2$"
+    ]
+   ],
+   "tip": "Phóng to k lần: chiều dài ×k, diện tích ×k², thể tích ×k³."
+  },
+  {
+   "id": "math-exponents",
+   "subject": "math",
+   "chapterId": "math-algebra-explog",
+   "group": "Algebra",
+   "title": "Exponent laws and quadratic signs (Lũy thừa và dấu tam thức)",
+   "rows": [
+    [
+     "$a^m a^n$",
+     "$= a^{m+n}$"
+    ],
+    [
+     "$(a^m)^n$",
+     "$= a^{mn}$"
+    ],
+    [
+     "$a^{-n}$",
+     "$= \\dfrac{1}{a^n}$"
+    ],
+    [
+     "$a^{m/n}$",
+     "$= \\sqrt[n]{a^m}$"
+    ],
+    [
+     "$ax^2+bx+c>0$ ($a>0,\\ \\Delta>0$)",
+     "$x<x_1$ hoặc $x>x_2$"
+    ],
+    [
+     "$ax^2+bx+c<0$ ($a>0,\\ \\Delta>0$)",
+     "$x_1<x<x_2$"
+    ],
+    [
+     "$x_1^2 + x_2^2$",
+     "$= S^2 - 2P$"
+    ]
+   ],
+   "tip": "$\\log_{a}$ với $0<a<1$ là hàm giảm: bỏ log phải đổi chiều bất đẳng thức."
+  },
+  {
+   "id": "math-special-angles",
+   "subject": "math",
+   "chapterId": "math-functions-trig",
+   "group": "Trigonometry",
+   "title": "Special angles (Góc đặc biệt)",
+   "rows": [
+    [
+     "$0°$",
+     "$0$",
+     "$1$",
+     "$0$"
+    ],
+    [
+     "$30°$",
+     "$\\tfrac12$",
+     "$\\tfrac{\\sqrt3}{2}$",
+     "$\\tfrac{\\sqrt3}{3}$"
+    ],
+    [
+     "$45°$",
+     "$\\tfrac{\\sqrt2}{2}$",
+     "$\\tfrac{\\sqrt2}{2}$",
+     "$1$"
+    ],
+    [
+     "$60°$",
+     "$\\tfrac{\\sqrt3}{2}$",
+     "$\\tfrac12$",
+     "$\\sqrt3$"
+    ],
+    [
+     "$90°$",
+     "$1$",
+     "$0$",
+     "không xác định"
+    ]
+   ],
+   "columns": [
+    "Góc",
+    "sin",
+    "cos",
+    "tan"
+   ],
+   "tip": "Dấu theo góc phần tư (ASTC): I tất cả dương, II sin, III tan, IV cos."
+  },
+  {
+   "id": "math-statistics",
+   "subject": "math",
+   "chapterId": "math-probability-statistics",
+   "group": "Statistics",
+   "title": "Statistics and counting (Thống kê và đếm)",
+   "rows": [
+    [
+     "Trung bình",
+     "$\\bar x = \\dfrac{\\sum x_i}{n}$"
+    ],
+    [
+     "Phương sai (tổng thể)",
+     "$\\sigma^2 = \\dfrac{\\sum (x_i - \\bar x)^2}{n}$"
+    ],
+    [
+     "Chỉnh hợp",
+     "$\\dfrac{n!}{(n-k)!}$"
+    ],
+    [
+     "Tổ hợp",
+     "$\\dfrac{n!}{k!\\,(n-k)!}$"
+    ],
+    [
+     "Ít nhất một",
+     "$1 - P(\\text{không có})$"
+    ],
+    [
+     "Nhị thức",
+     "$\\binom{n}{k}p^k(1-p)^{n-k}$"
+    ]
+   ],
+   "tip": "Cộng hằng số vào mọi số liệu: trung bình đổi, độ lệch chuẩn KHÔNG đổi. Giá trị ngoại lai kéo trung bình mạnh hơn trung vị."
+  },
+  {
+   "id": "math-conics",
+   "subject": "math",
+   "chapterId": "math-conics-coordinates",
+   "group": "Analytic Geometry",
+   "title": "Lines and conics (Đường thẳng và conic)",
+   "rows": [
+    [
+     "Hệ số góc",
+     "$m = \\dfrac{y_2 - y_1}{x_2 - x_1}$"
+    ],
+    [
+     "Vuông góc",
+     "$m_1 m_2 = -1$"
+    ],
+    [
+     "Khoảng cách điểm – đường thẳng",
+     "$\\dfrac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$"
+    ],
+    [
+     "Đường tròn",
+     "$(x-a)^2 + (y-b)^2 = r^2$"
+    ],
+    [
+     "Elip ($a>b$)",
+     "$\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 1,\\ c^2 = a^2 - b^2$"
+    ],
+    [
+     "Hyperbol",
+     "$\\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 1,\\ c^2 = a^2 + b^2$"
+    ],
+    [
+     "Tiêu điểm parabol $y^2 = 4px$",
+     "$(p, 0)$"
+    ]
+   ],
+   "tip": "Elip: c² = a² − b². Hyperbol: c² = a² + b². Đề hay đảo hai công thức này."
+  },
+  {
+   "id": "logic-conditionals",
+   "subject": "logic",
+   "chapterId": "logic-reasoning",
+   "group": "Conditionals",
+   "title": "Valid and invalid inferences from A ⇒ B (Suy luận từ A ⇒ B)",
+   "rows": [
+    [
+     "A đúng",
+     "B đúng",
+     "Hợp lệ: modus ponens"
+    ],
+    [
+     "B sai",
+     "A sai",
+     "Hợp lệ: modus tollens"
+    ],
+    [
+     "B đúng",
+     "A đúng",
+     "SAI: khẳng định hậu kiện"
+    ],
+    [
+     "A sai",
+     "B sai",
+     "SAI: phủ định tiền kiện"
+    ]
+   ],
+   "columns": [
+    "Biết",
+    "Kết luận",
+    "Đánh giá"
+   ],
+   "tip": "Phản đảo tương đương mệnh đề gốc; mệnh đề đảo thì không."
+  },
+  {
+   "id": "logic-translate",
+   "subject": "logic",
+   "chapterId": "logic-reasoning",
+   "group": "Conditionals",
+   "title": "Translating conditionals (Dịch câu điều kiện)",
+   "rows": [
+    [
+     "If A, B",
+     "$A \\Rightarrow B$"
+    ],
+    [
+     "A only if B",
+     "$A \\Rightarrow B$"
+    ],
+    [
+     "A if B",
+     "$B \\Rightarrow A$"
+    ],
+    [
+     "A unless B",
+     "$\\neg B \\Rightarrow A$"
+    ],
+    [
+     "A if and only if B",
+     "$A \\Leftrightarrow B$"
+    ],
+    [
+     "No A are B",
+     "$A \\Rightarrow \\neg B$"
+    ],
+    [
+     "A đủ cho B",
+     "$A \\Rightarrow B$"
+    ],
+    [
+     "A cần cho B",
+     "$B \\Rightarrow A$"
+    ]
+   ],
+   "tip": "\"Only if\" đi trước điều kiện CẦN; \"if\" đi trước điều kiện ĐỦ."
+  },
+  {
+   "id": "logic-negation",
+   "subject": "logic",
+   "chapterId": "logic-reasoning",
+   "group": "Quantifiers",
+   "title": "Negations (Phủ định)",
+   "rows": [
+    [
+     "All A are B",
+     "At least one A is not B"
+    ],
+    [
+     "Some A are B",
+     "No A are B"
+    ],
+    [
+     "No A are B",
+     "Some A are B"
+    ],
+    [
+     "P and Q",
+     "not P or not Q"
+    ],
+    [
+     "P or Q",
+     "not P and not Q"
+    ],
+    [
+     "$P \\Rightarrow Q$",
+     "P and not Q"
+    ]
+   ],
+   "tip": "Phủ định của \"All\" KHÔNG phải \"None\"."
+  },
+  {
+   "id": "logic-fallacies",
+   "subject": "logic",
+   "chapterId": "logic-reasoning",
+   "group": "Fallacies",
+   "title": "Fallacy spotter (Nhận diện ngụy biện)",
+   "rows": [
+    [
+     "Tấn công người nói",
+     "Ad hominem"
+    ],
+    [
+     "Bóp méo quan điểm rồi bác bỏ",
+     "Straw man"
+    ],
+    [
+     "Chỉ đưa hai lựa chọn",
+     "False dilemma"
+    ],
+    [
+     "Kết luận nằm trong tiền đề",
+     "Circular reasoning"
+    ],
+    [
+     "Xảy ra sau nên do đó",
+     "Post hoc"
+    ],
+    [
+     "Mẫu nhỏ, kết luận rộng",
+     "Hasty generalisation"
+    ],
+    [
+     "Tương quan thành nhân quả",
+     "Correlation ≠ causation"
+    ],
+    [
+     "Chuỗi hệ quả không bằng chứng",
+     "Slippery slope"
+    ]
+   ],
+   "columns": [
+    "Dấu hiệu",
+    "Tên"
+   ],
+   "tip": "Để làm yếu lập luận nhân quả: tìm biến gây nhiễu, nhân quả ngược hoặc ngẫu nhiên."
+  },
+  {
+   "id": "logic-rates",
+   "subject": "logic",
+   "chapterId": "logic-problem-solving",
+   "group": "Problem Solving",
+   "title": "Rates, percentages, averages (Tỉ lệ, phần trăm, trung bình)",
+   "rows": [
+    [
+     "Tăng $p\\%$ rồi giảm $p\\%$",
+     "$\\times\\left(1 - \\dfrac{p^2}{10^4}\\right)$: luôn giảm"
+    ],
+    [
+     "Làm chung việc",
+     "$\\dfrac1T = \\dfrac1{T_1} + \\dfrac1{T_2}$"
+    ],
+    [
+     "Tốc độ trung bình",
+     "$\\dfrac{\\text{tổng quãng đường}}{\\text{tổng thời gian}}$"
+    ],
+    [
+     "Đi và về cùng quãng đường",
+     "$\\bar v = \\dfrac{2v_1v_2}{v_1+v_2}$"
+    ],
+    [
+     "Hai tập hợp",
+     "$|A \\cup B| = |A| + |B| - |A \\cap B|$"
+    ]
+   ],
+   "tip": "Tăng 20% rồi giảm 20% còn 96%, không phải 100%. Tốc độ trung bình không phải trung bình cộng của hai tốc độ."
+  },
+  {
+   "id": "logic-reading-steps",
+   "subject": "logic",
+   "chapterId": "logic-reading-gk",
+   "group": "Reading",
+   "title": "Reading-question tactics (Chiến thuật đọc hiểu)",
+   "rows": [
+    [
+     "Main idea",
+     "Đọc câu đầu và câu cuối mỗi đoạn; loại đáp án quá hẹp"
+    ],
+    [
+     "Detail",
+     "Tìm từ khóa, đối chiếu nguyên văn"
+    ],
+    [
+     "Inference",
+     "Chọn điều được đoạn văn hỗ trợ mạnh nhất"
+    ],
+    [
+     "Author’s tone",
+     "Tìm tính từ, trạng từ đánh giá"
+    ],
+    [
+     "Vocabulary in context",
+     "Thay đáp án vào câu gốc"
+    ]
+   ],
+   "columns": [
+    "Dạng câu",
+    "Cách làm"
+   ],
+   "tip": "Đáp án đúng ngoài đời nhưng không có trong đoạn văn là đáp án sai."
+  },
+  {
+   "id": "logic-eu-institutions",
+   "subject": "logic",
+   "chapterId": "logic-reading-gk",
+   "group": "General Knowledge",
+   "title": "EU and UN basics (Thể chế EU và LHQ)",
+   "rows": [
+    [
+     "Nghị viện châu Âu",
+     "Strasbourg; công dân bầu trực tiếp 5 năm một lần"
+    ],
+    [
+     "Ủy ban châu Âu",
+     "Brussels; đề xuất luật"
+    ],
+    [
+     "Tòa án Công lí EU",
+     "Luxembourg"
+    ],
+    [
+     "Ngân hàng Trung ương châu Âu",
+     "Frankfurt"
+    ],
+    [
+     "Hiệp ước Rome",
+     "1957"
+    ],
+    [
+     "Hiệp ước Maastricht",
+     "1992 kí, 1993 hiệu lực; lập EU"
+    ],
+    [
+     "Liên Hợp Quốc",
+     "Thành lập 1945, New York"
+    ],
+    [
+     "WHO",
+     "Thành lập 1948, Geneva"
+    ]
+   ],
+   "columns": [
+    "Thể chế / Văn kiện",
+    "Ghi nhớ"
+   ],
+   "tip": "Hội đồng châu Âu (Council of Europe) ở Strasbourg KHÔNG phải cơ quan của EU."
+  }
+ ]
+}
